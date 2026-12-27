@@ -2,7 +2,7 @@
 #include "core/race/dynamics_conductor.h"
 #include "core/race/car_physics.h"
 
-float sceneAtan2(float, float);
+float sceneAtan2(float y, float x);
 void updateCarDrivetrain(CarPhysics *car);
 
 extern "C" {

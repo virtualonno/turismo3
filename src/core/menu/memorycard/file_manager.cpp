@@ -14,21 +14,15 @@
 #include <string.h>
 #include "core/system/rtti_runtime.h"
 
-int regulationCategoryIndex(unsigned long);
-int regulationCarIndex(unsigned long);
+int regulationCategoryIndex(unsigned long id);
+int regulationCarIndex(unsigned long id);
 
 namespace pdistd {
 int startThread(void (*entry)(void *), void *arg, int priority, void *stack, int size);
 }
 
 extern "C" {
-#if GT3_SAVED_GAME_RESUME
-extern const VirtualSlot deletedFileVtable[] __asm__("_vt$Q29gt2k_menu21MemorycardDeletedFile");
-#endif
-void initCardFilePool(void *, unsigned) __asm__("__12CardFilePoolUi");
-void destroyCardFileList(void *, int);
 void destroyDirectoryCache(void *, int);
-void destroyMcFileBase__9gt2k_menuPvi(void *, int);
 void changeSearch__Q29gt2k_menu21MemorycardFileManageri(void *, int);
 void setScanMode__Q29gt2k_menu21MemorycardFileManageri(void *, int);
 void installScoring__Q29gt2k_menu21MemorycardFileManager(void *);
@@ -114,35 +108,14 @@ struct ManagerDirectory : MemorycardDirectoryCache {
     ~ManagerDirectory() { destroyDirectoryCache(this, 0); }
 };
 
-struct ManagerFilePool {
-    char data[0x2c];
-    ManagerFilePool() { initCardFilePool(this, 200); }
-    ~ManagerFilePool() { destroyCardFileList(this, 0); }
-};
-
-struct DummyCardFile {
-    void *links[2];
-    const void *dispatch;
-    int reserved;
-    long entryAndStatus[11];
-    DummyCardFile();
-    ~DummyCardFile() { destroyMcFileBase__9gt2k_menuPvi(this, 0); }
-};
-
-#if GT3_SAVED_GAME_RESUME
-struct DeletedCardFile : DummyCardFile {
-    DeletedCardFile() { dispatch = deletedFileVtable; }
-};
-#endif
-
 struct FileManagerInit : ManagerBase {
     int scanState;
     struct Record { int index, flags; long key; } records[4000];
     ManagerDirectory directory;
-    ManagerFilePool files;
-    DummyCardFile dummy;
+    MemorycardFileList files;
+    MemorycardDummyFile dummy;
 #if GT3_SAVED_GAME_RESUME
-    DeletedCardFile deleted;
+    MemorycardDeletedFile deleted;
 #endif
     int port, total, count, mode, limit, type;
     long firstKey, secondKey;
@@ -157,7 +130,7 @@ struct FileManagerInit : ManagerBase {
 
 // Install the derived dispatch after the base cleanup becomes active, but
 // before the directory constructor can throw.
-FileManagerInit::FileManagerInit() : directory((dispatch = managerDispatch, 512), 32) {
+FileManagerInit::FileManagerInit() : directory((dispatch = managerDispatch, 512), 32), files(200) {
     scanEnabled = 1;
     bufferAddress = 0;
     result = 0;
@@ -201,10 +174,10 @@ void FileManagerStorage::release(int flags) {
     dispatch = managerDispatch;
     if (dirty) flushMcDirectoryCache__9gt2k_menuv(reinterpret_cast<char *>(this));
 #if GT3_SAVED_GAME_RESUME
-    destroyMcFileBase__9gt2k_menuPvi(deleted, 2);
+    reinterpret_cast<MemorycardDeletedFile *>(deleted)->MemorycardDeletedFile::~MemorycardDeletedFile();
 #endif
-    destroyMcFileBase__9gt2k_menuPvi(dummy, 2);
-    destroyCardFileList(files, 2);
+    reinterpret_cast<MemorycardDummyFile *>(dummy)->MemorycardDummyFile::~MemorycardDummyFile();
+    reinterpret_cast<MemorycardFileList *>(files)->MemorycardFileList::~MemorycardFileList();
     destroyDirectoryCache(directory, 2);
     dispatch = fileManagerBaseDispatch;
     if (flags & 1) __builtin_delete(this);

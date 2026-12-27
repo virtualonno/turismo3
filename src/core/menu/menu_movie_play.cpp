@@ -37,9 +37,9 @@ void slot_update_MovieRender() __asm__("update__Q29gt2k_menu11MovieRender");
 void slot_draw_MovieRender() __asm__("draw__Q29gt2k_menu11MovieRenderP7Surface");
 }
 
-void allocShortmenuHeap(void *, int);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
-void setGameObject(GameObject *);
+void setGameObject(GameObject *object);
 extern void loadGtmodeRenderAssets(const char *arg);
 
 namespace gt2k_menu {

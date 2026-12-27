@@ -11,9 +11,9 @@ extern int carBestLapTime(unsigned);
 
 extern "C" {
 void sendLapDifference(DynamicsConductor *conductor, int carIdx, int lapsDown);
-void sendSectorNotice(DynamicsConductor *, int, int, int, unsigned, unsigned, int);
-void sendLapNotice(DynamicsConductor *, int, int, unsigned, unsigned, int);
-void storeReplayViewFrame(CarPhysics *car, int index, float fraction, int flag, float marker, float progress);
+void sendSectorNotice(DynamicsConductor *control, int index, int lap, int sector, unsigned, unsigned time, int invalid);
+void sendLapNotice(DynamicsConductor *control, int index, int lap, unsigned, unsigned time, int invalid);
+void storeReplayViewFrame(CarPhysics *car, int index, float fraction, int flag, float, float);
 }
 
 static inline int leaderFinished(CarPhysics *leader) {

@@ -19,11 +19,11 @@
 #include <new>
 
 extern gt2k_menu::Object *createRaceGroup(RaceMenuPage *page, const char *name);
-extern gt2k_menu::Item *createRaceItem(RaceMenuPage *, gt2k_menu::Transitive *, const char *, int);
-extern gt2k_menu::Item *attachRaceItem(gt2k_menu::Transitive *, gt2k_menu::Item *, int);
+extern gt2k_menu::Item *createRaceItem(RaceMenuPage *page, gt2k_menu::Transitive *parent, const char *name, int front);
+extern gt2k_menu::Item *attachRaceItem(gt2k_menu::Transitive *parent, gt2k_menu::Item *item, int front);
 extern void beginRaceMenu(Surface *surface);
 extern void endRaceMenu();
-void playMenuSe(int id);
+void playMenuSe(int soundId);
 void updateSelection(RaceMenuSelectWindow *) __asm__("updateSelection__16RaceSelectWindow");
 
 extern "C" void resetTransitiveScript(gt2k_menu::Transitive *obj);

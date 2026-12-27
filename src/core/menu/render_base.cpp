@@ -12,8 +12,8 @@
 #include "core/system/video_mode.h"
 
 extern "C" void pglLoadIdentity();
-extern "C" void setHudDrawMode(int mode);
-extern void setGameObject(GameObject *obj);
+extern "C" void setHudDrawMode(int mask);
+extern void setGameObject(GameObject *object);
 extern void setLoggerRenderSurface(unsigned int surface, unsigned int param);
 
 namespace gt2k_menu {

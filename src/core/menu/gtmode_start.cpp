@@ -20,14 +20,14 @@ namespace gameAudio {
 void loadStreamBuffer();
 void releaseStreamBuffer();
 }
-void allocShortmenuHeap(void *, int);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
 void shutdownAsyncLoader();
 
 namespace gt2k_menu {
 
 struct RaceRecordCode;
-int runRecordDialog(int, unsigned long, unsigned long, RaceRecordCode *, void *, int, int, int, void *);
+int runRecordDialog(int mode, unsigned long courseKey, unsigned long carKey, RaceRecordCode *code, void *memory, int capacity, int category, int index, void *selection);
 void initLoggerRender();
 
 struct EventDisplay {

@@ -45,9 +45,9 @@ extern "C" void stepMountSwaySpring(MountOffset *offset, unsigned int *rng, floa
     offset->position = pos + vel / VideoFrameRate;
 }
 
-extern "C" void destroyVariableCameraBase(void *, int);
+extern "C" void destroyVariableCameraBase(void *camera, int flags);
 
-extern "C" void *constructVariableCameraBase(void *);
+extern "C" void *constructVariableCameraBase(void *camera);
 
 extern "C" void *constructAutomountCamera(void *camera) {
     extern const VirtualSlot automountCameraDispatch[];

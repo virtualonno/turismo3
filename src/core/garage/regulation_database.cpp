@@ -20,12 +20,12 @@ RegurationResult checkRegulations(unsigned long key, void *parts);
 struct EquipmentRecords;
 struct EntryParts;
 struct EntryCarSpec;
-int equipmentVcdValue20(const EquipmentRecords *);
-int hasTurbine(EntryParts *);
-int failsStockRegulation(const EntryCarSpec *);
+int equipmentVcdValue20(const EquipmentRecords *car);
+int hasTurbine(EntryParts *car);
+int failsStockRegulation(const EntryCarSpec *car);
 
 struct RegulationRecord {
-    unsigned char reserved000[400];
+    unsigned char pad_0x000[400];
     unsigned long requiredCar;
     unsigned char pad_0x198[3];
     unsigned char license;

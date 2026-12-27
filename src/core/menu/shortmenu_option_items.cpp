@@ -7,7 +7,7 @@
 #include "core/menu/button_cell_type.h"
 #include "core/menu/smart_index_double_range.h"
 
-void setGarageOptionAndRestoreSelection(unsigned int ctx, unsigned int value);
+void setGarageOptionAndRestoreSelection(unsigned int param_0, unsigned int param_1);
 
 namespace gt2k_menu {
 

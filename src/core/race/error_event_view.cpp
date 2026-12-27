@@ -18,10 +18,10 @@ struct RaceErrorSource {
 
 enum { ErrorEvent = GT3_RACE_ERROR_EVENT };
 
-extern "C" void placeDisplayTextInt(FontDisplay *, int, int);
-extern "C" void displayFormatted(FontDisplay *, const char *, ...);
+extern "C" void placeDisplayTextInt(FontDisplay *display, int x, int y);
+extern "C" void displayFormatted(FontDisplay *display, const char *format, ...);
 void selectDisplayFont(FontDisplay *, const char *);
-extern "C" void displayColor(FontDisplay *, float, float, float, float);
+extern "C" void displayColor(FontDisplay *, float r, float g, float b, float a);
 
 ErrorEventView::ErrorEventView() {
     setPosition(100, 100);

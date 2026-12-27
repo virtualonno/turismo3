@@ -2,7 +2,7 @@
 #include "core/graphics/pgl.h"
 #include "core/graphics/vram.h"
 
-int selectDisplayFont(FontDisplay *, const char *);
+int selectDisplayFont(FontDisplay *display, const char *name);
 void drawTextString(const char *);
 
 extern "C" void beginDisplayPass(FontDisplay *display) {

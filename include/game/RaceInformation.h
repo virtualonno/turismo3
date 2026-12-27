@@ -33,7 +33,7 @@ public:
     virtual void setWord48(unsigned int) __asm__("raceInfoSetWord48__FUiUi");
     virtual int getEntryLimit() const;
     virtual int query9() const __asm__("raceInformationQuery9__FPC15RaceInformation");
-    virtual void reservedSlot() __asm__("raceInformationReservedSlot");
+    virtual void prepareEntry(struct LinkGridEntry *) __asm__("raceInformationReservedSlot");
     virtual void initializeGrid(RaceOrganization *organization) const;
     virtual void choosePresets(void *, int *, int) __asm__("choosePresets__14PresetSelectorP10PresetRacePii");
     virtual void chooseRange(void *, int, int) __asm__("chooseRange__14PresetSelectorP10PresetRaceii");

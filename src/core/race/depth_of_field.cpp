@@ -9,9 +9,9 @@
 
 extern "C" {
 void pglSetVertexDepth(float depth);
-void pglTexRecti(int, int, int, int, int, int, int, int);
-void pglTexRectf(float, float, float, float, float, float, float, float);
-void setHudBlend(int mode);
+void pglTexRecti(int x0, int y0, int x1, int y1, int srcU0, int srcV0, int srcU1, int srcV1);
+void pglTexRectf(float x0, float y0, float x1, float y1, float srcU0, float srcV0, float srcU1, float srcV1);
+void setHudBlend(int func);
 void setHudFade(int depth, int alpha);
 }
 

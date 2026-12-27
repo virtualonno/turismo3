@@ -393,7 +393,7 @@ extern "C" unsigned shadeIconVertex(const IconLights *lights, const IconVector *
     return red | (blue | green);
 }
 
-extern "C" void pglTexRectf(float, float, float, float, float, float, float, float);
+extern "C" void pglTexRectf(float x0, float y0, float x1, float y1, float srcU0, float srcV0, float srcU1, float srcV1);
 void renderIconMesh(IconModel *, float time);
 // Constant, but the strip call takes writable pointers.
 extern const float iconQuadUV[8] = {
@@ -465,8 +465,7 @@ extern "C" void drawIconModel(IconModel *model, float x, float y, float width, f
     pglPopMatrix();
 }
 
-extern "C" void drawModelTriangles(const void *vertices, const void *normals, const void *colors,
-                                   const void *texCoords, int count);
+extern "C" void drawModelTriangles(const void *vertices, const void *, const void *colors, const void *texCoords, int count);
 
 // The shape blend is a hand-written multimedia sequence. Positions are packed points of three
 // halfwords, and each 4.12 weight is loaded into a 128-bit register and spread over its lanes.

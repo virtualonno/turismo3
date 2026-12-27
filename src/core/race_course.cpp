@@ -16,7 +16,7 @@ extern UnitArena<64> courseArena;
 extern "C" CourseId carDatabaseKey(const char *name);
 struct BodyLists;
 struct BodyPlacement;
-int addBody(BodyLists *, const BodyPlacement *);
+int addBody(BodyLists *list, const BodyPlacement *placement);
 CourseData *readCourseFile(unsigned long long key, void *memory);
 
 static const unsigned int courseBytes = 0xd00000;

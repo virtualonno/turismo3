@@ -16,11 +16,11 @@
 #include "core/hud/race_minimap.h"
 
 extern "C" {
-int mapCarStatus(MapCar *);
+int mapCarStatus(MapCar *map);
 }
 extern int raceStartupFlags[4];
-void drawSizedHudTexture(HudTexEnv *, float, float, float, float, int, int);
-void drawCenteredHudTexture(HudTexEnv *, float, float);
+void drawSizedHudTexture(HudTexEnv *texture, float x, float y, float w, float h, int alignX, int alignY);
+void drawCenteredHudTexture(HudTexEnv *texture, float x, float y);
 
 struct MinimapCourse {
     CourseData *data;

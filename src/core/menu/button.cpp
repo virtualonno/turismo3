@@ -38,10 +38,10 @@ struct CarGoodsVisibilityView {
 
 namespace gt2k_menu {
 
-extern void clipVertical(float y, float height);
-extern void clipHorizontal(float x, float width);
+extern void clipVertical(float y, float h);
+extern void clipHorizontal(float x, float w);
 extern void restoreClip();
-extern int outsideClip(float x, float y, float width, float height);
+extern int outsideClip(float x, float y, float w, float h);
 
 struct ButtonLayout {
     unsigned char bounds[0x40];

@@ -10,7 +10,7 @@
 #include "core/race/race_camera_base.h"
 #include "core/system/rtti_runtime.h"
 
-extern "C" void *constructVariableCameraBase(void *);
+extern "C" void *constructVariableCameraBase(void *camera);
 
 extern "C" void *constructLoggerCamera(void *camera) {
     extern const VirtualSlot loggerCameraDispatch[];
@@ -27,7 +27,7 @@ extern "C" void *constructLoggerCamera(void *camera) {
     return c;
 }
 
-extern "C" void destroyVariableCameraBase(void *, int);
+extern "C" void destroyVariableCameraBase(void *camera, int flags);
 
 extern "C" void destroyLoggerCamera(void *camera, int flags) {
     extern const VirtualSlot loggerCameraDispatch[];

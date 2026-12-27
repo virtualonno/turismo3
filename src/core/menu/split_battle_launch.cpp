@@ -29,19 +29,19 @@ extern template class RaceBattleInformationT<8>;
 struct EntryParts;
 int ensureTireStage10(EntryParts *car);
 int ensureTireStage11(EntryParts *car);
-unsigned int raceOrgSetEntryAutomatic(unsigned int organization, unsigned int option, unsigned int index);
+unsigned int raceOrgSetEntryAutomatic(unsigned int param_0, unsigned int param_1, unsigned int param_2);
 unsigned long raceCategoryId(unsigned int course);
-void allocateRaceSubsystems(void *size, int cars);
+void allocateRaceSubsystems(void *ghostArg, int ghostMode);
 void setRaceInformationOverrideId(void *info, unsigned long id);
 const char *raceCategoryPrefix(int category);
 extern "C" unsigned long carDatabaseKey(const char *name);
 extern "C" void selectRaceInfo(void *info, unsigned long race);
-extern "C" void copyRaceOptions(int *settings);
+extern "C" void copyRaceOptions(int *out);
 
 namespace gt2k_race {
 struct RaceResultContext;
 struct RaceResultTable;
-void buildRaceResults(RaceResultContext *race, RaceResultTable *results, int checkFinish);
+void buildRaceResults(RaceResultContext *ctx, RaceResultTable *out, int checkFinish);
 }
 
 // Destructors take an implicit mode parameter on both normal and unwind paths;

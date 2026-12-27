@@ -10,7 +10,7 @@
 
 void *currentMenuHeapAddress();
 void *allocateMenuMemory(unsigned int size);
-void releaseMenuMemory(void *ptr);
+void releaseMenuMemory(void *memory);
 
 extern "C" {
 void step__Q29gt2k_menu8OperatorPQ29gt2k_menu10Transitive(void *, void *);

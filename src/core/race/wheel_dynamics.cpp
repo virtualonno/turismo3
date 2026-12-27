@@ -20,7 +20,7 @@ static inline int activeDiffMode(CarStateSub *state) {
 }
 
 static const float restSpeed = 0.0625f / 3.6f;
-int nextGearState(CarPhysics *, void *);
+int nextGearState(CarPhysics *car, void *data);
 extern void setCarGear(unsigned, unsigned);
 extern SplineTable airDragTable;
 extern float airDensity[16];
@@ -79,10 +79,10 @@ static inline float wheelGrip(CarParamsSub *params, int i, const WheelState *whe
     return tire->surfaceGrip[surface] * tire->loadGrip;
 }
 
-void resetWheelForces(CarPhysics *);
-void scaleWheelForces(CarPhysics *);
-void distributeDriveTorque(CarPhysics *);
-void updateAxleSpeeds(CarPhysics *);
+void resetWheelForces(CarPhysics *car);
+void scaleWheelForces(CarPhysics *car);
+void distributeDriveTorque(CarPhysics *car);
+void updateAxleSpeeds(CarPhysics *car);
 
 float driveSpeed(CarPhysics *car) {
     CarStateSub *state = &car->state;

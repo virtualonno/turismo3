@@ -18,7 +18,7 @@
 static const float resultFrame = 1.0f / VideoFrameRate;
 
 struct RaceDatabaseView;
-extern int racePoints(const RaceDatabaseView *, int position);
+extern int racePoints(const RaceDatabaseView *, int index);
 
 extern "C" {
 void post__14RaceEventQueueiii(void *, int, int, int);

@@ -38,14 +38,14 @@ public:
 #include "core/system/pdistd_random.h"
 #include "core/system/video_mode.h"
 
-void allocShortmenuHeap(void *buf, int size);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
-char *buildEntryProfile(unsigned long id, char *path, int variant);
+char *buildEntryProfile(unsigned long key, char *path, int variant);
 int getTexSlotValue(TexSlot *slot);
 gt2k_menu::Item *createScriptedItem(int, const void *arg, int, const void *data);
 
 extern "C" {
-unsigned long carDatabaseKey(const char *code);
+unsigned long carDatabaseKey(const char *name);
 }
 
 namespace gameAudio {

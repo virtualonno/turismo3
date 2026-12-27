@@ -1,11 +1,4 @@
-/* PlayStation 2 Tool Chain 2.0 math library (libm). */
-union DoubleBits {
-    double d;
-    struct {
-        unsigned int lo;
-        unsigned int hi;
-    } w;
-};
+#include "double_bits.h"
 
 double copysign(double x, double y);
 

@@ -3,8 +3,8 @@
 #include "core/graphics/text_state.h"
 
 extern "C" {
-void pglDrawList(PglDisplayList *, int);
-void pglDrawSimpleList(PglDisplayList *, int);
+void pglDrawList(PglDisplayList *list, int program);
+void pglDrawSimpleList(PglDisplayList *list, int program);
 
 void pgluCallTstrip(PglDisplayList *list) {
     PglState *state = pglContext();

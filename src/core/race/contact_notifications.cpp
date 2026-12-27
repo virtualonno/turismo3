@@ -4,21 +4,21 @@
 #include "core/system/unit_arena_64.h"
 
 struct CourseLineAccessor;
-int isInMainRunLineRange(CourseLineAccessor *, float distance, int margin);
+int isInMainRunLineRange(CourseLineAccessor *self, float dist, int margin);
 
-ee_u64 conductorBattleReturnZeroA(void) {
+ee_u64 conductorBattleNoOpponent(void) {
     return 0;
 }
 
-ee_u64 conductorBattleReturnZeroB(void) {
+ee_u64 conductorBattleNoPosition(void) {
     return 0;
 }
 
-ee_u64 conductorBattleReturnZeroC(void) {
+ee_u64 conductorBattleNoContact(void) {
     return 0;
 }
 
-ee_u64 conductorBattleReturnZeroD(void) {
+ee_u64 conductorBattleNoTarget(void) {
     return 0;
 }
 

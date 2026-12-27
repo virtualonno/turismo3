@@ -16,7 +16,7 @@
 #include "core/system/virtual_slot.h"
 #include "core/system/rtti_runtime.h"
 
-void playMenuSe(int id);
+void playMenuSe(int soundId);
 namespace gt2k_game { void *getGameStatus(); }
 
 extern "C" void destroyMcMenuItemBase__9gt2k_menuPvi(void *item, int flags);
@@ -25,7 +25,7 @@ namespace gt2k_menu {
 
 extern template class List<MemorycardMenuItem>;
 
-extern void initMcMenuB(void *menu);
+extern void initMcMenuB(void *memory);
 
 static inline void deleteMcMenuItemHelper(void *item, int flags) {
     destroyMcMenuItemBase__9gt2k_menuPvi(item, 0);
@@ -172,8 +172,8 @@ static inline CardPreferences *preferences() {
 static inline int readObject(const char *name, int port, void *destination, GameProgress progress, void *context) {
     if (name) {
         MemorycardGameFile file;
-        file.entry().setIndex(0x1000000);
-        void *data = readSaveData(&file, port, progress, context);
+        file.entry().index = 0x1000000;
+        void *data = file.read(port, progress, context);
         if (data) {
             if (static_cast<unsigned>(mcGetLastReadBytes(port)) < sizeof(Serialize::Header)) {
                 pdistd::free(data);
@@ -219,7 +219,7 @@ static inline int loadGame(MemorycardControl *ctrl, int port) {
 static inline int loadGame(MemorycardControl *ctrl, int port) {
     ctrl->pauseManagers();
     MemorycardGameFile file;
-    file.entry().setIndex(0x1000000);
+    file.entry().index = 0x1000000;
     const char *name = 0;
     switch (ctrl->operation()) {
     case 26: case 27: case 28: case 29:
@@ -227,7 +227,7 @@ static inline int loadGame(MemorycardControl *ctrl, int port) {
         break;
     }
     if (name) {
-        void *data = readSaveData(&file, port, WorkingMenu::reportProgress, ctrl);
+        void *data = file.read(port, WorkingMenu::reportProgress, ctrl);
         if (data) {
             if (static_cast<unsigned>(mcGetLastReadBytes(port)) < sizeof(Serialize::Header)) {
                 pdistd::free(data);
@@ -310,7 +310,7 @@ inline void MemorycardSlotMenu::openSaveConfirm(MemorycardControl *ctrl) {
                 }
             }
             int formatted = m_formatted;
-            file->entry().setIndex(-1);
+            file->entry().index = -1;
             if (formatted) {
                 attachCardLayerItem(m_child, new Item("confirm_text_default", res));
             } else {
@@ -324,7 +324,7 @@ inline void MemorycardSlotMenu::openSaveConfirm(MemorycardControl *ctrl) {
                 showNoSpace(ctrl, size - blocks);
                 return;
             }
-            file->entry().setIndex(0x1000000);
+            file->entry().index = 0x1000000;
             attachCardLayerItem(m_child, new Item("confirm_text_same_file_exist", res));
             attachCardLayerItem(m_child, new Item("confirm_text_overwrite", res));
         }
@@ -697,18 +697,6 @@ unsigned long updateWorkingMenu(ActionItemState *menuObj, void *control)
 
 namespace gt2k_menu {
 
-struct GameTransferFile : MemorycardFile {
-    virtual char *title();
-    virtual int titleSize();
-    virtual int readMetadata(int port);
-    virtual int hasIcon();
-    virtual void prepareIcon();
-    virtual int loadIcon(int port, int flags);
-    virtual void releaseIcon(int skipSync);
-    virtual void prepareTransfer();
-    virtual int write(int port, void *data, int size, int format, GameProgress progress, void *context);
-};
-
 static inline int saveGame(MemorycardControl *ctrl, int port, int formatted) {
     ctrl->pauseManagers();
     MemorycardFile *file = ctrl->sourceFile();
@@ -717,7 +705,7 @@ static inline int saveGame(MemorycardControl *ctrl, int port, int formatted) {
         MemorycardGT3File::Metadata *meta = gtFile->metadata();
         *meta = *ctrl->saveMetadata();
         meta->details[8] = 0;
-        if (!static_cast<GameTransferFile *>(file)->write(port, ctrl->saveData(), ctrl->saveSize(),
+        if (!file->write(port, ctrl->saveData(), ctrl->saveSize(),
                 formatted ^ 1, WorkingMenu::reportProgress, ctrl))
             return 4;
     }

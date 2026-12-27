@@ -18,7 +18,7 @@ ShotLink *previousShotCar(ShotBank *bank, ShotList *list, ShotLink *start);
 void chooseCarShot(ShotBank *bank, int car, CameraSelector *selector);
 void findPreviousTrackShot(TrackShotCamera *camera, int start, int mask, int required);
 struct ShotPairState;
-int initializeDualShot(ShotPairState *shot, int first, int second, int frames);
+int initializeDualShot(ShotPairState *view, int first, int second, int frames);
 
 int chooseOnboardShot(ShotBank *bank, int index, ShotRace *race, Control *control, int configure)
     __asm__("selectOnboard__8ShotBankiiii");

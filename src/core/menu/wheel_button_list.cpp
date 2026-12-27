@@ -18,7 +18,7 @@
 
 struct GarageEntryView;
 extern const char *carEntrySetting(GarageEntryView *entry);
-extern const char *wheelEntryName(const WheelEntry *entry);
+extern const char *wheelEntryName(const WheelEntry *wheel);
 extern const char *garageCarProfileName(unsigned int entry);
 extern WheelEntry *savedGarageWheelAt(unsigned int status, int index) __asm__("savedGarageWheelAt__FUii");
 extern int menuControlSelectUpOrLeft(unsigned int input, unsigned long mask);

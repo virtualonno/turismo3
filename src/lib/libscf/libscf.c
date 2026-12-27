@@ -16,7 +16,7 @@
 #define SCF_ASSERT_NONNULL(ptr, line) \
     if ((ptr) == 0) { __assert("libscf.c", (line), #ptr " != NULL"); }
 
-extern void __assert(const char *file, int line, const char *expr);
+extern void __assert(const char *file, int line, const char *failedexpr);
 
 typedef struct {
     u_int spdifMode : 1;

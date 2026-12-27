@@ -10,7 +10,7 @@
 #include <new>
 
 namespace gameAudio {
-InstrumentTone *instrumentTone(int bank, int index);
+InstrumentTone *instrumentTone(int index, int part);
 }
 
 extern float engineGain, engineVolume;

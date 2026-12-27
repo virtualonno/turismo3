@@ -28,7 +28,7 @@ struct RaceListOwner {
 
 /* The parts of a race's rules that decide what the menus show and award. */
 struct RaceRules {
-    unsigned char reserved0[409];
+    unsigned char pad_0x000[409];
     unsigned char laps;
     unsigned char pad_0x19a[467 - 410];
     unsigned char prizeCategory;

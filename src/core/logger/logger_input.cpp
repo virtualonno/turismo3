@@ -78,22 +78,22 @@ void joinWorkerThread(void *thread);
 void exitWorkerThread(LoggerWorker *worker);
 void registerControllers__Q29gt2k_menu11ControlBase(void *control);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *page);
-void updateControl(void *ctrl);
+void updateControl(void *ptr);
 void setRacePageValue(LoggedOrganization *organization, int value);
 void resetReplayOwner(void *navigation, int flag);
 }
 
 extern const char *regulationCategoryName(unsigned long key);
 extern void relocateTextureResource(TextureResource *resource);
-int takeRaceRestartSignal(void *race);
-void allocShortmenuHeap(void *ptr, int size);
+int takeRaceRestartSignal(void *object);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
-void allocateRaceSubsystems(void *, int);
+void allocateRaceSubsystems(void *ghostArg, int ghostMode);
 const char *regulationRaceName(unsigned long key);
 void setEntryComment(DatedEntry *entry, const char *comment) __asm__("setRaceEntryComment__FUiUl");
-void updateSolitaireReplayState(void *race, int frame);
+void updateSolitaireReplayState(void *race, int arg);
 void updateRaceCameras(void *cameras, RaceOrganization *organization, void *dynamics);
-void setGhostLock(GhostEntry *input, int locked);
+void setGhostLock(GhostEntry *entry, int locked);
 
 namespace gameAudio {
 void stopPlayback();
@@ -190,7 +190,7 @@ namespace gt2k_menu {
 
 extern void resetLoggerRenderTarget(void *target);
 extern void loadControlPage(void *page, const void *path);
-extern void unloadControlPage(void *page);
+extern void unloadControlPage(void *ptr);
 extern int g_loggerRenderFlagA;
 extern int g_loggerRenderFlagB;
 void releaseRaceSubsystems();

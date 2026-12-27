@@ -2,7 +2,7 @@
 #include "core/race/car_status.h"
 
 int conductorCountdownFrames(unsigned);
-void updateDriverTarget(DriverState *driver);
+void updateDriverTarget(DriverState *target);
 void updateLaunchTarget(DriverState *driver, int frames);
 
 extern "C" void centerDriverTarget(DriverState *state);

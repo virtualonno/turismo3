@@ -21,13 +21,13 @@ extern FontDisplay hudFontDisplay;
 extern "C" void pglLoadIdentity();
 extern "C" void insertMenuObjectAfter(gt2k_menu::Object *child, gt2k_menu::Object *parent);
 extern "C" void attachMenuObjectByPriority(gt2k_menu::Object *child, gt2k_menu::Object *parent);
-void allocShortmenuHeap(void *, int);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
 gt2k_menu::Object *findNamedPageItem(void *res, const char *name, int flag);
 gt2k_menu::Item *attachRaceItem(gt2k_menu::Transitive *parent, gt2k_menu::Item *item, int front);
-void setScalePair(float *font, float sx, float sy);
-void setOffsetPair(float *font, float x, float y);
-void setRaceScissor(int left, int top, int width, int height);
+void setScalePair(float *p, float x, float y);
+void setOffsetPair(float *p, float x, float y);
+void setRaceScissor(int x, int y, int width, int height);
 
 enum { RaceMenuHeapSize = 128 * 1024 };
 void *raceMenuHeap = 0;

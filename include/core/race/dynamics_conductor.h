@@ -192,7 +192,7 @@ public:
     virtual void tickCountdown() __asm__("conductorTimingHookB");
     virtual void v14();
     virtual void recordSector(int car, int lap, int sector, unsigned time, unsigned elapsed)
-        __asm__("menuEmptyStubC");
+        __asm__("menuNoopRaceResultsCallback");
     virtual void crossSector(int car, int lap, int sector, unsigned ticks, unsigned time, unsigned elapsed)
         __asm__("raceSectorNotice");
     virtual void startLapTiming(int car, unsigned time, int remaining, float fraction)
@@ -203,7 +203,7 @@ public:
     virtual int crossCourseMarker(int car, int lap, unsigned ticks, unsigned time, unsigned elapsed)
         __asm__("conductorGhostDefaultFlag__Fv");
     virtual void updateGhost(GhostEntry *entry, void *input)
-        __asm__("menuEmptyStubB");
+        __asm__("menuNoopCallback");
     virtual void setup(int context);
     virtual void start(int playback);
     virtual void v23(int playback) __asm__("initialize__17DynamicsConductori");
@@ -220,10 +220,10 @@ public:
     virtual int gapReference() __asm__("menuStubNegOne__Fv");
     virtual int sectorCount();
     virtual float sectorDistance(int index);
-    virtual int v35() __asm__("conductorBattleReturnZeroA__Fv");
-    virtual int v36() __asm__("conductorBattleReturnZeroB__Fv");
-    virtual int v37() __asm__("conductorBattleReturnZeroC__Fv");
-    virtual int v38() __asm__("conductorBattleReturnZeroD__Fv");
+    virtual int v35() __asm__("conductorBattleNoOpponent__Fv");
+    virtual int v36() __asm__("conductorBattleNoPosition__Fv");
+    virtual int v37() __asm__("conductorBattleNoContact__Fv");
+    virtual int v38() __asm__("conductorBattleNoTarget__Fv");
     virtual int v39() __asm__("conductorBattleReturnOne__Fv");
     virtual void wheelContacts(CarPhysics *car, int flagged, int offTrack)
         __asm__("updateTrackLimits");

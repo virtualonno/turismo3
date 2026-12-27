@@ -26,7 +26,7 @@ void freeDmaBuffer(void *data);
 void releaseDmaBuffers();
 void *getDecoderBuffer(int index);
 int inputCapacity();
-Decoder *createDecoder(int width, int height, int priority, int mode);
+Decoder *createDecoder(int width, int height, int readerPriority, int priority);
 }
 
 extern "C" void mpegInitEu(int w, int h);

@@ -8,7 +8,7 @@
 
 namespace gt2k_menu {
 
-extern void clipBoxCentered(float cx, float cy, float w, float h);
+extern void clipBoxCentered(float x, float y, float w, float h);
 extern void restoreClip();
 
 SelectBox::SelectBox(const char *name, SmartIndexT<int> *index, const unsigned int *colors, const void *res)

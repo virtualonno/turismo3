@@ -22,7 +22,7 @@ int receiveByte__7pdi1394PUc(pdi1394 *, unsigned char *);
 pdi1394 *currentPortMap();
 void resetLinkPorts();
 void setLinkDestination(unsigned, unsigned);
-int garageNamesMatch(const char *, const char *);
+int garageNamesMatch(const char *a, const char *b);
 extern int portReadyCount;
 extern bool portPendingCount;
 namespace ilink { int requestPoll(); }

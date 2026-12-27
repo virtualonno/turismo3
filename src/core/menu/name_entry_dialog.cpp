@@ -6,7 +6,7 @@ extern "C" int setPageMode(int mode);
 
 namespace gt2k_menu {
 void setMaxTextBoxLen(int length);
-void setTextBoxOutput(char *out);
+void setTextBoxOutput(char *text);
 void setTextBoxInput(const char *text);
 
 class ButtonList;

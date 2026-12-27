@@ -14,9 +14,9 @@
 #include "core/menu/operator_list.h"
 #include "core/menu/menu_vtable_slots.h"
 
-extern void playMenuSe(int);
-extern void setPlaylistShuffle(unsigned int list, unsigned int shuffle);
-extern void setRawListFocusMode(unsigned int list, unsigned int selection);
+extern void playMenuSe(int soundId);
+extern void setPlaylistShuffle(unsigned int param_0, unsigned int param_1);
+extern void setRawListFocusMode(unsigned int param_0, unsigned int param_1);
 extern void updateListAnimation(unsigned int list, unsigned long a, unsigned long b);
 
 namespace gameAudio {
@@ -24,7 +24,7 @@ void stopPlayback();
 }
 
 extern "C" {
-void playMusicTrack(int, int, int, float);
+void playMusicTrack(int group, int track, int mode, float gain);
 void destroyPlayMusicBoxBase(void *, int) __asm__("_$_Q29gt2k_menu12PlayMusicBox");
 void destroyRawListBase(void *, int) __asm__("_$_Q29gt2k_menu7RawList");
 void destroyRawWindowBase(void *, int) __asm__("_$_Q29gt2k_menu9RawWindow");

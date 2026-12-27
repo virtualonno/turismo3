@@ -1,10 +1,10 @@
 # Building and verifying the six EE programs
 
-The three boot loaders (`PBPX_955.03`, `SCPS_150.09`, `SCES_502.94`) build and link into whole-file
-byte-exact ELFs from reconstructed source and extracted retail content. The three CORE targets
-(`CORE_US`, `CORE_JP`, `CORE_EU`) currently verify at the compiled object and routine level; whole-image
-reproduction of the three initialized flat CORE images remains open. A complete build must
-reproduce all six [executable identities](build-identities.md) independently.
+All six Emotion Engine executables — the three boot loaders (`PBPX_955.03`, `SCPS_150.09`,
+`SCES_502.94`) and the three initialized flat `CORE.GT3` images (`CORE_US`, `CORE_JP`, `CORE_EU`)
+— build and link into whole-image byte-exact outputs from reconstructed source and extracted retail
+content (`0` archive members, `0` differing bytes), and pass the 256-byte relocation shift check. A
+complete build reproduces all six [executable identities](build-identities.md) independently.
 
 There is no standalone build script or hosted CI workflow checked into this repository. Building
 and verification run through the configured recipes and extracted content manifests in the target
@@ -48,7 +48,7 @@ units by observable compiler behavior:
 | Register packets and title codec (`loader-packet`, `loader-packet-no-exceptions`) | `-O1 -G8` (optional `-fno-exceptions`) | `pgl_registers.cpp`, `title_codec.cpp`, `display_registers.cpp`; retains pointer increment and shift order |
 | Exception-free leaf wrappers (`loader-no-exceptions`, `core-no-exceptions`, `core-kernel-cxx`) | `-O2 -G8 -fno-exceptions` (or `-G0`) | Enables sibling tail calls without C++ exception frames |
 | Common RTTI record (`loader-conserve-space`) | `-O2 -G8 -fconserve-space` | `src/loader/printf.cpp`; emits explicit `printTargetType` in common storage |
-| Frame hooks (`loader-frames`) | `-O0 -G8` | `src/loader/frames.c`, `src/core/lib/frames.c`; retains unoptimized `collect2` frame pointers |
+| Frame hooks (`loader-frames`) | `-O0 -G8` | `src/loader/frames.c`, `src/core/lib/frames.c`; slim registration hooks paired with native `collect2` table synthesis |
 | Runtime C++ support (`libgcc-eh`, `libgcc-cxx`, `libgcc-cxx-keep`) | `-O2 -G0` with `-fexceptions` or `-fkeep-inline-functions` | `_eh.c`, `exception.cc`, `tinfo.cc`, `tinfo2.cc`, `opnew.cc` |
 
 ## Extracted binary content
@@ -69,20 +69,34 @@ and included at compile time; their exact lengths, addresses and SHA-256 digests
 
 Builds that include these units remain dependent on original retail media for those payloads.
 
-## Loader link layout
+## Loader and CORE link layouts
 
-The owned boot-loader link plan reproduces the stripped ELF32 output
+The owned boot-loader link plan reproduces each stripped ELF32 output
 using 4,096-byte (`0x1000`) segment alignment, zero fill words (`fill_word = 0`), GNU cyclic
-archive search (`gnu_cyclic_group`), an explicit 23-entry RTTI `commons_order`, and a single
+archive search (`gnu_cyclic_group`), an explicit RTTI `commons_order`, native `collect2` table
+synthesis (`frameTable`, `__CTOR_LIST__`, `__DTOR_LIST__`), and a single
 `.data` output fold combining `.data`, `.eh_frame`, `.ctors` and `.dtors`.
 
-Sections start at `0x01000000` in order: `.text`, `.text.sceGsGetGParam`, `.text.sceGsResetGraph`,
+Loader sections start at `0x01000000` in order: `.text`, `.text.sceGsGetGParam`, `.text.sceGsResetGraph`,
 the folded `.data` group (after a 24-byte gap for `.reginfo` placement), `.rodata`, `.rdata`,
 `.gcc_except_table`, `.lit4`, `.sdata`, `.sbss` and `.bss`. Linker symbols place `_gp` at
 `.lit4 + 0x7ff0`, `_stack` at `0x01f00000` (`_stack_size = 0x00100000`) and `_heap_size = 0xffffffff`.
 Whole-file verification compares every byte of the output ELF, including non-loadable `.reginfo`,
 section headers and `.shstrtab` ordering. Raw byte differences can be inspected with
 `cmp -l PBPX_955.03 PBPX.elf` (noting `cmp` prints 1-based byte offsets).
+
+The owned CORE link plans (`CORE_US`, `CORE_JP`, `CORE_EU`) emit the initialized flat load images
+starting at `0x00100000` (`_start` at `0x00100008`), linking `805` / `797` / `806` compiled source
+objects (`0` archive members) with `small_common_limit = 8`, per-region `.sbss` `commons_order`
+(`70` / `68` / `70` symbols), native `collect2` constructor/destructor/frame table synthesis, and
+exact `.text`, `.data` (folded with `.eh_frame`, `.ctors`, `.dtors`), `.rodata`, `.rdata`,
+`.gcc_except_table`, `.lit4`, `.sdata`, `.sbss`, and `.bss` placement. Five exact fail-closed
+exception-table tuple omissions (`omit_eh_entries` in the CORE link plans: one in `CORE_US`
+`instrument_draw.cpp`, one in `CORE_JP` `memorycard/file.cpp`, and three in `CORE_EU`
+`instrument_draw.cpp`) reproduce the five dead exception-region entries that Sony's original
+`ee-gcc 2.9-ee-991111-01` host build dropped through a pointer-comparison bug in GCC 2.9's
+exception-handler pruning pass in `gcc/except.c`, while keeping the rebuilt host compiler
+deterministic across runs.
 
 Compiling [the kernel glue](../src/lib/libkernl/glue.c) with `-O2 -G0 -g0` illustrates why per-unit
 debug settings change section placement even in stripped binaries: without `-g0`, `ee-as` leaves a
@@ -95,16 +109,18 @@ Three distinct comparison layers establish different properties:
 
 1. **Routine and object comparison:** compiles each translation unit with its declared recipe and
    compares instruction streams, relocation symbols and addends against each target executable
-   containing that unit. Object agreement does not by itself establish link order, cross-unit
-   padding or static data ownership.
-2. **Whole-program image comparison:** links the complete executable from compiled units and
-   extracted content, then compares whole-file SHA-256 digests for the three boot ELFs and exact
-   initialized flat-image bytes (`0x00100000` through initialized `.data` end, excluding post-file
-   gaps and BSS) for the three CORE images. Whole-file ELF reproduction is complete for all three
-   boot loaders; whole-image CORE reproduction remains open.
+   containing that unit (`36,944 / 36,944` exact routines). Object agreement does not by itself
+   establish link order, cross-unit padding or static data ownership.
+2. **Whole-program image and shift comparison:** links each complete executable from compiled
+   units and extracted content (`0` archive members), compares whole-file SHA-256 digests for all
+   three boot ELFs and exact initialized flat-image bytes (`0x00100000` through initialized image
+   end, excluding BSS) for all three CORE images (`6/6` byte-exact, `0` differing bytes), and
+   verifies that shifting all six images by `256` bytes resolves every relocation cleanly.
 3. **Bounded runtime comparison:** executes original and rebuilt executables under the same disc,
-   video standard, cache configuration and step cap (180 steps declared in the rebuilt-vs-retail
-   emulator parity scenarios), comparing program counter, display hash, graphics counters, module loads, console
-   log, dirty memory and memory diagnostics. Recorded runs cover early loader execution only and
-   do not verify CORE execution or gameplay (see
-   [observed loader execution](history.md#observed-loader-execution)).
+   video standard, cache configuration and step cap (180 frames across all three boot loaders —
+   `boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00` — and 60 frames across all three flat
+   `CORE.GT3` main game engines — `boot_core_usa_v1_10`, `boot_core_japan_v1_01`,
+   `boot_core_europe_v2_00`), comparing program counter, display hash, graphics counters, module
+   loads, console log, dirty memory and memory diagnostics. Recorded runs exercise 2,017 live
+   routines through full 16-module IOP initialization across all six executables; gameplay beyond
+   startup remains unverified (see [observed loader execution](history.md#observed-loader-execution)).

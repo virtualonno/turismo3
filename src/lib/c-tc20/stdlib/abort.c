@@ -4,7 +4,7 @@
 #undef _exit
 
 extern int raise(int);
-extern void _exit(int);
+extern void _exit(int status);
 
 void abort(void)
 {

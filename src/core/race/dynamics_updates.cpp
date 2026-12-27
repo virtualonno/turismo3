@@ -27,12 +27,12 @@ unsigned char raceSurfaceSteerClass[16] = {
 };
 
 struct DriverLine;
-void sampleGhostInput(GhostEntry *, GhostInput *);
+void sampleGhostInput(GhostEntry *entry, GhostInput *input);
 void updateAutomaticDriver(CarPhysics *car, GhostInput *input);
 extern "C" {
 void initRaceControlTables();
-void updateDriverLine(DriverLine *);
-void applyDriverLine(DriverLine *);
+void updateDriverLine(DriverLine *line);
+void applyDriverLine(DriverLine *driver);
 struct SteerInputPacket {
     unsigned char flags;
     unsigned char pad1[3];

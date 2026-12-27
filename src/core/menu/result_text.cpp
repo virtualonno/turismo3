@@ -5,8 +5,8 @@
 #include "core/graphics/ee_math.h"
 
 extern int languageInfo;
-extern "C" float *allocateHudVertices(int units);
-extern "C" void submitHudStrip(float *vertices, void *, void *, void *, int count);
+extern "C" float *allocateHudVertices(int count);
+extern "C" void submitHudStrip(float *vertices, void *normals, void *colors, void *texCoords, int count);
 
 int garageNamesMatch(const char *a, const char *b) {
     if (!a || !b) return 0;

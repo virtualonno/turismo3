@@ -519,7 +519,7 @@ RaceEntryBase *createLinkBattleEntries() {
     return new RaceEntryPS2();
 }
 
-void LinkBattleInfo::prepareEntry(LinkGridEntry *entry) {
+void RaceLinkBattleInformation::prepareEntry(LinkGridEntry *entry) {
     int index = entry->index;
     LinkSettings *settings = &gt2k_game::getGameStatus()->linkOptions()->players[index];
     if (isPortInPrimaryGroup(index)) {

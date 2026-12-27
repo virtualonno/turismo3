@@ -22,21 +22,21 @@ void applyPitDriveAdjust(CarControl *control, int index);
 extern void enterCarPitExitState(unsigned int car);
 struct DriverLineState;
 void reducePitSpeed(DriverLineState *line);
-void calculateWheelSpeedFactors(CarStateSub *);
-void integrateWheelForces(CarPhysics *);
-void measureSuspensionTravel(CarPhysics *);
-void updateWheelLoads(CarPhysics *);
-void updateCarAngles(CarPhysics *);
-void updateEngineWear(CarPhysics *);
-void updateChassisMotion(CarPhysics *);
-void updateHeadingDelta(CarStateSub *);
-void updateCoursePosition(CarPhysics *);
+void calculateWheelSpeedFactors(CarStateSub *state);
+void integrateWheelForces(CarPhysics *car);
+void measureSuspensionTravel(CarPhysics *car);
+void updateWheelLoads(CarPhysics *car);
+void updateCarAngles(CarPhysics *car);
+void updateEngineWear(CarPhysics *car);
+void updateChassisMotion(CarPhysics *car);
+void updateHeadingDelta(CarStateSub *state);
+void updateCoursePosition(CarPhysics *car);
 
 extern "C" {
 
-void bindDriverLine(DriverLine *, DynamicsConductor *, CarPhysics *);
-void updateWheelSpeeds(CarPhysics *);
-void updateWheelMotion(CarPhysics *);
+void bindDriverLine(DriverLine *line, DynamicsConductor *race, CarPhysics *car);
+void updateWheelSpeeds(CarPhysics *car);
+void updateWheelMotion(CarPhysics *car);
 void resetMapCarSurfaces(CarPhysics *);
 void emptyCarStepHook(CarPhysics *);
 

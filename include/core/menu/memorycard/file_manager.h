@@ -8,18 +8,6 @@
 
 namespace gt2k_menu {
 
-class MemorycardDummyFile : public MemorycardFile {
-public:
-    virtual ~MemorycardDummyFile();
-    virtual MemorycardFile *clone() const __asm__("cloneDummyFile");
-};
-#if GT3_SAVED_GAME_RESUME
-class MemorycardDeletedFile : public MemorycardDummyFile {
-public:
-    virtual ~MemorycardDeletedFile();
-};
-#endif
-
 // Only the two list accessors are pure. The other slots have inline defaults that
 // describe an idle card with nothing to scan, which the demo list keeps.
 class MemorycardFileManagerBase {

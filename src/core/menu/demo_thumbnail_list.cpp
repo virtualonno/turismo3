@@ -22,9 +22,9 @@ typedef char MemorycardFileListCheck[sizeof(List<MemorycardFile>)];
 }
 
 extern int savedGarageHasSuperLicense(unsigned int status);
-extern int courseCatalogDemoReplayCount(unsigned int db);
-extern int courseCatalogDemoReplayRequired(unsigned int db, unsigned int index);
-extern const char *courseCatalogDemoReplayName(unsigned int db, unsigned int index);
+extern int courseCatalogDemoReplayCount(unsigned int catalog);
+extern int courseCatalogDemoReplayRequired(unsigned int catalog, unsigned int index);
+extern const char *courseCatalogDemoReplayName(unsigned int catalog, unsigned int index);
 #if GT3_PAL_VIDEO
 extern unsigned char g_regulationDatabase[];
 extern int usesBritishLanguageEu(const void *db);

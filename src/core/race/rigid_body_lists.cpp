@@ -49,7 +49,7 @@ struct BodyPlacement {
 };
 
 extern BodyNode *allocRigidBodyNode(unsigned int);
-extern int testBodyBounds(float *, float *);
+extern int testBodyBounds(float *low, float *high);
 extern "C" void prepareBodyScene(BodyLists *);
 extern int advanceBody(BodyNode *, float);
 float sceneAtan2(float y, float x);

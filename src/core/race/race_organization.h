@@ -68,15 +68,18 @@ extern const unsigned int organizationTable[] __asm__("_vt$16RaceOrganization");
 struct CourseResource;
 struct RaceBase;
 
-#ifdef GT3_RACE_ORGANIZATION_OWNER
+#if defined(GT3_RACE_ORGANIZATION_OWNER)
 #if defined(__GNUG__)
 #pragma interface "race_organization.h"
 #endif
-class RaceOrganization {
+#define GT3_RACE_ORGANIZATION_INHERIT
+#else
+#define GT3_RACE_ORGANIZATION_INHERIT : protected OrganizationHeaderBase
+#endif
+class RaceOrganization GT3_RACE_ORGANIZATION_INHERIT {
+#if defined(GT3_RACE_ORGANIZATION_OWNER)
     int header[2];
     int parameters[4];
-#else
-class RaceOrganization : protected OrganizationHeaderBase {
 #endif
     friend struct ChampionshipProgress;
     friend struct RaceBase;
@@ -188,6 +191,7 @@ public:
     int resultOptionTwo() const;
     int raceResult() const;
 };
+#undef GT3_RACE_ORGANIZATION_INHERIT
 
 #if defined(__GNUG__) && defined(GT3_RACE_ORGANIZATION_OWNER)
 #pragma interface "race_organization_inlines.h"

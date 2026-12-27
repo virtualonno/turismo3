@@ -11,18 +11,18 @@
 
 struct RegulationDatabase;
 extern RegulationDatabase g_regulationDatabase;
-extern int copyDatabaseView(void *, const RegulationDatabase *);
+extern int copyDatabaseView(void *view, const RegulationDatabase *database);
 extern unsigned long usesHundredfoldCredits();
 
 __asm__(".comm __ti12RaceDataBase,12,8");
 
 extern "C" {
-void *constructEquipmentDatabase(void *);
-void destroyEquipmentDatabase(void *, int);
+void *constructEquipmentDatabase(void *db);
+void destroyEquipmentDatabase(void *db, int flags);
 void constructCarEquipments(void *);
-void destroyCarEquipments(void *, int);
-int loadPresetParts(EntryCarSpec *, const CarPresetRecord *);
-void applyPresetSettings(EntryCarSpec *, const CarPresetRecord *);
+void destroyCarEquipments(void *equipments, int flags);
+int loadPresetParts(EntryCarSpec *car, const CarPresetRecord *preset);
+void applyPresetSettings(EntryCarSpec *car, const CarPresetRecord *preset);
 void *rtti_tf_CarDataBase(void) __asm__("__tf11CarDataBase");
 extern int rtti_ti_CarDataBase[2] __asm__("__ti11CarDataBase");
 extern int __ti12RaceDataBase[3];
@@ -117,7 +117,7 @@ ee_u64 raceCategoryId(unsigned int param_0) {
     return val_2;
 }
 
-#if GT3_REGION_HIDDEN_CARS && !GT3_MULTI_LANGUAGE_BOOT
+#if GT3_US_HIDDEN_CAR_GRID
 ee_u64 racePresetCarId(unsigned int param_0, unsigned int param_1) {
     return *(ee_u64 *)(*(unsigned char * *)(unsigned char *)(param_0 + 24) + (param_1 << 3) + 16);
 }

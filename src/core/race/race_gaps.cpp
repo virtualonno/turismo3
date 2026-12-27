@@ -11,9 +11,9 @@ unsigned long long carIsInactive(unsigned);
 struct SlotFlags;
 struct ProximitySectorFlags;
 struct DriverControls;
-void resetSlotFlags(SlotFlags *);
-void markProximitySector(ProximitySectorFlags *, float, float, float, float, float, float);
-void raiseDriverCaution(DriverControls *, float, float);
+void resetSlotFlags(SlotFlags *p);
+void markProximitySector(ProximitySectorFlags *sector, float dist, float y, float x, float maxY, float minY, float maxX);
+void raiseDriverCaution(DriverControls *driver, float distance, float speed);
 
 void DynamicsConductor::setPairFlag(int a, int b, int flag) {
     pairFlags[a][b] = flag;

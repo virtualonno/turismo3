@@ -18,12 +18,12 @@
 #include "core/system/rtti_runtime.h"
 
 struct RaceDatabaseView;
-int raceSettingCount(const RaceDatabaseView *database);
+int raceSettingCount(const RaceDatabaseView *db);
 extern unsigned long raceCategoryId(unsigned);
 extern void setRaceCategoryId(unsigned, unsigned long);
 
 extern "C" {
-void copyRaceOptions(int *);
+void copyRaceOptions(int *out);
 void selectRace__FP16RaceDatabaseViewUl(void *, unsigned long);
 int loadCatalogPreset(RaceDatabaseView *database, int index, EntryCarSpec *spec);
 void slot___tf15RaceInformation() __asm__("__tf15RaceInformation");

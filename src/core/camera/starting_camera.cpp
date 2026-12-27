@@ -10,9 +10,9 @@
 #include "core/system/rtti_runtime.h"
 
 extern "C" void pglLoadMatrix(const float *matrix);
-extern "C" void *constructPasslineCamera(void *);
-extern "C" void destroyPasslineCamera(void *, int);
-extern "C" void startPasslineCameraSpline(void *, void *, int);
+extern "C" void *constructPasslineCamera(void *camera);
+extern "C" void destroyPasslineCamera(void *camera, int flags);
+extern "C" void startPasslineCameraSpline(void *camera, void *course, int splineId);
 
 extern "C" {
 void slot_raceCameraBaseNoop() __asm__("raceCameraBaseNoop");

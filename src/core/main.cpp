@@ -51,15 +51,15 @@ void updateRiddenCar__FP12TuningGarageUx(void *car, void *status);
 
 void startRaceModules(int argc, char **argv);
 void runReplayTheater(int direct);
-void allocateRaceSubsystems(void *size, int cars);
+void allocateRaceSubsystems(void *ghostArg, int ghostMode);
 #if !GT3_RACE_RETRY_PARAMETER
 void runDemoRace(void *, int);
 #else
 void runRaceWithRetry(void *, int, int);
 #endif
-void destroyReplayRace(RaceReplayInformation *info, RaceBase *race, int freeMemory);
+void destroyReplayRace(RaceReplayInformation *, RaceBase *race, int freeMemory);
 int hasGhostRecordData(unsigned int input);
-int raceCategoryType(RaceDatabaseView *, unsigned long);
+int raceCategoryType(RaceDatabaseView *db, unsigned long key);
 int courseCatalogDemoCount(unsigned);
 const char *courseCatalogDemoEvent(unsigned, unsigned);
 const char *courseCatalogDemoCourse(unsigned, unsigned);
@@ -69,9 +69,9 @@ int courseCatalogDemoRequired(unsigned, unsigned);
 int courseCatalogDemoOption(unsigned);
 int savedGarageHasSuperLicense(unsigned);
 unsigned long setRaceSelectionSlot(unsigned);
-PortFlags *mappedPortFlags(int index);
-void raceInfoSetWord48(unsigned int info, unsigned int limit);
-void raceOrgSelectCourse(RaceOrganization *organization, unsigned long course);
+PortFlags *mappedPortFlags(int port);
+void raceInfoSetWord48(unsigned int param_0, unsigned int param_1);
+void raceOrgSelectCourse(RaceOrganization *org, unsigned long courseId);
 
 namespace gameAudio {
 void stopPlayback();

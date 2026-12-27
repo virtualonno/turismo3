@@ -149,4 +149,33 @@
 #define GT3_RTTI_DISPLAY_TYPES_OWNED 0
 #endif
 
+/* Semantic selectors for the few release-specific source shapes that remain. */
+#if defined(VERSION_US)
+#define GT3_US_CUSTOMARY_UNITS 1
+#define GT3_US_HIDDEN_CAR_GRID 1
+#else
+#define GT3_US_CUSTOMARY_UNITS 0
+#define GT3_US_HIDDEN_CAR_GRID 0
+#endif
+
+#if defined(VERSION_JP)
+#define GT3_JAPAN_GRAPH_FORMAT 1
+#define GT3_MENU_DECIDE_MASK_JP 1
+#else
+#define GT3_JAPAN_GRAPH_FORMAT 0
+#define GT3_MENU_DECIDE_MASK_JP 0
+#endif
+
+#if defined(VERSION_EU)
+#define GT3_MENU_DECIDE_MASK_EU 1
+#else
+#define GT3_MENU_DECIDE_MASK_EU 0
+#endif
+
+#if GT3_GENERAL_TIME_EVENT && !GT3_RTTI_TIMING_SPLIT_GENERAL
+#define GT3_TIMING_GENERAL_RTTI_STORAGE 1
+#else
+#define GT3_TIMING_GENERAL_RTTI_STORAGE 0
+#endif
+
 #endif /* GT3_EDITION_H */

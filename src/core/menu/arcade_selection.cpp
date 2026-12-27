@@ -50,19 +50,19 @@
 #include "gt3/edition.h"
 
 const char *garageCarCellName(unsigned int car);
-int savedGarageCarCount(unsigned int status);
+int savedGarageCarCount(unsigned int garage);
 void *savedGarageCarAt(unsigned int status, int index);
-void selectCarPreviewCode(void *preview, const char *code);
-void playMenuSe(int id);
-void createAsyncLoadBuffer(int);
+void selectCarPreviewCode(void *mgr, const char *code);
+void playMenuSe(int soundId);
+void createAsyncLoadBuffer(int size);
 void releaseAsyncLoadBuffer();
-int formatTextBuffer(char *, const char *, ...);
-extern const char *equipmentCarRecordString232(const EquipmentStringTables *obj);
+int formatTextBuffer(char *dst, const char *format, ...);
+extern const char *equipmentCarRecordString232(const EquipmentStringTables *car);
 
 extern "C" {
 unsigned long carDatabaseKey(const char *name);
 void constructCarEquipments(void *obj);
-void destroyCarEquipments(void *obj, int flags);
+void destroyCarEquipments(void *equipments, int flags);
 int startTransitiveScript(void *obj, const void *anim);
 void resetTransitiveScript(void *obj);
 void *createArcadeSpecLabel__FPvPCcPcf(void *owner, const char *name, void *parent, float size);
@@ -131,11 +131,11 @@ extern const MenuCommand carPreviewScript[10];
 extern const MenuCommand trialColorAnimation[3];
 
 struct ArcadeHeaderOwner;
-void showArcadeClassHeader(ArcadeHeaderOwner *);
-void hideArcadeClassHeader(ArcadeHeaderOwner *);
-void animateScroll(TransitiveObj *);
-void shiftScrollTarget(ScrollTarget *, int);
-void jumpScrollTarget(ScrollTarget *, int);
+void showArcadeClassHeader(ArcadeHeaderOwner *owner);
+void hideArcadeClassHeader(ArcadeHeaderOwner *owner);
+void animateScroll(TransitiveObj *item);
+void shiftScrollTarget(ScrollTarget *target, int page);
+void jumpScrollTarget(ScrollTarget *target, int page);
 
 Item *createTrialCarModel(SelectionWidgets *widgets, const char *code);
 void initTrialColorBar(SelectionWidgets *widgets);

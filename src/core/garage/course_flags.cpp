@@ -1,3 +1,4 @@
+#include "gt3/edition.h"
 #include "core/garage/course_catalog.h"
 #include "core/garage/course_flags.h"
 #include "core/garage/record_data.h"
@@ -27,7 +28,7 @@ const char *eventCarCode(const CourseCatalog *catalog, const char *key, int inde
 
 // Japan uses the three-argument eventCarCode without the regional car-name replacement flag.
 const char *lookupEventCar(const void *, const char *key, int index) {
-#ifdef VERSION_JP
+#if !GT3_LOCALIZED_TEXT
     return eventCarCode((CourseCatalog *)getCourseDatabase(), key, index);
 #else
     return eventCarCode((CourseCatalog *)getCourseDatabase(), key, index, 0);

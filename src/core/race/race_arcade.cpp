@@ -20,12 +20,12 @@
 #include "core/race/replay_pause.h"
 #include "core/race/result_bars.h"
 
-extern void race_single_player_dtor(void *, int);
-extern void race_single_player_init(void *, int);
-extern void race_basic_set_pause_obj(void *, unsigned char *);
-extern void race_basic_set_result_obj(void *, unsigned char *);
+extern void race_single_player_dtor(void *racePtr, int flags);
+extern void race_single_player_init(void *object, int playback);
+extern void race_basic_set_pause_obj(void *object, unsigned char *screen);
+extern void race_basic_set_result_obj(void *object, unsigned char *screen);
 extern void updateRecordOverlay(void *overlay, void *org);
-extern void setResultArcadeIcons(unsigned int a, unsigned int b);
+extern void setResultArcadeIcons(unsigned int result, unsigned int icons);
 
 extern "C" {
 void constructSinglePlayerInfo(void *) __asm__("__16SinglePlayerInfo");

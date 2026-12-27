@@ -23,7 +23,7 @@ struct RaceScene;
 struct RofsMount;
 
 void relocateCourseInfo(CourseInfoImage *course);
-extern "C" void relocateSceneLights(void *extension);
+extern "C" void relocateSceneLights(void *);
 extern "C" void fixupModelGridSearch(ModelGridSearch *) __asm__("fixup__15ModelGridSearch");
 extern "C" void fixupTransformTrackSet(TransformTrackSet *) __asm__("fixup__17TransformTrackSet");
 extern BodyResource defaultBodyResource;
@@ -35,7 +35,7 @@ struct TransformTrackSet {
 void drawAllModelPasses(ModelResource *model);
 void beginAlternatePass(ModelPassHeader *model);
 void drawAlternateParts(ModelPassHeader *model, int part);
-void endAlternatePass(ModelPassHeader *model);
+void endAlternatePass(ModelPassHeader *);
 void drawAlternatePasses(ModelPassHeader *model);
 void submitFlareGroups(FlareResource *resource, FlareClass *flare, int group);
 extern "C" void initializePreviewChannels(ModelPassHeader *asset);
@@ -50,7 +50,7 @@ void prepareWheelTexture(WheelAsset *asset);
 void setSceneFogRange(float start, float end);
 extern unsigned char databaseIoContext[];
 extern "C" void readDatabaseFile(const char *path, void *buf, int size, int flag, void *ctx);
-extern "C" unsigned long carDatabaseKey(const char *);
+extern "C" unsigned long carDatabaseKey(const char *name);
 
 template <class T>
 static inline void rebase(T *&pointer, int delta) {
@@ -172,7 +172,7 @@ void CourseData::initialize() {
     if (textureTable) rebase(textureTable, delta);
 }
 
-#if !defined(VERSION_JP)
+#if GT3_SDK_224
 extern "C" void shutdownCourseData(CourseData *) {
 }
 #endif

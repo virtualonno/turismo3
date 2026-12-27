@@ -13,6 +13,8 @@ class MemorycardFileList : public List<MemorycardFile> {
 public:
     typedef int (*Score)(void *, MemorycardFile *);
 
+    MemorycardFileList(unsigned count);
+    virtual ~MemorycardFileList();
     friend class MemorycardFileIterator;
     MemorycardFile *findByIndex(int index);
     MemorycardFile *findByName(const char *name);
@@ -32,7 +34,7 @@ public:
 private:
     struct Block { Block *next; };
     Block *m_pool;
-    int m_stride;
+    unsigned m_stride;
     int m_capacity;
     Block *m_free;
     Score m_score;

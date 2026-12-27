@@ -4,9 +4,8 @@
 
 extern int *__errno(void);
 extern int sceTtyInit(void);
-extern int sceTtyWrite(const char *buf, int len);
-extern int sceTtyRead(char *buf, int len);
-extern void print(const char *s);
+extern int sceTtyWrite(const char *src, int len);
+extern int sceTtyRead(char *dst, int length);
 extern char _end[];
 
 static int ttyinit = 0;

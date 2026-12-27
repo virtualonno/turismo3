@@ -1,7 +1,7 @@
 #include "core/menu/ipic_control.h"
 
 class MpegSurface;
-void loadGtmodeRenderAssets(const char *path);
+void loadGtmodeRenderAssets(const char *arg);
 
 namespace gt2k_menu {
 

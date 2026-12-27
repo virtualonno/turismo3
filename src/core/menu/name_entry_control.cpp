@@ -18,7 +18,7 @@
 
 extern "C" {
 void registerControllers__Q29gt2k_menu11ControlBase(void *self);
-void updateControl(void *page);
+void updateControl(void *ptr);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *control);
 void initLoggerRender__9gt2k_menuv();
 void allocShortmenuHeap__FPvi(void *heap, int size);
@@ -29,14 +29,14 @@ namespace gt2k_menu {
 class TextBox;
 }
 
-extern int openNameEntryDialog(void *page, const char *name, const char *src, char *dst, int maxLen, int a5, int a6);
-extern gt2k_menu::TextBox *createNameEntryTextBox(void *owner, const void *def, int unused, const void *arg);
-extern void createNameEntryInputText(int unused0, const char *name, int unused1, const gt2k_menu::PageResources *res);
+extern int openNameEntryDialog(void *page, const char *name, const char *src, char *out, int length, int callback, int arg);
+extern gt2k_menu::TextBox *createNameEntryTextBox(void *control, const void *resources, int, const void *def);
+extern void createNameEntryInputText(int, const char *name, int, const gt2k_menu::PageResources *resources);
 
 namespace gt2k_menu {
 
-extern int loadControlPage(void *page, const void *path);
-extern void unloadControlPage(void *page);
+extern int loadControlPage(void *ptr, const void *file);
+extern void unloadControlPage(void *ptr);
 extern int g_loggerRenderFlagA;
 extern int g_loggerRenderFlagB;
 

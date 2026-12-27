@@ -24,11 +24,11 @@ int isRaceTypeNine__FPCc(const char *name);
 }
 
 struct GarageCarEntry;
-GarageCarEntry *copyCarEntry(GarageCarEntry *, const GarageCarEntry *);
-void installCarPart(void *, int);
-int selectedPartId(void *);
-int applyTuningSettings(char *);
-void playMenuSe(int);
+GarageCarEntry *copyCarEntry(GarageCarEntry *dest, const GarageCarEntry *src);
+void installCarPart(void *equipment, int part);
+int selectedPartId(void *name);
+int applyTuningSettings(char *car);
+void playMenuSe(int soundId);
 
 struct RaceStatusState {
     unsigned char pad00[0x44];

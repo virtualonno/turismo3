@@ -4,7 +4,6 @@
 #include <new>
 #include "gt3/edition.h"
 #include "core/garage/car_color_database.h"
-#include "core/race/machine_test_information.h"
 #include "core/race/machine_test_state.h"
 #include "core/race/paused_mode_common.h"
 #include "core/race/player_equipment_view.h"
@@ -19,7 +18,6 @@
 #include "core/race/race_result_slots.h"
 #include "core/race/solitaire_state.h"
 #include "core/system/virtual_slot.h"
-#include "core/system/rtti_runtime.h"
 #include "game/RaceEntryPS2.h"
 #include "race_allocation.h"
 #include "race_modes.h"
@@ -36,6 +34,8 @@
 #include "core/race/retry_pause.h"
 #include "core/race/replay_pause.h"
 #include "core/race/result_bars.h"
+#include "core/race/machine_test_information.h"
+#include "race_result.h"
 
 struct CarPhysics;
 struct DisplayHeader;
@@ -59,17 +59,10 @@ void destroyRaceInformation(RaceInfoHeader *info, int flags);
 void destroyCarEquipments(void *equipment, int flags);
 void constructRacePauseWithRetryRaw(void *) __asm__("__18RacePauseWithRetry");
 void destroyRacePauseWithRetryRaw(void *, int) __asm__("_$_18RacePauseWithRetry");
-void destroyReplayPauseRaw(void *, int) __asm__("_$_11ReplayPause");
-void attachReplayPauseRaw(void *pause, void *organization) __asm__("attach__11ReplayPauseP16RaceOrganization");
 void constructDynamicsConductorMachineTestRaw(void *) __asm__("__28DynamicsConductorMachineTest");
-void setResultMachineTestRaw(void *result, int test) __asm__("setTest__17ResultMachineTesti");
-void race_basic_set_display_layout__FPv(void *race, const char *layout);
 void finishGhostEntryRaw(void *) __asm__("finish__10GhostEntry");
+void race_basic_set_display_layout__FPv(void *race, const char *layout);
 unsigned long carDatabaseKey(const char *name);
-void *raceSolitaireTypeInfo() __asm__("__tf13RaceSolitaire");
-void *raceInformationTypeInfo() __asm__("__tf15RaceInformation");
-extern int raceSolitaireTypeInfoObj[3] __asm__("__ti13RaceSolitaire");
-extern int raceInformationTypeInfoObj[2] __asm__("__ti15RaceInformation");
 }
 
 struct MachineTestInfo : InfoLifetime {
@@ -101,11 +94,6 @@ void restartMachineTest(PausedMode *mode);
 
 __asm__(".comm __ti15RaceMachineTest,12,8");
 
-extern int raceMachineTestTypeInfoObj[3] __asm__("__ti15RaceMachineTest");
-__asm__(".comm __ti26RaceMachineTestInformation,12,8");
-
-extern int raceMachineTestInfoTypeInfoObj[3] __asm__("__ti26RaceMachineTestInformation");
-
 MachineTestInfo::MachineTestInfo() : dispatch(reinterpret_cast<const unsigned int *>(MachineTestInfoDispatch)) {
     state[1] = 0;
     category = MachineTestCategory;
@@ -131,7 +119,7 @@ void applyMachineTestEquipment(void *info, void *car) {
 }
 
 // A machine test has one car, so there is no grid to arrange.
-void RaceMachineTestInformation::initializeGrid(RaceOrganization *) const {}
+static void initializeTestGrid(const RaceMachineTestInformation *, RaceOrganization *) {}
 
 void RaceMachineTestInformation::setCar(const CarEquipmentState *equipment) {
     copyEquipment(reinterpret_cast<CarEquipmentState *>(&car), equipment);
@@ -163,16 +151,16 @@ RaceMachineTest::RaceMachineTest(int mode)
 }
 
 void destroyMachineTestMode(void *race, int flags) {
-    unsigned char *p = (unsigned char *)race;
-    reinterpret_cast<ModeDispatchHeader *>(p)->dispatch = MachineTestModeDispatch;
-    destroyRaceDisplay((DisplayHeader *)(p + (sizeof(RaceSolitaire) + 0xea18)), 2);
-    destroyReplayPauseRaw(p + (sizeof(RaceSolitaire) + 0xe4d8), 2);
-    destroyRacePauseWithRetryRaw(p + (sizeof(RaceSolitaire) + 0xe208), 2);
-    unsigned char *resource = p + (sizeof(RaceSolitaire) + 0xe1e0);
+    MachineTestState *state = static_cast<MachineTestState *>(race);
+    state->vtable = MachineTestModeDispatch;
+    destroyRaceDisplay(reinterpret_cast<DisplayHeader *>(state->replayPause + sizeof(ReplayPause)), 2);
+    reinterpret_cast<ReplayPause *>(state->replayPause)->ReplayPause::~ReplayPause();
+    reinterpret_cast<RacePauseWithRetry *>(state->pause)->RacePauseWithRetry::~RacePauseWithRetry();
+    unsigned char *resource = state->result;
     reinterpret_cast<ResultBaseDispatchHeader *>(resource)->dispatch = RaceResultBaseDispatch;
-    destroySolitaireMode(p, 0);
+    destroySolitaireMode(state, 0);
     if (flags & 1)
-        RaceMachineTest::operator delete(p, sizeof(RaceMachineTest));
+        RaceMachineTest::operator delete(state, sizeof(RaceMachineTest));
 }
 
 REGISTER_RACE_MODE(RaceMachineTest)
@@ -184,15 +172,15 @@ void setupMachineTest(void *context, int mode) {
     unsigned long key = race->organization->carKey;
     int maximumSpeed = key == carDatabaseKey("MMAX");
     race_basic_set_display_layout__FPv(race, maximumSpeed ? "RACE_MODE_MAX_SPEED_CHALLENGE" : "RACE_MODE_0_400");
-    unsigned char *result = race->result;
-    setResultMachineTestRaw(result, race->test);
+    ResultMachineTest *result = reinterpret_cast<ResultMachineTest *>(race->result);
+    result->setTest(race->test);
     initializeSolitaire(race, mode);
     if (mode != 1) {
         race_basic_set_pause_obj(race, race->pause);
-        race_basic_set_result_obj(race, result);
+        race_basic_set_result_obj(race, race->result);
     } else {
         unsigned char *pause = race->replayPause;
-        attachReplayPauseRaw(pause, race->organization);
+        reinterpret_cast<ReplayPause *>(pause)->attach(reinterpret_cast<RaceOrganization *>(race->organization));
         race_basic_set_pause_obj(race, pause);
         race_basic_set_result_obj(race, 0);
     }
@@ -329,7 +317,7 @@ extern const VirtualSlot MachineTestInfoDispatch[] = {
     VIRTUAL_SLOT(getEntryLimit__C15RaceInformation),
     VIRTUAL_SLOT(raceInformationQuery9__FPC15RaceInformation),
     VIRTUAL_SLOT(applyMachineTestEquipment__FPvT0),
-    VIRTUAL_SLOT(initializeGrid__C26RaceMachineTestInformationP16RaceOrganization),
+    { 0, 0, reinterpret_cast<void (*)()>(initializeTestGrid) },
     VIRTUAL_SLOT(choosePresets__14PresetSelectorP10PresetRacePii),
     VIRTUAL_SLOT(chooseRange__14PresetSelectorP10PresetRaceii),
     VIRTUAL_SLOT(identityRaceInformation),

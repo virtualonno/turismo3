@@ -21,7 +21,7 @@
 #include "core/system/virtual_slot.h"
 #include <string.h>
 
-extern void playMenuSe(int);
+extern void playMenuSe(int soundId);
 extern void formatMcDateComponents(char *, unsigned int, unsigned int, unsigned int, int);
 extern void *findPageChildItem(unsigned int a);
 extern "C" void updateEntryBase(void *);

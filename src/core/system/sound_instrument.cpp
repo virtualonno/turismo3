@@ -1,4 +1,5 @@
 #pragma implementation "sound_instrument.h"
+#include "gt3/edition.h"
 #include "core/system/sound_instrument.h"
 #include "core/system/pdistd_heap.h"
 #include "core/system/mixer.h"
@@ -14,7 +15,7 @@ static inline int clampVolume(int level) {
 }
 
 extern "C" pdispu2::EngineBank *relocateAlternateBank(void *, unsigned);
-extern "C" void *readInstrumentFile(const char *, unsigned, void *, int);
+extern "C" void *readInstrumentFile(const char *path, unsigned sampleAddress, void *memory, int capacity);
 
 namespace gameAudio {
 float instrumentGain = 1.0f;
@@ -221,7 +222,7 @@ unsigned char *soundInstrumentBufferA(unsigned int instrument) {
     return ((GTSOUNDINSTRUMENT *)instrument)->buffer;
 }
 
-#ifndef VERSION_JP
+#if GT3_ENGINE_SOUND_SAMPLE_COPY
 unsigned char *soundInstrumentBufferB(unsigned int instrument) {
     return ((GTSOUNDINSTRUMENT *)instrument)->buffer;
 }

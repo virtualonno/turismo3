@@ -2,7 +2,7 @@
 #include <eekernel.h>
 #include <stdarg.h>
 
-extern void kputs(unsigned int);
+extern void kputs(u_int value);
 void kprintf(const char *fmt, ...);
 
 static int count = 0;

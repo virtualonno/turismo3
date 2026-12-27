@@ -258,9 +258,9 @@ void uploadTintClut(int base, float red, float green, float blue, float low, flo
         g = maximum(g, 0.0f);
         b = maximum(b, 0.0f);
         level = maximum(level, 0.0f);
-        __asm__ volatile("cvt.w.s %0, %1" : "=f"(r) : "f"(r));
-        __asm__ volatile("cvt.w.s %0, %1" : "=f"(g) : "f"(g));
-        __asm__ volatile("cvt.w.s %0, %1" : "=f"(b) : "f"(b));
+        EE_CVT_W_S(r, r);
+        EE_CVT_W_S(g, g);
+        EE_CVT_W_S(b, b);
         square = level * level;
         int redBits = bitsOfFloat(r);
         int greenBits = bitsOfFloat(g);

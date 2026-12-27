@@ -22,13 +22,12 @@ void setPitRequest(CarPhysics *car, int request);
 struct DriverLine;
 
 extern "C" {
-int configureBattle(void *, int);
-void advanceSectorHistory(DynamicsConductor *);
-void applyCarOptions(DynamicsConductor *, int, int *, int *, int *, int *);
-void refreshDriverLine(DriverLine *);
-void sendLapNotice(DynamicsConductor *, int, int, unsigned, unsigned, int);
-void finishRaceLap(DynamicsConductor *race, int index, int lap, int sector,
-                   unsigned time, unsigned total, float dt, void *record);
+int configureBattle(void *out, int mode);
+void advanceSectorHistory(DynamicsConductor *conductor);
+void applyCarOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
+void refreshDriverLine(DriverLine *line);
+void sendLapNotice(DynamicsConductor *control, int index, int lap, unsigned, unsigned time, int invalid);
+void finishRaceLap(DynamicsConductor *race, int index, int lap, int, unsigned time, unsigned total, float, void *);
 }
 
 static inline int leaderFinished(CarPhysics *leader) {

@@ -37,8 +37,8 @@ struct AsyncLoadQueue {
         __asm__("loadInto__15AsyncLoadBufferPCcPvPFPvPv_vT2");
 };
 AsyncLoadQueue *getAsyncLoadBuffer();
-void clearAsyncLoadFlag(unsigned int buffer);
-char *buildEntryProfile(unsigned long id, char *path, int variant);
+void clearAsyncLoadFlag(unsigned int param_0);
+char *buildEntryProfile(unsigned long key, char *path, int variant);
 
 extern "C" {
 void updateOrbit__13MenuCarCamera(MenuCarCamera *, Control *);
@@ -56,7 +56,7 @@ extern int transitiveTypeInfo[3] __asm__("__tiQ29gt2k_menu10Transitive");
 }
 
 extern void setCarModelFloat48(unsigned int state, float fade);
-extern void releaseSceneSurfaces(unsigned int view);
+extern void releaseSceneSurfaces(unsigned int address);
 
 int g_carSlotFlags[2];
 

@@ -3,6 +3,7 @@
 #include "core/hud/race_message_clear.h"
 #include "core/garage/game_status_fold_layout.h"
 #include "core/garage/grouped_records.h"
+#include "core/garage/record_data.h"
 #include "core/garage/save_summary.h"
 #include "core/garage/tuning_garage.h"
 #include "core/race/saved_garage.h"
@@ -29,48 +30,41 @@
 #include "gt3/compiler.h"
 #include <string.h>
 
-typedef GroupedRecords CourseDatabase;
+static inline GroupedRecords *courseRecords() {
+    return reinterpret_cast<GroupedRecords *>(getCourseDatabase());
+}
+
+struct EventRecordBlock;
+struct TrialRecordBlock;
+unsigned readCourseTimeSet(char *record, unsigned source, int mode);
+unsigned writeCourseBests(const unsigned *times, unsigned dest);
+unsigned writeEventRecords(const EventRecordBlock *records, unsigned dest);
+unsigned writeTrialRecords(const TrialRecordBlock *records, unsigned dest);
+unsigned char *writeSavedGrid(const SavedGrid *grid, unsigned char *dest);
 
 extern "C" {
-CourseDatabase *getCourseDatabase();
 unsigned long carDatabaseKey(const char *name);
 void __rtti_si(void *, const char *, void *);
 void __rtti_class(void *, const char *, const GarageCarBaseInfo *, int);
 void *__tf14CarInformation();
-void destroyCellValue(void *, int) __asm__("_$_14CarInformation");
 void destroyList(void *list, int flags) __asm__("_$_Q29gt2k_menu5pList");
 void clearEntries__FPUc(void *entries);
 void resetEntryList__FUi(void *entries);
-void gameStatusPlayerPtr(void *entries);
 void constructCarEquipments(void *entry);
-void destroyCarEquipments(void *entry, int flags);
-void clear__Q29gt2k_menu5pList(void *list);
+void destroyCarEquipments(void *equipments, int flags);
 void *memcpy(void *dst, const void *src, unsigned int n);
 int packedSize__C11CourseRanks();
+// The record readers are called here with an extra, zero mode argument.
 const void *loadRanks(void *, const void *, int) __asm__("readCourseRanks__FP10CourseRankUi");
 const void *loadBests(void *, const void *, int) __asm__("readCourseBests__FPUiUi");
 const void *loadEvents(void *, const void *, int) __asm__("readEventTimeSet__FPcUi");
-const void *loadTrials(void *, const void *, int) __asm__("readCourseTimeSet__FPcUii");
 const void *loadTimeAttack(void *, const void *, int) __asm__("load__19TimeAttackRecordSetPCv");
 const void *loadMachineTest(void *, const void *, int) __asm__("load__20MachineTestRecordSetPCv");
 const void *loadFlags(void *, const void *, int) __asm__("load__11CourseFlagsPCv");
 const void *loadGrid(SavedGrid *, const void *, int) __asm__("readSavedGrid__FP9SavedGridPCUc");
-unsigned char *writeSaveHeader(const SavedGarage *, void *) __asm__("writeHeader__Q29Serialize4BasePv");
-void *writeRanks(const void *, void *) __asm__("write__C11CourseRanksUi");
-void *writeBests(const void *, void *) __asm__("writeCourseBests__FPCUiUi");
-void *writeEvents(const void *, void *) __asm__("writeEventRecords__FPC16EventRecordBlockUi");
-void *writeTrials(const void *, void *) __asm__("writeTrialRecords__FPC16TrialRecordBlockUi");
-void *writeGrid(const void *, void *) __asm__("writeSavedGrid__FPC9SavedGridPUc");
 void *__tfQ29gt2k_game10GameStatus(void);
 void *__tfQ29gt2k_menut4List1Z11GarageWheel(void);
 void *__tfQ29gt2k_menut4List1Z9GarageCar(void);
-extern char garageCarCellVt[] __asm__("_vt$Q29gt2k_menut4Cell1Z9GarageCar");
-extern char garageCarVt[] __asm__("_vt$9GarageCar");
-extern char garageCarInfoVt[] __asm__("_vt$9GarageCar$14CarInformation");
-extern char wheelListVtable[];
-extern char wheelListBaseVtable[];
-extern char carListVtable[];
-extern char carListBaseVtable[];
 extern int cellBaseType[2] __asm__("__tiQ29gt2k_menu5pCell");
 extern int garageCarCellType[] __asm__("__tiQ29gt2k_menut4Cell1Z9GarageCar");
 extern int garageCarTypeInfo[4] __asm__("__ti9GarageCar");
@@ -87,35 +81,35 @@ extern Serialize::ClassInfo gameStatusClassInfo;
 extern const char gameStatusClassName[];
 extern const Serialize::ClassOps gameStatusOps;
 
-int lookupServicePrice(CourseDatabase *, const char *) __asm__("lookupServicePrice__FP14CourseDatabasePCc");
-void setWheelEntry(WheelEntry *entry, const char *name);
-void resetWheelEntry(WheelEntry *);
-const char *wheelEntryName(const WheelEntry *);
-int garageNamesMatch(const char *, const char *);
-void resetCarEntry(GarageCarEntry *);
-GarageCarEntry *copyCarEntry(GarageCarEntry *, const GarageCarEntry *);
-void populateCarEntry(GarageCarEntry *, const char *);
-const unsigned char *readCarEntry(GarageCarEntry *, const unsigned char *);
-const unsigned char *readWheelEntry(WheelEntry *, const unsigned char *);
-unsigned char *writeCarEntry(const GarageCarEntry *, unsigned char *);
-unsigned char *writeWheelEntry(const WheelEntry *, unsigned char *);
+int lookupServicePrice(CourseDatabase *db, const char *name);
+void setWheelEntry(WheelEntry *wheel, const char *name);
+void resetWheelEntry(WheelEntry *wheel);
+const char *wheelEntryName(const WheelEntry *wheel);
+int garageNamesMatch(const char *a, const char *b);
+void resetCarEntry(GarageCarEntry *entry);
+GarageCarEntry *copyCarEntry(GarageCarEntry *dest, const GarageCarEntry *src);
+void populateCarEntry(GarageCarEntry *entry, const char *name);
+const unsigned char *readCarEntry(GarageCarEntry *entry, const unsigned char *src);
+const unsigned char *readWheelEntry(WheelEntry *wheel, const unsigned char *src);
+unsigned char *writeCarEntry(const GarageCarEntry *entry, unsigned char *dest);
+unsigned char *writeWheelEntry(const WheelEntry *wheel, unsigned char *dest);
 WheelEntry *addGarageWheel(TuningGarage *, const char *);
-int getCarPrice(void *);
+int getCarPrice(void *spec);
 struct LicenseGroup;
-int countTrialWins(TrialRecordSet *);
-int trialRecordCount();
-int countLicensePasses(LicenseGroup *);
-int licenseTotalTestCount();
-int eventTimeSetTotalCount();
-int highestCompactField(const GroupedRecords *, int);
+int countTrialWins(TrialRecordSet *set);
+int trialRecordCount(void);
+int countLicensePasses(LicenseGroup *groups);
+int licenseTotalTestCount(void);
+int eventTimeSetTotalCount(void);
+int highestCompactField(const GroupedRecords *records, int key);
 int serializedCarEntrySize();
-int serializedWheelEntrySize();
+int serializedWheelEntrySize(void);
 int licenseRecordBytes();
 int courseBestBytes();
 int eventRecordBytes();
 int trialRecordBytes();
-int courseFlagsPackedSize();
-int entryListPackedSize();
+int courseFlagsPackedSize(void);
+int entryListPackedSize(void);
 
 gt2k_menu::pCell *savedGarageSelectedCar(unsigned int garage);
 void updateRiddenCar(TuningGarage *garage, GarageCarEntry *car) __asm__("updateRiddenCar__FP12TuningGarageUx");
@@ -154,10 +148,10 @@ Serialize::ClassInfo *getGameStatusClassInfo() {
 // registerGameStatus constructs it.
 ClassInfoStorage gameStatusClassInfoStorage __asm__("gameStatusClassInfo");
 
-extern "C" {
-Serialize::Base *slot_activeStatus() __asm__("activeStatus__9gt2k_gamev");
-void slot_keepStatus(Serialize::Base *) __asm__("coreEmptyHookFive");
+namespace gt2k_game {
+Serialize::Base *activeStatus();
 }
+extern "C" void coreEmptyHookFive(Serialize::Base *);
 
 namespace gt2k_game {
 
@@ -166,7 +160,7 @@ GameStatusRecordsView *currentGameStatus = 0;
 } // namespace gt2k_game
 
 // Hands out its one live object, so releasing it does nothing.
-extern const Serialize::ClassOps gameStatusOps = { slot_activeStatus, slot_keepStatus };
+extern const Serialize::ClassOps gameStatusOps = { gt2k_game::activeStatus, coreEmptyHookFive };
 
 namespace gt2k_game {
 
@@ -516,10 +510,10 @@ int isSingleRaceGroupCompleted(TuningGarage *garage, const char *mode, int group
     SavedGarage *save = reinterpret_cast<SavedGarage *>(garage);
     int i;
     const char *table = "SINGLE_RACE";
-    int count = getCourseDatabase()->compactCount((int)table);
+    int count = courseRecords()->compactCount((int)table);
     for (i = 0; i < count; ++i) {
-        if (getCourseDatabase()->compactField6(i, (int)table) == group) {
-            const char *key = (const char *)getCourseDatabase()->compactKey(i, (int)table);
+        if (courseRecords()->compactField6(i, (int)table) == group) {
+            const char *key = (const char *)courseRecords()->compactKey(i, (int)table);
             if (save->events.bestRank(mode, carDatabaseKey(key)) != 0)
                 break;
         }
@@ -530,14 +524,14 @@ int isSingleRaceGroupCompleted(TuningGarage *garage, const char *mode, int group
 void updateSingleRaceAwards(TuningGarage *garage) {
     SavedGarage *save = reinterpret_cast<SavedGarage *>(garage);
     const char *table = "SINGLE_RACE";
-    int count = getCourseDatabase()->compactCount((int)table);
-    int groups = highestCompactField(getCourseDatabase(), (int)table) + 1;
+    int count = courseRecords()->compactCount((int)table);
+    int groups = highestCompactField(courseRecords(), (int)table) + 1;
     int group;
     for (group = save->status.arcadeCourseLevel; group < groups; ++group) {
         int i;
         for (i = 0; i < count; ++i) {
-            if (getCourseDatabase()->compactField6(i, (int)table) == group) {
-                const char *key = (const char *)getCourseDatabase()->compactKey(i, (int)table);
+            if (courseRecords()->compactField6(i, (int)table) == group) {
+                const char *key = (const char *)courseRecords()->compactKey(i, (int)table);
                 EventTimeSet *events = &save->events;
                 int easy = events->bestRank("AECT0001", carDatabaseKey(key));
                 int normal = events->bestRank("ANCT0001", carDatabaseKey(key));
@@ -576,12 +570,12 @@ ee_u64 savedGarageHasSuperLicense(unsigned int garage) {
 }
 
 namespace gt2k_game {
-GameStatusRecordsView *activeStatus() {
-    return currentGameStatus;
+Serialize::Base *activeStatus() {
+    return reinterpret_cast<Serialize::Base *>(currentGameStatus);
 }
 }
 
-extern "C" void coreEmptyHookFive(void) {
+extern "C" void coreEmptyHookFive(Serialize::Base *) {
 }
 
 int garagePackedSize(int cars, int wheels) {
@@ -614,8 +608,6 @@ void garageEmptyPackedSize(void) {
 }
 
 #if GT3_GARAGE_RANDOM_STREAM
-void saveGarageRandom(GarageRandomRecord *) __asm__("saveGarageRandom__FP18GarageRandomRecord");
-void restoreGarageRandom(GarageRandomRecord *, const Serialize::Header *) __asm__("restoreGarageRandom__FP18GarageRandomRecordPCQ29Serialize6Header");
 
 void saveGarageRandom(GarageRandomRecord *record) {
     record->seed = garageRandomSeed();
@@ -630,8 +622,6 @@ void restoreGarageRandom(GarageRandomRecord *record, const Serialize::Header *he
         setGarageRandomSeed(seed);
 }
 #endif
-
-extern "C" void restoreGarageSeed(SavedGarage *, const Serialize::Header *) __asm__("restoreGarageRandom__FP18GarageRandomRecordPCQ29Serialize6Header");
 
 ee_u64 savedGarageMajorVer(void) {
     return 7;
@@ -674,7 +664,8 @@ const void *loadGarage(SavedGarage *garage, const void *buffer, Serialize::Base 
     buffer = loadRanks(&garage->courseRanks, buffer, 0);
     buffer = loadBests(&garage->courseBests, buffer, 0);
     buffer = loadEvents(&garage->events, buffer, 0);
-    buffer = loadTrials(&garage->trials, buffer, 0);
+    buffer = reinterpret_cast<const void *>(readCourseTimeSet(
+        reinterpret_cast<char *>(&garage->trials), reinterpret_cast<unsigned>(buffer), 0));
     buffer = loadTimeAttack(&garage->timeAttack, buffer, 0);
     buffer = loadMachineTest(&garage->machineTest, buffer, 0);
     buffer = loadFlags(&garage->courseFlags, buffer, 0);
@@ -686,7 +677,7 @@ const void *loadGarage(SavedGarage *garage, const void *buffer, Serialize::Base 
     if (championship->active)
         updateRiddenCar((TuningGarage *)garage, reinterpret_cast<GarageCarEntry *>(savedGarageSelectedCar((unsigned)garage)));
 #if GT3_GARAGE_RANDOM_STREAM
-    restoreGarageSeed(garage, &header);
+    restoreGarageRandom(reinterpret_cast<GarageRandomRecord *>(garage), &header);
 #endif
     return end;
 }
@@ -697,7 +688,7 @@ static inline unsigned char *writeBytes(unsigned char *out, const void *source, 
 }
 
 void *SavedGarage::save(void *buffer) {
-    unsigned char *out = writeSaveHeader(this, buffer);
+    unsigned char *out = static_cast<unsigned char *>(reinterpret_cast<Serialize::Base *>(this)->writeHeader(buffer));
     stampSession();
     out = writeBytes(out, &status, sizeof(status));
     {
@@ -711,14 +702,14 @@ void *SavedGarage::save(void *buffer) {
             out = writeWheelEntry(wheel, out);
     }
     void *end = licenses.save(out);
-    end = writeRanks(&courseRanks, end);
-    end = writeBests(&courseBests, end);
-    end = writeEvents(&events, end);
-    end = writeTrials(&trials, end);
-    end = timeAttack.save(end);
+    unsigned cursor = courseRanks.write(reinterpret_cast<unsigned>(end));
+    cursor = writeCourseBests(&courseBests.entries[0].time, cursor);
+    cursor = writeEventRecords(reinterpret_cast<const EventRecordBlock *>(&events), cursor);
+    cursor = writeTrialRecords(reinterpret_cast<const TrialRecordBlock *>(&trials), cursor);
+    end = timeAttack.save(reinterpret_cast<void *>(cursor));
     end = machineTest.save(end);
     end = courseFlags.save(end);
-    end = writeGrid(&championship, end);
+    end = writeSavedGrid(reinterpret_cast<const SavedGrid *>(&championship), static_cast<unsigned char *>(end));
     return records.write(end);
 }
 
@@ -744,14 +735,9 @@ void registerGameStatus() {
 }
 
 extern "C" {
-void slot_getClassInfo() __asm__("getGameStatusClassInfo__Fv");
 void slot_destroy() __asm__("_$_Q29gt2k_game13GameStatusObj");
-void slot_getDataSize() __asm__("garageSaveBytes__FP12GarageTotals");
-void slot_getMajorVer() __asm__("savedGarageMajorVer__Fv");
 void slot_checkVersion() __asm__("checkVersion__Q29Serialize4BasePCvPv");
-void slot_unpackData() __asm__("loadGarage__FP11SavedGaragePCvPQ29Serialize4Base");
 void slot_packData() __asm__("save__11SavedGaragePv");
-void slot_getMeta() __asm__("getGarageSummary__FP12TuningGarageP13GarageSummary");
 #if !GT3_SAVED_GAME_RESUME
 void slot_getMinorVer() __asm__("getMinorVer__Q29gt2k_game13GameStatusObj");
 #elif GT3_MULTI_LANGUAGE_BOOT
@@ -767,15 +753,15 @@ extern const char gameStatusClassName[] = "GameStatus";
 extern const VirtualSlot gameStatusTable[] __asm__("_vt$Q29gt2k_game13GameStatusObj");
 const VirtualSlot gameStatusTable[] = {
     { 0, 0, (void (*)())__tfQ29gt2k_game10GameStatus },
-    VIRTUAL_SLOT(getClassInfo),
+    { 0, 0, reinterpret_cast<void (*)()>(getGameStatusClassInfo) },
     VIRTUAL_SLOT(destroy),
-    VIRTUAL_SLOT(getDataSize),
-    VIRTUAL_SLOT(getMajorVer),
+    { 0, 0, reinterpret_cast<void (*)()>(garageSaveBytes) },
+    { 0, 0, reinterpret_cast<void (*)()>(savedGarageMajorVer) },
     VIRTUAL_SLOT(getMinorVer),
     VIRTUAL_SLOT(checkVersion),
-    VIRTUAL_SLOT(unpackData),
+    { 0, 0, reinterpret_cast<void (*)()>(loadGarage) },
     VIRTUAL_SLOT(packData),
-    VIRTUAL_SLOT(getMeta),
+    { 0, 0, reinterpret_cast<void (*)()>(getGarageSummary) },
 };
 
 __asm__(
@@ -978,13 +964,11 @@ __asm__(
         ".long 0x00000000\n"
         ".previous\n");
 
-void destroyWheelListBase(void *obj, int flags) __asm__("destroyWheelListBase__FPvi");
 void destroyWheelListBase(void *obj, int flags) {
     ((GarageListHeader *)obj)->vtable = wheelListVtable;
     destroyList(obj, flags);
 }
 
-void destroyCarListBase(void *obj, int flags) __asm__("destroyCarListBase__FPvi");
 void destroyCarListBase(void *obj, int flags) {
     ((GarageListHeader *)obj)->vtable = carListVtable;
     destroyList(obj, flags);
@@ -1204,7 +1188,6 @@ void *__tfQ29gt2k_game10GameStatus(void) {
 }
 }
 
-void *garageWheelListTypeInfoFn(void) __asm__("garageWheelListTypeInfoFn__Fv");
 void *garageWheelListTypeInfoFn(void) {
     if (!__ti15GarageWheelList[0]) {
         __tfQ29gt2k_menut4List1Z11GarageWheel();
@@ -1213,7 +1196,6 @@ void *garageWheelListTypeInfoFn(void) {
     return __ti15GarageWheelList;
 }
 
-void destroyGarageWheelList(void *obj, int flags) __asm__("destroyGarageWheelList__FPvi");
 void destroyGarageWheelList(void *obj, int flags) {
     ((GarageListHeader *)obj)->vtable = wheelListVtable;
     destroyList(obj, flags);
@@ -1246,7 +1228,6 @@ __asm__(
         ".long 0x00000000\n"
         ".previous\n");
 
-void *garageCarListTypeInfoFn(void) __asm__("garageCarListTypeInfoFn__Fv");
 void *garageCarListTypeInfoFn(void) {
     if (!__ti13GarageCarList[0]) {
         __tfQ29gt2k_menut4List1Z9GarageCar();
@@ -1255,7 +1236,6 @@ void *garageCarListTypeInfoFn(void) {
     return __ti13GarageCarList;
 }
 
-void destroyGarageCarList(void *obj, int flags) __asm__("destroyGarageCarList__FPvi");
 void destroyGarageCarList(void *obj, int flags) {
     ((GarageListHeader *)obj)->vtable = carListVtable;
     destroyList(obj, flags);

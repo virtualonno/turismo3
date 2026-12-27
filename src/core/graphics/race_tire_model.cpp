@@ -69,7 +69,7 @@ struct TireModelState {
 struct DatabaseIoContext;
 extern DatabaseIoContext databaseIoContext;
 extern "C" int readDatabaseFile(const char *, void *, int, int, DatabaseIoContext *);
-extern "C" void drawWheelInstance(TireModelBase *);
+extern "C" void drawWheelInstance(TireModelBase *instance);
 extern "C" void useWheelTexture(TireShape *shape);
 void drawFallbackTireStrip();
 

@@ -17,9 +17,9 @@
 #include "gt3/edition.h"
 
 extern "C" {
-void pglSetAmbient(int slot, const float *color);
-void pglLightParameter(int light, int param, const float *value);
-int showroomCameraFlagAt(ShowroomFbi *table, int index, int state);
+void pglSetAmbient(int parameter, const float *value);
+void pglLightParameter(int light, int property, const float *value);
+int showroomCameraFlagAt(ShowroomFbi *arr, int bit, int idx);
 }
 
 static inline void applySingleLight(int state, int lightId, int index, int fieldBase) {
@@ -127,11 +127,11 @@ int SceneLightRig::facingWheel() {
     return wheel;
 }
 
-extern "C" void applyModelFade(CarModelState *);
+extern "C" void applyModelFade(CarModelState *state);
 extern "C" void resetModelFade(CarModelState *);
 extern "C" void pglPreMultiplyMatrix(const float *) __asm__("applyReflectionMatrix");
 namespace gt2k_menu {
-void prepareCarPreviewA(void *);
+void prepareCarPreviewA(void *data);
 }
 
 struct PreviewCameraOps {
@@ -226,7 +226,7 @@ void releaseSceneSurfaces(unsigned int address) {
     view->surfaceA.release();
 }
 
-extern "C" void setHudBlend(int);
+extern "C" void setHudBlend(int func);
 // The preview and environment map pass packed RGBA as unsigned, unlike the signed PGL declaration.
 extern "C" void clearPreviewColor(unsigned int) __asm__("pglClearColor");
 namespace ModelSet {

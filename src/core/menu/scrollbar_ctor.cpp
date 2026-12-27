@@ -7,7 +7,7 @@
 #include "core/menu/page_resources.h"
 #include "core/menu/plist.h"
 
-extern void drawLinkBackdrop(float, float, float, float);
+extern void drawLinkBackdrop(float x, float y, float width, float height);
 
 namespace gt2k_menu {
 

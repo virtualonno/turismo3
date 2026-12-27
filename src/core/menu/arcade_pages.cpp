@@ -13,10 +13,10 @@
 #include "core/graphics/pgl.h"
 
 class GameObject;
-void setGameObject(GameObject *);
+void setGameObject(GameObject *object);
 
 struct PageListStack;
-void selectPageListIndex(PageListStack *, int);
+void selectPageListIndex(PageListStack *stack, int index);
 int pageRouterSavedResult(unsigned);
 extern "C" int setPageMode(int);
 extern "C" void playPageMovie(MpegSurface *, const void *);

@@ -5,7 +5,7 @@
 #include "core/race/grid_entry.h"
 #include "core/system/unit_arena_64.h"
 
-void setCarGear(unsigned int state, unsigned int gear);
+void setCarGear(unsigned int param_0, unsigned int param_1);
 
 struct WheelContactState {
     char prefix[28];
@@ -35,8 +35,8 @@ void applyPitDriveAdjust(CarControl *control, int index);
 void applyRaceDriveAdjust(CarControl *control);
 void updateRatio(float *dst, const float *src);
 void resetCarControlLine(CarControl *control, int line);
-void getReverseRunPointInfo(CourseLineAccessor *lines, int index, float *position, float *direction, int *side);
-void setCarDriverControlMode(unsigned int car, unsigned int value);
+void getReverseRunPointInfo(CourseLineAccessor *accessor, int idx, float *outPos, float *outDir, int *outSide);
+void setCarDriverControlMode(unsigned int param_0, unsigned int param_1);
 
 struct CarResetFlags {
     unsigned char reservedA[1001];

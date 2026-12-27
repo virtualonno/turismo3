@@ -11,8 +11,8 @@
 extern const VirtualSlot loggerCameraVtable[];
 
 extern "C" {
-void destroyAutomountCamera(void *, int);
-void *constructAutomountCamera(void *);
+void destroyAutomountCamera(void *camera, int flags);
+void *constructAutomountCamera(void *camera);
 void *__tf15AutomountCamera(void);
 extern int __ti15AutomountCamera[3];
 }

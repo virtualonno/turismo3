@@ -16,7 +16,7 @@
 
 struct TuningGarage;
 struct TrialRecordBlock;
-float getGarageCompletionRatio(TuningGarage *);
+float getGarageCompletionRatio(TuningGarage *garage);
 bool allTrialsCleared(const TrialRecordBlock *records);
 int sameAwardStem(const char *first, const char *second);
 int classifyGarageEvent(const char *name);

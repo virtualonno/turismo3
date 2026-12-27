@@ -10,7 +10,7 @@
 
 extern "C" int disableInterrupts();
 namespace pdistd { int printf(const char *, ...); }
-int hostFileSize(const char *);
+int hostFileSize(const char *name);
 
 void releaseArchiveBuffer(DatabaseIoContext *context);
 unsigned readArchiveWordAt(unsigned int param_0, unsigned int param_1);

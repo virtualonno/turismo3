@@ -28,13 +28,13 @@
 #include <string.h>
 
 extern void *findPageChildItem(unsigned int a);
-extern gt2k_menu::pList *savedGarageCarList(unsigned int status);
+extern gt2k_menu::pList *savedGarageCarList(unsigned int garage);
 extern unsigned int savedGarageSelectedCar(unsigned int status);
 
 struct WheelEntry;
-extern const char *wheelEntryName(const WheelEntry *entry);
-extern int savedGarageWheelCount(unsigned int status);
-extern gt2k_menu::pList *savedGarageWheelList(unsigned int status);
+extern const char *wheelEntryName(const WheelEntry *wheel);
+extern int savedGarageWheelCount(unsigned int garage);
+extern gt2k_menu::pList *savedGarageWheelList(unsigned int garage);
 extern int languageInfo;
 
 int raceCarCount(const RaceDatabaseView *db);

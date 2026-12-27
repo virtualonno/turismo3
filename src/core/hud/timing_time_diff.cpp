@@ -244,13 +244,13 @@ extern int raceDisplayDiffType[3] __asm__("__ti20RaceDisplayDiffEvent");
 extern int __ti24RaceDisplayTimeDiffEvent[3];
 void *callDiffEventTypeInfo() __asm__("__tf20RaceDisplayDiffEvent");
 
-#if GT3_GENERAL_TIME_EVENT && !GT3_RTTI_TIMING_SPLIT_GENERAL
+#if GT3_TIMING_GENERAL_RTTI_STORAGE
 extern int timingGeneralTimeTypeStorage[3] __asm__("__ti27RaceDisplayGeneralTimeEvent");
 #endif
 extern int timingLapDiffTypeStorage[3] __asm__("__ti23RaceDisplayLapDiffEvent");
 }
 
-#if GT3_GENERAL_TIME_EVENT && !GT3_RTTI_TIMING_SPLIT_GENERAL
+#if GT3_TIMING_GENERAL_RTTI_STORAGE
 __asm__(".comm __ti27RaceDisplayGeneralTimeEvent,12,8");
 #endif
 __asm__(".comm __ti23RaceDisplayLapDiffEvent,12,8");

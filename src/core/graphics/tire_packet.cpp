@@ -15,8 +15,8 @@ PglMaterial tireStripMaterial __attribute__((aligned(16))) = {
 
 extern "C" void useWheelTexture(TireShape *shape);
 extern "C" void drawWheelInstance(TireOwner *owner);
-extern "C" void pgluSetStripMode(int);
-void useStripMaterial(PglMaterial *);
+extern "C" void pgluSetStripMode(int mode);
+void useStripMaterial(PglMaterial *material);
 extern "C" void sinCosPair(float angle, float *sine, float *cosine);
 // A prebuilt strip of 20 vertices: positions, normals and flat grey colors.
 static const unsigned int tireStripPacket[23 * 4] __attribute__((aligned(16))) = {

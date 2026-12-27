@@ -108,7 +108,7 @@ struct RacePS2Base : RaceBase {
     unsigned char particleState[24];
     ParticleManagerStorage particleManager;
     RigidBodyStorage bodies;
-    int reserved, sceneState;
+    int padBeforeSceneState, sceneState;
     float fade, fadeDuration;
     int fadeState;
     ErrorEventView errors;

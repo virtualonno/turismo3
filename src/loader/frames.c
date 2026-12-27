@@ -2,9 +2,7 @@
 #include <stddef.h>
 #include "lib/libgcc/frame.h"
 
-/* Exception frame registration hooks for GCC 2.9 collect2 tables.
-   frame_table, __CTOR_LIST__, __DTOR_LIST__, and __main_reference are
-   synthesized natively by [toolchains.loader.owned_link.collect2]. */
+/* Exception frame registration hooks preserve the loader startup and interrupt paths. */
 
 extern int *frame_table[];
 

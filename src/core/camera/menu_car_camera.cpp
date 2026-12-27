@@ -9,7 +9,7 @@
 #include "core/system/virtual_slot.h"
 #include "core/system/rtti_runtime.h"
 
-namespace pdistd { float fmodfWrap(float, float, bool); }
+namespace pdistd { float fmodfWrap(float x, float y, bool positive); }
 using gt2k_menu::MenuSpring;
 
 extern char defaultControl[];

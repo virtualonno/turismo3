@@ -26,12 +26,12 @@
 #include "core/menu/operator_list.h"
 
 namespace ModelSet {
-void setBoundsThreshold(float);
-void setProjectionScale(float);
-void setDetailEnabled(int);
-void forceLevel(int);
-void setDrawFlags(int);
-void setSecondBinding(unsigned int);
+void setBoundsThreshold(float size);
+void setProjectionScale(float scale);
+void setDetailEnabled(int enabled);
+void forceLevel(int level);
+void setDrawFlags(int flags);
+void setSecondBinding(unsigned int binding);
 }
 
 struct FontDisplay;
@@ -47,28 +47,28 @@ struct CarEnvmapCamera;
 
 extern FontDisplay hudFontDisplay;
 
-int selectDisplayFont(FontDisplay *, const char *);
-void drawParticleTrails(ParticleRenderer *);
+int selectDisplayFont(FontDisplay *display, const char *name);
+void drawParticleTrails(ParticleRenderer *renderer);
 void drawSceneEmitter(SceneEmitter *, int) __asm__("drawSceneEmitter__FP12SceneEmitter");
-void drawVignette(Surface *, VignetteSettings *);
-void blendDepthOfField(DepthOfField *, Surface *, Surface *, Surface *, Surface *, float, int);
+void drawVignette(Surface *surface, VignetteSettings *target);
+void blendDepthOfField(DepthOfField *field, Surface *target, Surface *source, Surface *depth, Surface *work, float weight, int singlePass);
 void depthOfFieldSetFocalLength(unsigned, float, float);
 float cameraDirectorClampedBlend(unsigned);
 void captureSceneFade(void *, Surface *) __asm__("capture__13RaceSceneFade");
 void drawSceneFade(void *, Surface *) __asm__("draw__13RaceSceneFadeP7Surface");
 void drawBodies(BodyLists *) __asm__("draw__9BodyLists");
-void setBodyUpVector(const float *);
-void drawSceneModel(RaceScene *, void *, void *, int);
+void setBodyUpVector(const float *up);
+void drawSceneModel(RaceScene *scene, void *grid, void *camera, int flags);
 void drawRaceSurface(Surface *);
-int secondaryFrontActive(ShotBank *);
+int secondaryFrontActive(ShotBank *bank);
 void setFlareReadbackMode(unsigned, unsigned);
-void finishFlareReadback(FlareReadback *);
-void drawFlares(FlareView *);
-int testBodyBounds(float *, float *);
+void finishFlareReadback(FlareReadback *pass);
+void drawFlares(FlareView *view);
+int testBodyBounds(float *low, float *high);
 void beginMeterStrips(MeterStripSource *source);
-void applyCarLights(TintedCar *);
-void applyCarLight(TintedCar *, int);
-void applyCarLightTint(TintedCar *);
+void applyCarLights(TintedCar *car);
+void applyCarLight(TintedCar *car, int index);
+void applyCarLightTint(TintedCar *car);
 void drawCarLightMask(TintedCar *, Surface *target, Surface *source, CarLightView *, int viewed)
     __asm__("drawCarLightMask__FP9TintedCarP7SurfaceT1P12CarLightView");
 void sampleEntryChannel(RaceEntryCar *, float delta) __asm__("sampleChannel__12RaceEntryCarif");
@@ -79,21 +79,21 @@ void uploadTireTexture();
 void releaseTireTexture();
 
 extern "C" {
-void pglClearColor4f(float, float, float, float);
-void pglClearDepth(float);
-void pglDrawLinei(int, int, int, int);
-void pglSetReadMode(int);
-void pglSetTextureTransform(const float *);
-void pglBlendBuffers(int, float);
+void pglClearColor4f(float red, float green, float blue, float alpha);
+void pglClearDepth(float depth);
+void pglDrawLinei(int x0, int y0, int x1, int y1);
+void pglSetReadMode(int mode);
+void pglSetTextureTransform(const float *matrix);
+void pglBlendBuffers(int mode, float factor);
 void pglUncachedPackets(unsigned);
-void pglClutOffset(int);
-void pglClutLoad(int);
+void pglClutOffset(int offset);
+void pglClutLoad(int mode);
 void pglClutBase(int base, int format);
-void setHudDrawMode(int);
+void setHudDrawMode(int mask);
 void setHudFade(int, int);
 void clearRaceDisplayAlpha(unsigned);
 void setupOverlayProjection(ShotBank *, void *, Surface *);
-void applyColorGrade(float, float, float, float, float, float, int);
+void applyColorGrade(float red, float green, float blue, float low, float high, float saturation, int work);
 void applyReflectionMatrix(const float *);
 void initializeFlareView(void *, Surface *);
 void drawParticleLayer(void *, Surface *, int);
@@ -105,7 +105,7 @@ void finishMeterStrips(MeterStripSource *source);
 void prepareCarLighting(struct CarPassLighting *, CourseResource *, SceneCarState *, float);
 void *getRoot__Q29gt2k_menu10RenderBase(void *);
 struct CarPassModel *identityCarModelPtr(void *);
-int mapCarStatus(MapCar *);
+int mapCarStatus(MapCar *map);
 void notifyEntryActivity(SceneEntry *);
 void notifyActiveEntry(SceneEntry *, float delta);
 void centerEnvmapOnCar(CarEnvmapCamera *, MapCar *, float fraction);

@@ -148,7 +148,7 @@ void applyVariableCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t p
 }
 
 namespace pdistd { float logf(float x); }
-extern "C" void pglTexParameter(int, int);
+extern "C" void pglTexParameter(int parameter, int value);
 
 extern "C" void applyCameraMipmapLod(ZoomProjection *camera, float zoom) {
     float val = (-pdistd::logf(zoom)) * 1.442695f + (-0.69314718f);

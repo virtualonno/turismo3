@@ -22,7 +22,7 @@
 #include "core/system/pdistd_heap.h"
 #include "core/system/video_mode.h"
 
-void allocShortmenuHeap(void *buf, int size);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
 
 namespace gameAudio {

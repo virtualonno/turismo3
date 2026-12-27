@@ -5,7 +5,7 @@
 #include "core/menu/item_state.h"
 #include "core/menu/slider_item.h"
 
-unsigned int findPageItemResourceTexture(unsigned int resources, unsigned int def);
+unsigned int findPageItemResourceTexture(unsigned int param_0, unsigned int param_1);
 
 namespace gt2k_menu {
 

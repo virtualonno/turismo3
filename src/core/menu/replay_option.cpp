@@ -27,7 +27,7 @@ extern void beginRaceMenu(Surface *surface);
 extern void endRaceMenu();
 extern void playMenuSe(int soundId);
 extern void loadShotControls(void *shot, int player, int view);
-extern void setShotControls(void *shot, int player, int view, int preset, int mode);
+extern void setShotControls(void *data, int player, int view, int preset, int mode);
 
 extern void loadReplayOptionColors(ReplayOption *option);
 extern void createReplayOptionItems(ReplayOption *option);
@@ -40,7 +40,7 @@ namespace gt2k_menu {
 
 struct ColorTarget;
 int readResourceColor(MenuColor *out, const PageResources *res, const char *name, int index);
-void fillColors(const MenuColor *color, ColorTarget *target);
+void fillColors(const MenuColor *src, ColorTarget *dst);
 
 } // namespace gt2k_menu
 

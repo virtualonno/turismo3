@@ -14,7 +14,7 @@ void pglTexFlush();
 void pglOrtho(float left, float right, float bottom, float top, float nearPlane, float farPlane);
 void pglPushAttrib(int mask);
 void pglPopAttrib();
-void setHudDrawMode(int mode);
+void setHudDrawMode(int mask);
 }
 
 struct CameraBank;

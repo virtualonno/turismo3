@@ -29,18 +29,18 @@ struct EntryParts;
 struct EngineSoundBank;
 struct CarEquipmentState;
 
-extern void resetEntryActivity(void *activity);
-extern void configureEngineSoundBank(EngineSoundBank *bank, int engineValue, int exhaustVar);
+extern void resetEntryActivity(void *ptr);
+extern void configureEngineSoundBank(EngineSoundBank *bank, int number, int exhaust);
 extern int carBestLapTime(unsigned int car);
-extern int entryEngineValue(EntryParts *parts);
-extern int exhaustVariant(EntryParts *parts);
+extern int entryEngineValue(EntryParts *car);
+extern int exhaustVariant(EntryParts *car);
 extern void buildEntryProfile(unsigned long carId, char *profile, int variant);
 extern void copyEquipment(CarEquipmentState *dest, const CarEquipmentState *source);
 extern const char *RaceMsgTranslations[2];
 
 extern "C" {
 char *constructCarEquipments(void *);
-void destroyCarEquipments(void *, int);
+void destroyCarEquipments(void *equipments, int flags);
 void resetRecordActivity__12RaceEntryCar(void *);
 void notifyEntryActivityNoop(void *);
 void notifyActiveEntryNoop(void *);
@@ -57,12 +57,12 @@ void *carEquipmentsTypeInfo() __asm__("__tf13CarEquipments");
 extern int __ti13CarEquipments[4];
 }
 
-float frontSpeedForce(CarPhysics *car, short *rpm);
-float rearSpeedForce(CarPhysics *car, float *pitch);
-float gearSpeedForce(CarPhysics *car, float *pitch);
+float frontSpeedForce(CarPhysics *car, short *out);
+float rearSpeedForce(CarPhysics *car, float *out);
+float gearSpeedForce(CarPhysics *car, float *scale);
 float readCarSpeed(CarPhysics *car, float *scale, int *gear, int *direction);
 void scaleWheelSpeedForce(CarPhysics *car, int wheel, float x, float y, float *outX, float *outY);
-void interpolateContact(const MapCar *car, float *out, int wheel, float time);
+void interpolateContact(const MapCar *car, float *out, int i, float t);
 
 void setRaceEntryComment(unsigned int param_0, const char *param_1) __asm__("setRaceEntryComment__FUiUl");
 

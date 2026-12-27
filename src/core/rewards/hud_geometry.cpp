@@ -37,7 +37,7 @@ void slot_cameraBaseStoreViewMatrix() __asm__("cameraBaseStoreViewMatrix");
 void slot_updateOrbit__13MenuCarCamera() __asm__("updateOrbit__13MenuCarCamera");
 }
 
-void sinCosDeg(float *s, float *c, float deg);
+void sinCosDeg(float *sine, float *cosine, float angle);
 extern char defaultControl[];
 
 #define SPIN_TARGET CAR_GET_SPIN_TARGET

@@ -37,18 +37,18 @@ extern signed char raceDisplayMode;
 extern const VirtualSlot FreeRunDisplayDispatch[];
 extern const VirtualSlot FreeRunResultDispatch[] __asm__("_vt$13ResultFreeRun");
 
-extern DisplayHeader *constructFreeRunDisplay(DisplayHeader *);
+extern DisplayHeader *constructFreeRunDisplay(DisplayHeader *object);
 extern void destroySolitaireInfo(RaceInfoHeader *object, int flags);
-extern void race_basic_set_display(void *, void *);
-extern void initializeSolitaire(void *, int);
-extern void *solitaireActiveSlotPtr(void *mode);
-extern void *solitaireActiveReplayPtr(void *);
+extern void race_basic_set_display(void *race, void *display);
+extern void initializeSolitaire(void *race, int mode);
+extern void *solitaireActiveSlotPtr(void *race);
+extern void *solitaireActiveReplayPtr(void *race);
 extern void finishSolitaireGhostView(void *race);
-extern void setRaceReplayViewState(void *view, int flag);
-extern void resetReplaySlot(GhostRecordSlot *, int);
-extern void copyGhostFrames(GhostRecordSlot *, GhostRecordSlot *);
+extern void setRaceReplayViewState(void *data, int car);
+extern void resetReplaySlot(GhostRecordSlot *slot, int index);
+extern void copyGhostFrames(GhostRecordSlot *out, GhostRecordSlot *in);
 extern void saveSolitaireReplayBuffer(void *, void *, int);
-extern void race_basic_set_paused(void *, int);
+extern void race_basic_set_paused(void *object, int enable);
 extern void setPitRequest(CarPhysics *car, int request);
 
 extern "C" {

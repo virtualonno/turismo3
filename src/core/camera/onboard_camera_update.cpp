@@ -29,8 +29,8 @@ typedef unsigned int uint128_t __attribute__((mode(TI)));
 
 extern "C" {
 float raceTangent(float);
-void *constructVariableCameraBase(void *);
-void destroyVariableCameraBase(void *, int);
+void *constructVariableCameraBase(void *camera);
+void destroyVariableCameraBase(void *camera, int flags);
 void *__tf18VariableCameraBase(void);
 extern int __ti18VariableCameraBase[3];
 }

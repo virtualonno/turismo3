@@ -69,40 +69,40 @@ struct PresetCatalog;
 extern "C" {
 extern RaceUnits raceUnits;
 void resetReplayOwner(void *navigation, int owner);
-int loadCatalogPreset(PresetCatalog *catalog, int index, EntryCarSpec *out);
+int loadCatalogPreset(PresetCatalog *catalog, int index, EntryCarSpec *car);
 }
 
 extern int licenseRecordMedal(unsigned int records, unsigned int group, unsigned int test);
 
 extern GarageCarRecord *savedGarageSelectedCar(unsigned int status);
-extern int savedGarageCarCount(unsigned int status);
+extern int savedGarageCarCount(unsigned int garage);
 extern int savedGarageHasSuperLicense(unsigned int status);
-extern void setActiveStatusSlot(unsigned int session, unsigned int car);
+extern void setActiveStatusSlot(unsigned int param_0, unsigned int param_1);
 extern void carEntryPower(GarageCarEntry *entry, int *power, int *rpm);
-extern void installCarPart(void *spec, int partId);
+extern void installCarPart(void *equipment, int part);
 extern int lookupPartIdByName(const char *name);
 extern const char *getEntryAspirationName(const void *spec);
 extern const char *getEntryDriveTypeName(const void *spec);
 extern const char *entryEngineTypeFirst(const void *spec);
 extern const char *entryEngineTypeSecond(const void *spec);
-extern const char *queryEquipmentValueB(const EntryCarSpec *car);
-extern const char *raceCategoryName(RaceDatabaseView *view, unsigned long key);
-extern int equipmentVcdValue20(const EquipmentRecords *parts);
-extern int hasTurbine(EntryParts *parts);
-extern int failsStockRegulation(const EntryCarSpec *parts);
+extern const char *queryEquipmentValueB(const EntryCarSpec *spec);
+extern const char *raceCategoryName(RaceDatabaseView *db, unsigned long key);
+extern int equipmentVcdValue20(const EquipmentRecords *car);
+extern int hasTurbine(EntryParts *car);
+extern int failsStockRegulation(const EntryCarSpec *car);
 extern int raceCarCount(const RaceDatabaseView *db);
 extern unsigned long racePrizeCarId(const RaceDatabaseView *db, int index);
-extern int getRacePrizeMoney(RaceDatabaseView *db, int rank);
+extern int getRacePrizeMoney(RaceDatabaseView *db, int place);
 extern int lookupServicePrice(CourseDatabase *db, const char *name);
-extern int equipmentCarFlags(const void *spec);
+extern int equipmentCarFlags(const void *parts);
 extern int getCarPrice(void *spec);
 extern const char *alternateTuningPartLabel(int partId);
 extern const char *garageCarCellName(unsigned int car);
 extern void *findPageItemResourceTexture(unsigned int resources, unsigned int rect);
-extern int formatTextBuffer(char *out, const char *fmt, ...);
+extern int formatTextBuffer(char *dst, const char *format, ...);
 extern float getGarageCompletionRatio(TuningGarage *garage);
 extern int getGarageAverageWinRate(TuningGarage *garage);
-extern int countLicenseMedals(void *licenseTable, int medalType);
+extern int countLicenseMedals(void *records, int medal);
 extern long getGarageTotalCarPrice(TuningGarage *garage);
 extern const char *g_partPurchasedLabel;
 
@@ -163,7 +163,7 @@ enum { DISABLED_ITEM_COLOR = 0x804040ff };
 
 struct ItemState;
 struct ItemDef;
-void initItemTransform(ItemState *item, const ItemDef *layout);
+void initItemTransform(ItemState *item, const ItemDef *def);
 
 struct DayLabelStyle {
     unsigned int flags;
@@ -223,15 +223,12 @@ struct ColorBoxHost;
 class ScrollBar;
 struct ScrollBarListView;
 
-BoolItem *createBoolItem(void *context, unsigned int res, int unused, unsigned int arg,
-                         int (*predicate)(void *), int isStatic);
+BoolItem *createBoolItem(void *context, unsigned int res, int, unsigned int arg, int (*predicate)(void *), int isStatic);
 CallbackText *createCallbackText(void *owner, unsigned int a, int unused, unsigned int b,
                                  void (*callback)(void *, char *, int), int flag);
-Item *createColorBox(ColorBoxHost *owner, PageResources *res, int unused, const void *def,
-                     const unsigned int *(*getColors)(int *outCount), void (*onChange)(void *, int));
-ScrollBar *createScrollBar(void *owner, const PageResources *res, int unused, const ItemDef *def,
-                           ScrollBarListView *(*getList)(void *));
-ResourceChild *findChild(const char *, const ResourceGroup *);
+Item *createColorBox(ColorBoxHost *owner, PageResources *res, int, const void *def, const unsigned int *(*getColors)(int *outCount), void (*onChange)(void *, int));
+ScrollBar *createScrollBar(void *owner, const PageResources *res, int, const ItemDef *def, ScrollBarListView *(*getList)(void *));
+ResourceChild *findChild(const char *name, const ResourceGroup *group);
 
 static inline unsigned int gameStatus() {
     return reinterpret_cast<unsigned int>(gt2k_game::getGameStatus());

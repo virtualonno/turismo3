@@ -6,7 +6,7 @@
 #include "core/menu/menu_vtable_slots.h"
 
 void drawSlantedStrip(float x0, float y0, float z0, float x1, float y1, float z1, float width);
-unsigned int findPageItemResourceTexture(unsigned int resources, unsigned int def);
+unsigned int findPageItemResourceTexture(unsigned int param_0, unsigned int param_1);
 extern "C" void buildEntryCarEngineSpec(void *equipment, void *spec);
 extern "C" void buildGearGraph__13CarEngineSpecP9GearGraph(CarEngineSpec *self, GearGraph *gears, void *condition);
 

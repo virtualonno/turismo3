@@ -63,7 +63,7 @@ __asm__(".globl _4mpeg$pictureBuffers");
 namespace mpeg {
 
 void *allocDmaBuffer(unsigned int size);
-void freeDmaBuffer(void *);
+void freeDmaBuffer(void *data);
 int startSequence(Decoder *decoder, const int *size);
 int addFrame(Decoder *decoder, void *source);
 void runDecoder(Decoder *decoder);

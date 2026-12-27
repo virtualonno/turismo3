@@ -9,11 +9,11 @@
 
 namespace ilink {
 void resetQueues();
-void take(int, Packet *, int);
-void peek(int, Packet *, int);
-int sendPacket(Packet *);
+void take(int node, Packet *out, int tag);
+void peek(int node, Packet *out, int tag);
+int sendPacket(Packet *packet);
 int waitPacket();
-void disconnect(int);
+void disconnect(int node);
 }
 
 unsigned char linkNodeIds[8 * 8] __attribute__((section(".bss")));

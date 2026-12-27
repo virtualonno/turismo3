@@ -28,12 +28,12 @@ extern UnitArena<64> raceModelArena;
 #include "core/race/result_bars.h"
 #include "core/system/rtti_runtime.h"
 
-extern void *race_arcade_info_ctor(void *);
-extern void race_arcade_info_dtor(void *, int);
-extern void race_arcade_dtor(void *, int);
-extern void race_arcade_init(void *, int);
-extern void race_single_player_update(void *, float);
-extern int pollRaceScene(char *);
+extern void *race_arcade_info_ctor(void *infoPtr);
+extern void race_arcade_info_dtor(void *infoPtr, int flags);
+extern void race_arcade_dtor(void *racePtr, int flags);
+extern void race_arcade_init(void *racePtr, int mode);
+extern void race_single_player_update(void *object, float seconds);
+extern int pollRaceScene(char *view);
 
 extern "C" {
 void *raceArcadeTypeInfo() __asm__("__tf10RaceArcade");

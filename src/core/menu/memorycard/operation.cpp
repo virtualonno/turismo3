@@ -1,3 +1,9 @@
+#pragma implementation "copy_working_menu.h"
+#pragma implementation "delete_working_menu.h"
+#pragma implementation "comment_change_working_menu.h"
+#pragma implementation "save_working_menu.h"
+#pragma implementation "load_working_menu.h"
+
 #include "core/menu/rtti_base_desc.h"
 #include "core/menu/memorycard/operation.h"
 #include "core/system/serialize.h"
@@ -93,12 +99,12 @@ inline ConfirmMenu::ConfirmMenu(MemorycardControl *ctrl, const char *name, const
 }
 
 struct CardDirectory;
-int deleteDirectory(CardDirectory *, int, void (*)(float, void *), void *);
+int deleteDirectory(CardDirectory *dir, int handle, void (*progress)(float, void *), void *userData);
 int renameCardThumbnail(MemorycardFile *, int, const char *, void (*)(void *, float), void *);
-void clearMcSlotsView(void *);
-void refreshMcSlotsSelection(char *);
+void clearMcSlotsView(void *slotsObj);
+void refreshMcSlotsSelection(char *view);
 
-int copyDirectory(CardDirectory *, int, int, int, int, void (*)(float, void *), void *);
+int copyDirectory(CardDirectory *dir, int srcHandle, int dstHandle, int overwrite, int format, void (*progress)(float, void *), void *userData);
 
 void *findChild(const char *name, const ResourceGroup *group);
 
@@ -177,7 +183,7 @@ inline void destroyConfirmMenu(CardMenuLayout *windowObj, int flags)
 
 namespace gt2k_menu {
 
-int checkFileExists(const MemorycardFile *file, int port);
+int checkFileExists(const MemorycardFile *file, int handle);
 
 struct OperationWorkingDeferred {
     static void *confirmTypeInfo() __asm__("__tfQ29gt2k_menu11ConfirmMenu");
@@ -186,50 +192,6 @@ struct OperationWorkingDeferred {
     static void *commentChangeWorkingTypeInfo() __asm__("__tfQ29gt2k_menu24CommentChangeWorkingMenu");
     static void *saveWorkingTypeInfo() __asm__("__tfQ29gt2k_menu15SaveWorkingMenu");
     static void *loadWorkingTypeInfo() __asm__("__tfQ29gt2k_menu15LoadWorkingMenu");
-};
-
-struct CopyWorkingMenuBody {
-    unsigned char m_base[sizeof(MemorycardMenuItemItem)];
-    MemorycardLayerMenu *m_child;
-    int m_overwrite;
-    int m_format;
-    long run(MemorycardControl *ctrl)
-        __asm__("run__Q29gt2k_menu15CopyWorkingMenuPQ29gt2k_menu17MemorycardControl");
-};
-
-struct DeleteWorkingMenuBody {
-    unsigned char m_base[sizeof(MemorycardMenuItemItem)];
-    MemorycardLayerMenu *m_child;
-    long run(MemorycardControl *ctrl)
-        __asm__("run__Q29gt2k_menu17DeleteWorkingMenuPQ29gt2k_menu17MemorycardControl");
-};
-
-struct CommentChangeWorkingMenuBody {
-    unsigned char m_base[sizeof(MemorycardMenuItemItem)];
-    MemorycardLayerMenu *m_child;
-    long run(MemorycardControl *ctrl)
-        __asm__("run__Q29gt2k_menu24CommentChangeWorkingMenuPQ29gt2k_menu17MemorycardControl");
-};
-
-struct SaveWorkingMenuBody {
-    unsigned char m_base[sizeof(MemorycardMenuItemItem)];
-    MemorycardLayerMenu *m_child;
-    int m_newFile;
-    int m_format;
-    static void reportFirstHalf(MemorycardOperation *operation, float value)
-        __asm__("reportFirstHalf__Q29gt2k_menu15SaveWorkingMenuPQ29gt2k_menu19MemorycardOperationf");
-    static void reportSecondHalf(MemorycardOperation *operation, float value)
-        __asm__("reportSecondHalf__Q29gt2k_menu15SaveWorkingMenuPQ29gt2k_menu19MemorycardOperationf");
-    long run(MemorycardControl *ctrl)
-        __asm__("run__Q29gt2k_menu15SaveWorkingMenuPQ29gt2k_menu17MemorycardControl");
-};
-
-struct LoadWorkingMenuBody {
-    unsigned char m_base[sizeof(MemorycardMenuItemItem)];
-    MemorycardLayerMenu *m_child;
-    int m_state;
-    long run(MemorycardControl *ctrl)
-        __asm__("run__Q29gt2k_menu15LoadWorkingMenuPQ29gt2k_menu17MemorycardControl");
 };
 
 struct ControlLoadedMetaView {
@@ -255,53 +217,11 @@ inline void *OperationWorkingDeferred::copyWorkingTypeInfo() {
     return rtti_ti_CopyWorkingMenu;
 }
 
-inline long CopyWorkingMenuBody::run(MemorycardControl *ctrl) {
-    ctrl->resetProgress();
-    m_child = new ConfirmMenu(ctrl, "working", "working_window", "working_icon_face",
-                              confirmDialogX, confirmDialogY, 0);
-    PageResources *res = reinterpret_cast<PageResources *>(ctrl->screen()->layout);
-    Item *working = new Item("working_text_copy", res);
-    Item *warning = new Item("working_text_warning", res);
-    ResourceItem *node = res->groupItem("working_bar_base", "hidden");
-    Item *bar = reinterpret_cast<PageResourcesBuilder *>(res)->createFromNode(
-        reinterpret_cast<const PmbNamedNode *>(node), reinterpret_cast<int>(m_child->window()), 0);
-    attachCardLayerItem(m_child, working);
-    attachCardLayerItem(m_child, warning);
-    attachCardLayerItem(m_child, bar);
-    ctrl->pauseManagers();
-    MemorycardFile *file = ctrl->selectedFile();
-    int port = ctrl->currentPort();
-    int dest = ctrl->otherPort();
-    if (file && port >= 0 && dest >= 0) {
-        if (mcRefreshSlot(port))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY, 0, 0))).value;
-        if (mcRefreshSlot(dest))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-        if (!copyDirectory(reinterpret_cast<CardDirectory *>(file), port, dest, m_overwrite, m_format,
-                           reinterpret_cast<void (*)(float, void *)>(MemorycardOperationMenu::reportProgress), ctrl)) {
-            if (mcGetResult(port))
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY, 0, 0))).value;
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-        }
-    }
-    playMenuSe(7);
-    working->onScript(0);
-    warning->onScript(0);
-    attachCardLayerItem(m_child, new Item("working_text_complete", res));
-    setPageMode(4);
-    bar->markDead();
-    Object *window = m_child->window();
-    m_child->addItem(new MemorycardCancelItem(res, window, "working_m_ok", 7));
-    MemorycardFileManagerBase *manager = ctrl->otherManager();
-    if (manager)
-        manager->buildDirectory();
-    ctrl->resumeManagers();
-    return MenuResponse(0, 10).value;
-}
+} // namespace gt2k_menu
+
+#include "copy_working_menu.h"
+
+namespace gt2k_menu {
 
 class CopyConfirmation {
     unsigned char m_base[sizeof(MemorycardMenuItemItem)];
@@ -413,53 +333,11 @@ inline void *OperationWorkingDeferred::deleteWorkingTypeInfo() {
     return rtti_ti_DeleteWorkingMenu;
 }
 
-inline long DeleteWorkingMenuBody::run(MemorycardControl *ctrl) {
-    ctrl->resetProgress();
-    m_child = new ConfirmMenu(ctrl, "working", "working_window", "working_icon_face",
-                              confirmDialogX, confirmDialogY, 0);
-    PageResources *res = reinterpret_cast<PageResources *>(ctrl->screen()->layout);
-    Item *working = new Item("working_text_delete", res);
-    Item *warning = new Item("working_text_warning", res);
-    ResourceItem *node = res->groupItem("working_bar_base", "hidden");
-    Item *bar = reinterpret_cast<PageResourcesBuilder *>(res)->createFromNode(
-        reinterpret_cast<const PmbNamedNode *>(node), reinterpret_cast<int>(m_child->window()), 0);
-    attachCardLayerItem(m_child, working);
-    attachCardLayerItem(m_child, warning);
-    attachCardLayerItem(m_child, bar);
-    ctrl->pauseManagers();
-    MemorycardFile *file = ctrl->selectedFile();
-    int port = ctrl->currentPort();
-    if (file && port >= 0) {
-        if (mcRefreshSlot(port))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-        if (!deleteDirectory(reinterpret_cast<CardDirectory *>(file), port,
-                             reinterpret_cast<void (*)(float, void *)>(MemorycardOperationMenu::reportProgress), ctrl))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-    }
-    playMenuSe(7);
-    working->onScript(0);
-    warning->onScript(0);
-    attachCardLayerItem(m_child, new Item("working_text_complete", res));
-    setPageMode(4);
-    bar->markDead();
-    Object *window = m_child->window();
-    m_child->addItem(new MemorycardCancelItem(res, window, "working_m_ok", 7));
-    clearMcSlotsView(ctrl->slots());
-    MemorycardFileManagerBase *manager = ctrl->currentManager();
-    if (manager) {
-        // Japan rebuilds the directory after a deletion. Later versions update it in place.
-#if !GT3_SAVED_GAME_RESUME
-        manager->buildDirectory();
-#else
-        manager->updateDirectory();
-#endif
-    }
-    refreshMcSlotsSelection(reinterpret_cast<char *>(ctrl->slots()));
-    ctrl->resumeManagers();
-    return MenuResponse(0, 10).value;
-}
+} // namespace gt2k_menu
+
+#include "delete_working_menu.h"
+
+namespace gt2k_menu {
 
 class DeleteConfirmation {
     unsigned char m_base[sizeof(MemorycardMenuItemItem)];
@@ -496,47 +374,11 @@ inline void *OperationWorkingDeferred::commentChangeWorkingTypeInfo() {
     return rtti_ti_CommentChangeWorkingMenu;
 }
 
-inline long CommentChangeWorkingMenuBody::run(MemorycardControl *ctrl) {
-    ctrl->resetProgress();
-    m_child = new ConfirmMenu(ctrl, "working", "working_window", "working_icon_face",
-                              confirmDialogX, confirmDialogY, 0);
-    PageResources *res = reinterpret_cast<PageResources *>(ctrl->screen()->layout);
-    Item *working = new Item("working_text_save", res);
-    Item *warning = new Item("working_text_warning", res);
-    ResourceItem *node = res->groupItem("working_bar_base", "hidden");
-    Item *bar = reinterpret_cast<PageResourcesBuilder *>(res)->createFromNode(
-        reinterpret_cast<const PmbNamedNode *>(node), reinterpret_cast<int>(m_child->window()), 0);
-    attachCardLayerItem(m_child, working);
-    attachCardLayerItem(m_child, warning);
-    attachCardLayerItem(m_child, bar);
-    ctrl->pauseManagers();
-    MemorycardFile *file = ctrl->selectedFile();
-    int port = ctrl->currentPort();
-    MemorycardGT3File *gtFile = dynamic_cast<MemorycardGT3File *>(file);
-    if (gtFile && file) {
-        if (mcRefreshSlot(port))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-        if (!renameCardThumbnail(gtFile, port, ctrl->commentBuffer(),
-                                 reinterpret_cast<void (*)(void *, float)>(MemorycardOperationMenu::reportProgress), ctrl))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-    }
-    playMenuSe(7);
-    working->onScript(0);
-    warning->onScript(0);
-    attachCardLayerItem(m_child, new Item("working_text_complete", res));
-    setPageMode(4);
-    bar->markDead();
-    Object *window = m_child->window();
-    m_child->addItem(new MemorycardCancelItem(res, window, "working_m_ok", 4));
-    MemorycardFileManagerBase *manager = ctrl->currentManager();
-    if (manager)
-        manager->buildDirectory();
-    ctrl->resumeManagers();
-    refreshMcSlotsSelection(reinterpret_cast<char *>(ctrl->slots()));
-    return MenuResponse(0, 10).value;
-}
+} // namespace gt2k_menu
+
+#include "comment_change_working_menu.h"
+
+namespace gt2k_menu {
 
 struct ActionConfirmView {
     unsigned char m_base[sizeof(MemorycardMenuItemItem)];
@@ -571,71 +413,11 @@ inline void *OperationWorkingDeferred::saveWorkingTypeInfo() {
     return rtti_ti_SaveWorkingMenu;
 }
 
-inline void SaveWorkingMenuBody::reportFirstHalf(MemorycardOperation *operation, float value) {
-    operation->updateProgress(value * 0.5f);
-}
+} // namespace gt2k_menu
 
-inline void SaveWorkingMenuBody::reportSecondHalf(MemorycardOperation *operation, float value) {
-    operation->updateProgress(value * 0.5f + 0.5f);
-}
+#include "save_working_menu.h"
 
-inline long SaveWorkingMenuBody::run(MemorycardControl *ctrl) {
-    ctrl->resetProgress();
-    m_child = new MemorycardLayerMenu(0, 0, reinterpret_cast<PageResources *>(ctrl->screen()->layout),
-                                      ctrl->screen()->layers[ctrl->screen()->currentLayer],
-                                      "working2", "working2_window");
-    reinterpret_cast<MemorycardLayerMenuItem *>(m_child)->setPosition(confirmDialogX, confirmDialogY);
-    PageResources *res = reinterpret_cast<PageResources *>(ctrl->screen()->layout);
-    Item *working = new Item("working2_text_save", res);
-    Item *warning = new Item("working2_text_warning", res);
-    ResourceItem *node = res->groupItem("working2_bar_base", "hidden");
-    Item *bar = reinterpret_cast<PageResourcesBuilder *>(res)->createFromNode(
-        reinterpret_cast<const PmbNamedNode *>(node), reinterpret_cast<int>(m_child->window()), 0);
-    attachCardLayerItem(m_child, working);
-    attachCardLayerItem(m_child, warning);
-    attachCardLayerItem(m_child, bar);
-    ctrl->pauseManagers();
-    MemorycardFile *file = ctrl->selectedFile();
-    int port = ctrl->currentPort();
-    MemorycardGT3File *gtFile = dynamic_cast<MemorycardGT3File *>(file);
-    if (gtFile && file) {
-        if (!m_newFile) {
-            gtFile = dynamic_cast<MemorycardGT3File *>(ctrl->sourceFile());
-            if (!gtFile)
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY))).value;
-            if (mcRefreshSlot(port))
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY))).value;
-            if (!deleteDirectory(reinterpret_cast<CardDirectory *>(file), port,
-                                 reinterpret_cast<void (*)(float, void *)>(reportFirstHalf), ctrl))
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY))).value;
-            file = gtFile;
-        }
-        *gtFile->metadata() = *ctrl->saveMetadata();
-        strcpy(gtFile->comment(), ctrl->commentBuffer());
-        if (!static_cast<IconPreviewFile *>(file)->write(port, ctrl->saveData(), ctrl->saveSize(), m_format,
-                m_newFile ? MemorycardOperationMenu::reportProgress : reportSecondHalf, ctrl))
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardWriteErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY))).value;
-    }
-    playMenuSe(7);
-    working->onScript(0);
-    warning->onScript(0);
-    attachCardLayerItem(m_child, new Item("working2_text_complete", res));
-    setPageMode(4);
-    bar->markDead();
-    Object *window = m_child->window();
-    m_child->addItem(new MemorycardCancelItem(res, window, "working2_m_ok", 5));
-    clearMcSlotsView(ctrl->slots());
-    MemorycardFileManagerBase *manager = ctrl->currentManager();
-    if (manager)
-        manager->buildDirectory();
-    ctrl->resumeManagers();
-    refreshMcSlotsSelection(reinterpret_cast<char *>(ctrl->slots()));
-    return MenuResponse(0, 10).value;
-}
+namespace gt2k_menu {
 
 inline int SaveMenu::checkSpace(MemorycardControl *ctrl, int &format) {
     MemorycardFile *src = ctrl->sourceFile();
@@ -739,87 +521,11 @@ inline void *OperationWorkingDeferred::loadWorkingTypeInfo() {
     return rtti_ti_LoadWorkingMenu;
 }
 
-inline long LoadWorkingMenuBody::run(MemorycardControl *ctrl) {
-    ctrl->resetProgress();
-    m_child = new ConfirmMenu(ctrl, "working", "working_window", "working_icon_face",
-                              confirmDialogX, confirmDialogY, 0);
-    PageResources *res = reinterpret_cast<PageResources *>(ctrl->screen()->layout);
-    Item *working = new Item("working_text_load", res);
-    Item *warning = new Item("working_text_warning", res);
-    ResourceItem *node = res->groupItem("working2_bar_base", "hidden");
-    Item *bar = reinterpret_cast<PageResourcesBuilder *>(res)->createFromNode(
-        reinterpret_cast<const PmbNamedNode *>(node), reinterpret_cast<int>(m_child->window()), 0);
-    attachCardLayerItem(m_child, working);
-    attachCardLayerItem(m_child, warning);
-    attachCardLayerItem(m_child, bar);
-    ctrl->pauseManagers();
-    MemorycardFile *file = ctrl->selectedFile();
-    int operation = ctrl->operation();
-    int port = ctrl->currentPort();
-    const char *name = 0;
-    switch (operation) {
-    case 12:
-    case 17: name = Serialize::replayDataName; break;
-    case 19: name = Serialize::ghostDataName; break;
-    case 21: name = Serialize::trackDataName; break;
-    case 23: name = "SettingSerialize"; break;
-    }
-    if (file && name) {
-        IconPreviewFile *source = static_cast<IconPreviewFile *>(file);
-        void *data;
-        if (port == 256) {
-            data = source->readDemo(MemorycardOperationMenu::reportProgress, ctrl);
-        } else {
-            if (mcRefreshSlot(port))
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY, 0, 0))).value;
-            data = source->read(port, MemorycardOperationMenu::reportProgress, ctrl);
-            if (data && mcGetLastReadBytes(port) < 16) {
-                pdistd::free(data);
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY, 1, 0))).value;
-            }
-        }
-        if (data) {
-            Serialize::Base *reader = Serialize::createObject(name);
-            if (reader->checkVersion(data, ctrl->destination()) > 1) {
-                Serialize::destroyObject(reader);
-                pdistd::free(data);
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY, 0, 1))).value;
-            }
-            const void *result = reader->unpack(data, ctrl->destination());
-            Serialize::destroyObject(reader);
-            pdistd::free(data);
-            if (!result)
-                return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                    ctrl, confirmDialogX, confirmDialogY, 1, 0))).value;
-            MemorycardGT3File *gtFile = dynamic_cast<MemorycardGT3File *>(file);
-            MemorycardGT3File::LoadedMetadata *out =
-                reinterpret_cast<ControlLoadedMetaView *>(ctrl)->loadedMetadata;
-            if (out && gtFile) {
-                out->data = *gtFile->metadata();
-                out->timestamp = *reinterpret_cast<long *>(
-                    reinterpret_cast<char *>(gtFile) + 24);
-            }
-        } else {
-            int damaged = 0;
-            int error = mcGetResult(port);
-            if (error == 2 || error == 0)
-                damaged = 1;
-            return MenuResponse(11, reinterpret_cast<int>(new MemorycardReadErrorDialog(
-                ctrl, confirmDialogX, confirmDialogY, damaged, 0))).value;
-        }
-    }
-    playMenuSe(7);
-    working->onScript(0);
-    warning->onScript(0);
-    attachCardLayerItem(m_child, new Item("working_text_complete", res));
-    ctrl->resumeManagers();
-    setPageMode(60);
-    m_state = 1;
-    return MenuResponse(0, 10).value;
-}
+} // namespace gt2k_menu
+
+#include "load_working_menu.h"
+
+namespace gt2k_menu {
 
 inline long ActionConfirmView::loadOpenConfirm(MemorycardControl *ctrl) {
     m_child = new ConfirmMenu(ctrl, "confirm", "confirm_window", "confirm_icon_face",
@@ -1781,18 +1487,6 @@ __asm__(
         ".previous\n");
 
 extern "C" {
-void slot_pcell_lt() __asm__("__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell");
-void slot_pcell_ne() __asm__("__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell");
-void slot_mc_isSelectable() __asm__("isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl");
-void slot_mc_updateAction() __asm__("updateActionItem__FP14ActionMenuItemPvi");
-void slot_mc_leaveLayerItem() __asm__("leave__Q29gt2k_menu23MemorycardLayerMenuItemPQ29gt2k_menu17MemorycardControli");
-void slot_mc_pollCardMenuItem() __asm__("pollCardMenuItem");
-void slot_mc_layerItemNoop() __asm__("memorycardLayerMenuItemNoop");
-void slot_mc_plistSort() __asm__("sort__Q29gt2k_menu5pListPFPCvPCv_i");
-void slot_mc_menuUpdate() __asm__("update__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControl");
-void slot_mc_defaultFlag() __asm__("memorycardLayerMenuItemDefaultFlag__Fv");
-void slot_mc_enterLayerMenu() __asm__("enterLayerMenu");
-void slot_mc_leaveMenu() __asm__("leave__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControli");
 void slot_runLoadWorkingMenu() __asm__("run__Q29gt2k_menu15LoadWorkingMenuPQ29gt2k_menu17MemorycardControl");
 void slot_runSaveWorkingMenu() __asm__("run__Q29gt2k_menu15SaveWorkingMenuPQ29gt2k_menu17MemorycardControl");
 void slot_runCommentChangeWorkingMenu() __asm__("run__Q29gt2k_menu24CommentChangeWorkingMenuPQ29gt2k_menu17MemorycardControl");
@@ -1802,88 +1496,88 @@ void slot_runCopyWorkingMenu() __asm__("run__Q29gt2k_menu15CopyWorkingMenuPQ29gt
 extern const VirtualSlot loadWorkingMenuVtable[] __asm__("_vt$Q29gt2k_menu15LoadWorkingMenu") = {
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::loadWorkingTypeInfo) },
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::destroyLoadWorkingMenu) },
-    VIRTUAL_SLOT(pcell_lt),
-    VIRTUAL_SLOT(pcell_ne),
+    VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     { 0, 0, reinterpret_cast<void (*)()>(updateLoadWorkingMenu) },
-    VIRTUAL_SLOT(mc_isSelectable),
-    VIRTUAL_SLOT(mc_updateAction),
-    VIRTUAL_SLOT(mc_leaveLayerItem),
+    VIRTUAL_SLOT(isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
+    VIRTUAL_SLOT(updateActionItem__FP14ActionMenuItemPvi),
+    VIRTUAL_SLOT(leave__Q29gt2k_menu23MemorycardLayerMenuItemPQ29gt2k_menu17MemorycardControli),
     VIRTUAL_SLOT(runLoadWorkingMenu),
-    VIRTUAL_SLOT(mc_pollCardMenuItem),
-    VIRTUAL_SLOT(mc_layerItemNoop),
+    VIRTUAL_SLOT(pollCardMenuItem),
+    VIRTUAL_SLOT(memorycardLayerMenuItemNoop),
 };
 
 extern const VirtualSlot saveWorkingMenuVtable[] __asm__("_vt$Q29gt2k_menu15SaveWorkingMenu") = {
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::saveWorkingTypeInfo) },
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::destroySaveWorkingMenu) },
-    VIRTUAL_SLOT(pcell_lt),
-    VIRTUAL_SLOT(pcell_ne),
+    VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     { 0, 0, reinterpret_cast<void (*)()>(pollAction) },
-    VIRTUAL_SLOT(mc_isSelectable),
-    VIRTUAL_SLOT(mc_updateAction),
-    VIRTUAL_SLOT(mc_leaveLayerItem),
+    VIRTUAL_SLOT(isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
+    VIRTUAL_SLOT(updateActionItem__FP14ActionMenuItemPvi),
+    VIRTUAL_SLOT(leave__Q29gt2k_menu23MemorycardLayerMenuItemPQ29gt2k_menu17MemorycardControli),
     VIRTUAL_SLOT(runSaveWorkingMenu),
-    VIRTUAL_SLOT(mc_pollCardMenuItem),
-    VIRTUAL_SLOT(mc_layerItemNoop),
+    VIRTUAL_SLOT(pollCardMenuItem),
+    VIRTUAL_SLOT(memorycardLayerMenuItemNoop),
 };
 
 extern const VirtualSlot commentChangeWorkingMenuVtable[] __asm__("_vt$Q29gt2k_menu24CommentChangeWorkingMenu") = {
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::commentChangeWorkingTypeInfo) },
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::destroyCommentChangeWorkingMenu) },
-    VIRTUAL_SLOT(pcell_lt),
-    VIRTUAL_SLOT(pcell_ne),
+    VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     { 0, 0, reinterpret_cast<void (*)()>(pollAction) },
-    VIRTUAL_SLOT(mc_isSelectable),
-    VIRTUAL_SLOT(mc_updateAction),
-    VIRTUAL_SLOT(mc_leaveLayerItem),
+    VIRTUAL_SLOT(isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
+    VIRTUAL_SLOT(updateActionItem__FP14ActionMenuItemPvi),
+    VIRTUAL_SLOT(leave__Q29gt2k_menu23MemorycardLayerMenuItemPQ29gt2k_menu17MemorycardControli),
     VIRTUAL_SLOT(runCommentChangeWorkingMenu),
-    VIRTUAL_SLOT(mc_pollCardMenuItem),
-    VIRTUAL_SLOT(mc_layerItemNoop),
+    VIRTUAL_SLOT(pollCardMenuItem),
+    VIRTUAL_SLOT(memorycardLayerMenuItemNoop),
 };
 
 extern const VirtualSlot deleteWorkingMenuVtable[] __asm__("_vt$Q29gt2k_menu17DeleteWorkingMenu") = {
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::deleteWorkingTypeInfo) },
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::destroyDeleteWorkingMenu) },
-    VIRTUAL_SLOT(pcell_lt),
-    VIRTUAL_SLOT(pcell_ne),
+    VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     { 0, 0, reinterpret_cast<void (*)()>(pollAction) },
-    VIRTUAL_SLOT(mc_isSelectable),
-    VIRTUAL_SLOT(mc_updateAction),
-    VIRTUAL_SLOT(mc_leaveLayerItem),
+    VIRTUAL_SLOT(isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
+    VIRTUAL_SLOT(updateActionItem__FP14ActionMenuItemPvi),
+    VIRTUAL_SLOT(leave__Q29gt2k_menu23MemorycardLayerMenuItemPQ29gt2k_menu17MemorycardControli),
     VIRTUAL_SLOT(runDeleteWorkingMenu),
-    VIRTUAL_SLOT(mc_pollCardMenuItem),
-    VIRTUAL_SLOT(mc_layerItemNoop),
+    VIRTUAL_SLOT(pollCardMenuItem),
+    VIRTUAL_SLOT(memorycardLayerMenuItemNoop),
 };
 
 extern const VirtualSlot copyWorkingMenuVtable[] __asm__("_vt$Q29gt2k_menu15CopyWorkingMenu") = {
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::copyWorkingTypeInfo) },
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::destroyCopyWorkingMenu) },
-    VIRTUAL_SLOT(pcell_lt),
-    VIRTUAL_SLOT(pcell_ne),
+    VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     { 0, 0, reinterpret_cast<void (*)()>(pollAction) },
-    VIRTUAL_SLOT(mc_isSelectable),
-    VIRTUAL_SLOT(mc_updateAction),
-    VIRTUAL_SLOT(mc_leaveLayerItem),
+    VIRTUAL_SLOT(isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
+    VIRTUAL_SLOT(updateActionItem__FP14ActionMenuItemPvi),
+    VIRTUAL_SLOT(leave__Q29gt2k_menu23MemorycardLayerMenuItemPQ29gt2k_menu17MemorycardControli),
     VIRTUAL_SLOT(runCopyWorkingMenu),
-    VIRTUAL_SLOT(mc_pollCardMenuItem),
-    VIRTUAL_SLOT(mc_layerItemNoop),
+    VIRTUAL_SLOT(pollCardMenuItem),
+    VIRTUAL_SLOT(memorycardLayerMenuItemNoop),
 };
 
-extern const VirtualSlot confirmMenuListTable[] __asm__("_vt$Q29gt2k_menu11ConfirmMenu$Q29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem") = {
+extern const VirtualSlot confirmMenuListTable[] = {
     { (short)0xfff4, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::confirmTypeInfo) },
     { (short)0xfff4, 0, reinterpret_cast<void (*)()>(destroyConfirmMenu) },
-    VIRTUAL_SLOT(mc_plistSort),
+    VIRTUAL_SLOT(sort__Q29gt2k_menu5pListPFPCvPCv_i),
 };
 
-extern const VirtualSlot confirmMenuTable[] __asm__("_vt$Q29gt2k_menu11ConfirmMenu") = {
+extern const VirtualSlot confirmMenuTable[] = {
     { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::OperationWorkingDeferred::confirmTypeInfo) },
     { 0, 0, reinterpret_cast<void (*)()>(destroyConfirmMenu) },
-    VIRTUAL_SLOT(pcell_lt),
-    VIRTUAL_SLOT(pcell_ne),
-    VIRTUAL_SLOT(mc_menuUpdate),
-    VIRTUAL_SLOT(mc_defaultFlag),
-    VIRTUAL_SLOT(mc_enterLayerMenu),
-    VIRTUAL_SLOT(mc_leaveMenu),
+    VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
+    VIRTUAL_SLOT(update__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControl),
+    VIRTUAL_SLOT(memorycardLayerMenuItemDefaultFlag__Fv),
+    VIRTUAL_SLOT(enterLayerMenu),
+    VIRTUAL_SLOT(leave__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControli),
 };
 } // extern "C"
 

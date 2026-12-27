@@ -175,8 +175,8 @@ void advanceRaceParticles(void *particles, float time) {
     }
 }
 
-extern "C" void setHudDrawMode(int);
-extern "C" void pglTexRecti(int, int, int, int, int, int, int, int);
+extern "C" void setHudDrawMode(int mask);
+extern "C" void pglTexRecti(int x0, int y0, int x1, int y1, int srcU0, int srcV0, int srcU1, int srcV1);
 extern "C" void drawParticleList(SpriteSorter *, int);
 
 extern "C" void drawParticleLayer(SpriteSorter *pool, Surface *source, int mode) {

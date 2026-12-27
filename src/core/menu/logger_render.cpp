@@ -4,20 +4,20 @@
 #include "core/system/video_mode.h"
 #include <stdarg.h>
 
-extern void setRaceScissor(int x, int y, int w, int h);
+extern void setRaceScissor(int x, int y, int width, int height);
 extern "C" void translateModel(float x, float y, float z);
 extern "C" void scaleModel(float sx, float sy, float sz);
 extern "C" void pglClearColor(int color);
-extern "C" void setHudDrawMode(int mode);
+extern "C" void setHudDrawMode(int mask);
 
 struct FontDisplay;
 extern FontDisplay hudFontDisplay;
-extern void setUniformScale(float *font, float scale);
-extern void setOffsetPair(float *font, float x, float y);
+extern void setUniformScale(float *p, float scale);
+extern void setOffsetPair(float *p, float x, float y);
 extern "C" int selectDisplayFont__FP11FontDisplayPCc(FontDisplay *font, const char *name);
-extern "C" void placeDisplayTextInt(FontDisplay *font, int x, int y);
+extern "C" void placeDisplayTextInt(FontDisplay *display, int x, int y);
 extern "C" void displayPackedColor(FontDisplay *font, unsigned int color);
-extern "C" void displayTextFlags(FontDisplay *font, int flags);
+extern "C" void displayTextFlags(FontDisplay *, int flags);
 extern "C" void displayFormatted(FontDisplay *font, const char *text);
 
 namespace pdistd {

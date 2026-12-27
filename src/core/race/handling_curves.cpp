@@ -13,7 +13,7 @@ struct WheelResponse {
 };
 
 struct CarWheelLimits;
-void normalizeWheelLimits(CarWheelLimits *);
+void normalizeWheelLimits(CarWheelLimits *cfg);
 void initSpeedForces(const WheelForceSettings *settings);
 
 extern WheelForceSettings wheelForceSettings;

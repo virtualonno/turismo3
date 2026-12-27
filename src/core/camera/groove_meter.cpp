@@ -36,7 +36,7 @@ extern "C" void resetGrooveMeter(void *meter);
 
 extern "C" float grooveArcPointX(float, float, float);
 extern "C" float grooveArcPointY(float, float, float);
-extern "C" void drawGrooveSegment(float, float, float, float);
+extern "C" void drawGrooveSegment(float x0, float y0, float x1, float y1);
 
 extern "C" void drawGrooveArc(float cx, float cy, float radius, float startDeg, float sweepDeg) {
     float startRad = startDeg * 3.1415927f / 180.0f;
@@ -159,7 +159,7 @@ extern "C" void stepGrooveMeter(void *meter) {
     m->phase = normalizeShotHeading(m->phase + m->speed);
 }
 
-extern "C" void pglColor4f(float, float, float, float);
+extern "C" void pglColor4f(float r, float g, float b, float a);
 
 extern "C" void drawGrooveMeter(void *meter) {
     struct Ring {

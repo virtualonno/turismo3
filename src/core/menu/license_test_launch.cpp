@@ -39,10 +39,10 @@ struct RaceSolitaire;
 char *copyLowercase(char *dst, const char *src);
 int equipmentHiddenByRegion(const void *car);
 void parseRaceCode(const char *name, RaceCategory *category, int *index);
-void setupMachineTest(void *race, int mode);
+void setupMachineTest(void *context, int mode);
 void finalizeMachineTestRace(void *race) __asm__("finalizeMachineTestRace__FP15RaceMachineTest");
 void resumeChampionship(ChampionshipProgress *progress);
-int checkChampionshipStanding(void *progress);
+int checkChampionshipStanding(void *champ);
 void resetChampionshipProgress(ChampionshipProgress *progress) __asm__("resetChampionshipProgress__Fv");
 unsigned long usesHundredfoldCredits(ChampionshipProgress *progress) __asm__("usesHundredfoldCredits__Fv");
 
@@ -90,7 +90,7 @@ struct LicenseFinish;
 struct ChampionshipProgress;
 int recordLicenseFinish(LicenseFinish *finish, const char *name, int *category, int *flags);
 int loadDemoReplay(RaceSolitaire *race, const char *name);
-void buildSeriesResults(RaceResultContext *race, RaceResultTable *results, ChampionshipProgress *series);
+void buildSeriesResults(RaceResultContext *ctx, RaceResultTable *out, ChampionshipProgress *series);
 
 } // namespace gt2k_race
 

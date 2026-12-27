@@ -10,7 +10,7 @@
 #include "core/system/video_mode.h"
 
 extern "C" void playPageMovie(MpegSurface *, const void *);
-void playMenuSe(int);
+void playMenuSe(int soundId);
 namespace gt2k_menu {
 
 extern MpegSurface g_mpegSurface;

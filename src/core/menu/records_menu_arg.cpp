@@ -7,8 +7,8 @@
 #define RECORDS_MENU_ARG_OWNER
 #include "core/menu/records_menu_arg.h"
 
-extern const char *getMcTrackPrefix(unsigned long carCode);
-extern const char *getMcTrackSuffix(unsigned long carCode);
+extern const char *getMcTrackPrefix(unsigned long key);
+extern const char *getMcTrackSuffix(unsigned long key);
 
 namespace gt2k_menu {
 

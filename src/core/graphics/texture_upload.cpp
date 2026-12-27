@@ -15,11 +15,11 @@
     } while (0)
 
 extern "C" {
-void pglAcquirePath(int);
-void pglReleasePath(int);
+void pglAcquirePath(int path);
+void pglReleasePath(int path);
 void pglWaitForPath(int);
 void flushTexturePath();
-void sendPathPacket(int, const void *, int);
+void sendPathPacket(int path, const void *data, int qwc);
 
 void pgluLoadTextures(TexTable *table) {
     PglState *state = pglContext();

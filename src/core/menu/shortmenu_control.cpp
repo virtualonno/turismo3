@@ -22,11 +22,11 @@ extern UnitArena<64> raceModelArena;
 #include <new>
 
 extern "C" {
-void updateControl(void *page);
+void updateControl(void *ptr);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *control);
 }
 
-extern void setGameObject(GameObject *obj);
+extern void setGameObject(GameObject *object);
 extern void advanceGarageRandom(int count);
 
 struct ShortmenuHeapView {
@@ -56,13 +56,13 @@ int isShortMenuItemEnabled(void *unused, const char *name);
 #define SHORTMENU_ROOT_ENTRY ((void *)isShortMenuItemEnabled)
 #endif
 
-void allocShortmenuHeap(void *ptr, int size);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
 
 namespace gt2k_menu {
 
-extern int loadControlPage(void *page, const void *path);
-extern void unloadControlPage(void *page);
+extern int loadControlPage(void *ptr, const void *file);
+extern void unloadControlPage(void *ptr);
 extern void *const g_shortmenuRootTable[18];
 extern PageEvent g_shortmenuEvents[];
 extern PageRecord g_shortmenuRecords[];

@@ -13,7 +13,7 @@
 
 extern void *currentMenuHeapAddress();
 extern "C" void *allocateHudVertices(int count);
-extern "C" void submitHudStrip(float *pos, void *normals, void *col, void *uv, int count);
+extern "C" void submitHudStrip(float *vertices, void *normals, void *colors, void *texCoords, int count);
 
 class MpegSurface {
 public:

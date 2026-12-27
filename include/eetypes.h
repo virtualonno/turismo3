@@ -6,7 +6,11 @@
 typedef unsigned char u_char;
 typedef unsigned short u_short;
 typedef unsigned int u_int;
+#if defined(__clang__)
+typedef unsigned long long u_long;
+#else
 typedef unsigned long u_long;
+#endif
 #endif
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));

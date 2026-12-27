@@ -72,7 +72,7 @@ GarageDatabase::~GarageDatabase() {
     pdistd::free(data);
 }
 
-int garageNamesMatch(const char *, const char *);
+int garageNamesMatch(const char *a, const char *b);
 
 WideGroup *WideDirectory::find(int key) const {
     WideGroup *found = 0;
@@ -287,7 +287,7 @@ unsigned CourseCatalog::bestIndex(const char *key) const {
 
 CourseDatabase *currentCourseDatabase = 0;
 
-#ifndef VERSION_JP
+#if GT3_LOCALIZED_TEXT
 extern "C" int strcmp(const char *a, const char *b);
 // Cars sold under another name, with one bit per language that uses it.
 struct RegionalCarName {
@@ -360,7 +360,7 @@ int CourseCatalog::eventCount(const char *key) const {
     return group(key)->count;
 }
 
-#ifdef VERSION_JP
+#if !GT3_LOCALIZED_TEXT
 const char *eventCarCode(const CourseCatalog *catalog, const char *key, int index) {
     EventGroup *group = catalog->group(key);
     if (index >= 0 && index < group->count)

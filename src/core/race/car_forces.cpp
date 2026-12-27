@@ -6,11 +6,11 @@
 #include "core/race/wheel_contacts.h"
 
 int hasCount30(const unsigned short *p);
-int tractionEnabled(unsigned int);
+int tractionEnabled(unsigned int params);
 
 extern "C" {
-void prepareTireForces(CarPhysics *, DriveForceParams *);
-void applyTireForces(CarPhysics *, DriveForceParams *, int);
+void prepareTireForces(CarPhysics *car, DriveForceParams *assist);
+void applyTireForces(CarPhysics *car, DriveForceParams *assist, int enabled);
 }
 
 extern "C" void measureSteeringBalance(CarPhysics *car) {

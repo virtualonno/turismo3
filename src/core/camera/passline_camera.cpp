@@ -14,8 +14,8 @@
 #include "core/system/unit_arena_64.h"
 #include "core/system/rtti_runtime.h"
 
-extern "C" void *constructVariableCameraBase(void *);
-extern "C" void destroyVariableCameraBase(void *, int);
+extern "C" void *constructVariableCameraBase(void *camera);
+extern "C" void destroyVariableCameraBase(void *camera, int flags);
 
 extern const VirtualSlot passlineCameraDispatch[];
 

@@ -21,8 +21,8 @@ struct DrivingLog {
 extern "C" {
 
 void saveCarSnapshot(DynamicsConductor *, ReplaySnapshot *, int);
-void restoreGhostFrame(GhostEntry *, CarPhysics *, int, float);
-void applyReplayFrame(DynamicsConductor *, int, const unsigned char *);
+void restoreGhostFrame(GhostEntry *entry, CarPhysics *car, int gear, float fraction);
+void applyReplayFrame(DynamicsConductor *race, int index, const unsigned char *data);
 
 }
 

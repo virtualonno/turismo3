@@ -134,8 +134,8 @@ int sampleCourseSlope(RaceCourse *course, float x, float y, float heading, float
     return 1;
 }
 
-int selectCourseLine(CourseLineAccessor *, int);
-int evalRunLinePos(CourseLineAccessor *, int, int, float, float *, float *, float *);
+int selectCourseLine(CourseLineAccessor *self, int lineId);
+int evalRunLinePos(CourseLineAccessor *self, int lineIdx, int hintIdx, float dist, float *outX, float *outZ, float *outY);
 
 int findCourseHeight(CourseLineAccessor *line, int *outHint, float *outHeight, float x, float y) {
     int index = selectCourseLine(line, 6);

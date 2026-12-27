@@ -28,9 +28,9 @@
 #include "core/system/rtti_runtime.h"
 
 extern void clearTextBuffer(void *buffer, int size);
-extern void playMenuSe(int id);
+extern void playMenuSe(int soundId);
 int garageNamesMatch(const char *a, const char *b);
-int lookupNamedValue(NamedValue *, const char *);
+int lookupNamedValue(NamedValue *entry, const char *key);
 int handlePageButton(void *page, int button, int control, void *data);
 int forwardPageButton(void *page, int button, int control, int event, void *data);
 
@@ -42,7 +42,7 @@ const gt2k_menu::PageCommand *selectedButtonListPage(void *list)
     __asm__("selectedPage__Q29gt2k_menu10ButtonList");
 void selectListIndex(gt2k_menu::ButtonList *list, int index)
     __asm__("selectIndexAndRefresh__Q29gt2k_menu10ButtonListi");
-int startTransitiveScript(gt2k_menu::Transitive *item, const void *script);
+int startTransitiveScript(gt2k_menu::Transitive *obj, const void *script);
 }
 
 struct TextPageState {
@@ -66,7 +66,7 @@ extern int g_loggerRenderFlagA;
 extern int g_loggerRenderFlagB;
 
 struct ButtonEnableTestTable;
-void setButtonListEnableTests(ButtonList *, const ButtonEnableTestTable *, void *);
+void setButtonListEnableTests(ButtonList *list, const ButtonEnableTestTable *table, void *ctx);
 void setDebugText(const char *fmt, ...);
 void setupPageAlphaTest();
 

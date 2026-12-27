@@ -115,7 +115,7 @@ EventTimes *EventTimeSet::lookup(const char *mode, unsigned long course) {
     return &records[index];
 }
 
-void updateSingleRaceAwards(TuningGarage *);
+void updateSingleRaceAwards(TuningGarage *garage);
 
 EventTimes *EventTimeSet::singleRace(int difficulty, int course) {
     int count = getCourseDatabase()->compactCount((int)"SINGLE_RACE");

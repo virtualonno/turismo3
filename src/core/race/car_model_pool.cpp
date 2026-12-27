@@ -39,19 +39,19 @@ struct WheelSamples;
 struct ParticleRenderer;
 typedef void (*ModelLoadCallback)(EntryActivity *, void *);
 
-extern void clearCarModelState(unsigned int);
-extern void setCarModelScale(unsigned int state, float value);
-extern void setCarModelFloat48(unsigned int state, float value);
+extern void clearCarModelState(unsigned int state);
+extern void setCarModelScale(unsigned int state, float scale);
+extern void setCarModelFloat48(unsigned int state, float fade);
 extern void setCarModelResource(CarModelState *state, ModelResource *model, int relocate);
 extern void submitCarFlare(void *frame, CarLightEntry *light, float strength, int directional);
 extern char *wheelPath(char *dst, const char *name, int menu);
-extern char *tirePath(char *dst, int tire, int menu);
-extern int selectModelTire(ModelLayout *, int setting, int mode);
+extern char *tirePath(char *dst, int number, int menu);
+extern int selectModelTire(ModelLayout *layout, int setting, int mode);
 extern void drawCarShadow(CarModelState *state);
-extern float wheelOffsetSample(const WheelSamples *, int, float);
-extern float squaredWheelRotation(const WheelSamples *, int, float);
+extern float wheelOffsetSample(const WheelSamples *car, int wheel, float t);
+extern float squaredWheelRotation(const WheelSamples *car, int wheel, float t);
 extern float wheelLongitudinal(const MapCar *, int, float) __asm__("carWheelLongitudinalOffset__FUiUi");
-extern void drawSimpleTire(const TireDimensions *, float, float, float);
+extern void drawSimpleTire(const TireDimensions *tire, float toe, float camber, float rotation);
 extern void emitSparks(ParticleRenderer *renderer, float *position, float *direction, float *plane, int count);
 
 namespace pdistd {
@@ -59,17 +59,17 @@ float expf(float);
 }
 
 namespace gt2k_menu {
-void prepareCarPreviewB(void *state);
+void prepareCarPreviewB(void *data);
 }
 
 extern "C" {
 void applyModelFade(CarModelState *state);
 void resetModelFade(CarModelState *state);
 float raceModeValue(MapCar *car);
-void drawFlareStrip(void *frame, void *light, float alpha);
+void drawFlareStrip(void *ctx_p, void *obj_p, float intensity);
 void queueModelRead(const char *path, void *buffer, int offset,
                     ModelLoadCallback callback, EntryActivity *entry, int flags);
-void pgluReflect(float, float, float, float, float, float);
+void pgluReflect(float x, float y, float z, float normalX, float normalY, float normalZ);
 void *identityCarModelPtr(void *root);
 void *getRoot__Q29gt2k_menu10RenderBase(void *menu);
 }

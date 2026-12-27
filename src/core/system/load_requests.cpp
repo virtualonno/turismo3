@@ -46,7 +46,7 @@ void *waitLoadRequest(LoadRequest *request);
 void waitLoadWorker();
 int queueLoadRequest(DatabaseIoContext *context, const char *path, void *memory, int size,
                      int inflate, LoadRequest *request);
-void releaseArchiveBuffer(DatabaseIoContext *);
+void releaseArchiveBuffer(DatabaseIoContext *context);
 void mcInit();
 void mcExit();
 extern "C" int startWorkerThread(LoadWorker *, void (*)(void *), void *, int, void *, int);
@@ -54,8 +54,8 @@ extern "C" void joinWorkerThread(LoadWorker *);
 extern "C" void exitWorkerThread(LoadWorker *);
 
 namespace pdipipe {
-int openRead(int sector, int size, int bufferSize, const char *path);
-void readEx(int handle, void *buffer, int size, int noCache);
+int openRead(int a, int b, int c, const char *path);
+void readEx(int handle, void *buf, int size, int noCache);
 void close(int handle);
 }
 template <class T> T min(T, T);

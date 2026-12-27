@@ -17,7 +17,7 @@
 #include "gt3/edition.h"
 
 extern "C" int setPageMode(int);
-void allocShortmenuHeap(void *, int);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
 void shutdownAsyncLoader();
 
@@ -25,8 +25,8 @@ namespace gt2k_menu {
 
 struct RaceRecordCode;
 void initLoggerRender();
-int runArcadeMenu(ArcadeControl *);
-int runRecordDialog(int, unsigned long, unsigned long, RaceRecordCode *, void *, int, int, int, void *);
+int runArcadeMenu(ArcadeControl *control);
+int runRecordDialog(int mode, unsigned long courseKey, unsigned long carKey, RaceRecordCode *code, void *memory, int capacity, int category, int index, void *selection);
 
 struct IpicControl {
 #if !GT3_DUAL_MPEG_RPC

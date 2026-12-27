@@ -10,8 +10,8 @@ struct ProximitySectorFlags {
     unsigned char flags[8];
 };
 
-int selectPassLineA(CourseLineAccessor *, int, int, float);
-int selectPassLineB(CourseLineAccessor *, int, int, float);
+int selectPassLineA(CourseLineAccessor *self, int mode, int posIdx, float dist);
+int selectPassLineB(CourseLineAccessor *self, int mode, int posIdx, float dist);
 int changeDriverLine(DriverLine *line, int requested, int immediate);
 
 float driverLineBrakingMargin(void) {

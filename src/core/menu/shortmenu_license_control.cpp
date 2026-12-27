@@ -28,10 +28,10 @@ extern UnitArena<64> raceModelArena;
 #include <new>
 #include "core/menu/menu_vtable_slots.h"
 
-extern void setGameObject(GameObject *obj);
+extern void setGameObject(GameObject *object);
 extern void advanceGarageRandom(int count);
 extern "C" int takeRaceRestartSignal__FPv(void *target);
-extern void allocShortmenuHeap(void *ptr, int size);
+extern void allocShortmenuHeap(void *memory, int size);
 extern void freeShortmenuHeap();
 
 namespace gameAudio {
@@ -41,7 +41,7 @@ void stopPlayback();
 } // namespace gameAudio
 
 extern "C" {
-void updateControl(void *ctrl);
+void updateControl(void *ptr);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *page);
 void onRenderStop__Q29gt2k_menu22ShortmenuLicenseRender(void *sub);
 void destroyControlBase(void *object, int flags) __asm__("_$_Q29gt2k_menu11ControlBase");
@@ -84,8 +84,8 @@ namespace gt2k_menu {
 
 extern void finishShortmenuLicense(unsigned char *control);
 extern void initLoggerRender();
-extern int loadControlPage(void *page, const void *arg);
-extern void unloadControlPage(void *page);
+extern int loadControlPage(void *ptr, const void *file);
+extern void unloadControlPage(void *ptr);
 extern int g_loggerRenderFlagA;
 extern int g_loggerRenderFlagB;
 extern PageBinding g_shortmenuBindings[];

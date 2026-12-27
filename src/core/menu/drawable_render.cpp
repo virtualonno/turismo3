@@ -138,8 +138,8 @@ void *drawableObjectTypeFn(void) __asm__("__tfQ29gt2k_menu6Object");
 unsigned int pack__CQ29gt2k_menu9MenuColorf(const Color4f *, float);
 void *allocateHudVertices(int);
 void submitHudStrip(void *, void *, void *, void *, int);
-void setHudBlend(int);
-void setHudBlendAmount(int, float);
+void setHudBlend(int func);
+void setHudBlendAmount(int func, float reference);
 }
 
 namespace gt2k_menu {

@@ -154,7 +154,7 @@ unsigned int parseDecimalDigits(const char **format) {
     *format = p;
     return value;
 }
-int putPaddedString(int (*)(int), int, int, int, const char *);
+int putPaddedString(int (*put)(int), int flags, int width, int precision, const char *str);
 
 int formatText(int (*put)(int), const char *str, va_list args) {
     const unsigned char *format = (const unsigned char *)str;

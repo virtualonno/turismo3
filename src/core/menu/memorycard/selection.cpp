@@ -26,8 +26,8 @@ extern Cell<MemorycardMenuItem> memorycardMenuItemCellTypeDecl;
 #include "core/system/vu0_random.h"
 #include <string.h>
 
-void playMenuSe(int id);
-gt2k_menu::Object *findNamedPageItem(void *, const char *, int);
+void playMenuSe(int soundId);
+gt2k_menu::Object *findNamedPageItem(void *res, const char *name, int flag);
 
 extern "C" {
 void setMenuOption__Q29gt2k_menu15MenuOptionGroupii(void *menu, int a, int b);
@@ -408,27 +408,12 @@ void refreshMcSlotsSelection(char *view) {
     updateMcSlotsView(slots);
 }
 
-struct SlotDisplayFile : MemorycardFile {
-    virtual char *title();
-    virtual int titleSize();
-    virtual int readMetadata(int);
-    virtual int hasIcon();
-    virtual void prepareIcon();
-    virtual int loadIcon(int, int);
-    virtual void releaseIcon(int);
-    virtual void show(void *);
-    virtual void reserved16();
-    virtual void reserved17();
-    virtual void reserved18();
-    virtual const char *viewName();
-};
-
 void updateMcSlotsView(void *raw) {
     MemorycardSlots *slots = static_cast<MemorycardSlots *>(raw);
-    SlotDisplayFile *file = static_cast<SlotDisplayFile *>(slots->selectedFile());
+    MemorycardFile *file = slots->selectedFile();
     if (file) {
         Object *next = 0;
-        const char *name = file->viewName();
+        const char *name = file->getInfoName();
         if (name) {
             MemorycardLayout resources;
             resources = *slots->layout();

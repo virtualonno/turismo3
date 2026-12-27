@@ -26,10 +26,10 @@
 #include "core/system/pdistd_print_format.h"
 #include "gt3/edition.h"
 
-void playMenuSe(int);
+void playMenuSe(int soundId);
 void setCarBodyColor(void *body, int color);
-int savedGarageCarCount(unsigned int status);
-void createAsyncLoadBuffer(int);
+int savedGarageCarCount(unsigned int garage);
+void createAsyncLoadBuffer(int size);
 void releaseAsyncLoadBuffer();
 void clearCarSlotFlags();
 extern "C" int setPageMode(int);

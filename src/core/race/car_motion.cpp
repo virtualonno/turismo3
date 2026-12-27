@@ -3,7 +3,7 @@
 #include "core/race/race_units.h"
 #include "core/graphics/scene_light.h"
 
-float sceneAtan2(float, float);
+float sceneAtan2(float y, float x);
 
 void CarPhysics::groundOrientation() {
     CarStateSub *s = &state;

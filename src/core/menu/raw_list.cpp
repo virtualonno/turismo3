@@ -13,7 +13,7 @@
 #include "core/menu/raw_factory.h"
 #include "core/system/virtual_slot.h"
 
-extern void playMenuSe(int id);
+extern void playMenuSe(int soundId);
 extern "C" void setActiveFlag__Q29gt2k_menu15RawWindowActivei(void *win, int active);
 extern "C" void setFocusTree__Q29gt2k_menu14RawWindowWave4i(void *win, int focus);
 

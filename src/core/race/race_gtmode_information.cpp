@@ -19,11 +19,11 @@
 #include "core/system/rtti_runtime.h"
 
 struct CarEquipmentState;
-extern CarEquipmentState *copyEquipment(CarEquipmentState *dst, const CarEquipmentState *src);
+extern CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
 
 extern "C" {
 void destroyRaceInformation(RaceInfoHeader *info, int flags);
-void destroyCarEquipments(void *equipment, int flags);
+void destroyCarEquipments(void *equipments, int flags);
 int copyCarEquipmentState(...) __asm__("copyEquipment__FP17CarEquipmentStatePC17CarEquipmentState");
 void *raceInformationTypeInfo() __asm__("__tf15RaceInformation");
 extern int raceInformationTypeInfoObj[2] __asm__("__ti15RaceInformation");

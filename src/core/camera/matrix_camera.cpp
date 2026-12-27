@@ -45,8 +45,8 @@ struct MatrixShotTriggerState {
 extern const VirtualSlot matrixCameraDispatch[];
 
 extern "C" {
-void *constructVariableCameraBase(void *);
-void destroyVariableCameraBase(void *, int);
+void *constructVariableCameraBase(void *camera);
+void destroyVariableCameraBase(void *camera, int flags);
 void *__tf18VariableCameraBase(void);
 extern int __ti18VariableCameraBase[3];
 }

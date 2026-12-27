@@ -13,7 +13,7 @@
 
 struct DatabaseIoContext;
 extern DatabaseIoContext databaseIoContext;
-extern "C" void *readDatabaseFile(const char *, void *, int, int, DatabaseIoContext *);
+extern "C" void *readDatabaseFile(const char *path, void *memory, int size, int flags, DatabaseIoContext *context);
 class MiniPrize;
 
 PrizeBase::PrizeBase() : model(0), active(0), visible(0), borrowed(0) {}

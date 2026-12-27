@@ -48,7 +48,7 @@ int nextShotIndex(ShotBank *bank, ShotRace *race, int start);
 int initializeDualShot(ShotPairState *view, int first, int second, int frames);
 CourseCamera *findDistinctCamera(ShotRace *race, LoopIntervals *progress, int car, float seconds,
                                  CourseCamera *current, int *outLap);
-void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *state);
+void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *arg);
 int onboardShotCount(DesignerCamera *camera) __asm__("onBoardCameraShotCount__FUi");
 
 // The Japanese event list is one shorter.

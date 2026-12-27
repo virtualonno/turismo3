@@ -32,11 +32,10 @@ struct GarageListHeaderLayout {
 typedef GarageListHeaderLayout GarageListHeader;
 
 #if GT3_GARAGE_RANDOM_STREAM
-struct GarageRandomRecordLayout {
+struct GarageRandomRecord {
     unsigned char reserved[0xd4];
     unsigned seed;
 };
-typedef GarageRandomRecordLayout GarageRandomRecord;
 #endif
 
 struct StatusTotals : SavedGarage {

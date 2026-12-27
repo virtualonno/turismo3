@@ -7,11 +7,11 @@ extern "C" void *memcpy(void *, const void *, unsigned);
 }
 
 struct CarEquipmentState;
-CarEquipmentState *copyEquipment(CarEquipmentState *, const CarEquipmentState *);
+CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
 
 struct SavedEquipment;
-unsigned char *writeSavedEquipment(const SavedEquipment *, unsigned char *);
-const unsigned char *readSavedEquipment(SavedEquipment *, const unsigned char *);
+unsigned char *writeSavedEquipment(const SavedEquipment *equipment, unsigned char *dest);
+const unsigned char *readSavedEquipment(SavedEquipment *equipment, const unsigned char *src);
 
 unsigned int resetEntryList(unsigned int championship);
 

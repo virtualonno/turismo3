@@ -5,7 +5,7 @@
 #include <new>
 #include "core/system/unit_arena_64.h"
 
-float sceneAtan2(float, float);
+float sceneAtan2(float y, float x);
 
 extern float bumpAmplitude[16];
 extern float bumpFrequency[16];

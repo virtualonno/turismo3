@@ -17,17 +17,17 @@ static inline bool isFasterTime(unsigned int lapTime, GhostRecordSlot *rec) {
     return false;
 }
 
-void resetActiveGhost(GhostEntry *);
+void resetActiveGhost(GhostEntry *entry);
 unsigned long resetGhostRecordSlot(unsigned);
-void updateReplayCars(DynamicsConductor *, int);
-extern "C" void applyReplayFrame(DynamicsConductor *, int, const unsigned char *);
+void updateReplayCars(DynamicsConductor *race, int skipFirst);
+extern "C" void applyReplayFrame(DynamicsConductor *race, int index, const unsigned char *data);
 
 extern "C" {
-void applyTestOptions(DynamicsConductor *, int, int *, int *, int *, int *);
-void updateSectorDifference(DynamicsConductor *, int, int, unsigned);
-void sendSectorNotice(DynamicsConductor *, int, int, int, unsigned, unsigned, int);
-void updateLapDifference(DynamicsConductor *, int, unsigned);
-void sendLapNotice(DynamicsConductor *, int, int, unsigned, unsigned, int);
+void applyTestOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
+void updateSectorDifference(DynamicsConductor *control, int index, int sector, unsigned time);
+void sendSectorNotice(DynamicsConductor *control, int index, int lap, int sector, unsigned, unsigned time, int invalid);
+void updateLapDifference(DynamicsConductor *control, int index, unsigned time);
+void sendLapNotice(DynamicsConductor *control, int index, int lap, unsigned, unsigned time, int invalid);
 void saveCarSnapshot(DynamicsConductor *, ReplaySnapshot *, int);
 }
 

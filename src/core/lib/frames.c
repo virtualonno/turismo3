@@ -11,8 +11,8 @@ struct object {
     struct object *next;
 };
 
-extern void __register_frame_info_table(void *begin, struct object *ob);
-extern void *__deregister_frame_info(void *begin);
+extern void __register_frame_info_table (void *begin, struct object *ob);
+extern void * __deregister_frame_info (void *begin);
 
 extern int *frameTable[];
 

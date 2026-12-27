@@ -14,15 +14,14 @@
 unsigned enterCarPitLaneState(unsigned);
 int driverLineRunPointCount(unsigned, unsigned);
 RunPoint *driverLineRunPoints(unsigned, unsigned);
-int evalRunLinePos(CourseLineAccessor *accessor, int lineIdx, int hintIdx, float dist,
-                   float *outX, float *outZ, float *outY);
+int evalRunLinePos(CourseLineAccessor *self, int lineIdx, int hintIdx, float dist, float *outX, float *outZ, float *outY);
 int sampleCourseLinePos(CourseLineAccessor *accessor, int lineIdx, int hintIdx, float dist,
                         float *outX, float *outZ, float *outY);
 float sceneAtan2(float y, float x);
 float raceSine(float angle);
 float raceCosine(float);
-float angleDifference(float a, float b);
-void advanceDriverLine(DriverLine *);
+float angleDifference(float target, float current);
+void advanceDriverLine(DriverLine *line);
 void choosePassingLine(DriverLine *line);
 int pitSlotIsBlocked(PitSlot *slot) __asm__("pitSlotIsBlocked__Fv");
 int pitSlotFrontHitIndex(unsigned slot);

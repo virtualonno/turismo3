@@ -18,13 +18,13 @@
 #include "game/RaceInput.h"
 
 extern unsigned long resetGhostRecordSlot(unsigned int slot);
-void copyGhostFrames(GhostRecordSlot *, GhostRecordSlot *);
+void copyGhostFrames(GhostRecordSlot *out, GhostRecordSlot *in);
 void resetSolitaireReplayBuffer(void *, int);
-void loadSolitaireReplayBuffer(void *, const void *, int);
+void loadSolitaireReplayBuffer(void *buffer, const void *dest, int);
 void saveSolitaireReplayBuffer(void *, void *, int);
 
 extern "C" {
-void attachGhostSlot(GhostRecordSlot *, unsigned);
+void attachGhostSlot(GhostRecordSlot *slot, unsigned index);
 }
 
 struct ControllerMap {

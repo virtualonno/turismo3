@@ -13,13 +13,13 @@
 #include "core/race/r5900_math.h"
 #include "core/menu/button_list_types.h"
 
-void playMenuSe(int sound);
+void playMenuSe(int soundId);
 
 extern "C" {
 void setUniformScale__FPff(float *display, float scale);
 void setOffsetPair__FPfff(float *display, float x, float y);
-void pglPushMatrix(void);
-void pglPopMatrix(void);
+void pglPushMatrix();
+void pglPopMatrix();
 }
 
 namespace gt2k_menu {

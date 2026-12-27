@@ -3,7 +3,7 @@
 #include "gt3/edition_manifest.h"
 #include "core/system/rtti_runtime.h"
 
-extern void printString(const char *str);
+extern void printString(const char *text);
 
 // PrintTarget sat in the unnamed namespace of printf.cxx, whose generated name
 // ends in characters drawn at random on each compile. Its type information is

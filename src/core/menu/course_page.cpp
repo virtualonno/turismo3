@@ -36,8 +36,8 @@
 #include <string.h>
 
 extern pdi1394 *currentPortMap();
-extern int raceCategoryType(RaceDatabaseView *view, unsigned long key);
-extern void playMenuSe(int);
+extern int raceCategoryType(RaceDatabaseView *db, unsigned long key);
+extern void playMenuSe(int soundId);
 extern void formatTextBuffer(char *, const char *, ...);
 extern unsigned long beginLinkPacket(unsigned, unsigned);
 extern "C" int setPageMode(int);

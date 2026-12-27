@@ -50,12 +50,12 @@ void adjustModelProjection(float offset);
 void resetReplayOwner(void *navigation, int flag);
 void projectModelDirection(float x, float y, float z);
 void pglClearDepth(float depth);
-void pglSetAmbient(int, const float *);
+void pglSetAmbient(int parameter, const float *value);
 float raceTangent(float radians);
-int showroomCameraFlagAt(ShowroomFbi *, int bit, int index);
+int showroomCameraFlagAt(ShowroomFbi *arr, int bit, int idx);
 }
 
-void drawHudTexturedQuad(TexTable *texture);
+void drawHudTexturedQuad(TexTable *table);
 void setCarModelResource(CarModelState *state, ModelResource *model, int relocate);
 void setCarModelTint(float r, float g, float b, float a);
 extern float carLightLevel;
@@ -87,9 +87,9 @@ namespace gt2k_menu {
 
 static inline void setCameraActive(CarGetMenuCamera &cam, bool value) { cam.active = value; }
 
-void computeCameraRotatedOffset(const char *cam, int step, float *x, float *z);
-extern void prepareCarPreviewA(void *model);
-extern void prepareCarPreviewB(void *model);
+void computeCameraRotatedOffset(const char *cam, int step, float *outX, float *outZ);
+extern void prepareCarPreviewA(void *data);
+extern void prepareCarPreviewB(void *data);
 extern Surface *g_loggerSurface;
 
 // Ambient light of the model pass while the prize cars are drawn.

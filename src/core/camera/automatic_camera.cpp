@@ -28,8 +28,8 @@ struct AutomaticCameraView {
 extern const VirtualSlot automaticCameraDispatch[];
 
 extern "C" {
-void *constructVariableCameraBase(void *);
-void destroyVariableCameraBase(void *, int);
+void *constructVariableCameraBase(void *camera);
+void destroyVariableCameraBase(void *camera, int flags);
 float cameraAtan2(float, float);
 void *__tf18VariableCameraBase(void);
 extern int __ti18VariableCameraBase[3];
@@ -273,7 +273,7 @@ float automaticCameraWeight(void) {
     return 0.0f;
 }
 
-unsigned long cameraReplayReturnZeroA(void) { return 0; }
+unsigned long cameraReplayNoValue(void) { return 0; }
 
 ee_u64 automaticCameraInTransition(void) {
     return 1;
@@ -283,11 +283,11 @@ ee_u64 automaticCameraIsVisible(void) {
     return 1;
 }
 
-unsigned long cameraReplayReturnZeroB(void) { return 0; }
+unsigned long cameraReplayNoLapTime(void) { return 0; }
 
-unsigned long cameraReplayReturnZeroC(void) { return 0; }
+unsigned long cameraReplayNoDistance(void) { return 0; }
 
-unsigned long cameraReplayReturnZeroD(void) { return 0; }
+unsigned long cameraReplayNoPosition(void) { return 0; }
 
 int cameraReplayReturnNegOne(void) { return -1; }
 
@@ -312,13 +312,13 @@ void slot_automaticCameraFlags__FUi() __asm__("automaticCameraFlags__FUi");
 void slot_applyAutomaticFrustum() __asm__("applyAutomaticFrustum");
 void slot_claimAutomaticCameraActive__FUi() __asm__("claimAutomaticCameraActive__FUi");
 void slot_cameraReplayReturnNegOne__Fv() __asm__("cameraReplayReturnNegOne__Fv");
-void slot_cameraReplayReturnZeroD__Fv() __asm__("cameraReplayReturnZeroD__Fv");
-void slot_cameraReplayReturnZeroC__Fv() __asm__("cameraReplayReturnZeroC__Fv");
-void slot_cameraReplayReturnZeroB__Fv() __asm__("cameraReplayReturnZeroB__Fv");
+void slot_cameraReplayReturnZeroD__Fv() __asm__("cameraReplayNoPosition__Fv");
+void slot_cameraReplayReturnZeroC__Fv() __asm__("cameraReplayNoDistance__Fv");
+void slot_cameraReplayReturnZeroB__Fv() __asm__("cameraReplayNoLapTime__Fv");
 void slot_automaticCameraIsVisible__Fv() __asm__("automaticCameraIsVisible__Fv");
 void slot_automaticCameraInTransition__Fv() __asm__("automaticCameraInTransition__Fv");
 void slot_raceCameraBaseStubZeroA__Fv() __asm__("raceCameraBaseStubZeroA__Fv");
-void slot_cameraReplayReturnZeroA__Fv() __asm__("cameraReplayReturnZeroA__Fv");
+void slot_cameraReplayReturnZeroA__Fv() __asm__("cameraReplayNoValue__Fv");
 void slot_automaticCameraWeight__Fv() __asm__("automaticCameraWeight__Fv");
 void slot_raceCameraBaseStubZeroB__Fv() __asm__("raceCameraBaseStubZeroB__Fv");
 void slot_start__13AutomaticShotP9ShotStateP10RaceCoursef() __asm__("start__13AutomaticShotP9ShotStateP10RaceCoursef");

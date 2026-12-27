@@ -1,3 +1,6 @@
+#pragma implementation "logger_scale.h"
+#pragma implementation "logger_graph.h"
+#define GT3_RAW_LIST_VTABLE_IMPL 1
 #include <new>
 #include "core/graphics/pgl.h"
 #include "core/graphics/pgl_buffer.h"
@@ -10,10 +13,8 @@
 #include "core/hud/race_display_types.h"
 #include "core/hud/race_hud_types.h"
 #include "core/menu/operator_list.h"
-#include "core/menu/menu_vtable_slots.h"
 #include "core/menu/graph_options.h"
 #include "core/menu/logger_control.h"
-#include "core/menu/object_layouts.h"
 #include "core/menu/raw_factory.h"
 #include "core/race/race_course.h"
 #include "core/race/race_units.h"
@@ -25,9 +26,8 @@
 #include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "logger_graph_controls.h"
-#include "logger_panel_window.h"
 #include "logger_session.h"
-#include "music_logger_widgets.h"
+#include "core/menu/logger_graph.h"
 
 extern unsigned char steeringCurve[];
 void playMenuSe(int);
@@ -58,66 +58,11 @@ void endGraphCapture();
 void replayGraphCapture(void *);
 void setGraphOffset(float, float);
 float secondaryMarkerDistance__C16RaceOrganizationi(const RaceOrganization *, int);
-void deleteMenuObject(void *) __asm__("__dl__Q29gt2k_menu6ObjectPv");
-void destroyRawList(void *, int) __asm__("_$_Q29gt2k_menu7RawList");
-void destroyRawWindow(void *, int) __asm__("_$_Q29gt2k_menu9RawWindow");
-void destroyRawClassRegistry(void *, int) __asm__("_$_Q29gt2k_menu16RawClassRegistry");
 void initRawClassRegistry(void *, const gt2k_menu::RawClassDesc *) __asm__("__Q29gt2k_menu16RawClassRegistryPCQ29gt2k_menu12RawClassDesc");
 void resetReplayOwner(void *, int);
-int rawWindowOnKeyEvent(...) __asm__("onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent");
-int rawListIndexOf(void *, void *) __asm__("indexOf__CQ29gt2k_menu7RawListPQ29gt2k_menu11RawListItem");
-void selectListItem(void *, void *);
-void loggerRaceGraphSelectSector(void *, int) __asm__("selectSector__Q29gt2k_menu15LoggerRaceGraphi");
-void setLoggerPendingId(int) __asm__("setLoggerPendingId__9gt2k_menui");
 int loggerLabel[6] __attribute__((aligned(8))) = { 1, 1, 1, 1, 1, 1 };
 extern const char replayButtonName[] = "LoggerSector";
 
-void slot___tfQ29gt2k_menu12LoggerReplay() __asm__("__tfQ29gt2k_menu12LoggerReplay");
-void slot_destroyLoggerReplay() __asm__("destroyLoggerReplay");
-void slot_getClassName__CQ29gt2k_menu12LoggerReplay() __asm__("getClassName__CQ29gt2k_menu12LoggerReplay");
-void slot_handleLoggerReplayButton() __asm__("handleLoggerReplayButton");
-void slot___tfQ29gt2k_menu10LoggerRoot() __asm__("__tfQ29gt2k_menu10LoggerRoot");
-void slot_destroyLoggerRoot() __asm__("destroyLoggerRoot");
-void slot_getClassName__CQ29gt2k_menu10LoggerRoot() __asm__("getClassName__CQ29gt2k_menu10LoggerRoot");
-void slot_onKeyEvent__Q29gt2k_menu10LoggerRootPQ29gt2k_menu8RawEvent() __asm__("onKeyEvent__Q29gt2k_menu10LoggerRootPQ29gt2k_menu8RawEvent");
-void slot_handlePanel__Q29gt2k_menu12LoggerPanelsPQ29gt2k_menu9RawWindowii() __asm__("handlePanel__Q29gt2k_menu12LoggerPanelsPQ29gt2k_menu9RawWindowii");
-void slot___tfQ29gt2k_menu15LoggerGraphRoot() __asm__("__tfQ29gt2k_menu15LoggerGraphRoot");
-void slot_destroyLoggerGraphRoot() __asm__("destroyLoggerGraphRoot");
-void slot_getClassName__CQ29gt2k_menu15LoggerGraphRoot() __asm__("getClassName__CQ29gt2k_menu15LoggerGraphRoot");
-void slot_refresh__Q29gt2k_menu15LoggerGraphRoot() __asm__("refresh__Q29gt2k_menu15LoggerGraphRoot");
-void slot_onKeyEvent__Q29gt2k_menu15LoggerGraphRootPQ29gt2k_menu8RawEvent() __asm__("onKeyEvent__Q29gt2k_menu15LoggerGraphRootPQ29gt2k_menu8RawEvent");
-void slot_onNotify__Q29gt2k_menu15LoggerGraphRootPQ29gt2k_menu9RawWindowii() __asm__("onNotify__Q29gt2k_menu15LoggerGraphRootPQ29gt2k_menu9RawWindowii");
-void slot___tfQ29gt2k_menu15LoggerRaceGraph() __asm__("__tfQ29gt2k_menu15LoggerRaceGraph");
-void slot_destroyLoggerRaceGraph() __asm__("destroyLoggerRaceGraph");
-void slot_getClassName__CQ29gt2k_menu15LoggerRaceGraph() __asm__("getClassName__CQ29gt2k_menu15LoggerRaceGraph");
-void slot_onRawSlot10__Q29gt2k_menu15LoggerRaceGraph() __asm__("onRawSlot10__Q29gt2k_menu15LoggerRaceGraph");
-void slot___tfQ29gt2k_menu14LoggerGraphMap() __asm__("__tfQ29gt2k_menu14LoggerGraphMap");
-void slot_destroyLoggerGraphMap() __asm__("destroyLoggerGraphMap");
-void slot_getClassName__CQ29gt2k_menu14LoggerGraphMap() __asm__("getClassName__CQ29gt2k_menu14LoggerGraphMap");
-void slot___tfQ29gt2k_menu16LoggerReplayRoot() __asm__("__tfQ29gt2k_menu16LoggerReplayRoot");
-void slot_destroyLoggerReplayRoot() __asm__("destroyLoggerReplayRoot");
-void slot_getClassName__CQ29gt2k_menu16LoggerReplayRoot() __asm__("getClassName__CQ29gt2k_menu16LoggerReplayRoot");
-void slot_refresh__Q29gt2k_menu13ReplaySummary() __asm__("refresh__Q29gt2k_menu13ReplaySummary");
-void slot_forwardReplayRootKey() __asm__("forwardReplayRootKey");
-void slot_loggerReplayInputEnabled__9gt2k_menuPQ29gt2k_menu9RawWindowT1ii() __asm__("loggerReplayInputEnabled__9gt2k_menuPQ29gt2k_menu9RawWindowT1ii");
-void slot___tfQ29gt2k_menu19LoggerReplayControl() __asm__("__tfQ29gt2k_menu19LoggerReplayControl");
-void slot_destroyLoggerReplayControl() __asm__("destroyLoggerReplayControl");
-void slot_getClassName__CQ29gt2k_menu19LoggerReplayControl() __asm__("getClassName__CQ29gt2k_menu19LoggerReplayControl");
-void slot_updateListAnimation__FUiUlUl() __asm__("updateListAnimation__FUiUlUl");
-void slot_handle__Q29gt2k_menu16ReplayButtonListPQ29gt2k_menu9RawWindowii() __asm__("handle__Q29gt2k_menu16ReplayButtonListPQ29gt2k_menu9RawWindowii");
-void slot___tfQ29gt2k_menu16LoggerRaceReplay() __asm__("__tfQ29gt2k_menu16LoggerRaceReplay");
-void slot_destroyLoggerRaceReplay() __asm__("destroyLoggerRaceReplay");
-void slot_getClassName__CQ29gt2k_menu16LoggerRaceReplay() __asm__("getClassName__CQ29gt2k_menu16LoggerRaceReplay");
-void slot___tfQ29gt2k_menu15LoggerMapCourse() __asm__("__tfQ29gt2k_menu15LoggerMapCourse");
-void slot_destroyLoggerMapCourse() __asm__("destroyLoggerMapCourse");
-void slot_getClassName__CQ29gt2k_menu15LoggerMapCourse() __asm__("getClassName__CQ29gt2k_menu15LoggerMapCourse");
-void slot_drawRange__Q29gt2k_menu16LoggerSectorView() __asm__("drawRange__Q29gt2k_menu16LoggerSectorView");
-void slot___tfQ29gt2k_menu12LoggerSector() __asm__("__tfQ29gt2k_menu12LoggerSector");
-void slot_destroyLoggerSector() __asm__("destroyLoggerSector");
-void slot_getClassName__CQ29gt2k_menu12LoggerSector() __asm__("getClassName__CQ29gt2k_menu12LoggerSector");
-void slot_loggerWindowOnKeyEvent__FUiUi() __asm__("loggerWindowOnKeyEvent__FUiUi");
-void slot_handle__Q29gt2k_menu16LoggerSectorViewPQ29gt2k_menu9RawWindowii() __asm__("handle__Q29gt2k_menu16LoggerSectorViewPQ29gt2k_menu9RawWindowii");
-void slot_selectLoggerSector() __asm__("selectLoggerSector");
 }
 
 struct LoggerReplayWindowView {
@@ -126,17 +71,6 @@ struct LoggerReplayWindowView {
     unsigned char tail[372 - 264];
     gt2k_menu::LoggerControl *control;
 };
-
-extern const VirtualSlot LoggerReplayDispatch[] __asm__("_vt$Q29gt2k_menu12LoggerReplay");
-extern const VirtualSlot LoggerRootDispatch[] __asm__("_vt$Q29gt2k_menu10LoggerRoot");
-extern const VirtualSlot LoggerGraphRootDispatch[] __asm__("_vt$Q29gt2k_menu15LoggerGraphRoot");
-extern const VirtualSlot LoggerRaceGraphDispatch[] __asm__("_vt$Q29gt2k_menu15LoggerRaceGraph");
-extern const VirtualSlot LoggerGraphMapDispatch[] __asm__("_vt$Q29gt2k_menu14LoggerGraphMap");
-extern const VirtualSlot LoggerReplayRootDispatch[] __asm__("_vt$Q29gt2k_menu16LoggerReplayRoot");
-extern const VirtualSlot LoggerReplayControlDispatch[] __asm__("_vt$Q29gt2k_menu19LoggerReplayControl");
-extern const VirtualSlot LoggerRaceReplayDispatch[] __asm__("_vt$Q29gt2k_menu16LoggerRaceReplay");
-extern const VirtualSlot LoggerMapCourseDispatch[] __asm__("_vt$Q29gt2k_menu15LoggerMapCourse");
-extern const VirtualSlot LoggerSectorDispatch[] __asm__("_vt$Q29gt2k_menu12LoggerSector");
 
 #define DEFINE_REGISTRY(Cls, Key, Name) \
     const char *Cls::s_className = Name; \
@@ -177,13 +111,13 @@ extern const VirtualSlot LoggerSectorDispatch[] __asm__("_vt$Q29gt2k_menu12Logge
 
 namespace gt2k_menu {
 
+extern "C" const char replayButtonName[];
 extern "C" RawWindow *findFocusTarget(void *, const char *);
 extern "C" RawWindow *findChild(void *, const char *);
-extern "C" void setActiveFlag__Q29gt2k_menu15RawWindowActivei(void *, int);
 RawWindow *loadChildWindow(RawWindow *, const char *, const RawWindowParam *, int);
 RawWindow *createChildWindow(RawWindow *, const char *, const char *, const RawWindowParam *, int, int, int, int);
 void rawWindowDrawThunk(Item *item);
-int notifyLoggerList(RawWindow *, RawWindow *, int, int);
+void setLoggerPendingId(int);
 void setLoggerState590(unsigned);
 void setLoggerRangeBase(unsigned);
 unsigned getLoggerRangeBase();
@@ -341,8 +275,7 @@ struct LoggerPanel {
 // The windows as their routines see them; their classes are in music_logger_widgets.h.
 struct SectorList;
 struct RaceGraph {
-    PanelOwner window;
-    char data[484 - sizeof(PanelOwner)];
+    RawWindow window;
     SectorList *sectors;
     GraphTrack *tracks[2];
     GraphLap *laps[40][2];
@@ -427,49 +360,7 @@ struct LoggerPanels {
     RawWindow *graph;
     LoggerPanel *first, *second;
     void selectPanel();
-    int handlePanel(RawWindow *sender, int message, int arg);
     int panelState() const { return base.windowState(); }
-};
-
-struct LoggerSectorView {
-    RawWindow base;
-    RawList *list;
-    char data[96];
-    RawWindow *parentPanel;
-    int handle(RawWindow *sender, int message, int arg);
-    void drawRange();
-};
-
-struct ReplayButtonList {
-    unsigned char pad000[372];
-    int windowState;
-    unsigned char pad178[sizeof(RawList) - 376];
-    RawWindow *sectors;
-    int handle(RawWindow *sender, int type, int value);
-};
-
-struct GraphSectorList;
-static inline void selectGraphSector(GraphSectorList *list, int index) {
-    const VirtualSlot *vtable = *reinterpret_cast<const VirtualSlot *const *>(
-        reinterpret_cast<const char *>(list) + 0x1c);
-    const VirtualSlot &slot = vtable[33];
-    reinterpret_cast<void (*)(void *, int)>(slot.function)(
-        reinterpret_cast<char *>(list) + slot.adjust, index);
-}
-
-struct ReplaySectorList {
-    RawList base;
-    unsigned char listData[592 - sizeof(RawList)];
-    int times[2];
-};
-
-struct ReplaySummary {
-    unsigned char windowData[484];
-    ReplaySectorList *sectors;
-    RawWindow *speed[2], *total[2], *sector[2], *average[2];
-    LoggerRaceGraph *graph;
-
-    void refresh();
 };
 
 struct GraphLayout {
@@ -482,20 +373,10 @@ struct GraphOperation {
     int enabled, selection;
 };
 
-struct GraphToggle {
-    char header[0x1c];
-    const VirtualSlot *vtable;
-    void selectOption(int value) {
-        const VirtualSlot &slot = vtable[32];
-        reinterpret_cast<void (*)(void *, int)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, value);
-    }
-};
-
 struct GraphSettings {
     RawWindow base;
     RawList *operation;
-    GraphToggle *controls;
+    RawList *controls;
     void activate();
 };
 
@@ -554,7 +435,7 @@ int replayDuration() {
 int replayLapCount() {
     ReplayLog *log = replayLog();
     int limit = log->channels[1].state + 1;
-#ifdef VERSION_JP
+#if !GT3_LOCALIZED_TEXT
     int laps = 0;
     while (laps < limit && log->channels[0].laps[laps].valid) ++laps;
     return laps;
@@ -570,27 +451,7 @@ int replayLapCount() {
 }
 
 DEFINE_REGISTRY(LoggerSector, LoggerSector, replayButtonName)
-DEFINE_WINDOW_FACTORY(LoggerSector)
-
-} // namespace gt2k_menu
-
-ee_u64 loggerProgressDefaultFlag(void);
-
-namespace gt2k_menu {
-
-LoggerSector *LoggerSector::create(const RawWindowParam *param) {
-    if (!reinterpret_cast<int (*)(const RawWindowParam *)>(loggerProgressDefaultFlag)(param))
-        return 0;
-    return new LoggerSector(param);
-}
-
-} // namespace gt2k_menu
-
-ee_u64 loggerProgressDefaultFlag(void) {
-    return 1;
-}
-
-namespace gt2k_menu {
+DEFINE_WIDGET(LoggerSector)
 
 LoggerSector::LoggerSector(const RawWindowParam *param) : RawList(param) {
     m_layout[1] = 6.0f;
@@ -610,44 +471,28 @@ LoggerSector::LoggerSector(const RawWindowParam *param) : RawList(param) {
     }
 }
 
-extern "C" void destroyLoggerSector(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerSectorDispatch;
-    destroyRawList(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerSector::~LoggerSector() {}
 
-extern "C" void selectLoggerSector(char *itemObj, void *item) {
-    int id = rawListIndexOf(itemObj, item);
+int LoggerSector::selectItem(RawListItem *item) {
+    int id = indexOf(item);
     setLoggerPendingId(id);
-    loggerRaceGraphSelectSector(reinterpret_cast<LoggerSector *>(itemObj)->graphWindow(), id);
-    selectListItem(itemObj, item);
+    graph->selectSector(id);
+    return RawList::selectItem(item);
 }
 
-} // namespace gt2k_menu
-
-ee_u64 loggerWindowOnKeyEvent(unsigned int param_0, unsigned int param_1) {
-    ee_u64 val_1;
-
-    if (*(unsigned char * *)(*(unsigned char * *)(unsigned char *)(param_0 + 588) + 1500) != 0) {
-        val_1 = 0;
-    } else {
-        val_1 = rawWindowOnKeyEvent((unsigned int)param_0, (unsigned int)param_1);
-    }
-    return val_1;
+int LoggerSector::onKeyEvent(RawEvent *event) {
+    if (graph->graphState()) return 0;
+    return RawWindow::onKeyEvent(event);
 }
 
-namespace gt2k_menu {
-
-int LoggerSectorView::handle(RawWindow *sender, int message, int arg) {
-    if ((message == 1 || message == 3) && parentPanel->isHierarchyVisible()) {
-        parentPanel->onRawSlot15(base.windowState());
-        RawWindow *self = &base;
-        self->onRawSlot15(0);
+int LoggerSector::onNotify(RawWindow *sender, int message, int arg) {
+    if ((message == 1 || message == 3) && buttons->isHierarchyVisible()) {
+        buttons->onRawSlot15(windowState());
+        onRawSlot15(0);
         playMenuSe(3);
         return 0;
     }
-    return notifyLoggerList(&base, sender, message, arg);
+    return RawList::onNotify(sender, message, arg);
 }
 
 DEFINE_REGISTRY(LoggerMapCourse, LoggerMapCourse, "LoggerMapCourse")
@@ -655,20 +500,15 @@ DEFINE_WIDGET(LoggerMapCourse)
 
 LoggerMapCourse::LoggerMapCourse(const RawWindowParam *param) : RawWindow(param) {}
 
-extern "C" void destroyLoggerMapCourse(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerMapCourseDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerMapCourse::~LoggerMapCourse() {}
 
-void LoggerSectorView::drawRange() {
+void LoggerMapCourse::onRawSlot13() {
     int duration = replayDuration();
-    float left = base.getGlobalLeft();
-    float top = base.getGlobalTop();
-    float width = base.m_scaleX;
-    float height = base.m_scaleY;
-    drawReplayRange(duration, left, top, width, height, list->indexOf(0));
+    float left = getGlobalLeft();
+    float top = getGlobalTop();
+    float width = m_scaleX;
+    float height = m_scaleY;
+    drawReplayRange(duration, left, top, width, height, m_sectors->indexOf(0));
 }
 
 DEFINE_REGISTRY(LoggerRaceReplay, LoggerRaceReplay, "LoggerRaceReplay")
@@ -685,12 +525,7 @@ LoggerRaceReplay::LoggerRaceReplay(const RawWindowParam *param) : RawWindow(para
     race = session->control;
 }
 
-extern "C" void destroyLoggerRaceReplay(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerRaceReplayDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerRaceReplay::~LoggerRaceReplay() {}
 
 void resetLoggerRenderTarget(RawWindow *window, Surface *target) __asm__("resetLoggerRenderTarget__9gt2k_menuPv");
 void resetLoggerRenderTarget(RawWindow *window, Surface *target) {
@@ -714,14 +549,9 @@ LoggerReplayControl::LoggerReplayControl(const RawWindowParam *param) : RawList(
     m_vertical = 0;
 }
 
-extern "C" void destroyLoggerReplayControl(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerReplayControlDispatch;
-    destroyRawList(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerReplayControl::~LoggerReplayControl() {}
 
-int ReplayButtonList::handle(RawWindow *sender, int type, int value) {
+int LoggerReplayControl::onNotify(RawWindow *sender, int type, int value) {
     switch (type) {
     case 1:
         playMenuSe(10);
@@ -744,14 +574,14 @@ int ReplayButtonList::handle(RawWindow *sender, int type, int value) {
     case 2:
         setLoggerRangeBase(0);
     case 4:
-        if (!getLoggerRangeBase() && windowState) {
-            sectors->onRawSlot15(windowState);
-            reinterpret_cast<RawWindow *>(this)->onRawSlot15(0);
+        if (!getLoggerRangeBase() && m_windowState) {
+            m_sectors->onRawSlot15(m_windowState);
+            onRawSlot15(0);
             playMenuSe(3);
         }
         return 0;
     }
-    return notifyLoggerList(reinterpret_cast<RawWindow *>(this), sender, type, value);
+    return RawList::onNotify(sender, type, value);
 }
 
 DEFINE_REGISTRY(LoggerReplayRoot, LoggerReplayRoot, "LoggerReplayRoot")
@@ -761,12 +591,7 @@ LoggerReplayRoot::LoggerReplayRoot(const RawWindowParam *param) : RawWindow(para
     m_windowFlag = 0;
 }
 
-extern "C" void destroyLoggerReplayRoot(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerReplayRootDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerReplayRoot::~LoggerReplayRoot() {}
 
 const char *replayReadoutNames[2] = { "ReplayTrackA", "ReplayTrackB" };
 
@@ -829,37 +654,36 @@ void activateLoggerMapOrigin(void *window)
 
 // Fills in each loaded car's top speed and total time, and its time and average
 // speed over the selected sector.
-void ReplaySummary::refresh() {
-    int index = sectors->base.indexOf(0);
+void LoggerReplayRoot::onRawSlot10() {
+    int index = m_sectors->indexOf(0);
     for (int i = 0; i < 2; ++i) {
         if (static_cast<SampleSeries *>(replayChannel(i))->missing)
             continue;
         char text[256];
         ReplayCarEntry *entry = static_cast<ReplayCarEntry *>(loggerCar(i));
-        RawWindow *speedLabel = speed[i];
+        RawWindow *speedLabel = m_speed[i];
         pdistd::sprintf(text, "%3d%s", (int)raceUnits.speed(entry->car->topSpeed), raceUnits.speedLabel());
         speedLabel->setText(text);
-        RawWindow *totalLabel = total[i];
-        formatResultTime(text, sectors->times[i]);
+        RawWindow *totalLabel = m_total[i];
+        formatResultTime(text, m_sectors->time(i));
         totalLabel->setText(text);
-        RawWindow *sectorLabel = sector[i];
+        RawWindow *sectorLabel = m_sector[i];
         formatResultTime(text, replayLapTime(i, index));
         sectorLabel->setText(text);
-        RawWindow *averageLabel = average[i];
+        RawWindow *averageLabel = m_average[i];
         LoggerData *log = getLoggerModePtr();
-        int averageSpeed = (int)raceUnits.speed(log->getAvgSpeed(graph->sectorStart(index), graph->sectorEnd(index), i));
+        int averageSpeed = (int)raceUnits.speed(log->getAvgSpeed(m_graph->sectorStart(index), m_graph->sectorEnd(index), i));
         pdistd::sprintf(text, "%3d%s", averageSpeed, raceUnits.speedLabel());
         averageLabel->setText(text);
     }
 }
 
-extern "C" void forwardReplayRootKey(char *windowObj) {
-    rawWindowOnKeyEvent(windowObj);
+int LoggerReplayRoot::onKeyEvent(RawEvent *event) {
+    return RawWindow::onKeyEvent(event);
 }
 
-int loggerReplayInputEnabled(RawWindow *window, RawWindow *sender, int message, int arg)
-{
-    return window->RawWindow::onNotify(sender, message, arg);
+int LoggerReplayRoot::onNotify(RawWindow *sender, int message, int arg) {
+    return RawWindow::onNotify(sender, message, arg);
 }
 
 DEFINE_REGISTRY(LoggerGraphMap, LoggerGraphMap, "LoggerGraphMap")
@@ -867,12 +691,7 @@ DEFINE_WIDGET(LoggerGraphMap)
 
 LoggerGraphMap::LoggerGraphMap(const RawWindowParam *param) : RawWindow(param) {}
 
-extern "C" void destroyLoggerGraphMap(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerGraphMapDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerGraphMap::~LoggerGraphMap() {}
 
 DEFINE_REGISTRY(LoggerRaceGraph, LoggerRaceGraph, "LoggerRaceGraph")
 DEFINE_WIDGET(LoggerRaceGraph)
@@ -882,26 +701,13 @@ LoggerRaceGraph::LoggerRaceGraph(const RawWindowParam *param) : RawWindow(param)
     m_inputLocked = 0;
 }
 
-extern "C" void destroyLoggerRaceGraph(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerRaceGraphDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerRaceGraph::~LoggerRaceGraph() {}
 
-inline float LoggerRaceGraph::sectorEndInline(int index) const {
-    if (index != m_sectorCount - 1)
-        return m_sectorDistances[index + 1];
-    return getLoggerScale();
-}
+} // namespace gt2k_menu
 
-inline float loggerRaceGraphSectorStart(const LoggerRaceGraph *graph, int index) {
-    return graph->sectorStartInline(index);
-}
+#include "core/menu/logger_scale.h"
 
-inline float loggerRaceGraphSectorEnd(const LoggerRaceGraph *graph, int index) {
-    return graph->sectorEndInline(index);
-}
+namespace gt2k_menu {
 
 inline RawWindow *RawWindow::parentWindow() const {
     return dynamic_cast<RawWindow *>(m_parent);
@@ -909,8 +715,7 @@ inline RawWindow *RawWindow::parentWindow() const {
 
 void RaceGraph::attach(SectorList *list) {
     sectors = list;
-    PanelWindow *parent = window.parent;
-    GraphOwner *owner = parent ? static_cast<GraphOwner *>(parent->cast(__tfQ29gt2k_menu9RawWindow)) : 0;
+    GraphOwner *owner = reinterpret_cast<GraphOwner *>(window.parentWindow());
     tracks[0] = owner->tracks[0];
     tracks[1] = owner->tracks[1];
     RaceOrganization *race = owner->organization;
@@ -1085,109 +890,75 @@ void LoggerRaceGraph::fillPedal(int index, float (*level)(const LoggerSample *),
 
 // North America labels the graph in miles and mph, other regions in metres and km/h;
 // the PAL graph is taller.
-#ifdef VERSION_US
-void LoggerRaceGraph::drawGrid(float top, float range, int maxSpeed) {
-    float bottom = top + range;
-    float start = m_viewStart;
-    float end = m_viewEnd;
-    int first = (int)(start / 25.145937f) - 1;
-    int last = (int)(end / 25.145937f) + 1;
-    pglColor3f(0.25f, 0.25f, 0.25f);
-    for (int tick = first; tick <= last; ++tick) {
-        if (tick & 3) {
-            float position = tick * 25.145937f;
-            pglDrawLine3f(position, top, 0.0f, position, bottom, 0.0f);
-        }
-    }
-    for (int speed = 0; speed <= maxSpeed; speed += 25) {
-        float level = top + range * speed / maxSpeed * 1.60934f;
-        float shade;
-        if (speed % 100 == 0)
-            shade = speed == 0 ? 1.0f : 0.5f;
-        else
-            shade = 0.25f;
-        pglColor3f(shade, shade, shade);
-        pglDrawLine3f(start, level, 0.0f, end, level, 0.0f);
-    }
-}
+#if GT3_PAL_VIDEO
+static const float graphViewHeight = 306.0f;
 #else
-void LoggerRaceGraph::drawGrid(float top, float range, int maxSpeed) {
-    float bottom = top + range;
-    float start = m_viewStart;
-    float end = m_viewEnd;
-    int first = (int)(start / 25.0f) - 1;
-    int last = (int)(end / 25.0f) + 1;
-    pglColor3f(0.25f, 0.25f, 0.25f);
-    for (int tick = first; tick <= last; ++tick) {
-        if (tick & 3) {
-            float position = tick * 25.0f;
-            pglDrawLine3f(position, top, 0.0f, position, bottom, 0.0f);
-        }
-    }
-    for (int speed = 0; speed <= maxSpeed; speed += 25) {
-        float level = top + range * speed / maxSpeed;
-        float shade;
-        if (speed % 100 == 0)
-            shade = speed == 0 ? 1.0f : 0.5f;
-        else
-            shade = 0.25f;
-        pglColor3f(shade, shade, shade);
-        pglDrawLine3f(start, level, 0.0f, end, level, 0.0f);
-    }
-}
+static const float graphViewHeight = 268.0f;
 #endif
 
-#ifdef VERSION_US
-void LoggerRaceGraph::drawDistanceScale(float top) {
-    int first = (int)(m_viewStart / 100.58375f) - 1;
-    int last = (int)(m_viewEnd / 100.58375f) + 1;
-    selectDisplayFont(&hudFontDisplay, "sw_12*50");
-    displayTextFlags(&hudFontDisplay, 0);
+#if GT3_US_CUSTOMARY_UNITS
+static const float minorTick = 25.145937f;
+static const float majorTick = 100.58375f;
+#else
+static const float minorTick = 25.0f;
+static const float majorTick = 100.0f;
+#endif
+
+void LoggerRaceGraph::drawGrid(float top, float range, int maxSpeed) {
+    float bottom = top + range;
+    float start = m_viewStart;
+    float end = m_viewEnd;
+    int first = (int)(start / minorTick) - 1;
+    int last = (int)(end / minorTick) + 1;
+    pglColor3f(0.25f, 0.25f, 0.25f);
     for (int tick = first; tick <= last; ++tick) {
-        int distance = (int)(tick * 25.145937f * 4.0f);
-        pglColor3f(0.5f, 0.5f, 0.5f);
-        float position = distance;
-        pglDrawLine3f(position, 268.0f, 0.0f, position, 0.0f, 0.0f);
-        if ((tick & 15) == 0) {
-            pglColor3f(1.0f, 1.0f, 1.0f);
-            displayPoint(&hudFontDisplay, position, top - 8.0f, 0.0f);
-            displayFormatted(&hudFontDisplay, " %dml", distance / 1600);
+        if (tick & 3) {
+            float position = tick * minorTick;
+            pglDrawLine3f(position, top, 0.0f, position, bottom, 0.0f);
         }
     }
-}
-#elif defined(VERSION_EU)
-void LoggerRaceGraph::drawDistanceScale(float top) {
-    int first = (int)(m_viewStart / 100.0f) - 1;
-    int last = (int)(m_viewEnd / 100.0f) + 1;
-    selectDisplayFont(&hudFontDisplay, "sw_12*50");
-    displayTextFlags(&hudFontDisplay, 0);
-    for (int tick = first; tick <= last; ++tick) {
-        int distance = (int)(tick * 25.0f * 4.0f);
-        pglColor3f(0.5f, 0.5f, 0.5f);
-        float position = distance;
-        pglDrawLine3f(position, 306.0f, 0.0f, position, 0.0f, 0.0f);
-        pglColor3f(1.0f, 1.0f, 1.0f);
-        displayPoint(&hudFontDisplay, position, top - 8.0f, 0.0f);
-        displayFormatted(&hudFontDisplay, " %dm", distance);
-    }
-}
+    for (int speed = 0; speed <= maxSpeed; speed += 25) {
+#if GT3_US_CUSTOMARY_UNITS
+        float level = top + range * speed / maxSpeed * 1.60934f;
 #else
+        float level = top + range * speed / maxSpeed;
+#endif
+        float shade;
+        if (speed % 100 == 0)
+            shade = speed == 0 ? 1.0f : 0.5f;
+        else
+            shade = 0.25f;
+        pglColor3f(shade, shade, shade);
+        pglDrawLine3f(start, level, 0.0f, end, level, 0.0f);
+    }
+}
+
 void LoggerRaceGraph::drawDistanceScale(float top) {
-    int first = (int)(m_viewStart / 100.0f) - 1;
-    int last = (int)(m_viewEnd / 100.0f) + 1;
+    int first = (int)(m_viewStart / majorTick) - 1;
+    int last = (int)(m_viewEnd / majorTick) + 1;
     selectDisplayFont(&hudFontDisplay, "sw_12*50");
     displayTextFlags(&hudFontDisplay, 0);
     for (int tick = first; tick <= last; ++tick) {
+#if GT3_US_CUSTOMARY_UNITS || GT3_PAL_VIDEO
+        int distance = (int)(tick * minorTick * 4.0f);
+#else
         int distance = tick * 100;
+#endif
         pglColor3f(0.5f, 0.5f, 0.5f);
         float position = distance;
-        pglDrawLine3f(position, 268.0f, 0.0f, position, 0.0f, 0.0f);
+        pglDrawLine3f(position, graphViewHeight, 0.0f, position, 0.0f, 0.0f);
+#if GT3_US_CUSTOMARY_UNITS
+        if (tick & 15) continue;
+#endif
         pglColor3f(1.0f, 1.0f, 1.0f);
         displayPoint(&hudFontDisplay, position, top - 8.0f, 0.0f);
+#if GT3_US_CUSTOMARY_UNITS
+        displayFormatted(&hudFontDisplay, " %dml", distance / 1600);
+#else
         displayFormatted(&hudFontDisplay, " %dm", distance);
+#endif
     }
 }
-#endif
 
 void LoggerRaceGraph::drawPedalScale(float top, int upper, int lower) {
     float end = m_viewEnd;
@@ -1219,30 +990,21 @@ void LoggerRaceGraph::drawPedalScale(float top, int upper, int lower) {
     }
 }
 
-#ifdef VERSION_US
 void LoggerRaceGraph::drawSpeedScale(float top) {
     float left = m_viewStart + 16.0f / m_scale;
     pglColor3f(1.0f, 1.0f, 1.0f);
     selectDisplayFont(&hudFontDisplay, "sw_12*50");
     displayTextFlags(&hudFontDisplay, 0);
-    for (int mph = 0; mph <= m_speedRange; mph += 100) {
-        displayPoint(&hudFontDisplay, left, top + m_graphHeight * mph / m_speedRange * 1.60934f + 4.0f, 0.0f);
-        displayFormatted(&hudFontDisplay, "%dmph", mph);
-    }
-}
-
+    for (int speed = 0; speed <= m_speedRange; speed += 100) {
+#if GT3_US_CUSTOMARY_UNITS
+        displayPoint(&hudFontDisplay, left, top + m_graphHeight * speed / m_speedRange * 1.60934f + 4.0f, 0.0f);
+        displayFormatted(&hudFontDisplay, "%dmph", speed);
 #else
-void LoggerRaceGraph::drawSpeedScale(float top) {
-    float left = m_viewStart + 16.0f / m_scale;
-    pglColor3f(1.0f, 1.0f, 1.0f);
-    selectDisplayFont(&hudFontDisplay, "sw_12*50");
-    displayTextFlags(&hudFontDisplay, 0);
-    for (int kmh = 0; kmh <= m_speedRange; kmh += 100) {
-        displayPoint(&hudFontDisplay, left, top + m_graphHeight * kmh / m_speedRange + 4.0f, 0.0f);
-        displayFormatted(&hudFontDisplay, "%dkm/h", kmh);
+        displayPoint(&hudFontDisplay, left, top + m_graphHeight * speed / m_speedRange + 4.0f, 0.0f);
+        displayFormatted(&hudFontDisplay, "%dkm/h", speed);
+#endif
     }
 }
-#endif
 
 void drawLoggerMarker(float center, float radius, float base, float tip) {
     float *v = allocateHudVertices(3);
@@ -1297,7 +1059,7 @@ void LoggerRaceGraph::drawCursor(float top, int primary, int secondary) {
     pglAlphaFunc(68, 1.0f);
     pglColor3f(0.9f, 0.9f, 0.9f);
     displayPoint(&hudFontDisplay, distance + pixel * 10.0f, labelTop + 3.0f, 0.0f);
-#if GT3_CONVERTED_UNITS && !GT3_PAL_VIDEO
+#if GT3_US_CUSTOMARY_UNITS
     displayFormatted(&hudFontDisplay, "%.3tml", (int)(distance * 1000.0f * 0.0006213727f));
 #else
     displayFormatted(&hudFontDisplay, "%.1tm", (int)(distance * 10.0f));
@@ -1330,7 +1092,7 @@ void LoggerRaceGraph::drawCursor(float top, int primary, int secondary) {
         if (firstDx < 0.0f) displayTextFlags(&hudFontDisplay, 2);
 #endif
         displayPoint(&hudFontDisplay, x, y, 0.0f);
-#if GT3_CONVERTED_UNITS && !GT3_PAL_VIDEO
+#if GT3_US_CUSTOMARY_UNITS
         displayFormatted(&hudFontDisplay, "%.1tmph", (int)(first * 0.62137276f * 10.0f));
 #else
         displayFormatted(&hudFontDisplay, "%.1tkm/h", (int)(first * 10.0f));
@@ -1343,7 +1105,7 @@ void LoggerRaceGraph::drawCursor(float top, int primary, int secondary) {
         pglColor4fv(&channelColors[1].red);
         drawLoggerLeader(&x, &y, dx, secondDy);
         displayPoint(&hudFontDisplay, x, y, 0.0f);
-#if GT3_CONVERTED_UNITS && !GT3_PAL_VIDEO
+#if GT3_US_CUSTOMARY_UNITS
         displayFormatted(&hudFontDisplay, "%.1tmph", (int)(second * 0.62137276f * 10.0f));
 #else
         displayFormatted(&hudFontDisplay, "%.1tkm/h", (int)(second * 10.0f));
@@ -1421,7 +1183,7 @@ static const int surfaceHeight = 268 * VideoHeight / 448;
 
 // The graph is drawn once off screen, then laid over the page three times: solid,
 // and twice more faintly a line apart to soften the interlace flicker.
-void LoggerRaceGraph::onRawSlot10() {
+void LoggerRaceGraph::onRawSlot13() {
     rawWindowDrawThunk(this);
     m_viewStart = m_selectedDistance - 320.0f / m_scale;
     m_viewEnd = m_viewStart + 640.0f / m_scale;
@@ -1513,7 +1275,7 @@ void LoggerRaceGraph::onRawSlot10() {
 }
 
 void LoggerRaceGraph::selectDistance(float distance) {
-    int current = reinterpret_cast<RawList *>(m_sectors)->indexOf(0);
+    int current = m_sectors->indexOf(0);
     int index;
     for (index = 0; index < m_sectorCount; ++index) {
         if (m_sectorDistances[index] <= distance) {
@@ -1524,7 +1286,7 @@ void LoggerRaceGraph::selectDistance(float distance) {
     }
     if (index != m_sectorCount && index != current) {
         playMenuSe(3);
-        selectGraphSector(m_sectors, index);
+        m_sectors->scrollTo(index);
     }
     m_selectedDistance = distance;
 }
@@ -1561,12 +1323,7 @@ LoggerGraphRoot::LoggerGraphRoot(const RawWindowParam *param) : RawWindow(param)
     active = 0;
 }
 
-extern "C" void destroyLoggerGraphRoot(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerGraphRootDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerGraphRoot::~LoggerGraphRoot() {}
 
 const char *graphReadoutNames[2] = { "GraphTrackA", "GraphTrackB" };
 
@@ -1578,8 +1335,7 @@ void GraphPanel::attach(SectorList *list) {
 #undef SETUP_READOUTS
 
 RawWindow *loggerGraphPanel(void *owner) {
-    PanelWindow *window = static_cast<PanelOwner *>(owner)->parent;
-    GraphLayout *layout = window ? (GraphLayout *)window->cast(__tfQ29gt2k_menu9RawWindow) : 0;
+    GraphLayout *layout = reinterpret_cast<GraphLayout *>(static_cast<RawWindow *>(owner)->parentWindow());
     return layout->panel;
 }
 
@@ -1602,29 +1358,29 @@ void GraphSettings::activate() {
     operation->setLocalLeft((640.0f - operation->m_scaleX) * 0.5f);
     operation->setVisible(1);
     operation->onRawSlot15(base.windowState());
-    controls->selectOption(0);
+    controls->selectAt(0);
     GraphOptions *options = loggerDisplayOptions();
     if (options->tracks[0]) ++tracks;
     if (options->tracks[1]) tracks += 2;
-    GraphToggle *throttle = reinterpret_cast<GraphToggle *>(findFocusTarget(controls, "GraphAccell"));
+    RawList *throttle = reinterpret_cast<RawList *>(findFocusTarget(controls, "GraphAccell"));
     int throttleIndex = 0;
     if (!options->throttle) throttleIndex = 1;
-    throttle->selectOption(throttleIndex);
-    GraphToggle *brake = reinterpret_cast<GraphToggle *>(findFocusTarget(controls, "GraphBrake"));
+    throttle->selectAt(throttleIndex);
+    RawList *brake = reinterpret_cast<RawList *>(findFocusTarget(controls, "GraphBrake"));
     int brakeIndex = 0;
     if (!options->brake) brakeIndex = 1;
-    brake->selectOption(brakeIndex);
-    GraphToggle *speed = reinterpret_cast<GraphToggle *>(findFocusTarget(controls, "GraphVelocity"));
+    brake->selectAt(brakeIndex);
+    RawList *speed = reinterpret_cast<RawList *>(findFocusTarget(controls, "GraphVelocity"));
     int speedIndex = 0;
     if (!options->speed) speedIndex = 1;
-    speed->selectOption(speedIndex);
-    reinterpret_cast<GraphToggle *>(findFocusTarget(controls, "GraphDisplay"))->selectOption(tracks - 1);
+    speed->selectAt(speedIndex);
+    reinterpret_cast<RawList *>(findFocusTarget(controls, "GraphDisplay"))->selectAt(tracks - 1);
 }
 
 // The graph is drawn shorter as the view zooms out.
 int graphHeights[3] = { 800, 533, 400 };
 
-#ifdef VERSION_JP
+#if GT3_JAPAN_GRAPH_FORMAT
 #define POINT_SPEED_FORMAT "%d%s"
 #else
 #define POINT_SPEED_FORMAT "%3d%s"
@@ -1634,12 +1390,12 @@ int graphHeights[3] = { 800, 533, 400 };
 // point marker to the matching place on the course map.
 // Japan prints the speed at the selected distance without padding; the other
 // regions pad it to three columns.
-void LoggerGraphRoot::refresh() {
+void LoggerGraphRoot::onRawSlot10() {
     char text[256];
     LoggerData *samples = getLoggerModePtr();
     LoggerRaceGraph *plot = static_cast<LoggerRaceGraph *>(findFocusTarget(this, loggerGraphName));
     plot->m_graphHeight = graphHeights[active];
-    int index = m_sectors->base.indexOf(0);
+    int index = m_sectors->indexOf(0);
     for (int i = 0; i < 2; ++i) {
         if (static_cast<SampleSeries *>(replayChannel(i))->missing)
             continue;
@@ -1647,14 +1403,14 @@ void LoggerGraphRoot::refresh() {
         pdistd::sprintf(text, POINT_SPEED_FORMAT, (int)raceUnits.speed(samples->getSpeedAt(i, plot->m_selectedDistance)), raceUnits.speedLabel());
         speedLabel->setText(text);
         RawWindow *totalLabel = m_total[i];
-        formatResultTime(text, m_sectors->times[i]);
+        formatResultTime(text, m_sectors->time(i));
         totalLabel->setText(text);
         RawWindow *sectorLabel = m_sector[i];
         formatResultTime(text, replayLapTime(i, index));
         sectorLabel->setText(text);
         RawWindow *averageLabel = m_average[i];
         LoggerData *log = getLoggerModePtr();
-        pdistd::sprintf(text, "%3d%s", (int)raceUnits.speed(log->getAvgSpeed(loggerRaceGraphSectorStart(m_graph, index), loggerRaceGraphSectorEnd(m_graph, index), i)), raceUnits.speedLabel());
+        pdistd::sprintf(text, "%3d%s", (int)raceUnits.speed(log->getAvgSpeed(m_graph->sectorStart(index), m_graph->sectorEnd(index), i)), raceUnits.speedLabel());
         averageLabel->setText(text);
     }
 
@@ -1677,13 +1433,6 @@ void LoggerGraphRoot::refresh() {
     m_point->setLocalTop(y);
 }
 #undef POINT_SPEED_FORMAT
-
-// The part of the graph on screen, taller on PAL.
-#ifdef VERSION_EU
-#define graphViewHeight 306.0f
-#else
-#define graphViewHeight 268.0f
-#endif
 
 // A stick axis after the steering response curve, from -1 to 1.
 static inline float curvedAxis(Control *control, int axis) {
@@ -1803,13 +1552,7 @@ LoggerRoot::LoggerRoot(const RawWindowParam *param) : RawWindow(param) {
     owner = param->words[0];
 }
 
-extern "C" void destroyLoggerRoot(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerRootDispatch;
-    setLoggerData(0);
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerRoot::~LoggerRoot() { setLoggerData(0); }
 
 void LoggerGraphControls::initialize() {
     RawWindow *box = findFocusTarget(this, "SectorBox");
@@ -1870,42 +1613,43 @@ int LoggerRoot::onKeyEvent(RawEvent *event) {
     return RawWindow::onKeyEvent(event);
 }
 
-int LoggerPanels::handlePanel(RawWindow *sender, int message, int arg) {
+int LoggerRoot::onNotify(RawWindow *sender, int message, int arg) {
+    LoggerPanels *panels = reinterpret_cast<LoggerPanels *>(this);
     if (!selection) {
         switch (message) {
         case 8:
             playMenuSe(10);
-            if (state->mode == 2) reinterpret_cast<GraphSettings *>(second)->activate();
+            if (panels->state->mode == 2) reinterpret_cast<GraphSettings *>(panels->second)->activate();
             return 0;
         case 9:
-            if (state->mode == 1) {
+            if (panels->state->mode == 1) {
                 playMenuSe(10);
-                activateLoggerMapRange(first);
+                activateLoggerMapRange(panels->first);
             }
             return 0;
         case 10: goto switchPanel;
         case 11:
         switchPanel:
             int changed = 1;
-            switch (state->mode) {
+            switch (panels->state->mode) {
             case 1:
-                state->mode = 2;
+                panels->state->mode = 2;
                 setLoggerRangeBase(0);
-                graph->onRawSlot15(base.windowState());
-                findFocusTarget(first, "ReplayCtrl")->onRawSlot15(0);
+                panels->graph->onRawSlot15(windowState());
+                findFocusTarget(panels->first, "ReplayCtrl")->onRawSlot15(0);
                 break;
             case 2:
-                state->mode = 1;
+                panels->state->mode = 1;
                 break;
             default:
                 changed = 0;
             }
             if (changed) playMenuSe(10);
-            selectPanel();
+            panels->selectPanel();
             return 0;
         }
     }
-    return base.RawWindow::onNotify(sender, message, arg);
+    return RawWindow::onNotify(sender, message, arg);
 }
 
 DEFINE_REGISTRY(LoggerReplay, LoggerReplay, "LoggerReplay")
@@ -1915,22 +1659,16 @@ LoggerReplay::LoggerReplay(const RawWindowParam *param) : RawWindow(param) {
     replayWindowState = 0;
     root = reinterpret_cast<LoggerGraphControls *>(loadChildWindow(this, "LoggerRoot", param, 0));
     root->initialize();
-    setActiveFlag__Q29gt2k_menu15RawWindowActivei(this, param->words[0]);
+    RawWindow::onRawSlot15(param->words[0]);
     root->reset();
 }
 
-extern "C" void destroyLoggerReplay(ObjectLayout *object, int flags) {
-    object->dispatch = LoggerReplayDispatch;
-    destroyRawWindow(object, 0);
-    if (flags & 1)
-        deleteMenuObject(object);
-}
+LoggerReplay::~LoggerReplay() {}
 
-extern "C" int handleLoggerReplayButton(char *buttonList, void *button, int type) {
-    LoggerReplayWindowView *window = reinterpret_cast<LoggerReplayWindowView *>(buttonList);
+int LoggerReplay::onNotify(RawWindow *button, int type, int) {
+    LoggerReplayWindowView *window = reinterpret_cast<LoggerReplayWindowView *>(this);
     LoggerControl *logger = window->control;
-    extern const char replayButtonNameRef[] __asm__("replayButtonName");
-    if (type == 2 && static_cast<RawWindow *>(button)->isWithinClass(replayButtonNameRef)) {
+    if (type == 2 && button->isWithinClass(replayButtonName)) {
         logger->pageIndex = 0;
         playMenuSe(1);
         logger->render.replay = 0;
@@ -1943,16 +1681,16 @@ extern "C" int handleLoggerReplayButton(char *buttonList, void *button, int type
 }
 
 extern "C" void unregisterLoggerWindowClasses() {
-    destroyRawClassRegistry(regLoggerReplay, 2);
-    destroyRawClassRegistry(regLoggerRoot, 2);
-    destroyRawClassRegistry(regLoggerGraphRoot, 2);
-    destroyRawClassRegistry(regLoggerRaceGraph, 2);
-    destroyRawClassRegistry(regLoggerGraphMap, 2);
-    destroyRawClassRegistry(regLoggerReplayRoot, 2);
-    destroyRawClassRegistry(regLoggerReplayControl, 2);
-    destroyRawClassRegistry(regLoggerRaceReplay, 2);
-    destroyRawClassRegistry(regLoggerMapCourse, 2);
-    destroyRawClassRegistry(regLoggerSector, 2);
+    reinterpret_cast<RawClassRegistry *>(regLoggerReplay)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerRoot)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerGraphRoot)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerRaceGraph)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerGraphMap)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerReplayRoot)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerReplayControl)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerRaceReplay)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerMapCourse)->~RawClassRegistry();
+    reinterpret_cast<RawClassRegistry *>(regLoggerSector)->~RawClassRegistry();
 }
 
 extern "C" void registerLoggerWindowClasses() {
@@ -1973,593 +1711,3 @@ extern "C" void registerLoggerWindowClasses() {
 #undef DEFINE_REGISTRY
 
 } // namespace gt2k_menu
-
-extern const VirtualSlot LoggerReplayDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu12LoggerReplay),
-    VIRTUAL_SLOT(destroyLoggerReplay),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu12LoggerReplay),
-    VIRTUAL_SLOT(rawWindowSlot10Noop),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(handleLoggerReplayButton),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerRootDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu10LoggerRoot),
-    VIRTUAL_SLOT(destroyLoggerRoot),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu10LoggerRoot),
-    VIRTUAL_SLOT(rawWindowSlot10Noop),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu10LoggerRootPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(handlePanel__Q29gt2k_menu12LoggerPanelsPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerGraphRootDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu15LoggerGraphRoot),
-    VIRTUAL_SLOT(destroyLoggerGraphRoot),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu15LoggerGraphRoot),
-    VIRTUAL_SLOT(refresh__Q29gt2k_menu15LoggerGraphRoot),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu15LoggerGraphRootPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(onNotify__Q29gt2k_menu15LoggerGraphRootPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerRaceGraphDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu15LoggerRaceGraph),
-    VIRTUAL_SLOT(destroyLoggerRaceGraph),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu15LoggerRaceGraph),
-    VIRTUAL_SLOT(rawWindowSlot10Noop),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(onRawSlot10__Q29gt2k_menu15LoggerRaceGraph),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(onNotify__Q29gt2k_menu9RawWindowPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerGraphMapDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu14LoggerGraphMap),
-    VIRTUAL_SLOT(destroyLoggerGraphMap),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu14LoggerGraphMap),
-    VIRTUAL_SLOT(rawWindowSlot10Noop),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(onNotify__Q29gt2k_menu9RawWindowPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerReplayRootDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu16LoggerReplayRoot),
-    VIRTUAL_SLOT(destroyLoggerReplayRoot),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu16LoggerReplayRoot),
-    VIRTUAL_SLOT(refresh__Q29gt2k_menu13ReplaySummary),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(forwardReplayRootKey),
-    VIRTUAL_SLOT(loggerReplayInputEnabled__9gt2k_menuPQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerReplayControlDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu19LoggerReplayControl),
-    VIRTUAL_SLOT(destroyLoggerReplayControl),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu19LoggerReplayControl),
-    VIRTUAL_SLOT(updateListAnimation__FUiUlUl),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActive__Q29gt2k_menu12RawListFocusi),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(handle__Q29gt2k_menu16ReplayButtonListPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(updateFocus__Q29gt2k_menu12RawListFocusi),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu11RawListItemi),
-    VIRTUAL_SLOT(appendChild__Q29gt2k_menu12RawListFocusPQ29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-    VIRTUAL_SLOT(onRawSlot24__Q29gt2k_menu7RawListi),
-    VIRTUAL_SLOT(setEnabled__Q29gt2k_menu7RawListi),
-    VIRTUAL_SLOT(selectPrev__Q29gt2k_menu7RawList),
-    VIRTUAL_SLOT(selectNext__Q29gt2k_menu7RawList),
-    VIRTUAL_SLOT(selectListItem),
-    VIRTUAL_SLOT(setRawListFocusMode__FUiUi),
-    VIRTUAL_SLOT(moveListItem),
-    VIRTUAL_SLOT(selectAt__Q29gt2k_menu7RawListi),
-    VIRTUAL_SLOT(scrollTo__Q29gt2k_menu7RawListi),
-};
-
-extern const VirtualSlot LoggerRaceReplayDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu16LoggerRaceReplay),
-    VIRTUAL_SLOT(destroyLoggerRaceReplay),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu16LoggerRaceReplay),
-    VIRTUAL_SLOT(rawWindowSlot10Noop),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(onNotify__Q29gt2k_menu9RawWindowPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerMapCourseDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu15LoggerMapCourse),
-    VIRTUAL_SLOT(destroyLoggerMapCourse),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu15LoggerMapCourse),
-    VIRTUAL_SLOT(rawWindowSlot10Noop),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(drawRange__Q29gt2k_menu16LoggerSectorView),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActiveFlag__Q29gt2k_menu15RawWindowActivei),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(onKeyEvent__Q29gt2k_menu9RawWindowPQ29gt2k_menu8RawEvent),
-    VIRTUAL_SLOT(onNotify__Q29gt2k_menu9RawWindowPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(setFocusTree__Q29gt2k_menu14RawWindowWave4i),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu9RawWindowi),
-    VIRTUAL_SLOT(rawWindowChildAttachedNoop),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-};
-
-extern const VirtualSlot LoggerSectorDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu12LoggerSector),
-    VIRTUAL_SLOT(destroyLoggerSector),
-    VIRTUAL_SLOT(onUpdate__Q29gt2k_menu14RawWindowWave4),
-    VIRTUAL_SLOT(drawClipped__Q29gt2k_menu13RawWindowClip),
-    VIRTUAL_SLOT(rawWindowShown__FUi),
-    VIRTUAL_SLOT(startItemScript__9gt2k_menuPQ29gt2k_menu4ItemPCv),
-    VIRTUAL_SLOT(onScaleHook__Q29gt2k_menu5Image),
-    VIRTUAL_SLOT(onStartHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(onEndHook__Q29gt2k_menu10Transitive),
-    VIRTUAL_SLOT(getClassName__CQ29gt2k_menu12LoggerSector),
-    VIRTUAL_SLOT(updateListAnimation__FUiUlUl),
-    VIRTUAL_SLOT(rawWindowSlot11Noop),
-    VIRTUAL_SLOT(rawWindowSlot12Noop),
-    VIRTUAL_SLOT(rawWindowDrawThunk__9gt2k_menuPQ29gt2k_menu4Item),
-    VIRTUAL_SLOT(drawDebugBounds__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setActive__Q29gt2k_menu12RawListFocusi),
-    VIRTUAL_SLOT(dispatchKeyEvent__Q29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(loggerWindowOnKeyEvent__FUiUi),
-    VIRTUAL_SLOT(handle__Q29gt2k_menu16LoggerSectorViewPQ29gt2k_menu9RawWindowii),
-    VIRTUAL_SLOT(relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii),
-    VIRTUAL_SLOT(dispatchNotify__Q29gt2k_menu14RawWindowWave4ii),
-    VIRTUAL_SLOT(updateFocus__Q29gt2k_menu12RawListFocusi),
-    VIRTUAL_SLOT(setFocus__Q29gt2k_menu11RawListItemi),
-    VIRTUAL_SLOT(appendChild__Q29gt2k_menu12RawListFocusPQ29gt2k_menu9RawWindow),
-    VIRTUAL_SLOT(setRawWindowShown__FUiUi),
-    VIRTUAL_SLOT(onRawSlot24__Q29gt2k_menu7RawListi),
-    VIRTUAL_SLOT(setEnabled__Q29gt2k_menu7RawListi),
-    VIRTUAL_SLOT(selectPrev__Q29gt2k_menu7RawList),
-    VIRTUAL_SLOT(selectNext__Q29gt2k_menu7RawList),
-    VIRTUAL_SLOT(selectLoggerSector),
-    VIRTUAL_SLOT(setRawListFocusMode__FUiUi),
-    VIRTUAL_SLOT(moveListItem),
-    VIRTUAL_SLOT(selectAt__Q29gt2k_menu7RawListi),
-    VIRTUAL_SLOT(scrollTo__Q29gt2k_menu7RawListi),
-};
-
-using namespace gt2k_menu;
-
-// Out-of-line copies of the logger windows' small accessors, in the order of their classes.
-
-static inline LoggerRaceGraph *raceGraph(unsigned int address) {
-    return reinterpret_cast<LoggerRaceGraph *>(address);
-}
-
-static inline LoggerRoot *loggerRoot(unsigned int address) {
-    return reinterpret_cast<LoggerRoot *>(address);
-}
-
-static inline LoggerGraphRoot *graphRoot(unsigned int address) {
-    return reinterpret_cast<LoggerGraphRoot *>(address);
-}
-
-float loggerRaceGraphCursorWidth(unsigned int window) {
-    return raceGraph(window)->cursorWidth();
-}
-
-float loggerRaceGraphPaddedEnd(unsigned int window) {
-    return raceGraph(window)->paddedEnd();
-}
-
-float loggerRaceGraphPaddedStart(unsigned int window) {
-    return raceGraph(window)->paddedStart();
-}
-
-float LoggerRaceGraph::sectorEnd(int index) const {
-    if (index != m_sectorCount - 1)
-        return m_sectorDistances[index + 1];
-    return getLoggerScale();
-}
-
-float LoggerRaceGraph::sectorStart(int index) const {
-    return m_sectorDistances[index];
-}
-
-__asm__(".comm __tiQ29gt2k_menu12LoggerReplay,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerReplay[3] __asm__("__tiQ29gt2k_menu12LoggerReplay");
-void *rtti_tf_LoggerReplay() __asm__("__tfQ29gt2k_menu12LoggerReplay");
-void *rtti_tf_LoggerReplay() {
-    if (!rtti_ti_LoggerReplay[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerReplay, "Q29gt2k_menu12LoggerReplay", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerReplay;
-}
-}
-
-LoggerGraphRoot *loggerRootGraph(unsigned int window) {
-    return loggerRoot(window)->graph();
-}
-
-LoggerReplayRoot *loggerRootReplay(unsigned int window) {
-    return loggerRoot(window)->replay();
-}
-
-LoggerSector *loggerRootSectors(unsigned int window) {
-    return loggerRoot(window)->sectors();
-}
-
-int loggerRootSelected(unsigned int window) {
-    return loggerRoot(window)->selected();
-}
-
-__asm__(".comm __tiQ29gt2k_menu10LoggerRoot,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerRoot[3] __asm__("__tiQ29gt2k_menu10LoggerRoot");
-void *rtti_tf_LoggerRoot() __asm__("__tfQ29gt2k_menu10LoggerRoot");
-void *rtti_tf_LoggerRoot() {
-    if (!rtti_ti_LoggerRoot[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerRoot, "Q29gt2k_menu10LoggerRoot", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerRoot;
-}
-}
-
-void loggerGraphRootSetGraph(unsigned int window, unsigned int graph) {
-    graphRoot(window)->setGraph(reinterpret_cast<LoggerRaceGraph *>(graph));
-}
-
-void *loggerGraphRootChannel(unsigned int window, unsigned int index) {
-    return graphRoot(window)->channel(index);
-}
-
-void *loggerGraphRootLogData(unsigned int window) {
-    return graphRoot(window)->logData();
-}
-
-GraphRace *loggerGraphRootGraphRace(unsigned int window) {
-    return graphRoot(window)->graphRace();
-}
-
-ReplaySession *loggerGraphRootReplaySession(unsigned int window) {
-    return graphRoot(window)->replaySession();
-}
-
-__asm__(".comm __tiQ29gt2k_menu15LoggerGraphRoot,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerGraphRoot[3] __asm__("__tiQ29gt2k_menu15LoggerGraphRoot");
-void *rtti_tf_LoggerGraphRoot() __asm__("__tfQ29gt2k_menu15LoggerGraphRoot");
-void *rtti_tf_LoggerGraphRoot() {
-    if (!rtti_ti_LoggerGraphRoot[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerGraphRoot, "Q29gt2k_menu15LoggerGraphRoot", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerGraphRoot;
-}
-}
-
-void loggerRaceGraphSetInputLocked(unsigned int window, unsigned int value) {
-    raceGraph(window)->setInputLocked(value);
-}
-
-int loggerRaceGraphInputLocked(unsigned int window) {
-    return raceGraph(window)->inputLocked();
-}
-
-void loggerRaceGraphSetGraphState(unsigned int window, unsigned int value) {
-    raceGraph(window)->setGraphState(value);
-}
-
-int loggerRaceGraphGraphState(unsigned int window) {
-    return raceGraph(window)->graphState();
-}
-
-float loggerRaceGraphHeight(unsigned int window) {
-    return raceGraph(window)->height();
-}
-
-void loggerRaceGraphSetHeight(unsigned int window, float value) {
-    raceGraph(window)->setHeight(value);
-}
-
-int loggerRaceGraphSpeedRange(unsigned int window) {
-    return raceGraph(window)->speedRange();
-}
-
-void loggerRaceGraphSetSpeedRange(unsigned int window, unsigned int value) {
-    raceGraph(window)->setSpeedRange(value);
-}
-
-void loggerRaceGraphSetScrollOffset(unsigned int window, float value) {
-    raceGraph(window)->setScrollOffset(value);
-}
-
-float loggerRaceGraphScrollOffset(unsigned int window) {
-    return raceGraph(window)->scrollOffset();
-}
-
-float loggerRaceGraphSelectedDistance(unsigned int window) {
-    return raceGraph(window)->selectedDistance();
-}
-
-float loggerRaceGraphCourseLength(unsigned int window) {
-    return raceGraph(window)->courseLength();
-}
-
-void loggerRaceGraphSetScale(unsigned int window, float value) {
-    raceGraph(window)->setScale(value);
-}
-
-float loggerRaceGraphScale(unsigned int window) {
-    return raceGraph(window)->scale();
-}
-
-__asm__(".comm __tiQ29gt2k_menu14LoggerGraphMap,12,8\n"
-        ".comm __tiQ29gt2k_menu15LoggerRaceGraph,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerRaceGraph[3] __asm__("__tiQ29gt2k_menu15LoggerRaceGraph");
-void *rtti_tf_LoggerRaceGraph() __asm__("__tfQ29gt2k_menu15LoggerRaceGraph");
-void *rtti_tf_LoggerRaceGraph() {
-    if (!rtti_ti_LoggerRaceGraph[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerRaceGraph, "Q29gt2k_menu15LoggerRaceGraph", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerRaceGraph;
-}
-
-extern int rtti_ti_LoggerGraphMap[3] __asm__("__tiQ29gt2k_menu14LoggerGraphMap");
-void *rtti_tf_LoggerGraphMap() __asm__("__tfQ29gt2k_menu14LoggerGraphMap");
-void *rtti_tf_LoggerGraphMap() {
-    if (!rtti_ti_LoggerGraphMap[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerGraphMap, "Q29gt2k_menu14LoggerGraphMap", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerGraphMap;
-}
-}
-
-void loggerReplayRootSetGraph(unsigned int window, unsigned int graph) {
-    reinterpret_cast<LoggerReplayRoot *>(window)->setGraph(reinterpret_cast<LoggerRaceGraph *>(graph));
-}
-
-__asm__(".comm __tiQ29gt2k_menu16LoggerReplayRoot,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerReplayRoot[3] __asm__("__tiQ29gt2k_menu16LoggerReplayRoot");
-void *rtti_tf_LoggerReplayRoot() __asm__("__tfQ29gt2k_menu16LoggerReplayRoot");
-void *rtti_tf_LoggerReplayRoot() {
-    if (!rtti_ti_LoggerReplayRoot[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerReplayRoot, "Q29gt2k_menu16LoggerReplayRoot", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerReplayRoot;
-}
-}
-
-void loggerReplayControlSetSectors(unsigned int window, unsigned int sectors) {
-    reinterpret_cast<LoggerReplayControl *>(window)->setSectors(reinterpret_cast<GraphSectorList *>(sectors));
-}
-
-__asm__(".comm __tiQ29gt2k_menu19LoggerReplayControl,12,8\n"
-        ".comm __tiQ29gt2k_menu16LoggerRaceReplay,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerReplayControl[3] __asm__("__tiQ29gt2k_menu19LoggerReplayControl");
-void *rtti_tf_LoggerReplayControl() __asm__("__tfQ29gt2k_menu19LoggerReplayControl");
-void *rtti_tf_LoggerReplayControl() {
-    if (!rtti_ti_LoggerReplayControl[0]) {
-        rtti_base_tf_RawList();
-        __rtti_si(rtti_ti_LoggerReplayControl, "Q29gt2k_menu19LoggerReplayControl", rtti_base_ti_RawList);
-    }
-    return rtti_ti_LoggerReplayControl;
-}
-
-extern int rtti_ti_LoggerRaceReplay[3] __asm__("__tiQ29gt2k_menu16LoggerRaceReplay");
-void *rtti_tf_LoggerRaceReplay() __asm__("__tfQ29gt2k_menu16LoggerRaceReplay");
-void *rtti_tf_LoggerRaceReplay() {
-    if (!rtti_ti_LoggerRaceReplay[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerRaceReplay, "Q29gt2k_menu16LoggerRaceReplay", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerRaceReplay;
-}
-}
-
-void loggerMapCourseSetSectors(unsigned int window, unsigned int sectors) {
-    reinterpret_cast<LoggerMapCourse *>(window)->setSectors(reinterpret_cast<GraphSectorList *>(sectors));
-}
-
-__asm__(".comm __tiQ29gt2k_menu15LoggerMapCourse,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerMapCourse[3] __asm__("__tiQ29gt2k_menu15LoggerMapCourse");
-void *rtti_tf_LoggerMapCourse() __asm__("__tfQ29gt2k_menu15LoggerMapCourse");
-void *rtti_tf_LoggerMapCourse() {
-    if (!rtti_ti_LoggerMapCourse[0]) {
-        rtti_base_tf_RawWindow();
-        __rtti_si(rtti_ti_LoggerMapCourse, "Q29gt2k_menu15LoggerMapCourse", rtti_base_ti_RawWindow);
-    }
-    return rtti_ti_LoggerMapCourse;
-}
-}
-
-static inline LoggerSector *loggerSector(unsigned int address) {
-    return reinterpret_cast<LoggerSector *>(address);
-}
-
-int loggerSectorTime(unsigned int window, unsigned int channel) {
-    return loggerSector(window)->time(channel);
-}
-
-void setLoggerSectorGraph(unsigned int window, unsigned int graph) {
-    loggerSector(window)->setGraph(reinterpret_cast<RawWindow *>(graph));
-}
-
-void setLoggerSectorButtons(unsigned int window, unsigned int buttons) {
-    loggerSector(window)->setButtons(reinterpret_cast<RawWindow *>(buttons));
-}
-
-__asm__(".comm __tiQ29gt2k_menu12LoggerSector,12,8");
-
-extern "C" {
-extern int rtti_ti_LoggerSector[3] __asm__("__tiQ29gt2k_menu12LoggerSector");
-void *rtti_tf_LoggerSector() __asm__("__tfQ29gt2k_menu12LoggerSector");
-void *rtti_tf_LoggerSector() {
-    if (!rtti_ti_LoggerSector[0]) {
-        rtti_base_tf_RawList();
-        __rtti_si(rtti_ti_LoggerSector, "Q29gt2k_menu12LoggerSector", rtti_base_ti_RawList);
-    }
-    return rtti_ti_LoggerSector;
-}
-}

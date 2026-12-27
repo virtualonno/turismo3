@@ -35,16 +35,16 @@
 #include "gt3/edition.h"
 #include <string.h>
 
-extern void formatCreditsString(char *out, long long value);
-extern void formatResultTime(char *buf, int value);
-extern void formatResultSpeed(char *buf, float value);
+extern void formatCreditsString(char *out, long long credits);
+extern void formatResultTime(char *out, int time);
+extern void formatResultSpeed(char *out, float speed);
 extern void formatMcDateComponents(char *buf, unsigned int day, unsigned int month, unsigned int year, int full);
 extern const char *getMcTrackPrefix(unsigned long key);
 extern const char *getMcTrackSuffix(unsigned long key);
-extern const char *raceCategoryDescription(RaceDatabaseView *view, unsigned long key);
+extern const char *raceCategoryDescription(RaceDatabaseView *db, unsigned long key);
 
 namespace gt2k_menu { class TextBox; }
-gt2k_menu::TextBox *createNameEntryTextBox(void *owner, const void *def, int unused, const void *arg);
+gt2k_menu::TextBox *createNameEntryTextBox(void *control, const void *resources, int, const void *def);
 
 extern "C" {
 void showSelectedCardFile(gt2k_menu::MemorycardSlot *, int, gt2k_menu::IconDrawParams *);
@@ -183,7 +183,7 @@ enum IconPlacement {
     IconWhileWorking = 2
 };
 
-void clipBoxLeft(float y, float height);
+void clipBoxLeft(float y, float h);
 void restoreClip();
 
 struct IconView : Item {

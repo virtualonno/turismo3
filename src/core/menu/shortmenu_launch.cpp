@@ -100,7 +100,7 @@ void sortByRank__13RaceEntryBase(void *entries);
 
 unsigned carBestLapTime(unsigned);
 void parseLicenseTest(const char *name, int *group, int *test);
-const char *raceCategoryPrefix(int);
+const char *raceCategoryPrefix(int category);
 
 struct EntryCarSpec;
 int failsStockRegulation(const EntryCarSpec *car);

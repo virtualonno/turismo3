@@ -19,9 +19,9 @@
 #include "core/system/rtti_runtime.h"
 
 struct ShowRoomWheels;
-void drawShowRoomWheels(ShowRoomWheels *, ShowRoomCar *);
-void setSceneFogRange(float, float);
-extern void setGameObject(GameObject *obj);
+void drawShowRoomWheels(ShowRoomWheels *model, ShowRoomCar *car);
+void setSceneFogRange(float start, float end);
+extern void setGameObject(GameObject *object);
 
 namespace ModelSet {
 void setSecondBinding(unsigned int binding);
@@ -30,12 +30,12 @@ void setSecondBinding(unsigned int binding);
 extern "C" {
 void *getRoot__Q29gt2k_menu10RenderBase(void *);
 CarModelState *identityCarModelPtr(void *);
-void pglClearColor4f(float, float, float, float);
-void setModelAlphaMode(int, float);
-void setModelBlendFactors(int, int);
+void pglClearColor4f(float red, float green, float blue, float alpha);
+void setModelAlphaMode(int func, float);
+void setModelBlendFactors(int func, int reference);
 void sinCosPair(float, float *, float *);
-void pglTexRectf(float, float, float, float, float, float, float, float);
-void pglLightParameter(int light, int param, const float *value);
+void pglTexRectf(float x0, float y0, float x1, float y1, float srcU0, float srcV0, float srcU1, float srcV1);
+void pglLightParameter(int light, int property, const float *value);
 float arcTangent(float x);
 void destroyGameObject(GameObject *object, int flags) __asm__("_$_10GameObject");
 }

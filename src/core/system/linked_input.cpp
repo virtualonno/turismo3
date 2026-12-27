@@ -1,7 +1,7 @@
 #include "core/system/control_ports.h"
 #include "core/system/port_packets.h"
 
-int isPortConnected(int);
+int isPortConnected(int port);
 int isPortPollingEnabled();
 
 extern "C" {

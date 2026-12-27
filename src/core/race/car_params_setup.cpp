@@ -10,7 +10,7 @@ extern "C" int courseLineMode(int mode, int type);
 float sceneAtan2(float y, float x);
 float raceCosine(float angle);
 float peakSlipAngle(TireSurfaceParams *tire);
-float wheelAngularSpeedForVelocity(unsigned int params, unsigned int wheel, float load);
+float wheelAngularSpeedForVelocity(unsigned int car, unsigned int wheel, float speed);
 
 extern SplineTable airDragTable;
 extern float airDensity[16];

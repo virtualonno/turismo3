@@ -18,11 +18,11 @@
 struct FontDisplay;
 extern FontDisplay hudFontDisplay;
 extern "C" {
-void displayTextFlags(FontDisplay *, int);
+void displayTextFlags(FontDisplay *, int flags);
 }
-int selectDisplayFont(FontDisplay *, const char *);
-void formatResultSpeed(char *, float);
-void drawResultLabel(void *, const char *, int, int, int, int, unsigned, unsigned);
+int selectDisplayFont(FontDisplay *display, const char *name);
+void formatResultSpeed(char *out, float speed);
+void drawResultLabel(void *, const char *label, int x, int y, int dx, int dy, unsigned color, unsigned shadow);
 
 // The original results table carries the peak speed on the competitor itself.
 struct MachineTestStanding {

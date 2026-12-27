@@ -8,7 +8,7 @@
 #include "core/menu/menu_vtable_slots.h"
 
 class MpegSurface;
-void loadGtmodeRenderAssets(const char *path);
+void loadGtmodeRenderAssets(const char *arg);
 
 extern "C" {
 void __Q29gt2k_menu10RenderBase(void *self);

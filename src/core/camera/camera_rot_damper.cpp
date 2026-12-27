@@ -4,7 +4,7 @@
 #include "core/system/rtti_runtime.h"
 
 extern const VirtualSlot rotationDamperDispatch[];
-float shotSpringGain(unsigned int);
+float shotSpringGain(unsigned int param_0);
 
 float shotHeadingDelta(float param_0, float param_1) {
     float val_1;

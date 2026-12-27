@@ -38,7 +38,7 @@ struct MenuTimer : MenuObject {
 extern "C" void __Q29gt2k_menu6Object(void *);
 extern "C" void markDead__Q29gt2k_menu6Object(void *);
 extern "C" void _$_Q29gt2k_menu6Object(void *, int);
-extern "C" void __dl__Q29gt2k_menu6ObjectPv(void *);
+extern "C" void __dl__Q29gt2k_menu6ObjectPv(void *ptr);
 extern "C" void *__tfQ29gt2k_menu6Object(void);
 
 extern const char menuTimerTypeName[] = "Q29gt2k_menu5Timer";

@@ -13,7 +13,7 @@ void setRaceHeap(void *memory, unsigned int size) {
 }
 
 extern void *allocateOrganization(unsigned int size);
-extern "C" void freeOrganization(void *ptr, unsigned int size);
+extern "C" void freeOrganization(void *ptr, unsigned int);
 
 struct RaceOrgSettings {
     int words[6];

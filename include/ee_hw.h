@@ -149,6 +149,9 @@ static __inline__ float ee_max_s(float a, float b) {
     return r;
 }
 
+#define EE_CVT_W_S(out, in) \
+    __asm__ volatile("cvt.w.s %0, %1" : "=f"(out) : "f"(in))
+
 #define EE_MAX_S(out, a, b) \
     __asm__ volatile("max.s %0, %1, %2" : "=f"(out) : "f"(a), "f"(b))
 

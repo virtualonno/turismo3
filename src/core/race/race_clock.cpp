@@ -200,7 +200,7 @@ int DynamicsConductor::getLapGap(int a, int b) const {
     return lapGap(a, b);
 }
 
-extern "C" void menuEmptyStubB(void) {
+extern "C" void menuNoopCallback(void) {
 }
 
 void *conductorFreshTirePtr(unsigned int conductor) {
@@ -223,7 +223,7 @@ void DynamicsConductor::setCarCount(int count) {
     carCount = count;
 }
 
-extern "C" void menuEmptyStubC(void) {
+extern "C" void menuNoopRaceResultsCallback(void) {
 }
 
 void conductorResetAllPitSlots(DynamicsConductor *conductor) {

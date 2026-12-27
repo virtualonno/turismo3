@@ -101,11 +101,12 @@ public:
     int clipped() const;
 };
 
-#ifdef GT3_TRANSITIVE_OWNER
-class ButtonList : public Drawable, public List<Button> {
+#if defined(GT3_TRANSITIVE_OWNER)
+#define GT3_BUTTON_LIST_BASE public Drawable, public List<Button>
 #else
-class ButtonList : public ButtonListBase, public List<Button> {
+#define GT3_BUTTON_LIST_BASE public ButtonListBase, public List<Button>
 #endif
+class ButtonList : GT3_BUTTON_LIST_BASE {
 public:
     MenuFlag m_horizontal;
     MenuFlag m_wrap;
@@ -181,6 +182,7 @@ public:
     Button *createFreeItem(const void *layout, const ButtonEntry *entry, float offset, int index);
     Button *createConcurrentItem(const void *layout, const ButtonEntry *entry, float offset, int index);
 };
+#undef GT3_BUTTON_LIST_BASE
 
 class CarGoodsButtonList : public ButtonList {
 public:

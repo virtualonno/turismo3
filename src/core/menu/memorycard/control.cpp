@@ -37,8 +37,8 @@ void loadDefaultIcon();
 void estimateSaveClusters(gt2k_menu::MemorycardGT3File *, int);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *);
 void termRoot__Q29gt2k_menu10RenderBase(void *);
-void updateControl(void *);
-void releasePage(int);
+void updateControl(void *ptr);
+void releasePage(int index);
 void resetPages();
 #if !GT3_SAVED_GAME_RESUME
 void *initCardReadMenuJp(void *);
@@ -51,7 +51,7 @@ void destroyCardReadMenu(void *, int);
 int queryFirstCardSave(void *, void *);
 }
 
-int openNameEntryDialog(void *, const char *, const char *, char *, int, int, int);
+int openNameEntryDialog(void *page, const char *name, const char *src, char *out, int length, int callback, int arg);
 void initializePageHeap(int index, void *memory, unsigned int size);
 void allocatePages();
 
@@ -69,12 +69,12 @@ struct PagePair {
 namespace gt2k_menu {
 
 extern void loadControlPage(void *page, const void *path);
-extern void unloadControlPage(void *page);
+extern void unloadControlPage(void *ptr);
 extern int g_loggerRenderFlagA, g_loggerRenderFlagB;
 extern PageRecord cardPageRecords[];
 extern int cardPageRecordCount;
-void clearMcSlotsView(void *);
-void updateCardSlots(MemorycardSlots *);
+void clearMcSlotsView(void *slotsObj);
+void updateCardSlots(MemorycardSlots *slots);
 int dateCardEntry(void *) __asm__("setCurrentTime__Q29gt2k_menu9CardDates");
 
 // The page file the memorycard control loads.

@@ -8,9 +8,9 @@
 #include "core/menu/garage_car_sync.h"
 #include "core/menu/page_action.h"
 
-GarageCarEntry *copyCarEntry(GarageCarEntry *dst, const GarageCarEntry *src);
+GarageCarEntry *copyCarEntry(GarageCarEntry *dest, const GarageCarEntry *src);
 void installCarPart(void *equipment, int part);
-int selectedPartId(void *eventName);
+int selectedPartId(void *name);
 void playMenuSe(int soundId);
 
 namespace gt2k_menu {

@@ -19,7 +19,7 @@
 
 void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
-int databaseFileSize(const char *, int, DatabaseIoContext *);
+int databaseFileSize(const char *path, int inflated, DatabaseIoContext *context);
 void *findPageItemResourceTexture(unsigned, unsigned);
 
 namespace pdistd {
@@ -48,13 +48,13 @@ void termRoot__Q29gt2k_menu10RenderBase(void *);
 void registerControllers__Q29gt2k_menu11ControlBase(void *);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *);
 void reset__Q29gt2k_menu11PageManagerPvi(void *, void *, int);
-void updateControl(void *);
+void updateControl(void *ptr);
 }
 
 namespace gt2k_menu {
 
 extern void loadControlPage(void *page, const void *path);
-extern void unloadControlPage(void *page);
+extern void unloadControlPage(void *ptr);
 void initLoggerRender();
 int checkFileExists(const MemorycardFile *file, int handle);
 

@@ -33,8 +33,8 @@ void slot_destroyFlare__FP10FlareClassi() __asm__("destroyFlare__FP10FlareClassi
 void useStripTexture(PglTexture *texture);
 void finishFlareProjection(FlareClass *flare, const SceneVector *position, float r, float g,
                            float b, float alpha, float radius);
-int projectFlarePoint(FlareClass *flare, const SceneVector *point, float size, float depth);
-int projectFlareSource(FlareSource *source, SceneVector *position, float x, float y);
+int projectFlarePoint(FlareClass *flare, const SceneVector *point, float intensity, float size);
+int projectFlareSource(FlareSource *source, SceneVector *position, float intensity, float size);
 
 // The EE passes aspect in f12, independently of the integer argument slots.
 void setupFlareStrip(ReadbackStrip *, float, int, int, int, int, int, int, int, int, int, int)

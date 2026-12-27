@@ -37,12 +37,12 @@ struct RaceDatabaseView;
 extern void raceCategoryId(unsigned int arg);
 extern int raceCategoryType(RaceDatabaseView *db, unsigned long key);
 extern void setRaceCategoryId(unsigned int db, unsigned long key);
-extern void race_basic_with_race_display_dtor(void *, int);
-extern void race_basic_init(void *, int);
-extern void race_basic_update(void *, float);
-extern void setGhostLock(GhostEntry *, int);
+extern void race_basic_with_race_display_dtor(void *racePtr, int flags);
+extern void race_basic_init(void *object, int playback);
+extern void race_basic_update(void *object, float seconds);
+extern void setGhostLock(GhostEntry *entry, int locked);
 extern void saveSolitaireReplayBuffer(void *, void *, int);
-extern void loadSolitaireReplayBuffer(void *, const void *, int);
+extern void loadSolitaireReplayBuffer(void *buffer, const void *dest, int);
 extern void resetSolitaireReplayBuffer(void *, int);
 
 extern "C" {

@@ -16,16 +16,16 @@
 #include "core/menu/menu_vtable_slots.h"
 
 struct RaceDatabaseView;
-extern void playMenuSe(int);
-extern void setRawWindowShown(unsigned int, unsigned int);
+extern void playMenuSe(int soundId);
+extern void setRawWindowShown(unsigned int param_0, unsigned int param_1);
 extern void formatResultTime(char *out, int time);
 extern void *regulationRaceName(unsigned long code);
 extern const char *raceCategoryPrefix(int category);
-extern const char *raceCategoryDescription(RaceDatabaseView *db, unsigned long code);
+extern const char *raceCategoryDescription(RaceDatabaseView *db, unsigned long key);
 
 extern "C" {
 void resetReplayOwner(void *, int);
-gt2k_menu::RawWindow *findChild(gt2k_menu::RawWindow *, const char *);
+gt2k_menu::RawWindow *findChild(gt2k_menu::RawWindow *root, const char *name);
 gt2k_menu::RawWindow *findFocusTarget(void *, const char *);
 char *strcpy(char *dst, const char *src);
 void deleteMenuObject(void *) __asm__("__dl__Q29gt2k_menu6ObjectPv");

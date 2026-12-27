@@ -1,4 +1,8 @@
 #include <new>
+#include "core/system/unit_arena_64.h"
+#include "core/camera/camera_manager.h"
+#include "core/garage/garage_car_list.h"
+#include "core/garage/garage_wheel_list.h"
 #include "gt3/compiler.h"
 #include "core/camera/battle_focus.h"
 #include "core/camera/camera_director.h"
@@ -19,9 +23,8 @@
 #include "core/race/slot_flags.h"
 #include "core/graphics/pgl.h"
 #include "core/camera/shot_car.h"
-#include "core/system/rtti_runtime.h"
 
-int onboardTracksCar(ShotView *view, ShotRace *race, CameraTarget *target);
+int onboardTracksCar(ShotView *view, ShotRace *, CameraTarget *target);
 struct CameraSession;
 struct CameraLapHistory;
 void resetCameraLaps(CameraLapHistory *history, CameraSession *session);
@@ -45,23 +48,23 @@ inline void resetTrack(CameraTrack *track, const SceneLightBlock *lights) {
 }
 
 // Each view owns its cleanup if construction of a later view fails.
-extern "C" void releaseOnBoardCamera(void *, int);
+typedef void (*CameraFunction)();
 
-extern "C" void releaseDualCamera(void *, int) __asm__("releaseDualCamera__FPPCii");
-extern "C" void releaseAutomaticCamera(void *, int);
-extern "C" void releaseMatrixCamera(void *, int);
-extern "C" void releaseFollowCamera(void *, int) __asm__("destroyPasslineCamera");
-extern "C" void releaseReplayCamera(void *, int) __asm__("releaseStartingCamera");
-extern "C" void releaseCourseCamera(void *, int) __asm__("destroyAutomountCamera");
-extern "C" void releaseFixedCamera(void *, int) __asm__("destroyLoggerCamera");
-extern "C" void releaseOrbitCamera(void *, int) __asm__("destroyZoomupCamera");
-extern "C" void releaseShakeCamera(void *, int);
+extern "C" void releaseOnBoardCamera(void *camera, int flags);
+
+void releaseDualCamera(const int **camera, int flags);
+extern "C" void releaseAutomaticCamera(void *camera, int flags);
+extern "C" void releaseMatrixCamera(void *camera, int flags);
+extern "C" void destroyPasslineCamera(void *camera, int flags);
+extern "C" void releaseStartingCamera(void *camera, int flags);
+extern "C" void destroyAutomountCamera(void *camera, int flags);
+extern "C" void destroyLoggerCamera(void *camera, int flags);
+extern "C" void destroyZoomupCamera(void *camera, int flags);
+extern "C" void releaseShakeCamera(void *camera, int flags);
 extern "C" {
-extern const void *const cameraDirectorDispatch[];
+extern CameraFunction const cameraDirectorDispatch[];
 void releaseCameraMeter(void *meter, int flags);
 void destroyCameraBase(void *camera, int flags) __asm__("_$_10CameraBase");
-void *__tf10CameraBase(void);
-extern int __ti10CameraBase[2];
 }
 
 struct CameraDirectorSlotHeader {
@@ -76,63 +79,79 @@ struct CameraChannelHeader {
     CameraChannelHeader() : seed(0x87654321) {}
 };
 
+struct OnBoardCameraState;
+struct AutomaticCameraState;
+struct MatrixCameraState;
+OnBoardCameraState *initOnBoardCamera(OnBoardCameraState *camera);
+AutomaticCameraState *initAutomaticCamera(AutomaticCameraState *camera);
+MatrixCameraState *initMatrixCamera(MatrixCameraState *camera);
+extern "C" {
+void *constructPasslineCamera(void *camera);
+void *constructStartingCamera(void *camera);
+void *constructAutomountCamera(void *camera);
+void *constructLoggerCamera(void *camera);
+void *constructZoomupCamera(void *camera);
+void *initShakeCamera(void *camera);
+void *initDirectorMeter(void *meter);
+}
+
 struct OnBoardStorage {
     char data[384];
-    OnBoardStorage() __asm__("initOnBoardCamera__FP18OnBoardCameraState");
+    OnBoardStorage() { initOnBoardCamera(reinterpret_cast<OnBoardCameraState *>(this)); }
     ~OnBoardStorage() { releaseOnBoardCamera(this, 0); }
 };
 
 struct DualStorage {
     char data[5312];
     DualStorage() __asm__("__14DesignerCamera");
-    ~DualStorage() { releaseDualCamera(this, 0); }
+    ~DualStorage() { releaseDualCamera(reinterpret_cast<const int **>(data), 0); }
 };
 
 struct FollowStorage {
     char data[320];
-    FollowStorage() __asm__("constructPasslineCamera");
-    ~FollowStorage() { releaseFollowCamera(this, 0); }
+    FollowStorage() { constructPasslineCamera(this); }
+    ~FollowStorage() { destroyPasslineCamera(this, 0); }
 };
 
 struct ReplayStorage {
     char data[320];
-    ReplayStorage() __asm__("constructStartingCamera");
-    ~ReplayStorage() { releaseReplayCamera(this, 0); }
+    ReplayStorage() { constructStartingCamera(this); }
+    ~ReplayStorage() { releaseStartingCamera(this, 0); }
 };
 
 struct AutomaticStorage {
     char data[320];
-    AutomaticStorage() __asm__("initAutomaticCamera__FP20AutomaticCameraState");
+    AutomaticStorage() { initAutomaticCamera(reinterpret_cast<AutomaticCameraState *>(this)); }
     ~AutomaticStorage() { releaseAutomaticCamera(this, 0); }
 };
 
 struct CourseStorage {
     char data[384];
-    CourseStorage() __asm__("constructAutomountCamera");
-    ~CourseStorage() { releaseCourseCamera(this, 0); }
+    CourseStorage() { constructAutomountCamera(this); }
+    ~CourseStorage() { destroyAutomountCamera(this, 0); }
 };
 
 struct FixedStorage {
     char data[320];
-    FixedStorage() __asm__("constructLoggerCamera");
-    ~FixedStorage() { releaseFixedCamera(this, 0); }
+    FixedStorage() { constructLoggerCamera(this); }
+    ~FixedStorage() { destroyLoggerCamera(this, 0); }
 };
 
 struct MatrixStorage {
     char data[384];
-    MatrixStorage() __asm__("initMatrixCamera__FP17MatrixCameraState");
+    MatrixStorage() { initMatrixCamera(reinterpret_cast<MatrixCameraState *>(this)); }
     ~MatrixStorage() { releaseMatrixCamera(this, 0); }
 };
 
 struct OrbitStorage {
     char data[384];
-    OrbitStorage() __asm__("constructZoomupCamera");
-    ~OrbitStorage() { releaseOrbitCamera(this, 0); }
+    OrbitStorage() { constructZoomupCamera(this); }
+    ~OrbitStorage() { destroyZoomupCamera(this, 0); }
 };
 
 struct ShakeStorage {
     char data[512];
-    ShakeStorage() __asm__("initShakeCamera");
+    ShakeStorage() { initShakeCamera(this); }
     ~ShakeStorage() { releaseShakeCamera(this, 0); }
 };
 
@@ -154,14 +173,14 @@ struct CameraChannelSetup {
 extern float engineVolume;
 class RaceOrganization;
 void advanceDemo(ShotBank *, ShotRace *, void *) __asm__("advanceCourseDemo__8ShotBankP8ShotRace");
-void advanceCameraLaps(CameraLapHistory *, CameraSession *);
+void advanceCameraLaps(CameraLapHistory *history, CameraSession *session);
 extern "C" void evaluateShot(ShotState *, int);
-extern "C" void stepVariableCamera(void *, void *, void *, void *, void *);
-void setShotControls(void *, int, int, int, int);
-int updateGridShot(ShotBank *, ShotRace *, int, Control *, int);
-int updateFollowShot(ShotBank *, ShotRace *, int, Control *, int);
-int updateAutomaticShot(ShotBank *, ShotRace *, int, Control *, int);
-int updateCarShot(ShotBank *, ShotRace *, int, Control *, int);
+extern "C" void stepVariableCamera(void *camera, void *race, void *input, void *car, void *extra);
+void setShotControls(void *data, int player, int view, int preset, int mode);
+int updateGridShot(ShotBank *bank, ShotRace *race, int, Control *control, int index);
+int updateFollowShot(ShotBank *bank, ShotRace *race, int, Control *control, int index);
+int updateAutomaticShot(ShotBank *bank, ShotRace *race, int, Control *control, int index);
+int updateCarShot(ShotBank *bank, ShotRace *race, int, Control *control, int index);
 
 struct CameraPad {
     char control[304];
@@ -198,20 +217,20 @@ struct CameraChannelStorage {
     CameraChannelStorage() __asm__("__18CameraChannelSetup");
     ~CameraChannelStorage() {
         releaseShakeCamera(shake, 2);
-        releaseOrbitCamera(orbit, 2);
+        destroyZoomupCamera(orbit, 2);
         releaseMatrixCamera(matrix, 2);
-        releaseFixedCamera(fixed, 2);
-        releaseCourseCamera(course, 2);
+        destroyLoggerCamera(fixed, 2);
+        destroyAutomountCamera(course, 2);
         releaseAutomaticCamera(automatic, 2);
-        releaseReplayCamera(replay, 2);
-        releaseFollowCamera(follow, 2);
-        releaseDualCamera(dual, 2);
+        releaseStartingCamera(replay, 2);
+        destroyPasslineCamera(follow, 2);
+        releaseDualCamera(reinterpret_cast<const int **>(dual), 2);
         releaseOnBoardCamera(onBoard, 2);
     }
 };
 
 struct CameraDirectorLayout {
-    const void *const *dispatch;
+    CameraFunction const *dispatch;
     unsigned char pad004[768 - 4];
     CameraChannelStorage channels[4];
     unsigned char pad9600[0x963c - 0x9600];
@@ -219,7 +238,7 @@ struct CameraDirectorLayout {
 };
 
 struct CameraDirectorBase {
-    const void *const *dispatch;
+    CameraFunction const *dispatch;
 
     ~CameraDirectorBase() { destroyCameraBase(this, 0); }
 };
@@ -231,7 +250,7 @@ struct CameraDirectorHeader {
 
 struct DirectorMeter {
     unsigned char state[156];
-    DirectorMeter() __asm__("initDirectorMeter");
+    DirectorMeter() { initDirectorMeter(this); }
     ~DirectorMeter() { releaseCameraMeter(this, 0); }
 };
 
@@ -251,10 +270,8 @@ struct CameraDirectorSetup : CameraDirectorBase {
     CameraDirectorSetup();
 };
 
-void resetCameraDirector(CameraDirectorSetup *, void *, int) __asm__("reset__8ShotBankP8ShotRacei");
-
 CameraDirectorSetup::CameraDirectorSetup() : header(this) {
-    resetCameraDirector(this, 0, 0);
+    reinterpret_cast<ShotBank *>(this)->reset(0, 0);
 }
 
 void releaseCameraDirector(CameraDirectorStorage *storage, int flags) {
@@ -1092,146 +1109,37 @@ ee_u64 cameraDirectorSlotOnBoardPtr(unsigned int param_0, unsigned int param_1) 
     return (int)(param_1 * 0x24c0 + param_0 + 1536);
 }
 
-__asm__(".comm __ti14RaceCameraBase,12,8\n"
-        ".comm __ti13CameraManager,12,8");
-
 extern "C" {
-extern int __ti13CameraManager[3];
-extern int __ti14RaceCameraBase[3];
+void cameraDirectorSlotRtti() __asm__("__tf13CameraManager");
+void cameraDirectorSlotSetViewport() __asm__("setViewport__8ShotBank");
+void cameraDirectorSlotApplyViewOffset() __asm__("applyViewOffset__8ShotBank");
+void cameraDirectorSlotTransformX() __asm__("transformX__8ShotBank");
+void cameraDirectorSlotTransformY() __asm__("transformY__8ShotBank");
+void cameraDirectorSlotTransformZ() __asm__("transformZ__8ShotBank");
+void cameraBaseStoreProjectionMatrix(void *camera, void *matrix);
+void cameraBaseStoreViewMatrix(void *camera, void *matrix);
+void cameraDirectorSlotScale() __asm__("scale__8ShotBank");
+void cameraDirectorSlotApplyLens() __asm__("applyLens__8ShotBank");
+void cameraDirectorSlotNeedsIndexChange() __asm__("needsIndexChange__8ShotBankP8ShotRacei");
+void cameraDirectorSlotViewStatus() __asm__("viewStatus__8ShotBank");
+void cameraDirectorSlotViewGroup() __asm__("viewGroup__8ShotBank");
 
-void *__tf14RaceCameraBase(void);
-
-void *__tf13CameraManager(void) {
-    if (!__ti13CameraManager[0]) {
-        __tf14RaceCameraBase();
-        __rtti_si(__ti13CameraManager,
-                  reinterpret_cast<const char *>(cameraDirectorDispatch + 90),
-                  __ti14RaceCameraBase);
-    }
-    return __ti13CameraManager;
-}
-
-void *__tf14RaceCameraBase(void) {
-    if (!__ti14RaceCameraBase[0]) {
-        __tf10CameraBase();
-        __rtti_si(__ti14RaceCameraBase,
-                  reinterpret_cast<const char *>(cameraDirectorDispatch + 94),
-                  __ti10CameraBase);
-    }
-    return __ti14RaceCameraBase;
-}
-}
-
-extern "C" {
-extern char cameraDirectorSlotRtti[] __asm__("__tf13CameraManager");
-extern char cameraDirectorSlotRelease[] __asm__("releaseCameraDirector__FP21CameraDirectorStoragei");
-extern char cameraDirectorSlotSetViewport[] __asm__("setViewport__8ShotBank");
-extern char cameraDirectorSlotApplyViewOffset[] __asm__("applyViewOffset__8ShotBank");
-extern char cameraDirectorSlotTransformX[] __asm__("transformX__8ShotBank");
-extern char cameraDirectorSlotTransformY[] __asm__("transformY__8ShotBank");
-extern char cameraDirectorSlotTransformZ[] __asm__("transformZ__8ShotBank");
-extern char cameraDirectorSlotProjection[] __asm__("cameraBaseStoreProjectionMatrix");
-extern char cameraDirectorSlotView[] __asm__("cameraBaseStoreViewMatrix");
-extern char cameraDirectorSlotSetFadeA[] __asm__("setCameraDirectorSlotFadeA__FUif");
-extern char cameraDirectorSlotSetFadeB[] __asm__("setCameraDirectorSlotFadeB__FUif");
-extern char cameraDirectorSlotScale[] __asm__("scale__8ShotBank");
-extern char cameraDirectorSlotApplyLens[] __asm__("applyLens__8ShotBank");
-extern char cameraDirectorSlotNeedsIndexChange[] __asm__("needsIndexChange__8ShotBankP8ShotRacei");
-extern char cameraDirectorSlotViewStatus[] __asm__("viewStatus__8ShotBank");
-extern char cameraDirectorSlotViewGroup[] __asm__("viewGroup__8ShotBank");
-extern char garageCarCellTypeInfo[] __asm__("__tiQ29gt2k_menut4Cell1Z9GarageCar");
-extern char __ti14CarInformation[];
-
-extern const void *const cameraDirectorDispatch[] __attribute__((aligned(8))) = {
+extern CameraFunction const cameraDirectorDispatch[] __attribute__((aligned(8))) = {
     0, cameraDirectorSlotRtti,
-    0, cameraDirectorSlotRelease,
+    0, reinterpret_cast<CameraFunction>(releaseCameraDirector),
     0, cameraDirectorSlotSetViewport,
     0, cameraDirectorSlotApplyViewOffset,
     0, cameraDirectorSlotTransformX,
     0, cameraDirectorSlotTransformY,
     0, cameraDirectorSlotTransformZ,
-    0, cameraDirectorSlotProjection,
-    0, cameraDirectorSlotView,
-    0, cameraDirectorSlotSetFadeA,
-    0, cameraDirectorSlotSetFadeB,
+    0, reinterpret_cast<CameraFunction>(cameraBaseStoreProjectionMatrix),
+    0, reinterpret_cast<CameraFunction>(cameraBaseStoreViewMatrix),
+    0, reinterpret_cast<CameraFunction>(setCameraDirectorSlotFadeA),
+    0, reinterpret_cast<CameraFunction>(setCameraDirectorSlotFadeB),
     0, cameraDirectorSlotScale,
     0, cameraDirectorSlotApplyLens,
     0, cameraDirectorSlotNeedsIndexChange,
     0, cameraDirectorSlotViewStatus,
     0, cameraDirectorSlotViewGroup,
-    reinterpret_cast<const void *>(0x61473531),
-    reinterpret_cast<const void *>(0x65676172),
-    reinterpret_cast<const void *>(0x65656857),
-    reinterpret_cast<const void *>(0x73694c6c),
-    reinterpret_cast<const void *>(0x00000074),
-    0,
-    reinterpret_cast<const void *>(0x67393251),
-    reinterpret_cast<const void *>(0x5f6b3274),
-    reinterpret_cast<const void *>(0x756e656d),
-    reinterpret_cast<const void *>(0x694c3474),
-    reinterpret_cast<const void *>(0x5a317473),
-    reinterpret_cast<const void *>(0x61473131),
-    reinterpret_cast<const void *>(0x65676172),
-    reinterpret_cast<const void *>(0x65656857),
-    reinterpret_cast<const void *>(0x0000006c),
-    0,
-    reinterpret_cast<const void *>(0x61473131),
-    reinterpret_cast<const void *>(0x65676172),
-    reinterpret_cast<const void *>(0x65656857),
-    reinterpret_cast<const void *>(0x0000006c),
-    reinterpret_cast<const void *>(0x67393251),
-    reinterpret_cast<const void *>(0x5f6b3274),
-    reinterpret_cast<const void *>(0x756e656d),
-    reinterpret_cast<const void *>(0x65433474),
-    reinterpret_cast<const void *>(0x5a316c6c),
-    reinterpret_cast<const void *>(0x61473131),
-    reinterpret_cast<const void *>(0x65676172),
-    reinterpret_cast<const void *>(0x65656857),
-    reinterpret_cast<const void *>(0x0000006c),
-    0,
-    reinterpret_cast<const void *>(0x61473331),
-    reinterpret_cast<const void *>(0x65676172),
-    reinterpret_cast<const void *>(0x4c726143),
-    reinterpret_cast<const void *>(0x00747369),
-    reinterpret_cast<const void *>(0x67393251),
-    reinterpret_cast<const void *>(0x5f6b3274),
-    reinterpret_cast<const void *>(0x756e656d),
-    reinterpret_cast<const void *>(0x694c3474),
-    reinterpret_cast<const void *>(0x5a317473),
-    reinterpret_cast<const void *>(0x72614739),
-    reinterpret_cast<const void *>(0x43656761),
-    reinterpret_cast<const void *>(0x00007261),
-    reinterpret_cast<const void *>(0x72614739),
-    reinterpret_cast<const void *>(0x43656761),
-    reinterpret_cast<const void *>(0x00007261),
-    0,
-    garageCarCellTypeInfo,
-    reinterpret_cast<const void *>(0x40000000),
-    __ti14CarInformation,
-    reinterpret_cast<const void *>(0x40000010),
-    reinterpret_cast<const void *>(0x67393251),
-    reinterpret_cast<const void *>(0x5f6b3274),
-    reinterpret_cast<const void *>(0x756e656d),
-    reinterpret_cast<const void *>(0x65433474),
-    reinterpret_cast<const void *>(0x5a316c6c),
-    reinterpret_cast<const void *>(0x72614739),
-    reinterpret_cast<const void *>(0x43656761),
-    reinterpret_cast<const void *>(0x00007261),
-    reinterpret_cast<const void *>(0x61433331),
-    reinterpret_cast<const void *>(0x6172656d),
-    reinterpret_cast<const void *>(0x616e614d),
-    reinterpret_cast<const void *>(0x00726567),
-    reinterpret_cast<const void *>(0x61523431),
-    reinterpret_cast<const void *>(0x61436563),
-    reinterpret_cast<const void *>(0x6172656d),
-    reinterpret_cast<const void *>(0x65736142),
-    0,
-    0,
-    reinterpret_cast<const void *>(0x6e553974),
-    reinterpret_cast<const void *>(0x72417469),
-    reinterpret_cast<const void *>(0x31616e65),
-    reinterpret_cast<const void *>(0x34366955),
-    0,
-    0,
 };
 }

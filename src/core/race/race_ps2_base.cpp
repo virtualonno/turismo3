@@ -46,7 +46,7 @@ extern UnitArena<64> raceModelArena;
 #include "core/menu/operator_list.h"
 
 namespace gameAudio {
-void playTrack(int group, int index, float volume, int mode);
+void playTrack(int track, int previous, float gain, int mode);
 void stopPlayback();
 }
 
@@ -63,15 +63,15 @@ void pushRaceMenuHeap();
 void popRaceMenuHeap();
 void destroyRaceBase(void *, int) __asm__("_$_8RaceBase");
 void setGameObject(GameObject *object);
-int takeRaceRestartSignal(void *);
+int takeRaceRestartSignal(void *object);
 void initializeSceneEmitter(SceneEmitter *emitter, EmitterParticle *particles, int count);
 void resetBodies(BodyLists *lists) __asm__("reset__9BodyLists");
 void seedMenuRandom(int seed);
 void fixupMenuModel();
 void selectEngineGain(int replay);
-void advanceSceneEmitter(SceneEmitter *);
-void updateBodies(BodyLists *, float);
-void advanceRaceParticles(void *, float);
+void advanceSceneEmitter(SceneEmitter *emitter);
+void updateBodies(BodyLists *list, float step);
+void advanceRaceParticles(void *particles, float time);
 void updateActivity(EntryActivity *activity) __asm__("setActivitySource__13EntryActivityPv");
 gt2k_menu::MusicTrackId *takeNextTrack(ShuffleQueue *queue);
 void playRaceTrack(RaceMusicSelection *music, int index, float volume, int mode);
@@ -79,10 +79,10 @@ void freeRaceHeapMemory(void *arg);
 
 extern "C" {
 int setPageMode(int mode);
-void destroyRaceEntryBase(char *, int);
+void destroyRaceEntryBase(char *entry, int flags);
 void destroyRaceBgmBase(void *, int) __asm__("_$_11RaceBGMBase");
 void freeRaceHeapMemorySized(void *, unsigned) __asm__("freeRaceHeapMemory__FPv");
-void raceSceneViewHook();
+void raceSceneViewHook(void);
 void updateFrameHookWithDelta(void *, float) __asm__("updateFrameHook__FPv");
 void advanceChannels__14CourseResourceif(void *, int, float);
 void update__15ParticleManagerPvf(void *, int, float);
@@ -283,7 +283,7 @@ struct RacePs2BaseCtor : RaceBaseRaw {
     unsigned char particleState[24];
     ParticleManagerStorage particleManager;
     RigidBodyStorage bodies;
-    int reserved, sceneState;
+    int padBeforeSceneState, sceneState;
     float fade, fadeDuration;
     int fadeState;
     ErrorEventView errors;

@@ -17,7 +17,7 @@
 struct GarageEntryView;
 GarageEntryView *savedGarageSelectedCar(unsigned int status) __asm__("savedGarageSelectedCar__FUi");
 const char *carEntrySetting(GarageEntryView *);
-int hasGarageWheel(void *status, const char *wheel);
+int hasGarageWheel(void *status, const char *name);
 int menuControlSelectUpOrLeft(unsigned int input, unsigned long horizontal);
 int menuControlSelectDownOrRight(unsigned int input, unsigned long horizontal);
 

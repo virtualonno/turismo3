@@ -4,15 +4,15 @@
 #include "core/garage/garage_wheel_list.h"
 
 extern int garageNamesMatch(const char *a, const char *b);
-extern int stringHasPrefix(const char *prefix, const char *str);
-extern void setVoiceLevel(void *voice, float volume, int pan, int pitch);
+extern int stringHasPrefix(const char *prefix, const char *text);
+extern void setVoiceLevel(void *voice, float gain, int pan, int channel);
 
 namespace gameAudio {
 void stopPlayback();
 }
 
 namespace gt2k_menu {
-extern void playMenuSe(int id, int a1, int a2);
+extern void playMenuSe(int group, int track, int mode);
 }
 
 MenuBgmState::MenuBgmState() : lastId(NoMenuBgm) {}

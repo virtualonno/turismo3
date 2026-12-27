@@ -5,7 +5,7 @@ namespace pdistd {
 int randInt();
 float randFloat01(unsigned *seed);
 }
-extern "C" unsigned long carDatabaseKey(const char *);
+extern "C" unsigned long carDatabaseKey(const char *name);
 
 namespace gt2k_menu {
 const gameAudio::MusicEntry *getMusicTrackInfo(const MusicTrackId *id, int *index) {

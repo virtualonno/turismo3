@@ -14,33 +14,33 @@ static void *(*const copyRecord)(void *, const void *, unsigned int) = memcpy;
 
 struct CarEquipmentState;
 
-int copyDatabaseView(void *, const RegulationDatabase *);
+int copyDatabaseView(void *view, const RegulationDatabase *database);
 extern unsigned long usesHundredfoldCredits(void);
 
 CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
 unsigned long equipmentKey(const CarEquipmentState *car, int type);
 
-int brakePartType(const void *);
-int brakeControllerPartType(const void *);
-int vcdPartType(const void *);
-int transmissionPartType(const void *);
-int suspensionType(const void *);
-int otherPartType(const void *);
-int aeroPartType(const void *);
-int asmPartType(const void *);
-int tcsPartType(const void *);
-int weightReductionPartType(const void *);
-int portPolishPartType(const void *);
-int engineBalancePartType(const void *);
-int displacementPartType(const void *);
-int computerPartType(const void *);
-int naTunePartType(const void *);
-int turbinePartType(const void *);
-int flywheelPartType(const void *);
-int clutchPartType(const void *);
-int propellerShaftPartType(const void *);
-int intercoolerPartType(const void *);
-int mufflerPartType(const void *);
+int brakePartType(const void *parts);
+int brakeControllerPartType(const void *parts);
+int vcdPartType(const void *parts);
+int transmissionPartType(const void *parts);
+int suspensionType(const void *parts);
+int otherPartType(const void *parts);
+int aeroPartType(const void *parts);
+int asmPartType(const void *parts);
+int tcsPartType(const void *parts);
+int weightReductionPartType(const void *parts);
+int portPolishPartType(const void *parts);
+int engineBalancePartType(const void *parts);
+int displacementPartType(const void *parts);
+int computerPartType(const void *parts);
+int naTunePartType(const void *parts);
+int turbinePartType(const void *parts);
+int flywheelPartType(const void *parts);
+int clutchPartType(const void *parts);
+int propellerShaftPartType(const void *parts);
+int intercoolerPartType(const void *parts);
+int mufflerPartType(const void *parts);
 
 struct CarInformationBaseEntry {
     void *typeInfo;

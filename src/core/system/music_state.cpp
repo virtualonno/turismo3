@@ -16,8 +16,8 @@ void releaseMusicBank();
 void initializeStream();
 void shutdownStream();
 void stopStream();
-void startStreamTrack(int track, int previous, float volume, int mode);
-void startBankTrack(int track, int previous, float volume, int mode);
+void startStreamTrack(int group, int track, float volume, int mode);
+void startBankTrack(int group, int track, float volume, int mode);
 void stopCurrentTrack();
 void stopPlayback();
 

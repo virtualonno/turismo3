@@ -8,8 +8,8 @@
 extern int conductorIsLinkedCourse(unsigned);
 
 extern "C" {
-void advanceSectorHistory(DynamicsConductor *);
-void applyCarOptions(DynamicsConductor *, int, int *, int *, int *, int *);
+void advanceSectorHistory(DynamicsConductor *conductor);
+void applyCarOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
 }
 
 DynamicsConductorSinglePlayer::DynamicsConductorSinglePlayer() {

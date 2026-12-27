@@ -36,25 +36,25 @@ static inline StatusSlots *sessionSlots(GarageSession *session) {
     return reinterpret_cast<StatusSlots *>(session);
 }
 
-void setSessionCarCode(GarageSession *session, const char *code);
+void setSessionCarCode(GarageSession *session, const char *name);
 void rideGarageCar(TuningGarage *garage, unsigned int carId);
-void buyGuestGarageCar(TuningGarage *garage, void *carSpec);
+void buyGuestGarageCar(TuningGarage *garage, void *spec);
 void sellGarageCar(TuningGarage *garage, unsigned int carId);
-void buyGarageWheel(TuningGarage *garage, const char *wheelCode);
+void buyGarageWheel(TuningGarage *garageArg, const char *code);
 unsigned int lookupPartIdByName(const char *partCode);
 int lookupServicePrice(CourseDatabase *db, const char *name);
-extern void setActiveStatusSlot(unsigned int session, unsigned int car);
+extern void setActiveStatusSlot(unsigned int param_0, unsigned int param_1);
 extern unsigned int savedGarageCarAt(unsigned int status, int id);
-extern void setStatusSlotsSecondaryName(unsigned int session, const char *id);
+extern void setStatusSlotsSecondaryName(unsigned int param_0, const char *text);
 extern GarageCarRecord *savedGarageSelectedCar(unsigned int status);
 extern unsigned int garageCarCellName(unsigned int car);
 extern void buyGarageCarColor(void *status, unsigned int carKey, int colorIndex);
 extern WheelEntry *savedGarageWheelAt(unsigned int status, int id);
-extern unsigned long wheelEntryKey(const WheelEntry *entry);
-extern void scheduleTumbleAction(void *notifier, int action, int delay);
+extern unsigned long wheelEntryKey(const WheelEntry *wheel);
+extern void scheduleTumbleAction(void *parent, int arg, int frames);
 extern void carEntryPower(GarageCarEntry *entry, int *power, int *rpm);
-extern void installCarPart(void *spec, int partId);
-extern void playMenuSe(int id);
+extern void installCarPart(void *equipment, int part);
+extern void playMenuSe(int soundId);
 
 static const int TUMBLE_DELAY_FRAMES = VideoFrameRate / 2;
 static const int IDLE_DELAY_FRAMES = 3 * VideoFrameRate;

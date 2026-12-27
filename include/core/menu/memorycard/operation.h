@@ -9,6 +9,10 @@
 
 namespace gt2k_menu {
 
+#ifndef GT3_CORE_MENU_MEMORYCARD_FILE_CELL_TYPE_H
+extern template class Cell<MemorycardFile>;
+#endif
+
 // Centre of the confirmation dialogs, set when an operation menu is laid out.
 extern float confirmDialogX;
 extern float confirmDialogY;

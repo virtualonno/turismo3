@@ -14,7 +14,7 @@
 #include "core/menu/button_cell_type.h"
 #include "core/menu/event_status_object.h"
 
-const char *raceCategoryName(RaceDatabaseView *, unsigned long);
+const char *raceCategoryName(RaceDatabaseView *db, unsigned long key);
 
 extern "C" {
 unsigned int strlen(const char *s);

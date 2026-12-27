@@ -5,7 +5,7 @@
 #include "core/race/race_camera_base.h"
 #include <new>
 
-extern "C" void stepVariableCamera(void *camera, void *race, void *control, void *state, void *viewState);
+extern "C" void stepVariableCamera(void *camera, void *race, void *input, void *car, void *extra);
 
 // Tours the cameras that the course file reserves for demonstrations.
 int ShotBank::startCourseDemo(ShotRace *race) {

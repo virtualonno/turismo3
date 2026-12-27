@@ -11,7 +11,7 @@
 void playMenuSe(int soundId);
 int fontGlyphBearingY(unsigned int font);
 void drawLinkBackdrop(float x, float y, float width, float height);
-unsigned int findPageItemResourceTexture(unsigned int resources, unsigned int def);
+unsigned int findPageItemResourceTexture(unsigned int param_0, unsigned int param_1);
 
 namespace gt2k_menu {
 

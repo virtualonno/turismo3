@@ -5,18 +5,17 @@
 #include "core/system/unit_arena_64.h"
 
 int canDriveCar(CarPhysics *car);
-void postDrivingRecord(CarPhysics *car, int index, int time, int save);
+void postDrivingRecord(CarPhysics *car, int index, int value, int save);
 int conductorCountdownFrames(unsigned int conductor);
 
 extern "C" {
-void storeReplayViewFrame(CarPhysics *, int index, float fraction, int remaining,
-                          float marker, float progress);
+void storeReplayViewFrame(CarPhysics *car, int index, float fraction, int flag, float, float);
 void sectorLeaderHook(DynamicsConductor *conductor, int car);
 void sectorTailCarHook(DynamicsConductor *conductor, int car);
 void sectorUpdateHook(DynamicsConductor *conductor, int car);
 void sectorGapHook(DynamicsConductor *conductor, int car, int gap);
-void sendSectorGap(DynamicsConductor *conductor, int car, int gap);
-void sendFinishGap(DynamicsConductor *conductor, int car, int gap);
+void sendSectorGap(DynamicsConductor *control, int index, int gap);
+void sendFinishGap(DynamicsConductor *control, int index, int gap);
 }
 
 static inline float ee_sqrtf(float x) {

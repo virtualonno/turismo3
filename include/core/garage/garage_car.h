@@ -15,4 +15,12 @@ struct GarageCar : gt2k_menu::Cell<GarageCar>, CarInformation {
     GarageCar();
 };
 
+namespace gt2k_menu {
+
+// Keep the link destructor with GarageCar. EE GCC emits deferred inlines in
+// reverse order, so controls that own a car must be defined after this point.
+template<> inline Cell<GarageCar>::~Cell() {}
+
+} // namespace gt2k_menu
+
 #endif

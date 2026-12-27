@@ -8,7 +8,7 @@
 
 struct DatabaseIoContext;
 extern DatabaseIoContext databaseIoContext;
-extern "C" void *readDatabaseFile(const char *path, void *buf, int size, int flag, DatabaseIoContext *ctx);
+extern "C" void *readDatabaseFile(const char *path, void *memory, int size, int flags, DatabaseIoContext *context);
 struct RelocLevel0;
 extern void relocateNodeLevel0(char *base, RelocLevel0 *node);
 

@@ -226,12 +226,12 @@ ee_u64 menuControlDirPressedUpLeft(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 276);
 }
 
-#if defined(VERSION_JP)
+#if GT3_MENU_DECIDE_MASK_JP
 void setMenuControlDecideMaskJp(unsigned int param_0, unsigned int param_1) {
     *(unsigned int *)(unsigned char *)(param_0 + 260) = param_1;
     return;
 }
-#elif defined(VERSION_EU)
+#elif GT3_MENU_DECIDE_MASK_EU
 void setMenuControlDecideMaskEu(unsigned int param_0, unsigned int param_1) {
     *(unsigned int *)(unsigned char *)(param_0 + 260) = param_1;
     return;

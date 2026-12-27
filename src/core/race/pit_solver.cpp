@@ -7,7 +7,7 @@
 
 extern float raceSine(float angle);
 extern float raceCosine(float angle);
-extern void notifyCarContact(CarPhysics *car, int side, int edge, float damage);
+extern void notifyCarContact(CarPhysics *car, int type, int edge, float strength);
 float computePitImpulse(PitSlot *slot, PitVec2 *outImpulse, const PitMat2 *rotA, const PitMat2 *rotB);
 void applyPitContactCorrection(PitSlot *slot, const PitMat2 *rotA, const PitMat2 *rotB);
 extern "C" int hasCollisionPair(CourseInfo *table, int a, int b);

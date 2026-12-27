@@ -31,12 +31,12 @@ unsigned carEntryColorFlags(GarageEntryView *entry, unsigned flags);
 const char *carMakerName(const EquipmentStringTables *car);
 const char *getEntryAspirationName(const void *spec);
 const char *getEntryDriveTypeName(const void *spec);
-int equipmentCarFlags(const void *spec);
+int equipmentCarFlags(const void *parts);
 int getCarPrice(void *spec);
-void formatCreditsString(char *out, long long amount);
-int formatTextBuffer(char *out, const char *format, ...);
-void playMenuSe(int);
-void carEntryPower(GarageCarEntry *, int *, int *);
+void formatCreditsString(char *out, long long credits);
+int formatTextBuffer(char *dst, const char *format, ...);
+void playMenuSe(int soundId);
+void carEntryPower(GarageCarEntry *entry, int *power, int *rpm);
 
 typedef int (*GarageCompare)(const void *, const void *);
 

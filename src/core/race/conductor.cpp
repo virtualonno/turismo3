@@ -13,8 +13,8 @@
 void postRaceEvent(RaceEvents *, int type, int value, int lifetime) __asm__("post__14RaceEventQueueiii");
 struct CourseLineAccessor;
 void initializeCourseLines(CourseLineAccessor *accessor, RaceCourse *course);
-void bindTimingHistoryConductor(unsigned int history, unsigned int conductor);
-float courseStartSlotOppositeHeading(unsigned int course, unsigned int index);
+void bindTimingHistoryConductor(unsigned int param_0, unsigned int param_1);
+float courseStartSlotOppositeHeading(unsigned int course, unsigned int slot);
 int transmissionPartType(const void *parts);
 void savePreviousPose(CarPhysics *car);
 void saveCarPose(CarPhysics *car);
@@ -47,41 +47,39 @@ struct GridPoint {
     float x, y, z;
 } __attribute__((aligned(16)));
 
-extern "C" void preparePitSlots(DynamicsConductor *self);
-extern "C" void commitPitSlots(DynamicsConductor *self);
+extern "C" void preparePitSlots(DynamicsConductor *race);
+extern "C" void commitPitSlots(DynamicsConductor *race);
 struct SurfaceHolder;
 struct BattleGapSettings;
 struct RacePairHistory;
 
-struct RaceFinishState {
-    void reset();
-};
+#include "race_organization.h"
 
 void initSurfaceCoeffs(SurfaceHolder *holder);
 void loadBattleGaps(BattleGapSettings *settings, int enabled);
-void resetSectorHistory(DynamicsConductor *self);
+void resetSectorHistory(DynamicsConductor *race);
 void resetPairHistory(RacePairHistory *history);
 ee_u64 conductorIsLinkedCourse(unsigned int self);
-void clearConductorSectorMetrics(unsigned int self);
-void clearConductorGapMetrics(unsigned int self);
-void clearConductorGaps(unsigned int self);
-int selectCourseLine(CourseLineAccessor *, int);
-int evalRunLinePos(CourseLineAccessor *, int, int, float, float *, float *, float *);
-int sampleCourseLinePos(CourseLineAccessor *, int, int, float, float *, float *, float *);
-void updateCarFrame(CarPhysics *);
-void dispatchDrivingInput(CarPhysics *);
-void updateLateralForces(CarPhysics *);
-void stepDrivetrain(CarPhysics *);
-void updateTireWear(CarPhysics *);
+void clearConductorSectorMetrics(unsigned int conductor);
+void clearConductorGapMetrics(unsigned int conductor);
+void clearConductorGaps(unsigned int conductor);
+int selectCourseLine(CourseLineAccessor *self, int lineId);
+int evalRunLinePos(CourseLineAccessor *self, int lineIdx, int hintIdx, float dist, float *outX, float *outZ, float *outY);
+int sampleCourseLinePos(CourseLineAccessor *accessor, int lineIdx, int hintIdx, float dist, float *outX, float *outZ, float *outY);
+void updateCarFrame(CarPhysics *car);
+void dispatchDrivingInput(CarPhysics *car);
+void updateLateralForces(CarPhysics *car);
+void stepDrivetrain(CarPhysics *car);
+void updateTireWear(CarPhysics *car);
 void clearCarContactVibration(unsigned int car);
-void stepCarMotion(CarPhysics *);
-void accumulateTireWear(CarPhysics *);
-void checkCarPitNeed(CarPhysics *);
-void updateWheelOscillation(CarPhysics *);
-void updateCarInput(CarPhysics *);
-void updateCarPairs(DynamicsConductor *);
-void updatePairHistory(RacePairHistory *);
-extern "C" void updateCarForces(CarPhysics *);
+void stepCarMotion(CarPhysics *car);
+void accumulateTireWear(CarPhysics *car);
+void checkCarPitNeed(CarPhysics *car);
+void updateWheelOscillation(CarPhysics *car);
+void updateCarInput(CarPhysics *car);
+void updateCarPairs(DynamicsConductor *race);
+void updatePairHistory(RacePairHistory *history);
+extern "C" void updateCarForces(CarPhysics *car);
 
 enum {
     gapChained,
@@ -92,21 +90,21 @@ enum {
 enum { stepsPerFrame = 1 };
 
 struct RaceDatabaseView;
-int raceCategoryType(RaceDatabaseView *, unsigned long);
-float findRunLineEntry(CourseLineAccessor *, float, float);
+int raceCategoryType(RaceDatabaseView *db, unsigned long key);
+float findRunLineEntry(CourseLineAccessor *line, float distance, float limit);
 
 extern "C" {
 void initializePhysicsCar(CarPhysics *car, DynamicsConductor *race, unsigned id);
 int findCourseLineSpan(CourseLineAccessor *accessor, int mode, int *outHint, float *outX, float *outY, float *outHeight, float *outAngle, float distance, int fromEnd);
-void initRaceSurfaceBase(int arg);
+void initRaceSurfaceBase(int);
 void initRacePhysicsGlobals();
 void initRaceLimitsTable();
-void initRaceContext(int context);
-void resetConductorState(DynamicsConductor *self);
+void initRaceContext(int);
+void resetConductorState(DynamicsConductor *conductor);
 void initPitManager(PitManager *manager, DynamicsConductor *self, RaceCourse *course);
-void *selectCourseData(DynamicsConductor *, int, unsigned);
+void *selectCourseData(DynamicsConductor *race, int type, unsigned index);
 void loadRaceLimits(RaceLimits *, void *);
-void advancePitContact(PitManager *, int);
+void advancePitContact(PitManager *mgr, int index);
 }
 
 DynamicsConductor::DynamicsConductor() {

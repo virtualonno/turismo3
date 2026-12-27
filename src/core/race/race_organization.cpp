@@ -37,7 +37,7 @@ extern unsigned long resetGhostRecordSlot(unsigned int slot);
 extern int selectRace(RaceDatabaseView *db, unsigned long key);
 extern void setRaceCategoryId(unsigned int db, unsigned long key);
 extern void copyEquipment(CarEquipmentState *dst, const CarEquipmentState *src);
-extern void raceEntrySetSectorTime(RaceEntryCar *entry, int sector, unsigned int time);
+extern void raceEntrySetSectorTime(RaceEntryCar *entry, int index, unsigned int time);
 extern int raceEntryFinishLap(RaceEntryCar *entry, unsigned int time, int updateBest);
 
 namespace gt2k_game {

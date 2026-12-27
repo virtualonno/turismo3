@@ -14,12 +14,12 @@
 
 extern void *currentMenuHeapAddress();
 int fontGlyphBearingX(unsigned int font);
-int selectDisplayFont(FontDisplay *, const char *name);
+int selectDisplayFont(FontDisplay *display, const char *name);
 
 extern "C" {
 void relocateTexture__FPv(void *tex);
-void placeDisplayText(FontDisplay *, float x, float y);
-float displayWidth(FontDisplay *font, const char *text);
+void placeDisplayText(FontDisplay *display, float x, float y);
+float displayWidth(FontDisplay *display, const char *text);
 void destroyTransitiveBase(void *obj, int flags) __asm__("_$_Q29gt2k_menu10Transitive");
 void deleteItemObject(void *ptr) __asm__("__dl__Q29gt2k_menu6ObjectPv");
 extern const struct ItemVtableBlock itemVtable __asm__("_vt$Q29gt2k_menu4Item");
@@ -44,7 +44,7 @@ struct MenuItemTextLayoutView {
 namespace gt2k_menu {
 
 void restoreClip();
-void clipBoxTop(float x, float width);
+void clipBoxTop(float x, float w);
 
 struct ItemDtorHost {
     unsigned char pad00[0x1c];

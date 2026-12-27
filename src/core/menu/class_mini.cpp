@@ -30,9 +30,9 @@
 #include "gt3/edition.h"
 #include <string.h>
 
-int savedGarageCarCount(unsigned int status);
+int savedGarageCarCount(unsigned int garage);
 pdi1394 *currentPortMap();
-void playMenuSe(int);
+void playMenuSe(int soundId);
 extern "C" int setPageMode(int);
 extern "C" void playPageMovie(MpegSurface *, const void *);
 extern unsigned long beginLinkPacket(unsigned, unsigned);

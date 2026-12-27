@@ -4,7 +4,7 @@
 #include "core/graphics/pgl_vu.h"
 
 extern "C" void pglSinCosVector(float degrees);
-float atan2Eighths(float y, float x);
+float atan2Eighths(float param_0, float param_1);
 
 /* Measures the heading of a world direction, turns the environment texture by it,
    and turns the scene axes to face it. */

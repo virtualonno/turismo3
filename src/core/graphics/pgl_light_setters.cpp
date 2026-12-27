@@ -3,7 +3,7 @@
 #include "core/graphics/pgl_state.h"
 #include "core/graphics/pgl_vu.h"
 
-float pglCosDegrees(float);
+float pglCosDegrees(float angle);
 
 extern "C" void pglSetLightScalar(PglState *state, PglLight *light, int property, float value) {
     switch (property) {

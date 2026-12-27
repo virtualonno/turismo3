@@ -24,9 +24,9 @@
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 
-void allocShortmenuHeap(void *buf, int size);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
-void formatCreditsString(char *buf, long long credits);
+void formatCreditsString(char *out, long long credits);
 const char *formatRankOrdinal(int rank);
 
 namespace gameAudio {

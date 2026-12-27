@@ -9,9 +9,9 @@
 extern "C" void __Q29gt2k_menu10Transitive(void *);
 extern "C" void __tfQ29gt2k_menu10Transitive(void);
 extern "C" void _$_Q29gt2k_menu10Transitive(void *, int);
-extern "C" void __dl__Q29gt2k_menu6ObjectPv(void *);
+extern "C" void __dl__Q29gt2k_menu6ObjectPv(void *ptr);
 
-extern "C" void setHudDrawMode(int mode);
+extern "C" void setHudDrawMode(int mask);
 extern "C" {
 void slot_getBlur2DTypeInfo() __asm__("getBlur2DTypeInfo");
 void slot_destroyBlur2D() __asm__("destroyBlur2D");

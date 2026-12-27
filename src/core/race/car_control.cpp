@@ -1,7 +1,7 @@
 #include "core/race/car_physics.h"
 
 struct DriverLine;
-int changeDriverLine(DriverLine *, int requested, int immediate);
+int changeDriverLine(DriverLine *line, int requested, int immediate);
 
 int CarPhysics::leavePit() {
     CarStateSub *s = &state;

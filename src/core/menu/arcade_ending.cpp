@@ -5,10 +5,10 @@
 #include "core/garage/garage_wheel_list.h"
 #include "core/menu/smart_index_double_range.h"
 
-int allArcadeEasyCompleted(unsigned int records);
-int allArcadeNormalCompleted(unsigned int records);
-int allArcadeHardCompleted(unsigned int records);
-int allArcadeProCompleted(unsigned int records);
+int allArcadeEasyCompleted(unsigned int param_0);
+int allArcadeNormalCompleted(unsigned int param_0);
+int allArcadeHardCompleted(unsigned int param_0);
+int allArcadeProCompleted(unsigned int param_0);
 
 namespace gt2k_menu {
 

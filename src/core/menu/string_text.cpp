@@ -7,16 +7,16 @@
 
 struct FontDisplay;
 extern FontDisplay hudFontDisplay;
-int selectDisplayFont(FontDisplay *, const char *);
+int selectDisplayFont(FontDisplay *display, const char *name);
 
 extern "C" {
 void onDraw__Q29gt2k_menu8Drawable(gt2k_menu::Drawable *);
 int fontGlyphBearingY__FUi(FontDisplay *);
-void scaleDisplayText(FontDisplay *, float, float);
+void scaleDisplayText(FontDisplay *display, float x, float y);
 void displayPackedColor(FontDisplay *, unsigned int);
-void placeDisplayText(FontDisplay *, float, float);
-void displayTextFlags(FontDisplay *, int);
-void displayFormatted(FontDisplay *, const char *, ...);
+void placeDisplayText(FontDisplay *display, float x, float y);
+void displayTextFlags(FontDisplay *, int flags);
+void displayFormatted(FontDisplay *display, const char *format, ...);
 }
 
 namespace gt2k_menu {

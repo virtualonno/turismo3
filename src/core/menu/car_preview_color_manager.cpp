@@ -7,12 +7,12 @@
 struct EquipmentStringTables;
 
 extern "C" {
-unsigned long carDatabaseKey(const char *code);
+unsigned long carDatabaseKey(const char *name);
 }
 
 extern "C" void constructCarEquipments(EntryCarSpec *spec);
-extern CarEquipmentState *copyEquipment(CarEquipmentState *dst, const CarEquipmentState *src);
-extern const char *equipmentCarRecordString232(const EquipmentStringTables *tables);
+extern CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
+extern const char *equipmentCarRecordString232(const EquipmentStringTables *car);
 extern const char *queryEquipmentValueA(const EntryCarSpec *spec);
 extern const char *queryEquipmentValueB(const EntryCarSpec *spec);
 

@@ -36,13 +36,13 @@ struct ContactBody {
 };
 
 int pitContactStateSize(PitSlot *slot);
-void integratePitSlot(PitSlot *);
+void integratePitSlot(PitSlot *slot);
 
 extern "C" {
 
 void sinCosPair(float angle, float *sine, float *cosine);
 void setContactVibration(CarPhysics *car, float strength, int type, int edge);
-void resolvePitSlot(PitSlot *);
+void resolvePitSlot(PitSlot *slot);
 void transformCurrentContacts(PitSlot *slot);
 void transformNextContacts(PitSlot *slot);
 

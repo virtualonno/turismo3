@@ -24,19 +24,19 @@
 struct GameObject;
 struct TuningGarage;
 
-extern void setGameObject(GameObject *obj);
-extern int courseCatalogDemoIdleSeconds(unsigned int db);
+extern void setGameObject(GameObject *object);
+extern int courseCatalogDemoIdleSeconds(unsigned int catalog);
 extern unsigned long long savedGarageSelectedCar(unsigned int status);
 extern void updateRiddenCar(TuningGarage *garage, unsigned long long car);
 extern int garageNamesMatch(const char *a, const char *b);
 extern int endsWithText(const char *suffix, const char *text);
-extern void readMenuArgString(char *out, const char *text);
+extern void readMenuArgString(char *dst, const char *src);
 extern void createAsyncLoadBuffer(int size);
 extern void releaseAsyncLoadBuffer();
 
 extern "C" {
 void playPageMovie(MpegSurface *surface, const void *spec);
-void updateControl(void *page);
+void updateControl(void *ptr);
 void unregisterControllers__Q29gt2k_menu11ControlBase(void *control);
 extern int smartIndexIntType[2] __asm__("__tiQ29gt2k_menut11SmartIndexT1Zi");
 }
@@ -60,8 +60,8 @@ extern const int gtmodePageActionCount;
 extern PageFactory gtmodePageFactories[];
 extern const int gtmodePageFactoryCount;
 
-extern int loadControlPage(void *page, const void *path);
-extern void unloadControlPage(void *page);
+extern int loadControlPage(void *ptr, const void *file);
+extern void unloadControlPage(void *ptr);
 
 struct EventRenderClear {
     unsigned char pad00[0x3c];

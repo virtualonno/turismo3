@@ -3,9 +3,9 @@
 #include <string.h>
 
 extern "C" {
-int pdistdOpenFile(const char *, int);
-int pdistdCloseFile(int);
-int pdistdSeekFile(int, int, int);
+int pdistdOpenFile(const char *path, int flags);
+int pdistdCloseFile(int descriptor);
+int pdistdSeekFile(int descriptor, int offset, int origin);
 }
 namespace pdistd {
 int read(int, void *, int);

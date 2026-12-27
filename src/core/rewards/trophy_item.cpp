@@ -33,7 +33,7 @@
 
 struct TuningGarage;
 float getGarageCompletionRatio(TuningGarage *garage);
-extern void sinCosDeg(float *outSin, float *outCos, float deg);
+extern void sinCosDeg(float *sine, float *cosine, float angle);
 extern "C" void centerPreview(float x, float y);
 
 TrophyName fixedTrophyNames[6] = {

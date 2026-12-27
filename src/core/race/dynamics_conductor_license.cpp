@@ -12,15 +12,15 @@ extern int carBestLapTime(unsigned);
 extern int conductorIsLinkedCourse(unsigned);
 extern unsigned long long conductorFinishPhase(unsigned);
 struct LicenseFlags { unsigned char active, option, mode; };
-extern "C" int queryCombinedLimits(DynamicsConductor *, int, int *, int *, int *);
+extern "C" int queryCombinedLimits(DynamicsConductor *race, int, int *kind, int *limit, int *laps);
 
 extern "C" {
-void ghostUpdateHook();
-int updateGhostRun(DynamicsConductor *);
-void applyTestOptions(DynamicsConductor *, int, int *, int *, int *, int *);
-void checkCarContact(DynamicsConductor *, CarPhysics *, int, float);
-void sendSectorNotice(DynamicsConductor *, int, int, int, unsigned, unsigned, int);
-void updateLicenseCar(DynamicsConductor *, CarPhysics *);
+void ghostUpdateHook(void);
+int updateGhostRun(DynamicsConductor *race);
+void applyTestOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
+void checkCarContact(DynamicsConductor *, CarPhysics *car, int type, float scale);
+void sendSectorNotice(DynamicsConductor *control, int index, int lap, int sector, unsigned, unsigned time, int invalid);
+void updateLicenseCar(DynamicsConductor *race, CarPhysics *car);
 }
 
 DynamicsConductorLicense::DynamicsConductorLicense() {}

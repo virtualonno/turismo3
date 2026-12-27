@@ -38,7 +38,7 @@ extern int clutchPartType(const void *parts);
 extern int propellerShaftPartType(const void *parts);
 extern int intercoolerPartType(const void *parts);
 extern int mufflerPartType(const void *parts);
-extern int formatTextBuffer(char *out, const char *fmt, ...);
+extern int formatTextBuffer(char *dst, const char *format, ...);
 extern const char *SettingTranslations[5];
 extern bool checkAeroRange();
 extern bool checkBrakeMode();
@@ -92,10 +92,10 @@ extern const char *othVcdSName(const void *parts);
 extern const char *tuningPartLabel(int partId);
 extern void *savedGarageSelectedCar(unsigned int status);
 struct RaceDatabaseView;
-extern int selectRace(RaceDatabaseView *view, unsigned long key);
-extern const char *alternateTuningPartLabel(int index);
-extern const char *firstSettingName(const EntryCarSpec *spec);
-extern const char *secondSettingName(const EntryCarSpec *spec);
+extern int selectRace(RaceDatabaseView *db, unsigned long key);
+extern const char *alternateTuningPartLabel(int partId);
+extern const char *firstSettingName(const EntryCarSpec *car);
+extern const char *secondSettingName(const EntryCarSpec *car);
 
 struct RaceDbRecord {
     unsigned char pad000[0x1d2];
@@ -108,9 +108,9 @@ struct TuningSettingTarget {
 };
 
 extern bool checkGearRange();
-extern int hasStockTurbine(const void *spec);
+extern int hasStockTurbine(const void *parts);
 struct GarageCarEntry;
-extern void carEntryPower(GarageCarEntry *, int *, int *);
+extern void carEntryPower(GarageCarEntry *entry, int *power, int *rpm);
 
 struct RaceDbScope {
     unsigned char pad00[0x18];
@@ -1251,12 +1251,10 @@ class CallbackText;
 class SettingControl;
 class SteeringItem;
 
-BoolItem *createBoolItem(void *context, unsigned int res, int unused, unsigned int arg,
-                         int (*predicate)(void *), int isStatic);
+BoolItem *createBoolItem(void *context, unsigned int res, int, unsigned int arg, int (*predicate)(void *), int isStatic);
 CallbackText *createCallbackText(void *owner, unsigned int a, int unused, unsigned int b,
                                  void (*callback)(void *, char *, int), int flag);
-Item *createGearChart(void *owner, const PageResources *res, int unused, const ItemDef *def,
-                      GearChartCarSpec *(*getSpec)(void *));
+Item *createGearChart(void *owner, const PageResources *res, int, const ItemDef *def, GearChartCarSpec *(*getSpec)(void *));
 Item *collectGearSliders(SettingControl *control);
 
 extern WidgetRecord g_settingRecords[];

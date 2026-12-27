@@ -34,18 +34,18 @@ struct ReplayCameraInit;
 struct ReplayCameraArg;
 struct DrivingInput;
 
-void initReplayCamera(ReplayCameraInit *camera, ReplayCameraArg *arg);
-float shotSpringGain(unsigned int spring);
+void initReplayCamera(ReplayCameraInit *cam, ReplayCameraArg *arg);
+float shotSpringGain(unsigned int param_0);
 
 extern const VirtualSlot dualCameraDispatch[];
 
 extern "C" {
-void releaseOnBoardCamera(void *, int);
+void releaseOnBoardCamera(void *camera, int flags);
 void destroyRotationDamper(void *, int);
 void pglLoadMatrix(const float *matrix);
 float resetRotationDamper(RotationDamperState *damper, float angle, float target, float gain, int mode, float scale);
 float stepRotationDamper(RotationDamperState *damper, float angle, float limit, float gain, int snap);
-void setCameraFrustum(float, float, float, float, float, float, float);
+void setCameraFrustum(float left, float right, float bottom, float top, float nearPlane, float farPlane, float scale);
 void *callOnBoardCameraTypeInfo(void) __asm__("__tf13OnBoardCamera");
 extern int __ti13OnBoardCamera[3];
 }

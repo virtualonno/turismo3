@@ -5,7 +5,7 @@
 #include "gt3/edition.h"
 
 extern "C" void constructCarEquipments(void *equipment);
-extern "C" void destroyCarEquipments(void *equipment, int flags);
+extern "C" void destroyCarEquipments(void *equipments, int flags);
 
 struct ShowRoomEquipment : EntryCarSpec {
     ShowRoomEquipment() { constructCarEquipments(this); }

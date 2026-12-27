@@ -3,7 +3,6 @@
 #include "core/race/race_event_queue.h"
 #include "core/race/race_mode_layout.h"
 #include "core/race/race_mode_registry.h"
-#include "core/race/race_mode_slots.h"
 #include "core/system/virtual_slot.h"
 #include "core/system/rtti_runtime.h"
 #include "race_allocation.h"
@@ -22,29 +21,44 @@
 #include "core/race/result_bars.h"
 #include "core/hud/examination_displayer_types.h"
 
+#define GT3_EMIT_RACE_PS2_BASE_RTTI
+#include "game/RaceBGMBase.h"
+#undef GT3_EMIT_RACE_PS2_BASE_RTTI
+
+extern "C" void destroyRacePauseWithRetryRaw(void *, int) __asm__("_$_18RacePauseWithRetry");
+
+struct LicensePauseView {
+    void destroy(int flags);
+};
+
+struct RaceLicenseDeferred {
+    static void destroyPause(LicensePauseView *self, int flags) __asm__("destroy__16LicensePauseViewi");
+    static void *modeTypeInfo() __asm__("__tf11RaceLicense");
+};
+
+inline void RaceLicenseDeferred::destroyPause(LicensePauseView *self, int flags) {
+    destroyRacePauseWithRetryRaw(self, flags);
+}
+
+#include "core/race/license_mode_types.h"
+
+#include "core/race/race_mode_slots.h"
+
 extern void constructRaceBGM(MessageHeader *object);
-extern void destroyLicenseDisplay(void *, int);
-extern void race_basic_set_display(void *, void *);
+extern void destroyLicenseDisplay(void *display, int flags);
+extern void race_basic_set_display(void *race, void *display);
 extern void initializeSolitaire(void *race, int mode);
-extern void race_basic_set_pause_obj(void *race, unsigned char *screen);
+extern void race_basic_set_pause_obj(void *object, unsigned char *screen);
 
 extern "C" {
 void constructRacePauseWithRetryRaw(void *) __asm__("__18RacePauseWithRetry");
-void destroyRacePauseWithRetryRaw(void *, int) __asm__("_$_18RacePauseWithRetry");
 void constructLicenseDisplayRaw(void *) __asm__("__14LicenseDisplay");
 void constructDynamicsConductorLicenseRaw(void *) __asm__("__24DynamicsConductorLicense");
-void destroyReplayPauseRaw(void *, int) __asm__("_$_11ReplayPause");
-void attachReplayPauseRaw(void *, void *) __asm__("attach__11ReplayPauseP16RaceOrganization");
-void deleteLicenseModeRaw(void *, int) __asm__("__dl__11RaceLicensePvUi");
 void destroyRacePlaybackEntry(void *, int) __asm__("_$_10RaceBGMPS2");
 void freeRaceHeapMemoryRaw(void *, int) __asm__("freeRaceHeapMemory__FPv");
 void race_basic_set_display_layout__FPv(void *, const char *);
 void *raceSolitaireTypeInfo() __asm__("__tf13RaceSolitaire");
-void *raceBgmPs2TypeInfo() __asm__("__tf10RaceBGMPS2");
-void *racePauseWithRetryTypeInfo() __asm__("__tf18RacePauseWithRetry");
 extern int raceSolitaireTypeInfoObj[3] __asm__("__ti13RaceSolitaire");
-extern int raceBgmPs2TypeInfoObj[3] __asm__("__ti10RaceBGMPS2");
-extern int racePauseWithRetryTypeInfoObj[3] __asm__("__ti18RacePauseWithRetry");
 
 void slot___tf14RaceLicenseBGM() __asm__("__tf14RaceLicenseBGM");
 void slot_destroyRaceLicenseBgm() __asm__("destroy__14RaceLicenseBgmi");
@@ -57,21 +71,11 @@ void slot_resume__9RaceMusic() __asm__("resume__9RaceMusic");
 void slot_stopRaceMusicIfNeeded__FPv() __asm__("stopRaceMusicIfNeeded__FPv");
 }
 
-struct RaceLicenseBgm {
-    int pad0;
+struct RaceLicenseBgm : RaceLicenseBGM {
     virtual ~RaceLicenseBgm();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7Slot();
-    virtual void v7();
     void destroy(int flags);
     void onEvent(int ev, int arg);
 };
-
-extern "C" void startRacePlaybackGroup(RaceLicenseBgm *, int, int) __asm__("startGroup__12RacePlaybackii");
 
 struct RaceLicenseNameView {
 };
@@ -100,17 +104,6 @@ struct RaceLicenseEventView {
     char *ctx;
 };
 
-struct LicensePauseView {
-    void destroy(int flags);
-};
-
-struct RaceLicenseDeferred {
-    static void destroyPause(LicensePauseView *self, int flags) __asm__("destroy__16LicensePauseViewi");
-    static void *pauseTypeInfo() __asm__("__tf12LicensePause");
-    static void *bgmTypeInfo() __asm__("__tf14RaceLicenseBGM");
-    static void *modeTypeInfo() __asm__("__tf11RaceLicense");
-};
-
 extern const VirtualSlot LicenseModeDispatch[];
 extern const VirtualSlot LicenseBGMDispatch[];
 extern const VirtualSlot LicensePauseDispatch[];
@@ -135,12 +128,6 @@ inline LicenseDynamics::LicenseDynamics() { constructDynamicsConductorLicenseRaw
 __asm__(".comm __ti11RaceLicense,12,8");
 
 extern int raceLicenseTypeInfoObj[3] __asm__("__ti11RaceLicense");
-__asm__(".comm __ti14RaceLicenseBGM,12,8");
-
-extern int raceLicenseBgmTypeInfoObj[3] __asm__("__ti14RaceLicenseBGM");
-__asm__(".comm __ti12LicensePause,12,8");
-
-extern int licensePauseTypeInfoObj[3] __asm__("__ti12LicensePause");
 
 MessageHeader *constructLicenseBGM(MessageHeader *object) {
     constructRaceBGM(object);
@@ -152,15 +139,15 @@ void RaceLicenseBgm::destroy(int flags) {
     *reinterpret_cast<const VirtualSlot **>(reinterpret_cast<char *>(this) + 4) = LicenseBGMDispatch;
     destroyRacePlaybackEntry(this, 0);
     if (flags & 1) {
-        freeRaceHeapMemoryRaw(this, 2488);
+        freeRaceHeapMemoryRaw(this, sizeof(RaceLicenseBGM));
     }
 }
 
 void RaceLicenseBgm::onEvent(int ev, int arg) {
     if (ev == 20) {
-        this->v7();
+        stop();
     } else {
-        startRacePlaybackGroup(this, ev, arg);
+        RaceBGMBase::play(ev, arg);
     }
 }
 
@@ -190,11 +177,11 @@ void RaceLicenseState::destroy(int flags) {
     this->vptr = LicenseModeDispatch;
     destroyLicenseDisplay(this->disp, 2);
     reinterpret_cast<RaceLicenseBgm *>(this->bgm)->destroy(2);
-    destroyReplayPauseRaw(this->pause1, 2);
-    destroyRacePauseWithRetryRaw(this->pause0, 2);
+    reinterpret_cast<ReplayPause *>(pause1)->ReplayPause::~ReplayPause();
+    reinterpret_cast<RacePauseWithRetry *>(pause0)->RacePauseWithRetry::~RacePauseWithRetry();
     destroySolitaireMode(this, 0);
     if (flags & 1) {
-        deleteLicenseModeRaw(this, licenseModeSize);
+        RaceLicense::operator delete(this, licenseModeSize);
     }
 }
 
@@ -203,7 +190,7 @@ void RaceLicensePauseView::setupPause(int mode) {
     if (mode != 1) {
         race_basic_set_pause_obj(this, this->pause0);
     } else {
-        attachReplayPauseRaw(this->pause1, this->ctx);
+        reinterpret_cast<ReplayPause *>(pause1)->attach(static_cast<RaceOrganization *>(ctx));
         race_basic_set_pause_obj(this, this->pause1);
     }
 }
@@ -281,7 +268,7 @@ extern const VirtualSlot LicenseModeDispatch[] = {
 };
 
 extern const VirtualSlot LicenseBGMDispatch[] = {
-    { 0, 0, reinterpret_cast<void (*)()>(RaceLicenseDeferred::bgmTypeInfo) },
+    VIRTUAL_SLOT(__tf14RaceLicenseBGM),
     VIRTUAL_SLOT(destroyRaceLicenseBgm),
     VIRTUAL_SLOT(updateCues__12RacePlayback),
     VIRTUAL_SLOT(raceStatsFloatAt__FUiUi),
@@ -293,7 +280,7 @@ extern const VirtualSlot LicenseBGMDispatch[] = {
 };
 
 extern const VirtualSlot LicensePauseDispatch[] = {
-    { 0, 0, reinterpret_cast<void (*)()>(RaceLicenseDeferred::pauseTypeInfo) },
+    VIRTUAL_SLOT(__tf12LicensePause),
     { 0, 0, reinterpret_cast<void (*)()>(RaceLicenseDeferred::destroyPause) },
     VIRTUAL_SLOT(reset__18RacePauseWithRetry),
     VIRTUAL_SLOT(update__18RacePauseWithRetryP7ControlP16RaceOrganization),
@@ -301,28 +288,6 @@ extern const VirtualSlot LicensePauseDispatch[] = {
 };
 
 static inline const char *raceLicenseTypeName() { return "11RaceLicense"; }
-static inline const char *raceLicenseBgmTypeName() { return "14RaceLicenseBGM"; }
-static inline const char *licensePauseTypeName() { return "12LicensePause"; }
-
-inline void RaceLicenseDeferred::destroyPause(LicensePauseView *self, int flags) {
-    destroyRacePauseWithRetryRaw(self, flags);
-}
-
-inline void *RaceLicenseDeferred::pauseTypeInfo() {
-    if (!licensePauseTypeInfoObj[0]) {
-        racePauseWithRetryTypeInfo();
-        __rtti_si(licensePauseTypeInfoObj, licensePauseTypeName(), racePauseWithRetryTypeInfoObj);
-    }
-    return licensePauseTypeInfoObj;
-}
-
-inline void *RaceLicenseDeferred::bgmTypeInfo() {
-    if (!raceLicenseBgmTypeInfoObj[0]) {
-        raceBgmPs2TypeInfo();
-        __rtti_si(raceLicenseBgmTypeInfoObj, raceLicenseBgmTypeName(), raceBgmPs2TypeInfoObj);
-    }
-    return raceLicenseBgmTypeInfoObj;
-}
 
 inline void *RaceLicenseDeferred::modeTypeInfo() {
     if (!raceLicenseTypeInfoObj[0]) {

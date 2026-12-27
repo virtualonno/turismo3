@@ -29,7 +29,7 @@ struct EquipmentStringTables;
 const char *equipmentCarRecordString232(const EquipmentStringTables *car);
 const char *carProfileName(unsigned long key);
 int garageCarProfileName(unsigned int);
-int getCarPrice(void *);
+int getCarPrice(void *spec);
 
 struct GarageEntryView {
     void *links[4];

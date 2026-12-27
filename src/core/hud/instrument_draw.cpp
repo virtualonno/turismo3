@@ -31,10 +31,10 @@
 #include "core/hud/race_hud_types.h"
 
 extern int raceStartupFlags[];
-extern "C" void setModelBlendFactors(int, int);
-extern "C" void pglDrawLine(const float *, const float *);
-extern "C" float *allocateHudVertices(int units);
-extern "C" void submitHudStrip(float *vertices, void *, void *, void *, int count);
+extern "C" void setModelBlendFactors(int func, int reference);
+extern "C" void pglDrawLine(const float *start, const float *end);
+extern "C" float *allocateHudVertices(int count);
+extern "C" void submitHudStrip(float *vertices, void *normals, void *colors, void *texCoords, int count);
 extern "C" void __rtti_si(void *, const char *, void *);
 extern int displayObjectType[2] __asm__("__ti21RaceDisplayObjectBase");
 extern "C" void setMessageFont(void *, const char *);

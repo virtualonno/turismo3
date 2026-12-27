@@ -8,18 +8,18 @@
 
 extern ee_u64 conductorIsLinkedCourse(unsigned int param_0);
 extern int carBestLapTime(unsigned);
-int recordBestGhost(DynamicsConductor *, int, unsigned);
+int recordBestGhost(DynamicsConductor *race, int car, unsigned time);
 void setPitRequest(CarPhysics *car, int request);
 
 extern "C" {
-void applyTestOptions(DynamicsConductor *, int, int *, int *, int *, int *);
-void checkCarContact(DynamicsConductor *, CarPhysics *, int, float);
-void ghostUpdateHook();
-int updateGhostRun(DynamicsConductor *);
-void sendSectorNotice(DynamicsConductor *, int, int, int, unsigned, unsigned, int);
-void updateSectorDifference(DynamicsConductor *, int, int, unsigned);
-void sendLapNotice(DynamicsConductor *, int, int, unsigned, unsigned, int);
-void updateLapDifference(DynamicsConductor *, int, unsigned);
+void applyTestOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
+void checkCarContact(DynamicsConductor *, CarPhysics *car, int type, float scale);
+void ghostUpdateHook(void);
+int updateGhostRun(DynamicsConductor *race);
+void sendSectorNotice(DynamicsConductor *control, int index, int lap, int sector, unsigned, unsigned time, int invalid);
+void updateSectorDifference(DynamicsConductor *control, int index, int sector, unsigned time);
+void sendLapNotice(DynamicsConductor *control, int index, int lap, unsigned, unsigned time, int invalid);
+void updateLapDifference(DynamicsConductor *control, int index, unsigned time);
 }
 
 DynamicsConductorTimeTrial::DynamicsConductorTimeTrial() {}

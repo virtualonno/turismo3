@@ -25,7 +25,7 @@ extern "C" void queueModelRead(const char *, void *, int, InstrumentCallback, GT
 extern "C" void loadAlternate__17GTSOUNDINSTRUMENTPv(GTSOUNDINSTRUMENT *, void *);
 
 namespace gameAudio {
-InstrumentTone *instrumentTone(int bank, int index);
+InstrumentTone *instrumentTone(int index, int part);
 }
 
 // Where a sound sits around the listener, on a circle seen from above. A

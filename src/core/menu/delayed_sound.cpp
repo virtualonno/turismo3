@@ -1,6 +1,6 @@
 #include "core/menu/object.h"
 
-extern void playMenuSe(int id);
+extern void playMenuSe(int soundId);
 
 namespace gt2k_menu {
 

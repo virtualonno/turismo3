@@ -4,7 +4,7 @@
 #include <new>
 #include "core/system/unit_arena_64.h"
 
-float sceneAtan2(float, float);
+float sceneAtan2(float y, float x);
 
 int findRunLineSegment(CourseLines *cl, int lineIdx, int hintIdx, float dist, int *outNext, int *outPrev) {
     RunLine *line = cl->lines[lineIdx];

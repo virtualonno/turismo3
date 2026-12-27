@@ -1,14 +1,14 @@
 #include "core/race/dynamics_conductor.h"
 #include "race_organization.h"
 
-void setPitRequest(CarPhysics *, int);
+void setPitRequest(CarPhysics *car, int request);
 
 int licenseGradeCount(RaceFreeRun *race) __asm__("countLicenseGrades__Fv");
 int recordBestGhost(DynamicsConductor *self, int carIdx, unsigned int lapTime);
 
 extern "C" void sendLapNotice(DynamicsConductor *self, int carIdx, int flag, unsigned int timeA, unsigned int timeB, int flag2);
-int checkLowSpeedContacts(CarPhysics *, float *);
-void postDrivingRecord(CarPhysics *, int, int, int);
+int checkLowSpeedContacts(CarPhysics *car, float *ratio);
+void postDrivingRecord(CarPhysics *car, int index, int value, int save);
 
 void recordPitRequest(DynamicsConductor *race, CarPhysics *car, int reason) {
     RaceFreeRun *session = race->race;

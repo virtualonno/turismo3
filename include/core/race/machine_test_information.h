@@ -13,14 +13,13 @@ class RaceMachineTestInformation : public RaceInformation {
     EntryCarSpec car;
 
 public:
-    virtual ~RaceMachineTestInformation();
+    virtual ~RaceMachineTestInformation() {}
     void selectCar(unsigned long id);
     void setCar(const CarEquipmentState *equipment);
     int firstOption() const;
     void setFirstOption(int value);
     int secondOption() const;
     void setSecondOption(int value);
-    virtual void initializeGrid(RaceOrganization *organization) const;
 };
 
 #endif

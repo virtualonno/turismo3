@@ -23,8 +23,8 @@ void relocateTextureResource(TextureResource *resource)
 }
 
 struct TexSlot;
-extern void useStripTexture(PglTexture *tex);
-extern void changeTextureVariant(TexSlot *slot, int variant);
+extern void useStripTexture(PglTexture *texture);
+extern void changeTextureVariant(TexSlot *table, int variant);
 
 namespace gt2k_menu {
 

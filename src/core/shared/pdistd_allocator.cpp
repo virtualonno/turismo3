@@ -1,4 +1,5 @@
 #include "ee_hw.h"
+#include "core/graphics/texture_channels.h"
 
 struct PaletteBlendKey { float time; unsigned int *colors; };
 struct PaletteBlendState { unsigned int flags; unsigned short count; unsigned short lastKey; unsigned int *output; PaletteBlendKey *keys; unsigned short first; unsigned short second; float time; float weight; unsigned short phase; unsigned char active; unsigned char dirty; };
@@ -77,6 +78,6 @@ inline void PaletteBlendGroup::update() {
 }
 
 void updateModelPaletteBlends(unsigned int objectAddress) {
-    if (*(PaletteBlendGroup **)(objectAddress + 36))
+    if (((struct TexSlot *)objectAddress)->channels)
         (*(PaletteBlendGroup **)(objectAddress + 36))->update();
 }

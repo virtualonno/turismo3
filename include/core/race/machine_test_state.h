@@ -25,28 +25,15 @@ struct MachineTestState : SolitaireSessionState {
 extern "C" {
 void __rtti_si(void *, const char *, void *);
 void *raceSolitaireTypeInfo() __asm__("__tf13RaceSolitaire");
-void *raceInformationTypeInfo() __asm__("__tf15RaceInformation");
 extern int raceSolitaireTypeInfoObj[3] __asm__("__ti13RaceSolitaire");
-extern int raceInformationTypeInfoObj[2] __asm__("__ti15RaceInformation");
 extern int raceMachineTestTypeInfoObj[3] __asm__("__ti15RaceMachineTest");
-extern int raceMachineTestInfoTypeInfoObj[3] __asm__("__ti26RaceMachineTestInformation");
 }
 
 static inline const char *raceMachineTestTypeName() { return "15RaceMachineTest"; }
-static inline const char *raceMachineTestInfoTypeName() { return "26RaceMachineTestInformation"; }
 
 struct RaceMachineTestDeferred {
-    static void *infoTypeInfo() __asm__("__tf26RaceMachineTestInformation");
     static void *modeTypeInfo() __asm__("__tf15RaceMachineTest");
 };
-
-inline void *RaceMachineTestDeferred::infoTypeInfo() {
-    if (!raceMachineTestInfoTypeInfoObj[0]) {
-        raceInformationTypeInfo();
-        __rtti_si(raceMachineTestInfoTypeInfoObj, raceMachineTestInfoTypeName(), raceInformationTypeInfoObj);
-    }
-    return raceMachineTestInfoTypeInfoObj;
-}
 
 inline void RaceMachineTestInformation::setFirstOption(int value) {
     options[0] = value;

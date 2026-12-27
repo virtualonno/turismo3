@@ -36,13 +36,13 @@ inline ResultRankBar::ResultRankBar() : rank(0), name(0), time(0), car(0) {
 
 struct Surface;
 struct RaceMenuPage;
-extern void beginRaceMenu(Surface *);
+extern void beginRaceMenu(Surface *surface);
 extern void endRaceMenu();
-extern void formatResultTime(char *, int);
-extern void formatResultSpeed(char *, float);
-extern void setResultColor(const float *, gt2k_menu::Item *);
+extern void formatResultTime(char *out, int time);
+extern void formatResultSpeed(char *out, float speed);
+extern void setResultColor(const float *color, gt2k_menu::Item *item);
 extern const char *RaceMenuTextTranslations[5];
-extern void clipRaceMenu(float, float, float, float);
+extern void clipRaceMenu(float x, float y, float width, float height);
 extern void resetRaceMenuClip();
 extern void resetLayerItems(RaceMenuLayer *layer);
 
@@ -51,7 +51,7 @@ void pglPushMatrix();
 void pglPopMatrix();
 void translateModel(float x, float y, float z);
 void scaleModel(float sx, float sy, float sz);
-void submitHudStrip(float *pos, void *normals, void *col, void *uv, int count);
+void submitHudStrip(float *vertices, void *normals, void *colors, void *texCoords, int count);
 float getGlobalX__CQ29gt2k_menu10Transitive(const void *node);
 float getGlobalY__CQ29gt2k_menu10Transitive(const void *node);
 void destroyRaceMenuLayerBase(void *layer, int flags) __asm__("_$_13RaceMenuLayer");
@@ -61,7 +61,7 @@ void deleteMenuObjectPtr(void *ptr) __asm__("__dl__Q29gt2k_menu6ObjectPv");
 
 namespace gt2k_menu {
 
-int readResourceColor(MenuColor *, const PageResources *, const char *, int);
+int readResourceColor(MenuColor *out, const PageResources *res, const char *name, int index);
 
 extern const float g_carIconQuadUv[] __attribute__((aligned(16))) = {
     0.0f, 0.0f, 1.0f, 0.0f,

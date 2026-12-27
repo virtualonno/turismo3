@@ -32,7 +32,7 @@ Boston, MA 02111-1307, USA.  */
    do not apply.  */
 
 #include "tconfig.h"
-extern void abort (void);
+extern void abort(void);
 
 /* We disable this when inhibit_libc, so that gcc can still be built without
    needing header files first.  */

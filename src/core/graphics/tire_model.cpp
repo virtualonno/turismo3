@@ -10,7 +10,7 @@
 #include "core/graphics/vram.h"
 #include "core/system/pdistd_print_format.h"
 
-void useStripTexture(PglTexture *);
+void useStripTexture(PglTexture *texture);
 
 void WheelAsset::fixup() {
     unsigned delta = (unsigned)this - base;

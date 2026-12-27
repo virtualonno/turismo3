@@ -3,7 +3,7 @@
 #include <new>
 #include "core/system/unit_arena_64.h"
 
-int pitContactStateSize(PitSlot *slot);
+int pitContactStateSize(PitSlot *);
 
 struct CarReplaySnapshot {
     unsigned char f_00;

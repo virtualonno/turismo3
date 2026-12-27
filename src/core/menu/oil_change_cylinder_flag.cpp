@@ -9,7 +9,7 @@
 #include "core/menu/operator_list.h"
 #include "core/menu/menu_vtable_slots.h"
 
-void playMenuSe(int sound);
+void playMenuSe(int soundId);
 
 extern "C" {
 void *rtti_tf_Item() __asm__("__tfQ29gt2k_menu4Item");

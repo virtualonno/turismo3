@@ -25,9 +25,9 @@ namespace gameAudio { void initialize(); }
 struct FontDisplay;
 extern FontDisplay hudFontDisplay;
 extern char g_regulationDatabase[];
-void startGameObjectThread(int);
+void startGameObjectThread(int waitForStart);
 void resumeGameObjects();
-void initializeLoadWorker(int);
+void initializeLoadWorker(int mode);
 void loadDisplayFont(FontDisplay *, const char *);
 void loadTextBuffer(FontDisplay *, const char *);
 void setRaceHeap(void *, unsigned);
@@ -51,12 +51,12 @@ void allocateGhostPool(void *a, int b);
 void loadTireResources(const char *path);
 void allocateRaceMenuHeap__Fv();
 void releaseGhostPool();
-void pglInit(int);
+void pglInit(int mode);
 void pglInitDisplay(int, int, int, int);
 void selectDisplayFont(FontDisplay *, const char *);
-void scaleDisplayText(FontDisplay *, float, float);
-void loadParameterDatabase(void *);
-void loadShowroomCameraTables();
+void scaleDisplayText(FontDisplay *display, float x, float y);
+void loadParameterDatabase(void *db);
+void loadShowroomCameraTables(void);
 void resetFileLoads();
 }
 

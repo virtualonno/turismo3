@@ -39,19 +39,19 @@
 struct CarEquipmentState;
 struct RaceDatabaseView;
 
-extern void destroyGTModeInfo(RaceInfoHeader *, int);
+extern void destroyGTModeInfo(RaceInfoHeader *object, int flags);
 extern unsigned carBestLapTime(unsigned);
-extern int racePoints(const RaceDatabaseView *, int position);
-extern CarEquipmentState *copyEquipment(CarEquipmentState *, const CarEquipmentState *);
-extern void setEntryListSeries(unsigned int list, const char *text);
-extern void setEntryListRound(unsigned int list, const char *text);
-extern void setEntryListCurrent(unsigned int list, unsigned int value);
-extern void setRosterWord136(unsigned int list, unsigned int value);
+extern int racePoints(const RaceDatabaseView *, int index);
+extern CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
+extern void setEntryListSeries(unsigned int championship, const char *series);
+extern void setEntryListRound(unsigned int championship, const char *round);
+extern void setEntryListCurrent(unsigned int championship, unsigned int current);
+extern void setRosterWord136(unsigned int championship, unsigned int limit);
 extern void setEntryEquipment(EntryList *list, const CarEquipmentState *equipment, int index);
-extern void copyRaceCourseEntryEquipment(unsigned int, ee_u64);
-extern void race_single_player_init(void *, int);
+extern void copyRaceCourseEntryEquipment(unsigned int param_0, ee_u64 param_1);
+extern void race_single_player_init(void *object, int playback);
 extern void updateRecordOverlay(void *overlay, void *org);
-extern void setResultArcadeIcons(unsigned int a, unsigned int b);
+extern void setResultArcadeIcons(unsigned int result, unsigned int icons);
 
 struct ChampionshipSession {
     unsigned char profile[200];
@@ -74,7 +74,7 @@ void *constructGTModeInfoRaw(void *) __asm__("__10GTModeInfo");
 void destroyReplayPauseRaw(void *, int) __asm__("_$_11ReplayPause");
 void destroyRacePauseRaw(void *, int) __asm__("_$_9RacePause");
 void destroyResultWindowRaw(void *, int) __asm__("_$_12ResultWindow");
-unsigned long carDatabaseKey(const char *);
+unsigned long carDatabaseKey(const char *name);
 void selectRaceInfo(void *, unsigned long);
 void getSessionProfileName(const void *profile, char *out) __asm__("getName__14SessionProfilePc");
 const char *entryListProfileRaw(EntryList *) __asm__("entryListProfile__FUi");

@@ -9,10 +9,10 @@
 #include "core/system/unit_arena_64.h"
 
 struct CourseLineAccessor;
-int selectCourseLine(CourseLineAccessor *, int);
+int selectCourseLine(CourseLineAccessor *self, int lineId);
 void evalRunLinePos(CourseLineAccessor *accessor, int line, int flag, float progress, float *x, float *y, float *z);
 struct DriverLine;
-void resetIndexPair(signed char *pair);
+void resetIndexPair(signed char *p);
 extern "C" void driverAdjustmentsReset(void);
 
 static int kRunLineSearchOrder[3] = { 6, 2, 1 };
@@ -21,7 +21,7 @@ extern "C" {
 void driverLineAdjusted(int);
 void driverSpeedAdjusted(int);
 void selectDriverLine(DriverLine *, int);
-void refreshDriverLine(DriverLine *);
+void refreshDriverLine(DriverLine *line);
 }
 
 void DriverLine::bind(DynamicsConductor *owner, CarPhysics *vehicle) {

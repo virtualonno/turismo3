@@ -12,7 +12,7 @@
 #include "core/race/engine_params.h"
 #include "core/menu/setting_control_type.h"
 
-extern int applyTuningSettings(char *settings);
+extern int applyTuningSettings(char *car);
 extern int otherPartType(const void *parts);
 
 inline int commitGearRatio(char *context, int value, int index) {

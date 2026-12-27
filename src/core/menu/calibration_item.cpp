@@ -19,7 +19,7 @@ void slot_onDraw_CalibrationItem() __asm__("onDraw__Q29gt2k_menu15CalibrationIte
 
 void setWheelCalibrationEnabled(unsigned, unsigned, unsigned, unsigned);
 
-namespace wheel { int consumeResult(int); }
+namespace wheel { int consumeResult(int index); }
 
 void setWheelSteerMin(unsigned, unsigned, unsigned, unsigned);
 void setWheelSteerMax(unsigned, unsigned, unsigned, unsigned);

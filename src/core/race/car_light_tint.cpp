@@ -31,12 +31,12 @@ float powf(float x, float y);
 }
 
 extern float carLightLevel;
-void setCarModelTint(float red, float green, float blue, float alpha);
+void setCarModelTint(float r, float g, float b, float a);
 float rampLightLevel(unsigned ramp, float shade, float gain);
 float pglCosDegrees(float angle);
 extern "C" {
-void pglSetAmbient(int, const float *);
-void pglLightParameter(int, int, const float *);
+void pglSetAmbient(int parameter, const float *value);
+void pglLightParameter(int light, int property, const float *value);
 void projectModelDirection(float x, float y, float z);
 void beginHudStrips();
 void endHudStrips();

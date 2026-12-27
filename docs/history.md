@@ -579,14 +579,13 @@ Three separate edition markers appear at the kernel and boot boundary:
 
 Two separate generations of loader execution records exist and must not be combined.
 
-### Current identical-loader 180-step record (stale at head)
+### Identical-loader 180-step record
 
-After all three boot ELFs reached whole-file byte identity with their retail hashes
-(`00a9bec4...` for `PBPX_955.03`, `1e062b6f...` for `SCPS_150.09`, `1d3a9010...` for
-`SCES_502.94`), the declared 180-step rebuilt-vs-retail emulator parity scenarios (`boot_usa_v1_10`, `boot_japan_v1_01`,
-`boot_europe_v2_00`) recorded `equal` verdicts across 180 steps each using reused observations.
-Because source commits have landed since that run, certification marks the runtime proof stale;
-neither those runs nor the earlier candidate runs verify CORE execution or gameplay.
+All three boot ELFs match their retail SHA-256 digests (`00a9bec4...` for `PBPX_955.03`,
+`1e062b6f...` for `SCPS_150.09`, `1d3a9010...` for `SCES_502.94`), and the declared 180-step
+rebuilt-vs-retail emulator parity scenarios (`boot_usa_v1_10`, `boot_japan_v1_01`,
+`boot_europe_v2_00`) record `equal` verdicts across 180 steps each on the 6/6 byte-exact head.
+Neither those loader runs nor the earlier candidate runs verify CORE execution or gameplay.
 
 ### Historical 32-frame candidate comparison
 

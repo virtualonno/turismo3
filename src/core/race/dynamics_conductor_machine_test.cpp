@@ -7,17 +7,17 @@
 
 extern int carBestLapTime(unsigned);
 extern int conductorFinishPhase(unsigned);
-int recordBestGhost(DynamicsConductor *, int, unsigned);
+int recordBestGhost(DynamicsConductor *race, int car, unsigned time);
 void setPitRequest(CarPhysics *car, int request);
 
 extern "C" {
-void ghostUpdateHook();
-int updateGhostRun(DynamicsConductor *);
-float projectCarOffset(DynamicsConductor *, CarPhysics *);
-void sendSectorNotice(DynamicsConductor *, int, int, int, unsigned, unsigned, int);
-void sendLapNotice(DynamicsConductor *, int, int, unsigned, unsigned, int);
-void sendSpeedNotice(DynamicsConductor *, int, float, int);
-void applyTestOptions(DynamicsConductor *, int, int *, int *, int *, int *);
+void ghostUpdateHook(void);
+int updateGhostRun(DynamicsConductor *race);
+float projectCarOffset(DynamicsConductor *race, CarPhysics *car);
+void sendSectorNotice(DynamicsConductor *control, int index, int lap, int sector, unsigned, unsigned time, int invalid);
+void sendLapNotice(DynamicsConductor *control, int index, int lap, unsigned, unsigned time, int invalid);
+void sendSpeedNotice(DynamicsConductor *control, int index, float speed, int);
+void applyTestOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
 }
 
 float machineTestDistances[4] __attribute__((aligned(16))) = { 400.0f, 1000.0f, 6845.0f, -1.0f };

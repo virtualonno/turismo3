@@ -37,7 +37,7 @@ public:
 };
 } // namespace gt2k_menu
 
-void allocShortmenuHeap(void *buf, int size);
+void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
 
 namespace gameAudio {

@@ -10,14 +10,14 @@
 #include "core/race/race_option_limits.h"
 #include "core/race/timing_references.h"
 
-unsigned int carBestLapTime(unsigned int);
+unsigned int carBestLapTime(unsigned int car);
 
 enum { noTime = 0x157529ff };
 
 extern "C" {
-void applyCarOptions(DynamicsConductor *, int, int *, int *, int *, int *);
-void sendSectorNotice(DynamicsConductor *, int, int, int, unsigned, unsigned, int);
-void sendLapNotice(DynamicsConductor *, int, int, unsigned, unsigned, int);
+void applyCarOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
+void sendSectorNotice(DynamicsConductor *control, int index, int lap, int sector, unsigned, unsigned time, int invalid);
+void sendLapNotice(DynamicsConductor *control, int index, int lap, unsigned, unsigned time, int invalid);
 }
 
 DynamicsConductorFreePractice::DynamicsConductorFreePractice() {}

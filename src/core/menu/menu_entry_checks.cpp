@@ -50,20 +50,20 @@ extern "C" int strcmp(const char *a, const char *b);
 
 extern void playMenuSe(int soundId);
 extern unsigned char *savedGarageSelectedCar(unsigned int status);
-extern int savedGarageCarCount(unsigned int status);
-extern int hasGarageWheel(void *status, const char *wheel);
+extern int savedGarageCarCount(unsigned int garage);
+extern int hasGarageWheel(void *status, const char *name);
 extern void rideGarageCar(TuningGarage *garage, unsigned int idx);
 extern int lookupServicePrice(CourseDatabase *db, const char *name);
 class LicenseRecords {
 public:
     int complete(int group, int skipLast) const;
 };
-extern int equipmentCarFlags(const void *eq);
-extern int getCarPrice(void *eq);
+extern int equipmentCarFlags(const void *parts);
+extern int getCarPrice(void *spec);
 extern int lookupPartIdByName(const char *name);
 extern int raceCategoryType(RaceDatabaseView *db, unsigned long key);
 
-extern int passesRegulations(const int *res);
+extern int passesRegulations(const int *results);
 
 struct LicenseReqEntry {
     const char *name;

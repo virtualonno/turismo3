@@ -1,6 +1,6 @@
 # Turismo 3
 
-A matching decompilation and disassembly of **Gran Turismo 3: A-Spec** (*グランツーリスモ3 A-spec*, Polyphony Digital / Sony Computer Entertainment, 2001) for PlayStation 2. One source tree covers all six Emotion Engine executables across three retail releases — Japan v1.01, North America v1.10, and Europe v2.00 — in C++, C, and MIPS R5900/VU0 assembly, including their linked Sony PS2 SDK 2.2.2–2.2.4, `libgcc`/`libstdc++`, and `newlib` runtime modules.
+A matching decompilation and disassembly of **Gran Turismo 3: A-Spec** (*グランツーリスモ3 A-spec*, Polyphony Digital / Sony Computer Entertainment, 2001) for PlayStation 2. One source tree reproduces all six Emotion Engine executables across three retail releases — Japan v1.01, North America v1.10, and Europe v2.00 — in C++, C, and MIPS R5900/VU0 assembly, including their linked Sony PS2 SDK 2.2.2–2.2.4, `libgcc`/`libstdc++`, and `newlib` runtime modules.
 
 The full technical book and matching reference are published at [virtualonno.github.io/turismo3](https://virtualonno.github.io/turismo3/) ([read the book](https://virtualonno.github.io/turismo3/book/program-map.html) · [single-page / print edition](https://virtualonno.github.io/turismo3/book/complete.html)).
 
@@ -12,16 +12,16 @@ The full technical book and matching reference are published at [virtualonno.git
 
 | Measure | Result |
 | --- | --- |
-| Exact routines across all 6 programs | `36,944 / 36,944` (`100%`; `0` open routines) |
-| Boot loaders reproduced byte-exactly | `3/3` boot ELF32 images (`SCPS_150.09`, `PBPX_955.03`, `SCES_502.94`, `0` archive members, `0` differing bytes) |
-| Loaded `CORE.GT3` images | `3/3` (`CORE_JP`, `CORE_US`, `CORE_EU`) at `100%` compiled routine match; whole-image flat-binary convergence tracked in the published reports |
+| Executables reproduced byte-exactly | `6/6`: 3 boot ELF32 images (`SCPS_150.09`, `PBPX_955.03`, `SCES_502.94`) and 3 loaded `CORE.GT3` flat images (`CORE_JP`, `CORE_US`, `CORE_EU`) |
+| Exact routines across all 6 programs | `36,944 / 36,944` (`100%`; `0` archive members, `0` differing bytes) |
 | Compiled C/C++ source units | `986 / 1,041` (`94.7%`: `237` `.c`, `24` `.cc`, `725` `.cpp`) |
 | Retained game `.s`/`.S` units | `11 / 1,041` (`0` numeric GPR operands; every unit classified with binary witness in [Assembly](docs/assembly.md)) |
 | Sony SDK, newlib, and runtime `.s` units | `44 / 1,041` (listed separately in [Assembly](docs/assembly.md)) |
 | Data-only assembly / synthetic `src/data/` | `0` data-only assembly files; `0` synthetic `src/data/` splits (VU0/VU1 microcode, reflection model, startup images, and kernel patches are extracted retail inputs declared in [Build identities](docs/build-identities.md)) |
-| Runtime parity scope | Boot-loader parity scenarios cover the first 180 steps of `boot_usa_v1_10`, `boot_japan_v1_01`, and `boot_europe_v2_00`; live CORE handoff and gameplay remain unverified |
+| Relocation shift check | Passes 256-byte shift across all 6 executables with all relocations resolved |
+| Runtime parity scope | `6/6` executables agree in lockstep emulation: 180 frames each across all 3 boot loaders (`boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00`) and 60 frames each across all 3 flat `CORE.GT3` main game engines (`boot_core_usa_v1_10`, `boot_core_japan_v1_01`, `boot_core_europe_v2_00`) through full 16-module IOP initialization (`2,017 / 36,944` live routines exercised); gameplay beyond startup remains unverified |
 
-Matching proves the emitted bytes under the pinned Sony EE GCC `2.9-ee-991111-01` toolchain, not recovery of original source text or every identifier spelling: where the compiler does not uniquely decide a construct, the source is a reconstruction, and descriptive names are chosen where RTTI, strings, or published libraries do not supply them ([Names](docs/names.md), [Compiler constructs](docs/kept-constructs.md)).
+All six executables relink **100% byte-exactly** from compiled source objects and extracted retail inputs (`0` differing bytes, `0` prebuilt archive members). Matching proves the emitted bytes under the pinned Sony EE GCC `2.9-ee-991111-01` toolchain, not recovery of original source text or every identifier spelling: where the compiler does not uniquely decide a construct, the source is a reconstruction, and descriptive names are chosen where RTTI, strings, or published libraries do not supply them ([Names](docs/names.md), [Compiler constructs](docs/kept-constructs.md)).
 
 ## Builds
 

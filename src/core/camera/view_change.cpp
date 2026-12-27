@@ -11,9 +11,9 @@ struct CameraTrackPosition;
 struct DesignerCameraState;
 struct ReplayCameraArg;
 struct ShotTransition;
-CourseCamera *findShotCamera(CameraRaceContext *race, CameraTrackPosition *position, int full);
-void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *state);
-extern "C" void stepVariableCamera(void *camera, void *race, void *control, void *state, void *viewState);
+CourseCamera *findShotCamera(CameraRaceContext *race, CameraTrackPosition *pos, int full);
+void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *arg);
+extern "C" void stepVariableCamera(void *camera, void *race, void *input, void *car, void *extra);
 
 static inline CourseCamera *cameraAt(ShotRace *race, ShotState *state, int full) {
     return findShotCamera(reinterpret_cast<CameraRaceContext *>(race),

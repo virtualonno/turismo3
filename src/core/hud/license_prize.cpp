@@ -30,9 +30,9 @@ extern UnitArena<64> raceModelArena;
 
 struct PrizeDisplayState;
 extern void displayLicensePrize(PrizeDisplayState *prize, Surface *surface, float opacity);
-extern const char *licensePrizeName(unsigned int);
-extern void formatNoticeTime(char *, int);
-extern int selectDisplayFont(FontDisplay *, const char *);
+extern const char *licensePrizeName(unsigned int grade);
+extern void formatNoticeTime(char *text, int time);
+extern int selectDisplayFont(FontDisplay *display, const char *name);
 extern int raceStartupFlags[];
 extern const VirtualSlot examinationDispatch[] __asm__("_vt$20ExaminationDisplayer");
 

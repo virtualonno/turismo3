@@ -12,9 +12,9 @@
 extern "C" {
 int disableInterrupts();
 void waitForMcCompletion(int *command, int *result);
-int startWorkerThread(McWorker *threadOut, void (*entry)(McContext *), void *arg, int prio, void *stack, int stackSize);
+int startWorkerThread(McWorker *worker, void (*entry)(McContext *), void *arg, int priority, void *stack, int size);
 void joinWorkerThread(McWorker *thread);
-void exitWorkerThread(McWorker *thread);
+void exitWorkerThread(McWorker *worker);
 }
 
 // These shared runtime entry points already have bindings in every CORE.

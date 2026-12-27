@@ -22,10 +22,10 @@
 #include "core/hud/examination_displayer_types.h"
 #include "core/system/rtti_runtime.h"
 
-extern void destroyTrialDisplay(void *, int);
-extern void race_basic_set_display(void *, void *);
-extern void initializeSolitaire(void *, int);
-extern void updateRecordOverlay(void *, void *);
+extern void destroyTrialDisplay(void *display, int flags);
+extern void race_basic_set_display(void *race, void *display);
+extern void initializeSolitaire(void *race, int mode);
+extern void updateRecordOverlay(void *overlay, void *org);
 extern const VirtualSlot TrialResultDispatch[] __asm__("_vt$15ResultTimeTrial");
 extern const VirtualSlot TimeTrialModeDispatch[];
 

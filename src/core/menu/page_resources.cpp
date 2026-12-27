@@ -19,7 +19,7 @@ extern int garageNamesMatch(const char *a, const char *b);
 
 extern "C" {
 extern DatabaseIoContext databaseIoContext;
-void *readDatabaseFile(const char *path, void *buf, int size, int flag, DatabaseIoContext *ctx);
+void *readDatabaseFile(const char *path, void *memory, int size, int flags, DatabaseIoContext *context);
 void relocatePmbRoot__FPcP7PmbRoot(char *base, PmbRoot *root);
 void attachMenuObjectByPriority(gt2k_menu::Object *child, gt2k_menu::Object *parent);
 void startTransitiveScript(gt2k_menu::Object *obj, const void *cmds);

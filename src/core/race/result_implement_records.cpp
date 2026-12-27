@@ -19,13 +19,13 @@ static const float resultStep = 1.0f / VideoFrameRate;
 
 extern "C" {
 void finish__14RaceResultBase(void *);
-void displayColor(FontDisplay *, float, float, float, float);
-void forwardTextSpacing(FontDisplay *, float, float);
-void displayTextFlags(FontDisplay *, int);
+void displayColor(FontDisplay *, float r, float g, float b, float a);
+void forwardTextSpacing(FontDisplay *display, float character, float line);
+void displayTextFlags(FontDisplay *, int flags);
 }
-int selectDisplayFont(FontDisplay *, const char *);
+int selectDisplayFont(FontDisplay *display, const char *name);
 const char *formatRankOrdinal(int rank);
-void formatResultTime(char *, int);
+void formatResultTime(char *out, int time);
 
 static inline void postResultDone(ResultContext *context) {
     reinterpret_cast<RaceEventQueue *>(reinterpret_cast<unsigned char *>(context) + 0x84)->post(1, 0, 0);

@@ -38,17 +38,17 @@
 void *currentMenuHeapAddress();
 extern bool portPendingCount;
 extern int portReadyCount;
-extern int raceCategoryType(RaceDatabaseView *view, unsigned long key);
+extern int raceCategoryType(RaceDatabaseView *db, unsigned long key);
 extern gt2k_menu::PageCallback arcadeButtonFactories[];
 void *savedGarageCarAt(unsigned status, int index);
 struct RiddenCarCell;
 void updateRiddenCar(TuningGarage *, RiddenCarCell *) __asm__("updateRiddenCar__FP12TuningGarageUx");
-void copyRiddenEntry(TuningGarage *, const GarageCarEntry *);
+void copyRiddenEntry(TuningGarage *garage, const GarageCarEntry *entry);
 
 extern "C" {
 void copyFirstStatusSlot(void *, const StatusSlot *) __asm__("copyFirst__15StatusSlotOwnerPC10StatusSlot");
 void pdistdAllocatorFree(void *heap, void *ptr);
-void updateControl(void *);
+void updateControl(void *ptr);
 int setPageMode(int);
 int selectCar__Q29gt2k_menu13ArcadeControli(void *self, int initial);
 void *rtti_tf_ControlBase() __asm__("__tfQ29gt2k_menu11ControlBase");
@@ -82,8 +82,8 @@ extern PageFactory arcadePageFactories[];
 extern const int arcadePageFactoryCount;
 extern int localPortReady;
 
-int loadControlPage(void *, const void *);
-extern void unloadControlPage(void *page);
+int loadControlPage(void *ptr, const void *file);
+extern void unloadControlPage(void *ptr);
 
 IpicControl::IpicControl(ArcadeArgs *args)
     : m_pages(this), m_args(args), m_course(this), m_firstCar(this, false), IPIC_SECOND_CAR_INIT(this),

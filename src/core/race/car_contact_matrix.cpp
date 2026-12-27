@@ -9,7 +9,7 @@ struct RacePairHistory {
     unsigned char flags[8][8];
 };
 
-int normalizeCarGap(DynamicsConductor *conductor, int carA, int carB, float *outGap);
+int normalizeCarGap(DynamicsConductor *race, int first, int second, float *distance);
 
 struct CarContactMatrix {
     DynamicsConductor *conductor;

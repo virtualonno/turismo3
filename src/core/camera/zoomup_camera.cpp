@@ -53,9 +53,9 @@ struct ZoomupShot : ZoomProjection {
     int update(ShotRace *race, void *input, ShotState *shot);
 };
 
-extern "C" void destroyVariableCameraBase(void *, int);
+extern "C" void destroyVariableCameraBase(void *camera, int flags);
 
-extern "C" void *constructVariableCameraBase(void *);
+extern "C" void *constructVariableCameraBase(void *camera);
 
 extern "C" void *constructZoomupCamera(void *camera) {
     extern const VirtualSlot zoomupCameraDispatch[];

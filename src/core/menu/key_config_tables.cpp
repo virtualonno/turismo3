@@ -22,8 +22,8 @@ typedef char SmartIndexIntFirst[sizeof(SmartIndexT<int>)];
 #include "gt3/edition.h"
 
 extern "C" {
-float *allocateHudVertices(int units);
-void submitHudStrip(float *vertices, void *, void *, void *, int count);
+float *allocateHudVertices(int count);
+void submitHudStrip(float *vertices, void *normals, void *colors, void *texCoords, int count);
 }
 
 struct KeyConfigOwnerFlagView {
@@ -33,11 +33,11 @@ struct KeyConfigOwnerFlagView {
 
 int menuControlSelectUpOrLeft(unsigned, unsigned long);
 int menuControlSelectDownOrRight(unsigned, unsigned long);
-void playMenuSe(int);
+void playMenuSe(int soundId);
 
 namespace gt2k_menu {
 
-void clipBoxTop(float x, float width);
+void clipBoxTop(float x, float w);
 void restoreClip();
 
 const char *keyPictureNames[] = {

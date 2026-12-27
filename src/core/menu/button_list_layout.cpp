@@ -24,10 +24,10 @@ typedef char SmartIndexIntFirst[sizeof(SmartIndexT<int>)];
 #include "core/menu/slider.h"
 #include "core/system/virtual_slot.h"
 
-int stringHasPrefix(const char *prefix, const char *name);
+int stringHasPrefix(const char *prefix, const char *text);
 extern int menuControlSelectUpOrLeft(unsigned int input, unsigned long mask);
 extern int menuControlSelectDownOrRight(unsigned int input, unsigned long mask);
-void playMenuSe(int se);
+void playMenuSe(int soundId);
 
 extern "C" {
 void setEnableTest__Q29gt2k_menu6ButtonPFPvi_iPv(void *btn, int (*fn)(void *, int), void *ctx);

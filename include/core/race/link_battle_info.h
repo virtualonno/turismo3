@@ -125,7 +125,9 @@ struct LinkBattleInfo : RaceBattleInformationT<8> {
     virtual void slot12();
     virtual void prepareOpponents(LinkRace *, int *, int);
 #endif
+#ifndef GT3_EMIT_RACE_LINK_BATTLE_RTTI
     void prepareEntry(LinkGridEntry *entry);
+#endif
     void prepareGrid(LinkRace *);
 };
 #endif
@@ -137,7 +139,7 @@ public:
     virtual unsigned long resolvedEventId() __asm__("linkBattleResolvedEventId__FUi");
     virtual void setOverrideId(unsigned long) __asm__("setLinkBattleCategory__FPvUl");
     virtual void *query4() const __asm__("createLinkBattleEntries__Fv");
-    virtual void reservedSlot() __asm__("prepareEntry__14LinkBattleInfoP13LinkGridEntry");
+    virtual void prepareEntry(LinkGridEntry *entry);
     virtual void initializeGrid(RaceOrganization *) const __asm__("prepareGrid__14LinkBattleInfoP8LinkRace");
 };
 #endif

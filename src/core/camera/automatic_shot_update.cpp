@@ -23,7 +23,7 @@ int nextShotIndex(ShotBank *bank, ShotRace *race, int start);
 void chooseCarShot(ShotBank *bank, int car, CameraSelector *selector);
 void choosePairShot(ShotBank *bank, ShotRace *race, int index, CameraSelector *selector);
 int initializeDualShot(ShotPairState *view, int first, int second, int frames);
-void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *state);
+void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *arg);
 void findPreviousTrackShot(TrackShotCamera *camera, int start, int mask, int required);
 extern "C" int outsideDesignerView(DesignerCamera *camera, ShotState *state);
 

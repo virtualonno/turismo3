@@ -122,14 +122,14 @@ struct SolitaireChannelFlags {
 };
 
 extern int raceStartupFlags[];
-extern int selectDisplayFont(FontDisplay *, const char *);
-extern float licenseTextAspect();
+extern int selectDisplayFont(FontDisplay *display, const char *name);
+extern float licenseTextAspect(void);
 void destroyTrialMessages(MessageHeader *, int);
 
 extern "C" {
 void __builtin_delete(void *);
 void __rtti_si(void *, const char *, void *);
-void __rtti_user(void *, const char *);
+void __rtti_user (void *addr, const char *name);
 void *raceDisplayTypeInfo() __asm__("__tf11RaceDisplay");
 void *examinationDisplayTypeInfo() __asm__("__tf20ExaminationDisplayer");
 extern int raceDisplayTypeInfoObj[3] __asm__("__ti11RaceDisplay");

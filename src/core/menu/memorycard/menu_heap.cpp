@@ -16,7 +16,8 @@
 #include <string.h>
 #include "core/menu/page_resources.h"
 #include "core/menu/menu_command.h"
-#include "core/menu/memorycard/action_state.h"
+#include "core/menu/memorycard/dialogs.h"
+#include "core/menu/object_layouts.h"
 #include "core/menu/memorycard/menu_slots.h"
 
 namespace gt2k_menu {
@@ -26,29 +27,24 @@ extern template class List<MemorycardMenuItem>;
 struct PdiAllocHeap;
 PdiAllocHeap *currentMenuHeapAddress();
 
-gt2k_menu::Object *findNamedPageItem(void *res, const char *name, int index);
-
+gt2k_menu::Object *findNamedPageItem(void *res, const char *name, int flag);
 
 extern "C" {
-void slot___tfQ29gt2k_menu23MemorycardLayerMenuItem() __asm__("__tfQ29gt2k_menu23MemorycardLayerMenuItem");
-void slot_destroyMcMenuItemBase__9gt2k_menuPvi() __asm__("destroyMcMenuItemBase__9gt2k_menuPvi");
-void slot___tfQ29gt2k_menu19MemorycardLayerMenu() __asm__("__tfQ29gt2k_menu19MemorycardLayerMenu");
-void slot_destroyLayerMenu() __asm__("_$_Q29gt2k_menu19MemorycardLayerMenu");
-void slot___tfQ29gt2k_menu22MemorycardMenuItemItem() __asm__("__tfQ29gt2k_menu22MemorycardMenuItemItem");
-void slot_destroyMemorycardMenuItemItem() __asm__("destroyMemorycardMenuItemItem");
+void *rtti_tf_pCell() __asm__("__tfQ29gt2k_menu5pCell");
+void *rtti_tf_pList() __asm__("__tfQ29gt2k_menu5pList");
+void *rtti_tf_MemorycardMenu() __asm__("__tfQ29gt2k_menu14MemorycardMenu");
+void *rtti_tf_List_MemorycardMenuItem() __asm__("__tfQ29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem");
+void *rtti_tf_MemorycardMenuItem() __asm__("__tfQ29gt2k_menu18MemorycardMenuItem");
+void *rtti_tf_Cell_MemorycardMenuItem() __asm__("__tfQ29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem");
+
+void destroyMemorycardMenuItemItem(CellLayout *, int);
 void slot_update__Q29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl() __asm__("update__Q29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl");
-void slot_updateActionImages() __asm__("updateActionImages");
-void slot___tfQ29gt2k_menu14MemorycardMenu() __asm__("__tfQ29gt2k_menu14MemorycardMenu");
-void slot_destroyCardMenu() __asm__("_$_Q29gt2k_menu14MemorycardMenu");
+
 void slot_enter__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControli() __asm__("enter__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControli");
-void slot___tfQ29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem() __asm__("__tfQ29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem");
-void slot_destroyMenuItemList() __asm__("destroyMenuItemList");
-void slot___tfQ29gt2k_menu18MemorycardMenuItem() __asm__("__tfQ29gt2k_menu18MemorycardMenuItem");
-void slot_destroyMemorycardMenuItem() __asm__("destroyMemorycardMenuItem");
+
+void destroyMemorycardMenuItem(CellLayout *, int);
 void slot_enter__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli() __asm__("enter__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli");
 void slot_leave__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli() __asm__("leave__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli");
-void slot___tfQ29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem() __asm__("__tfQ29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem");
-void slot_destroyMenuItemCell() __asm__("_$_Q29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem");
 
 extern const VirtualSlot menuListTable[];
 extern const VirtualSlot menuCellTable[];
@@ -64,21 +60,8 @@ extern const VirtualSlot MemorycardLayerMenuItemDispatch[];
 
 extern "C" {
 
-struct MemorycardActionItemLayout {
-    unsigned char base[8];
-    const void *vtable;
-    unsigned char itemData[20];
-    int actionState;
-};
-
-char * constructMenuItem(void *)
-    __asm__("__Q29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu13PageResourcesPQ29gt2k_menu6ObjectPCc");
-
-void destroyCell(void *, int)
-    __asm__("_$_Q29gt2k_menu5pCell");
 void destroyList(void *, int)
     __asm__("_$_Q29gt2k_menu5pList");
-void enter__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControli(void *, void *, int);
 
 } // extern "C"
 
@@ -139,9 +122,9 @@ void destroyCardMenu(CardMenuLayout *menuObj, int flags)
     list->dispatch = itemListTable;
     destroyList(list, 0);
     menuObj->item.dispatch = itemCellTable;
-    destroyCell(menuObj, 0);
+    destroyPCell(menuObj, 0);
     if (flags & 1)
-        initMcMenuB__9gt2k_menuPv(menuObj);
+        gt2k_menu::initMcMenuB(menuObj);
 }
 
 } // extern "C"
@@ -178,7 +161,8 @@ struct MemorycardControlInput {
     int down;
     int left;
     int right;
-    unsigned char pad0d8[0xec - 0xd8];
+    unsigned char pad0d8[0xe8 - 0xd8];
+    int confirm;
     int cancel;
 };
 
@@ -278,8 +262,6 @@ void MemorycardMenu::leave(MemorycardControl *control, int selected) {
         item->leave(control, selected ? item == m_current : 0);
 }
 
-class PageResources;
-
 // The Cell<MemorycardMenuItem> base also owns the unwind path if either
 // Item allocation throws before the menu item has finished construction.
 struct MenuItemCell {
@@ -289,7 +271,7 @@ struct MenuItemCell {
     MenuItemCell() { prev = 0; next = 0; }
     ~MenuItemCell() {
         dispatch = itemCellTable;
-        destroyCell(this, 0);
+        destroyPCell(this, 0);
     }
 };
 
@@ -316,7 +298,7 @@ MenuItemImages::MenuItemImages(PageResources *res, Object *window, const char *n
         m_images[i]->m_anchor = static_cast<Transitive *>(window);
         m_images[i]->m_anchorAxes = 3;
     }
-    *reinterpret_cast<float *>(reinterpret_cast<char *>(m_images[1]) + 24) += 1.0f;
+    m_images[1]->setPriority(m_images[1]->priority() + 1.0f);
     m_animated = 1;
     m_selected = 0;
 }
@@ -345,42 +327,17 @@ struct ActionImagePair {
     Transitive *operator[](int index) { return images[index]; }
 };
 
-struct ActionItem {
-    void *links[2];
-    const VirtualSlot *vtable;
-    void destroy() {
-        const VirtualSlot &slot = vtable[1];
-        reinterpret_cast<void (*)(void *, int)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, 3);
-    }
-    unsigned long poll(void *control) {
-        const VirtualSlot &slot = vtable[4];
-        return reinterpret_cast<unsigned long (*)(void *, void *)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, control);
-    }
-    void update(void *context, bool selected) {
-        const VirtualSlot &slot = vtable[6];
-        reinterpret_cast<void (*)(void *, void *, bool)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, context, selected);
-    }
-    unsigned long pollSelf(void *control) {
-        const VirtualSlot &slot = vtable[9];
-        return reinterpret_cast<unsigned long (*)(void *, void *)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, control);
-    }
-    void updateSelf(void *context, bool selected) {
-        const VirtualSlot &slot = vtable[10];
-        reinterpret_cast<void (*)(void *, void *, bool)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, context, selected);
-    }
-};
-
-struct ActionMenuItem : ActionItem {
+struct ActionMenuItem : gt2k_menu::MemorycardMenuItem {
     ActionImagePair images;
     int dimmed;
     float phase;
     int blinking;
-    ActionItem *child;
+    gt2k_menu::MemorycardMenuItem *child;
+
+    virtual ~ActionMenuItem();
+    virtual long activate(gt2k_menu::MemorycardControl *) = 0;
+    virtual long pollSelf(gt2k_menu::MemorycardControl *) = 0;
+    virtual void updateSelf(gt2k_menu::MemorycardControl *, int selected) = 0;
 };
 
 extern "C" void updateActionImages(ActionMenuItem *item, void *context, bool selected) {
@@ -451,7 +408,8 @@ extern "C" {
 
 void enterLayerMenu(int *menuObj, void *control, int mode)
 {
-    enter__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControli(menuObj, control, mode);
+    reinterpret_cast<gt2k_menu::MemorycardMenu *>(menuObj)->MemorycardMenu::enter(
+        static_cast<gt2k_menu::MemorycardControl *>(control), mode);
     if (menuObj[9]) {
         if (!menuObj[13])
             setMenuOption__Q29gt2k_menu15MenuOptionGroupii(menuObj, 1, 1);
@@ -564,41 +522,36 @@ void attachCardLayerItem(void *layerObj, void *child)
 
 }
 
-extern "C" {
+namespace gt2k_menu {
 
-MemorycardActionItemLayout *constructActionItem(MemorycardActionItemLayout *windowObj)
-    __asm__("__Q29gt2k_menu24MemorycardMenuActionItemPQ29gt2k_menu13PageResourcesPQ29gt2k_menu6ObjectPCc");
-
-MemorycardActionItemLayout *constructActionItem(MemorycardActionItemLayout *windowObj)
-{
-    constructMenuItem(windowObj);
-    windowObj->actionState = 0;
-    windowObj->vtable = MemorycardLayerMenuItemDispatch;
-    return windowObj;
+MemorycardMenuActionItem::MemorycardMenuActionItem(PageResources *res, Object *window, const char *name)
+    : MemorycardMenuItemItem(res, window, name), m_child(0) {
+    reinterpret_cast<CellLayout *>(this)->dispatch = MemorycardLayerMenuItemDispatch;
 }
 
-void destroyMcMenuItemBase__9gt2k_menuPvi(ActionItemState *menuObj, int flags)
-{
-    menuObj->cell.dispatch = MemorycardLayerMenuItemDispatch;
-    if (menuObj->child) menuObj->child->destroy();
-    menuObj->cell.dispatch = itemCellTable;
-    destroyCell(menuObj, 0);
+void destroyMcMenuItemBase(void *item, int flags) {
+    ActionMenuItem *menuObj = static_cast<ActionMenuItem *>(item);
+    CellLayout *cell = reinterpret_cast<CellLayout *>(menuObj);
+    cell->dispatch = MemorycardLayerMenuItemDispatch;
+    delete menuObj->child;
+    cell->dispatch = itemCellTable;
+    destroyPCell(menuObj, 0);
     if (flags & 1)
-        initMcMenuB__9gt2k_menuPv(menuObj);
+        gt2k_menu::initMcMenuB(menuObj);
 }
 
-} // extern "C"
+} // namespace gt2k_menu
 
-extern "C" long pollAction(void *raw, void *control) {
+extern "C" long pollAction(void *raw, gt2k_menu::MemorycardControl *control) {
     using gt2k_menu::MenuResponse;
     ActionMenuItem *item = static_cast<ActionMenuItem *>(raw);
     if (item->child) {
-        MenuResponse response(item->child->poll(control));
+        MenuResponse response(item->child->update(control));
         switch (response.fields.action) {
         case 1:
             break;
         case 2:
-            if (item->child) item->child->destroy();
+            delete item->child;
             item->child = 0;
             return MenuResponse(1, 11).value;
         }
@@ -609,26 +562,11 @@ extern "C" long pollAction(void *raw, void *control) {
 
 extern "C" {
 
-struct Pollable {
-    void *links[2];
-    const VirtualSlot *vtable;
-    bool enabled() {
-        const VirtualSlot &slot = vtable[5];
-        return reinterpret_cast<bool (*)(void *)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust);
-    }
-    unsigned long accept(void *event) {
-        const VirtualSlot &slot = vtable[8];
-        return reinterpret_cast<unsigned long (*)(void *, void *)>(slot.function)(
-            reinterpret_cast<char *>(this) + slot.adjust, event);
-    }
-};
-
-unsigned long pollCardMenuItem(Pollable *menuItem, int *event)
+unsigned long pollCardMenuItem(ActionMenuItem *menuItem, gt2k_menu::MemorycardControl *control)
 {
-    if (event[58] && menuItem->enabled()) {
+    if (reinterpret_cast<gt2k_menu::MemorycardControlInput *>(control)->confirm && menuItem->isSelectable(control)) {
         playMenuSe(7);
-        return menuItem->accept(event);
+        return menuItem->activate(control);
     }
     return gt2k_menu::MenuResponse(0, 0).value;
 }
@@ -639,13 +577,14 @@ unsigned long pollCardMenuItem(Pollable *menuItem, int *event)
 void updateActionItem(ActionMenuItem *item, void *context, bool selected) __asm__("updateActionItem__FP14ActionMenuItemPvi");
 
 void updateActionItem(ActionMenuItem *item, void *context, bool selected) {
+    gt2k_menu::MemorycardControl *control = static_cast<gt2k_menu::MemorycardControl *>(context);
     if (item->child) {
         item->blinking = 0;
-        item->child->update(context, selected);
+        item->child->enter(control, selected);
     } else {
         item->blinking = 1;
     }
-    item->updateSelf(context, selected);
+    item->updateSelf(control, selected);
     updateActionImages(item, context, selected);
 }
 
@@ -671,7 +610,7 @@ void destroyMenuItemCell(CellLayout *windowObj, int flags)
 void destroyMenuItemCell(CellLayout *windowObj, int flags)
 {
     windowObj->dispatch = itemCellTable;
-    destroyCell(windowObj, flags);
+    destroyPCell(windowObj, flags);
 }
 
 } // extern "C"
@@ -689,8 +628,8 @@ long MemorycardLayerMenuItem::activate(MemorycardControl *) {
 } // namespace gt2k_menu
 
 extern const VirtualSlot MemorycardLayerMenuItemDispatch[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu23MemorycardLayerMenuItem),
-    VIRTUAL_SLOT(destroyMcMenuItemBase__9gt2k_menuPvi),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardLayerMenuItem) },
+    { 0, 0, reinterpret_cast<void (*)()>(gt2k_menu::destroyMcMenuItemBase) },
     VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(pollAction),
@@ -703,18 +642,16 @@ extern const VirtualSlot MemorycardLayerMenuItemDispatch[] = {
 };
 
 extern "C" const VirtualSlot layerMenuListTable[]
-    __asm__("_vt$Q29gt2k_menu19MemorycardLayerMenu$Q29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem")
     __attribute__((aligned(8))) = {
-    { -12, 0, slot___tfQ29gt2k_menu19MemorycardLayerMenu },
-    { -12, 0, slot_destroyLayerMenu },
+    { -12, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardLayerMenu) },
+    { -12, 0, reinterpret_cast<void (*)()>(destroyLayerMenu) },
     VIRTUAL_SLOT(sort__Q29gt2k_menu5pListPFPCvPCv_i),
 };
 
 extern "C" const VirtualSlot memorycardLayerMenuTable[]
-    __asm__("_vt$Q29gt2k_menu19MemorycardLayerMenu")
     __attribute__((aligned(8))) = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu19MemorycardLayerMenu),
-    VIRTUAL_SLOT(destroyLayerMenu),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardLayerMenu) },
+    { 0, 0, reinterpret_cast<void (*)()>(destroyLayerMenu) },
     VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(update__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControl),
@@ -724,27 +661,26 @@ extern "C" const VirtualSlot memorycardLayerMenuTable[]
 };
 
 extern "C" const VirtualSlot memorycardMenuItemItemTable[]
-    __asm__("_vt$Q29gt2k_menu22MemorycardMenuItemItem")
     __attribute__((aligned(8))) = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu22MemorycardMenuItemItem),
-    VIRTUAL_SLOT(destroyMemorycardMenuItemItem),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardMenuItemItem) },
+    { 0, 0, reinterpret_cast<void (*)()>(destroyMemorycardMenuItemItem) },
     VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(update__Q29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
     VIRTUAL_SLOT(isSelectable__CQ29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu17MemorycardControl),
-    VIRTUAL_SLOT(updateActionImages),
+    { 0, 0, reinterpret_cast<void (*)()>(updateActionImages) },
     VIRTUAL_SLOT(leave__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli),
 };
 
 extern "C" const VirtualSlot menuListTable[] = {
-    { -12, 0, slot___tfQ29gt2k_menu14MemorycardMenu },
-    { -12, 0, slot_destroyCardMenu },
+    { -12, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardMenu) },
+    { -12, 0, reinterpret_cast<void (*)()>(destroyCardMenu) },
     VIRTUAL_SLOT(sort__Q29gt2k_menu5pListPFPCvPCv_i),
 };
 
 extern "C" const VirtualSlot menuCellTable[] = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu14MemorycardMenu),
-    VIRTUAL_SLOT(destroyCardMenu),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardMenu) },
+    { 0, 0, reinterpret_cast<void (*)()>(destroyCardMenu) },
     VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(update__Q29gt2k_menu14MemorycardMenuPQ29gt2k_menu17MemorycardControl),
@@ -754,18 +690,16 @@ extern "C" const VirtualSlot menuCellTable[] = {
 };
 
 extern "C" const VirtualSlot itemListTable[]
-    __asm__("_vt$Q29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem")
     __attribute__((aligned(8))) = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem),
-    VIRTUAL_SLOT(destroyMenuItemList),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_List_MemorycardMenuItem) },
+    { 0, 0, reinterpret_cast<void (*)()>(destroyMenuItemList) },
     VIRTUAL_SLOT(sort__Q29gt2k_menu5pListPFPCvPCv_i),
 };
 
 extern "C" const VirtualSlot memorycardMenuItemTable[]
-    __asm__("_vt$Q29gt2k_menu18MemorycardMenuItem")
     __attribute__((aligned(8))) = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menu18MemorycardMenuItem),
-    VIRTUAL_SLOT(destroyMemorycardMenuItem),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_MemorycardMenuItem) },
+    { 0, 0, reinterpret_cast<void (*)()>(destroyMemorycardMenuItem) },
     VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__pure_virtual),
@@ -775,10 +709,9 @@ extern "C" const VirtualSlot memorycardMenuItemTable[]
 };
 
 extern "C" const VirtualSlot itemCellTable[]
-    __asm__("_vt$Q29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem")
     __attribute__((aligned(8))) = {
-    VIRTUAL_SLOT(__tfQ29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem),
-    VIRTUAL_SLOT(destroyMenuItemCell),
+    { 0, 0, reinterpret_cast<void (*)()>(rtti_tf_Cell_MemorycardMenuItem) },
+    { 0, 0, reinterpret_cast<void (*)()>(destroyMenuItemCell) },
     VIRTUAL_SLOT(__lt__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
     VIRTUAL_SLOT(__ne__CQ29gt2k_menu5pCellPCQ29gt2k_menu5pCell),
 };
@@ -794,22 +727,16 @@ __asm__(".comm __tiQ29gt2k_menu23MemorycardLayerMenuItem,12,8\n"
 extern "C" {
 
 extern int rtti_ti_pCell[2] __asm__("__tiQ29gt2k_menu5pCell");
-void *rtti_tf_pCell() __asm__("__tfQ29gt2k_menu5pCell");
 
 extern int rtti_ti_pList[2] __asm__("__tiQ29gt2k_menu5pList");
-void *rtti_tf_pList() __asm__("__tfQ29gt2k_menu5pList");
 
 extern int rtti_ti_MemorycardMenu[4] __asm__("__tiQ29gt2k_menu14MemorycardMenu");
-void *rtti_tf_MemorycardMenu() __asm__("__tfQ29gt2k_menu14MemorycardMenu");
 
 extern int rtti_ti_List_MemorycardMenuItem[3] __asm__("__tiQ29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem");
-void *rtti_tf_List_MemorycardMenuItem() __asm__("__tfQ29gt2k_menut4List1ZQ29gt2k_menu18MemorycardMenuItem");
 
 extern int rtti_ti_MemorycardMenuItem[3] __asm__("__tiQ29gt2k_menu18MemorycardMenuItem");
-void *rtti_tf_MemorycardMenuItem() __asm__("__tfQ29gt2k_menu18MemorycardMenuItem");
 
 extern int rtti_ti_Cell_MemorycardMenuItem[3] __asm__("__tiQ29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem");
-void *rtti_tf_Cell_MemorycardMenuItem() __asm__("__tfQ29gt2k_menut4Cell1ZQ29gt2k_menu18MemorycardMenuItem");
 
 extern const RttiBaseDesc memorycardLayerMenuBases[];
 extern const RttiBaseDesc memorycardMenuBases[];
@@ -888,9 +815,9 @@ void *rtti_tf_MemorycardMenuItemItem() {
 void destroyMemorycardMenuItemItem(CellLayout *windowObj, int flags)
 {
     windowObj->dispatch = itemCellTable;
-    destroyCell(windowObj, 0);
+    destroyPCell(windowObj, 0);
     if (flags & 1)
-        initMcMenuB__9gt2k_menuPv(windowObj);
+        gt2k_menu::initMcMenuB(windowObj);
 }
 
 } // extern "C"
@@ -927,11 +854,15 @@ void *rtti_tf_List_MemorycardMenuItem() {
     return rtti_ti_List_MemorycardMenuItem;
 }
 
-void leave__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli(void) {
+} // extern "C"
+
+void gt2k_menu::MemorycardMenuItem::leave(gt2k_menu::MemorycardControl *, int) {
 }
 
-void enter__Q29gt2k_menu18MemorycardMenuItemPQ29gt2k_menu17MemorycardControli(void) {
+void gt2k_menu::MemorycardMenuItem::enter(gt2k_menu::MemorycardControl *, int) {
 }
+
+extern "C" {
 
 void *rtti_tf_MemorycardMenuItem() {
     if (!rtti_ti_MemorycardMenuItem[0]) {
@@ -944,9 +875,9 @@ void *rtti_tf_MemorycardMenuItem() {
 void destroyMemorycardMenuItem(CellLayout *windowObj, int flags)
 {
     windowObj->dispatch = itemCellTable;
-    destroyCell(windowObj, 0);
+    destroyPCell(windowObj, 0);
     if (flags & 1)
-        initMcMenuB__9gt2k_menuPv(windowObj);
+        gt2k_menu::initMcMenuB(windowObj);
 }
 
 void *rtti_tf_Cell_MemorycardMenuItem() {

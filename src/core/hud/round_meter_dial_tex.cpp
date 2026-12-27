@@ -20,10 +20,10 @@
 #include <float.h>
 
 extern "C" void sinCosPair(float angle, float *sine, float *cosine);
-extern "C" void setModelBlendFactors(int, int);
+extern "C" void setModelBlendFactors(int func, int reference);
 
 HudTexEnv *lookupHudTexture(void *table, const char *name);
-void drawSizedHudTexture(HudTexEnv *, float, float, float, float, int, int);
+void drawSizedHudTexture(HudTexEnv *texture, float x, float y, float w, float h, int alignX, int alignY);
 extern "C" void setGraphOffsetY(float);
 
 float meterNeedleVertices[12] __attribute__((section(".rodata"))) = {

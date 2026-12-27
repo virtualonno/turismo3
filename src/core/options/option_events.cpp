@@ -8,7 +8,7 @@
 #include "core/menu/operator_list.h"
 #include "core/menu/button_cell_type.h"
 
-void playMenuSe(int);
+void playMenuSe(int soundId);
 
 namespace gt2k_menu {
 
