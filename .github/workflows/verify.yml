@@ -1,0 +1,80 @@
+# Progress-report publication workflow generated from this repository's build tables.
+# The period toolchains and retail executables are not in this repository.
+# On the upstream repository this workflow publishes the committed objdiff report(s)
+# exported from verified local builds and states plainly in the job summary that
+# this run did not compile in CI. On forks nothing is uploaded.
+name: Publish match reports
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Publish match reports
+    runs-on: ubuntu-latest
+    env:
+      IS_FORK: ${{ github.event.repository.fork }}
+    steps:
+      - name: Skip on fork
+        if: env.IS_FORK == 'true'
+        run: |
+          echo "::notice::Skipping report upload on fork."
+          {
+            echo "## Verification skipped (fork)"
+            echo ""
+            echo "The period toolchains and retail executable inputs are not in this repository. Nothing was built and no report artifact was uploaded."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout repository
+        if: env.IS_FORK != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          persist-credentials: false
+
+      - name: Stage committed reports
+        if: env.IS_FORK != 'true'
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/reports"
+          cp "repo/config/gt3/reports/usa-v1.10.json" "$RUNNER_TEMP/reports/usa-v1.10.json"
+          cp "repo/config/gt3/reports/japan-v1.01.json" "$RUNNER_TEMP/reports/japan-v1.01.json"
+          cp "repo/config/gt3/reports/europe-v2.00.json" "$RUNNER_TEMP/reports/europe-v2.00.json"
+          {
+            echo "## Committed reports (verified locally)"
+            echo ""
+            echo "This run did **not** compile the source in CI; it published the committed objdiff report(s) exported from a verified local build against all declared executable SHA-256 digests."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload usa-v1.10 report
+        if: env.IS_FORK != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: usa-v1.10_report
+          path: ${{ runner.temp }}/reports/usa-v1.10.json
+          if-no-files-found: error
+
+      - name: Upload japan-v1.01 report
+        if: env.IS_FORK != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: japan-v1.01_report
+          path: ${{ runner.temp }}/reports/japan-v1.01.json
+          if-no-files-found: error
+
+      - name: Upload europe-v2.00 report
+        if: env.IS_FORK != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: europe-v2.00_report
+          path: ${{ runner.temp }}/reports/europe-v2.00.json
+          if-no-files-found: error

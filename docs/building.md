@@ -6,9 +6,10 @@ All six Emotion Engine executables — the three boot loaders (`PBPX_955.03`, `S
 content (`0` archive members, `0` differing bytes), and pass the 256-byte relocation shift check. A
 complete build reproduces all six [executable identities](build-identities.md) independently.
 
-There is no standalone build script or hosted CI workflow checked into this repository. Building
-and verification run through the configured recipes and extracted content manifests in the target
-configuration.
+There is no standalone build script checked into this repository; `.github/workflows/verify.yml`
+publishes the committed match reports exported from verified local builds without compiling in CI.
+Building and verification run through the configured recipes and extracted content manifests in the
+target configuration.
 
 ## Reference inputs and compiler environment
 
