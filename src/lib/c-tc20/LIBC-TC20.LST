@@ -1,0 +1,9 @@
+; LIBC-TC20: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+stdio/fvwrite.obj
+stdio/fwalk.obj
+stdio/makebuf.obj
+stdlib/mbtowc_r.obj
+machine/memchr.obj
+stdlib/mprec.obj
+stdio/stdio.obj
+machine/strcmp.obj

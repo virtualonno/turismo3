@@ -1,0 +1,9 @@
+#ifndef INCLUDE_AUTOMOBILECONTROLRECORD_FWD_H
+#define INCLUDE_AUTOMOBILECONTROLRECORD_FWD_H
+
+struct AutomobileControlRecord__Manager;
+struct AutomobileControlRecord__Manager_vtbl;
+struct AutomobileControlRecord__Recorder;
+struct AutomobileControlRecord__Recorder_vtbl;
+
+#endif /* INCLUDE_AUTOMOBILECONTROLRECORD_FWD_H */

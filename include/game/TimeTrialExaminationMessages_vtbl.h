@@ -1,0 +1,10 @@
+#ifndef INCLUDE_GAME_TIMETRIALEXAMINATIONMESSAGES_VTBL_H
+#define INCLUDE_GAME_TIMETRIALEXAMINATIONMESSAGES_VTBL_H
+
+#include "common/types.h"
+
+struct TimeTrialExaminationMessages_vtbl {
+    void *slots[8];
+};
+
+#endif /* INCLUDE_GAME_TIMETRIALEXAMINATIONMESSAGES_VTBL_H */

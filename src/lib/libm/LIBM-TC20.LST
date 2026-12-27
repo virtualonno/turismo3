@@ -1,0 +1,4 @@
+; LIBM-TC20: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+e_sqrt.obj
+s_fabs.obj
+s_matherr.obj

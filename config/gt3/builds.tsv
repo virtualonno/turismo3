@@ -1,0 +1,9 @@
+# The Emotion Engine executables this tree builds or inspects, with each executable's release label,
+# optional linker script, source directory, header root, explicit defines, format, and target SHA-256.
+program	executable	build	command file	objects in	headers in	define	logical program	toolchain	format	sha256
+CORE_US	CORE.GT3.bin	usa-v1.10	-	src/core	include	-	gt3_core	core_us	raw	e7a00af1e924711e2441c9c0c00ad3a1f4b3f8b251cafac644a94d059abf3645
+CORE_JP	CORE.GT3.bin	japan-v1.01	-	src/core	include	-	gt3_core	core_jp	raw	c6751d29f32ba9f87372fd75b54573c1f9686727e423375ea01ed1de6dd98536
+CORE_EU	CORE.GT3.bin	europe-v2.00	-	src/core	include	-	gt3_core	core_eu	raw	5c685f61acc0033003ca70ea3d5bcf87e86d0b61a4ebbb99c1376596a0649ade
+PBPX	PBPX_955.03	usa-v1.10	-	src/loader	include	-	gt3_loader	loader	-	00a9bec4b54ff2557c3f362de935d4416456f6a979bcd15db94ca500720c7d3b
+SCPS	SCPS_150.09	japan-v1.01	-	src/loader	include	-	gt3_loader	loader	-	1e062b6f1a304f3920c259216841bd59de59187ff999b2ab2cdee89e7651eca2
+SCES	SCES_502.94	europe-v2.00	-	src/loader	include	-	gt3_loader	loader	-	1d3a9010cda8f7b483b376ae6cfe08192f966246bfe2447024c1112f4219d8ee

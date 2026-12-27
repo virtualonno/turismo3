@@ -1,0 +1,6 @@
+; LIBGCC-TC20: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+_fixunsdfdi.obj
+_floatdidf.obj
+_muldi3.obj
+dp-bit.obj
+fp-bit.obj

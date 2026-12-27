@@ -1,0 +1,113 @@
+/* PlayStation 2 Tool Chain 2.0 math library (libm). */
+#include "fdlibm.h"
+
+static const double one = 1.0, tiny = 1.0e-300;
+
+double __ieee754_sqrt(double x)
+{
+    double z;
+    int sign = (int)0x80000000;
+    unsigned int r, trial1, root1, ix1, q1;
+    int ix0, root0, q, m, t, i;
+
+    do {
+        ieee_double_shape_type in;
+        in.value = x;
+        ix0 = in.parts.msw;
+        ix1 = in.parts.lsw;
+    } while (0);
+
+    if ((ix0 & 0x7ff00000) == 0x7ff00000) {
+        return x * x + x;
+    }
+    if (ix0 <= 0) {
+        if (((ix0 & (~sign)) | ix1) == 0)
+            return x;
+        else if (ix0 < 0)
+            return (x - x) / (x - x);
+    }
+    m = (ix0 >> 20);
+    if (m == 0) {
+        while (ix0 == 0) {
+            m -= 21;
+            ix0 |= (ix1 >> 11);
+            ix1 <<= 21;
+        }
+        for (i = 0; (ix0 & 0x00100000) == 0; i++)
+            ix0 <<= 1;
+        m -= i - 1;
+        ix0 |= (ix1 >> (32 - i));
+        ix1 <<= i;
+    }
+    m -= 1023;
+    ix0 = (ix0 & 0x000fffff) | 0x00100000;
+    if (m & 1) {
+        ix0 += ix0 + ((ix1 & sign) >> 31);
+        ix1 += ix1;
+    }
+    m >>= 1;
+
+    ix0 += ix0 + ((ix1 & sign) >> 31);
+    ix1 += ix1;
+    q = q1 = root0 = root1 = 0;
+    r = 0x00200000;
+
+    while (r != 0) {
+        t = root0 + r;
+        if (t <= ix0) {
+            root0 = t + r;
+            ix0 -= t;
+            q += r;
+        }
+        ix0 += ix0 + ((ix1 & sign) >> 31);
+        ix1 += ix1;
+        r >>= 1;
+    }
+
+    r = sign;
+    while (r != 0) {
+        trial1 = root1 + r;
+        t = root0;
+        if ((t < ix0) || ((t == ix0) && (trial1 <= ix1))) {
+            root1 = trial1 + r;
+            if (((trial1 & sign) == sign) && (root1 & sign) == 0)
+                root0 += 1;
+            ix0 -= t;
+            if (ix1 < trial1)
+                ix0 -= 1;
+            ix1 -= trial1;
+            q1 += r;
+        }
+        ix0 += ix0 + ((ix1 & sign) >> 31);
+        ix1 += ix1;
+        r >>= 1;
+    }
+
+    if ((ix0 | ix1) != 0) {
+        z = one - tiny;
+        if (z >= one) {
+            z = one + tiny;
+            if (q1 == (unsigned int)0xffffffff) {
+                q1 = 0;
+                q += 1;
+            } else if (z > one) {
+                if (q1 == (unsigned int)0xfffffffe)
+                    q += 1;
+                q1 += 2;
+            } else
+                q1 += (q1 & 1);
+        }
+    }
+    ix0 = (q >> 1) + 0x3fe00000;
+    ix1 = q1 >> 1;
+    if ((q & 1) == 1)
+        ix1 |= sign;
+    ix0 += (m << 20);
+    do {
+        ieee_double_shape_type out;
+        out.parts.msw = ix0;
+        out.parts.lsw = ix1;
+        z = out.value;
+    } while (0);
+    return z;
+}

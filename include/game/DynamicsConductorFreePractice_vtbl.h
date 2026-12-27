@@ -1,0 +1,10 @@
+#ifndef INCLUDE_GAME_DYNAMICSCONDUCTORFREEPRACTICE_VTBL_H
+#define INCLUDE_GAME_DYNAMICSCONDUCTORFREEPRACTICE_VTBL_H
+
+#include "common/types.h"
+
+struct DynamicsConductorFreePractice_vtbl {
+    void *slots[42];
+};
+
+#endif /* INCLUDE_GAME_DYNAMICSCONDUCTORFREEPRACTICE_VTBL_H */

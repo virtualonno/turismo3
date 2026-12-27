@@ -1,0 +1,10 @@
+#ifndef INCLUDE_GAME_GTSOUNDINSTRUMENT_VTBL_H
+#define INCLUDE_GAME_GTSOUNDINSTRUMENT_VTBL_H
+
+#include "common/types.h"
+
+struct GTSOUNDINSTRUMENT_vtbl {
+    void *slots[2];
+};
+
+#endif /* INCLUDE_GAME_GTSOUNDINSTRUMENT_VTBL_H */

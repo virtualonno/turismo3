@@ -1,0 +1,21 @@
+#ifndef INCLUDE_ANONYMOUS_NAMESPACE_FWD_H
+#define INCLUDE_ANONYMOUS_NAMESPACE_FWD_H
+
+struct anonymous_namespace___PrintTarget;
+struct anonymous_namespace___PrintTarget_2;
+struct anonymous_namespace___PrintTarget_2_vtbl;
+struct anonymous_namespace___PrintTarget_vtbl;
+struct anonymous_namespace___RPC;
+struct anonymous_namespace___RPC2;
+struct anonymous_namespace___RPC2_vtbl;
+struct anonymous_namespace___RPC_2;
+struct anonymous_namespace___RPC_2_vtbl;
+struct anonymous_namespace___RPC_3;
+struct anonymous_namespace___RPC_3_vtbl;
+struct anonymous_namespace___RPC_4;
+struct anonymous_namespace___RPC_4_vtbl;
+struct anonymous_namespace___RPC_5;
+struct anonymous_namespace___RPC_5_vtbl;
+struct anonymous_namespace___RPC_vtbl;
+
+#endif /* INCLUDE_ANONYMOUS_NAMESPACE_FWD_H */

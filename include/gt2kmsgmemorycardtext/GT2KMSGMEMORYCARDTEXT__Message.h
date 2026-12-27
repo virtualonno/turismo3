@@ -1,0 +1,12 @@
+#ifndef INCLUDE_GT2KMSGMEMORYCARDTEXT_GT2KMSGMEMORYCARDTEXT_MESSAGE_H
+#define INCLUDE_GT2KMSGMEMORYCARDTEXT_GT2KMSGMEMORYCARDTEXT_MESSAGE_H
+
+#include "common/types.h"
+#include "gt2kmsgmemorycardtext/fwd.h"
+
+struct GT2KMSGMEMORYCARDTEXT__Message {
+    /* base GT2KRealTimeText layout unresolved */
+    struct GT2KMSGMEMORYCARDTEXT__Message_vtbl *vt;
+};
+
+#endif /* INCLUDE_GT2KMSGMEMORYCARDTEXT_GT2KMSGMEMORYCARDTEXT_MESSAGE_H */

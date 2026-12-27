@@ -1,0 +1,12 @@
+#ifndef INCLUDE_GT2KMSGRACEMENUTEXT_GT2KMSGRACEMENUTEXT_MESSAGE_H
+#define INCLUDE_GT2KMSGRACEMENUTEXT_GT2KMSGRACEMENUTEXT_MESSAGE_H
+
+#include "common/types.h"
+#include "gt2kmsgracemenutext/fwd.h"
+
+struct GT2KMSGRACEMENUTEXT__Message {
+    /* base GT2KRealTimeText layout unresolved */
+    struct GT2KMSGRACEMENUTEXT__Message_vtbl *vt;
+};
+
+#endif /* INCLUDE_GT2KMSGRACEMENUTEXT_GT2KMSGRACEMENUTEXT_MESSAGE_H */

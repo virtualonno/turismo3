@@ -1,0 +1,31 @@
+#include "core/menu/message_catalog.h"
+#include "gt3/edition.h"
+
+#if GT3_LOCALIZED_TEXT
+const char *MemoryCardKeys[15] = {
+    "NO_MEMORYCARD", "Unformatted", "Reading", "Broken", "CPYes", "CPNo", "KbFree",
+    "Lap", "Laps", "CorruptFile", "GT3GameData", "GT3ReplayData", "GT3LicenseReplayData",
+    "GT3BestLapReplayData", "GT3SettingData"
+};
+const char *MemoryCardTranslations[15] = {
+    "NO MEMORY CARD(PS2)", "Unformatted", "Reading...", "Broken", "yes", "no", "KB Free", "lap", "laps",
+    "\xc7\xcb\xc2\xbb\xa5\xc7\xa1\xbc\xa5\xbf",
+    "\xa3\xc7\xa3\xd4\xa3\xb3\xa5\xb2\xa1\xbc\xa5\xe0\xa5\xc7\xa1\xbc\xa5\xbf",
+    "\xa3\xc7\xa3\xd4\xa3\xb3\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf\xa1\xa1",
+    "\xa3\xc7\xa3\xd4\xa3\xb3\xa5\xe9\xa5\xa4\xa5\xbb\xa5\xf3\xa5\xb9\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf",
+    "\xa3\xc7\xa3\xd4\xa3\xb3\xa5\xd9\xa5\xb9\xa5\xc8\xa5\xe9\xa5\xc3\xa5\xd7\xa5\xea\xa5\xd7\xa5\xec\xa5\xa4\xa5\xc7\xa1\xbc\xa5\xbf",
+    "\xa3\xc7\xa3\xd4\xa3\xb3\xa5\xbb\xa5\xc3\xa5\xc6\xa5\xa3\xa5\xf3\xa5\xb0\xa5\xc7\xa1\xbc\xa5\xbf"
+};
+
+namespace GT2KMSGMEMORYCARDTEXT {
+
+Message::Message() : GT2KRealTimeText("MEMORYCARDTEXT", MemoryCardKeys, MemoryCardTranslations, 15) {
+}
+
+Message::~Message() {
+}
+
+}
+
+GT2KMSGMEMORYCARDTEXT::Message MemoryCardCatalog;
+#endif

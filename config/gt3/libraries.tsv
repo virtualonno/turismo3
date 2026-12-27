@@ -1,0 +1,7 @@
+# The ordered static library archives and standalone library objects authenticated by SHA-256 for
+# linking or library identification.
+kind	name	executable	file	sha256
+archive	libgcc-tc20	-	libgcc.a	8e7b39e41372e1692e0e0e2675614d47314d27f54d2da0bbd26e8e27bad60667
+archive	libstdc++-tc20	-	libstdc++.a	4a0e3874e6a7794a5bf2f6a70a354ebdba4c8dced6be1c151242421c3487d62a
+archive	libc-tc20	-	libc.a	f0f49fa28d9f9229cd3986caa9d6e02a3604c3a3c36877339eee986153de34e8
+archive	libm-tc20	-	libm.a	fa0426ebc066cbebce42431e9017cb294b67c782597808090dacaeb06f315c4f

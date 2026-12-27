@@ -1,0 +1,10 @@
+#ifndef INCLUDE_GT2K_MENU_GT2K_MENU_RECORDSBUTTON_VTBL_0X100_H
+#define INCLUDE_GT2K_MENU_GT2K_MENU_RECORDSBUTTON_VTBL_0X100_H
+
+#include "common/types.h"
+
+struct gt2k_menu__RecordsButton_vtbl_0x100 {
+    void *slots[3];
+};
+
+#endif /* INCLUDE_GT2K_MENU_GT2K_MENU_RECORDSBUTTON_VTBL_0X100_H */

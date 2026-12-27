@@ -1,0 +1,42 @@
+# The pinned Emotion Engine tools and held tool servers this tree builds with, grouped by toolchain
+# slot with each binary's basename, version string, size in bytes, and SHA-256.
+toolchain	role	tool	version	size	sha256	used as
+default	cc	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C compiler
+default	cxx	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010, C++)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C++ compiler
+default	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler
+default	server:compile	cc1	2.9-ee-991111-01	-	-	held server (judge)
+default	server:compile-cxx	cc1plus	2.9-ee-991111-01	-	-	held server (judge)
+default	server:preprocess	ee-cpp	2.9-ee-991111-01	-	-	held server (judge)
+default	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
+core_eu	cc	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C compiler
+core_eu	cxx	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010, C++)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C++ compiler
+core_eu	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler
+core_eu	owned-link	owned-ee-linker	-	-	-	in-process ELF32/raw linker
+core_eu	server:compile	cc1	2.9-ee-991111-01	-	-	held server (judge)
+core_eu	server:compile-cxx	cc1plus	2.9-ee-991111-01	-	-	held server (judge)
+core_eu	server:preprocess	ee-cpp	2.9-ee-991111-01	-	-	held server (judge)
+core_eu	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
+core_jp	cc	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C compiler
+core_jp	cxx	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010, C++)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C++ compiler
+core_jp	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler
+core_jp	owned-link	owned-ee-linker	-	-	-	in-process ELF32/raw linker
+core_jp	server:compile	cc1	2.9-ee-991111-01	-	-	held server (judge)
+core_jp	server:compile-cxx	cc1plus	2.9-ee-991111-01	-	-	held server (judge)
+core_jp	server:preprocess	ee-cpp	2.9-ee-991111-01	-	-	held server (judge)
+core_jp	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
+core_us	cc	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C compiler
+core_us	cxx	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010, C++)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C++ compiler
+core_us	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler
+core_us	owned-link	owned-ee-linker	-	-	-	in-process ELF32/raw linker
+core_us	server:compile	cc1	2.9-ee-991111-01	-	-	held server (judge)
+core_us	server:compile-cxx	cc1plus	2.9-ee-991111-01	-	-	held server (judge)
+core_us	server:preprocess	ee-cpp	2.9-ee-991111-01	-	-	held server (judge)
+core_us	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
+loader	cc	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C compiler
+loader	cxx	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010, C++)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C++ compiler
+loader	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler
+loader	owned-link	owned-ee-linker	-	-	-	in-process ELF32/raw linker
+loader	server:compile	cc1	2.9-ee-991111-01	-	-	held server (judge)
+loader	server:compile-cxx	cc1plus	2.9-ee-991111-01	-	-	held server (judge)
+loader	server:preprocess	ee-cpp	2.9-ee-991111-01	-	-	held server (judge)
+loader	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)

@@ -1,0 +1,10 @@
+#ifndef INCLUDE_GAME_DYNAMICSCONDUCTORSINGLEPLAYER_VTBL_H
+#define INCLUDE_GAME_DYNAMICSCONDUCTORSINGLEPLAYER_VTBL_H
+
+#include "common/types.h"
+
+struct DynamicsConductorSinglePlayer_vtbl {
+    void *slots[42];
+};
+
+#endif /* INCLUDE_GAME_DYNAMICSCONDUCTORSINGLEPLAYER_VTBL_H */

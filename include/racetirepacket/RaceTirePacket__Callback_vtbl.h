@@ -1,0 +1,10 @@
+#ifndef INCLUDE_RACETIREPACKET_RACETIREPACKET_CALLBACK_VTBL_H
+#define INCLUDE_RACETIREPACKET_RACETIREPACKET_CALLBACK_VTBL_H
+
+#include "common/types.h"
+
+struct RaceTirePacket__Callback_vtbl {
+    void *slots[3];
+};
+
+#endif /* INCLUDE_RACETIREPACKET_RACETIREPACKET_CALLBACK_VTBL_H */

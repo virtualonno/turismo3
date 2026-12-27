@@ -1,0 +1,10 @@
+#ifndef INCLUDE_ANONYMOUS_NAMESPACE_ANONYMOUS_NAMESPACE_RPC_2_VTBL_H
+#define INCLUDE_ANONYMOUS_NAMESPACE_ANONYMOUS_NAMESPACE_RPC_2_VTBL_H
+
+#include "common/types.h"
+
+struct anonymous_namespace___RPC_2_vtbl {
+    void *slots[2];
+};
+
+#endif /* INCLUDE_ANONYMOUS_NAMESPACE_ANONYMOUS_NAMESPACE_RPC_2_VTBL_H */

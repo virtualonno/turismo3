@@ -1,0 +1,10 @@
+#ifndef INCLUDE_PDISTD_PDISTD_PRINTFORMATTARGETBASE_VTBL_H
+#define INCLUDE_PDISTD_PDISTD_PRINTFORMATTARGETBASE_VTBL_H
+
+#include "common/types.h"
+
+struct pdistd__PrintFormatTargetBase_vtbl {
+    void *slots[2];
+};
+
+#endif /* INCLUDE_PDISTD_PDISTD_PRINTFORMATTARGETBASE_VTBL_H */

@@ -1,0 +1,11 @@
+; LIBCDVD: its modules written in source, in the order its archive holds them; the archive supplies the rest.
+cdvd001.obj
+cdvd002.obj
+cdvd003.obj
+cdvd011.obj
+cdvd012.obj
+cdvd013.obj
+cdvd017.obj
+cdvd022.obj
+cdvd035.obj
+cdvd039.obj
