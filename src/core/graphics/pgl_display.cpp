@@ -10,11 +10,11 @@
 extern "C" {
 /* The VU1 program is stored scrambled; pglDecodeMicrocode restores it in place. */
 unsigned char pglMicrocode[15784] __attribute__((aligned(8))) = {
-#include "content/pgl_vu1.inc"
+#include "vu1_microcode.inc"
 };
 
 unsigned char pglVu0Microcode[920] __attribute__((section(".rdata"), aligned(16))) = {
-#include "content/pgl_vu0.inc"
+#include "vu0_microcode.inc"
 };
 
 unsigned char pglInitialized __attribute__((aligned(4), section(".sdata"))) = 0;

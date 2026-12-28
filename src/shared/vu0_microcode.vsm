@@ -1,0 +1,195 @@
+; Gran Turismo 3: A-Spec — PDI-GL VU0 microcode (920 bytes, 115 pairs).
+;
+; Shared identically across all six executables (PBPX, SCPS, SCES, CORE_US,
+; CORE_JP, CORE_EU). Placed in .rdata (16-byte aligned) as Display::vu0Microcode
+; in src/loader/display_microcode.cpp and pglVu0Microcode in
+; src/core/graphics/pgl_display.cpp, and uploaded to VU0 micro-memory at
+; address 0 by Display::uploadMicrocode() / pglLoadMicrocode().
+;
+; Entry points (byte offsets / VU0 pair addresses):
+;   0x0000 (pair 0x00) vu0_mult_matrix
+;       Post-multiplies the active 4x4 matrix in vf28..vf31 by vf01..vf04 and
+;       writes the product back into vf28..vf31. Called from pgl_matrix.S
+;       (MULTIPLY_PROGRAM = 0x0, pglMultiplyCurrent).
+;   0x0090 (pair 0x12) vu0_premult_matrix
+;       Pre-multiplies the active 4x4 matrix in vf28..vf31 by vf01..vf04
+;       ([vf28..vf31] = [vf01..vf04] * [vf28..vf31]). Called from pgl_matrix.S
+;       (PREMULTIPLY_PROGRAM = 0x90, pglPremultiplyCurrent / applyReflectionMatrix).
+;   0x0120 (pair 0x24) vu0_compose_mvp
+;       Loads the parked projection matrix from VU0 data memory slot
+;       VU_PROJECTION (qwords 8..11) into vf24..vf27 and composes
+;       [vf24..vf27] = [vf24..vf27] * [vf28..vf31]. Called from
+;       pgl_lighting_pipeline.cpp (VU0_VCALLMS_120, pgluUpdateMatrix).
+;   0x01d0 (pair 0x3a) vu0_sincos
+;       Evaluates the 5-term odd minimax sine polynomial
+;       x + c3*x^3 + c5*x^5 + c7*x^7 + c9*x^9 across all lanes of vf01 in
+;       place (vf01.x = reduced sin angle, vf01.y = reduced cos angle).
+;       Called from pgl_matrix.S (SIN_COS_PROGRAM = 0x1d0, pglSinCosVector).
+;   0x0240 (pair 0x48) vu0_reflect_texcoord
+;       Unreferenced legacy PGL routine: computes normalized environment-
+;       reflection vectors in a 3-vertex software pipeline (reflects
+;       (vf01 - vf23) about normal vf02 into vf03, rotates prior reflection
+;       by vf20..vf22 into vf05, normalizes two-steps-earlier vf07 by
+;       rsqrt(dot(vf04, 1))).
+;   0x02b8 (pair 0x57) vu0_atan
+;       Unreferenced single-argument arctangent entry sharing vu0_atan_poly:
+;       computes atan(vf01x) into vf04x via t = (vf01x - 1) / (vf01x + 1)
+;       plus pi/4.
+;   0x02d0 (pair 0x5a) vu0_atan_ratio
+;       Two-argument arctangent entry sharing vu0_atan_poly: computes
+;       atan(vf02x / vf01x) into vf04x via t = (vf02x - vf01x) / (vf02x + vf01x)
+;       plus pi/4. Called from vu0_math.S (vcallms 0x2d0, cameraAtan2).
+
+; ---------------------------------------------------------------------------
+; 0x0000: Post-multiply 4x4 matrix ([vf28..vf31] = [vf28..vf31] * [vf01..vf04])
+; ---------------------------------------------------------------------------
+vu0_mult_matrix:
+    mulax.xyzw ACC, vf28, vf01x        | nop
+    madday.xyzw ACC, vf29, vf01y       | nop
+    maddaz.xyzw ACC, vf30, vf01z       | nop
+    maddw.xyzw vf01, vf31, vf01w       | nop
+    mulax.xyzw ACC, vf28, vf02x        | nop
+    madday.xyzw ACC, vf29, vf02y       | nop
+    maddaz.xyzw ACC, vf30, vf02z       | nop
+    maddw.xyzw vf02, vf31, vf02w       | nop
+    mulax.xyzw ACC, vf28, vf03x        | nop
+    madday.xyzw ACC, vf29, vf03y       | nop
+    maddaz.xyzw ACC, vf30, vf03z       | nop
+    maddw.xyzw vf03, vf31, vf03w       | nop
+    mulax.xyzw ACC, vf28, vf04x        | nop
+    madday.xyzw ACC, vf29, vf04y       | move.xyzw vf28, vf01
+    maddaz.xyzw ACC, vf30, vf04z       | move.xyzw vf29, vf02
+    maddw.xyzw vf31, vf31, vf04w       | move.xyzw vf30, vf03
+    [E] nop                            | nop
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; 0x0090: Pre-multiply 4x4 matrix ([vf28..vf31] = [vf01..vf04] * [vf28..vf31])
+; ---------------------------------------------------------------------------
+vu0_premult_matrix:
+    mulax.xyzw ACC, vf01, vf28x        | nop
+    madday.xyzw ACC, vf02, vf28y       | nop
+    maddaz.xyzw ACC, vf03, vf28z       | nop
+    maddw.xyzw vf28, vf04, vf28w       | nop
+    mulax.xyzw ACC, vf01, vf29x        | nop
+    madday.xyzw ACC, vf02, vf29y       | nop
+    maddaz.xyzw ACC, vf03, vf29z       | nop
+    maddw.xyzw vf29, vf04, vf29w       | nop
+    mulax.xyzw ACC, vf01, vf30x        | nop
+    madday.xyzw ACC, vf02, vf30y       | nop
+    maddaz.xyzw ACC, vf03, vf30z       | nop
+    maddw.xyzw vf30, vf04, vf30w       | nop
+    mulax.xyzw ACC, vf01, vf31x        | nop
+    madday.xyzw ACC, vf02, vf31y       | nop
+    maddaz.xyzw ACC, vf03, vf31z       | nop
+    maddw.xyzw vf31, vf04, vf31w       | nop
+    [E] nop                            | nop
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; 0x0120: Compose MVP ([vf24..vf27] = VU_PROJECTION[8..11] * [vf28..vf31])
+; ---------------------------------------------------------------------------
+vu0_compose_mvp:
+    nop                                | lq.xyzw vf24, 8(vi00)
+    nop                                | lq.xyzw vf25, 9(vi00)
+    nop                                | lq.xyzw vf26, 10(vi00)
+    nop                                | lq.xyzw vf27, 11(vi00)
+    mulax.xyzw ACC, vf24, vf28x        | nop
+    madday.xyzw ACC, vf25, vf28y       | nop
+    maddaz.xyzw ACC, vf26, vf28z       | nop
+    maddw.xyzw vf01, vf27, vf28w       | nop
+    mulax.xyzw ACC, vf24, vf29x        | nop
+    madday.xyzw ACC, vf25, vf29y       | nop
+    maddaz.xyzw ACC, vf26, vf29z       | nop
+    maddw.xyzw vf02, vf27, vf29w       | nop
+    mulax.xyzw ACC, vf24, vf30x        | nop
+    madday.xyzw ACC, vf25, vf30y       | nop
+    maddaz.xyzw ACC, vf26, vf30z       | nop
+    maddw.xyzw vf03, vf27, vf30w       | nop
+    mulax.xyzw ACC, vf24, vf31x        | nop
+    madday.xyzw ACC, vf25, vf31y       | move.xyzw vf24, vf01
+    maddaz.xyzw ACC, vf26, vf31z       | move.xyzw vf25, vf02
+    maddw.xyzw vf27, vf27, vf31w       | move.xyzw vf26, vf03
+    [E] nop                            | nop
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; 0x01d0: Parallel sine/cosine polynomial on vf01 (vf01 = sin(vf01))
+;   Evaluates x + c3*x^3 + c5*x^5 + c7*x^7 + c9*x^9 on reduced angles in vf01.
+; ---------------------------------------------------------------------------
+vu0_sincos:
+    mul.xyzw vf02, vf01, vf01          | nop
+    nop                                | nop
+    mul.xyzw vf04, vf02, vf02          | nop
+    mul.xyzw vf03, vf02, vf01          | nop
+    mul.xyzw vf05, vf04, vf01          | nop
+    [I] mul.xyzw vf06, vf04, vf03      | loi 0xbe2aaaa4               ; c3 = -0.16666657f
+    mulai.xyzw ACC, vf03, I            | nop
+    [I] mul.xyzw vf04, vf04, vf05      | loi 0x3c08873e               ; c5 =  0.0083330255f
+    [I] maddai.xyzw ACC, vf05, I       | loi 0xb94fb21f               ; c7 = -0.00019807414f
+    maddai.xyzw ACC, vf06, I           | nop
+    [I] maddaw.xyzw ACC, vf01, vf00w   | loi 0x362e9c14               ; c9 =  0.000002601887f
+    maddi.xyzw vf01, vf04, I           | nop
+    [E] nop                            | nop
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; 0x0240: Pipelined reflection direction and normalization (3 vertices in flight)
+;   Inputs:  vf01 = vertex position, vf02 = unit normal, vf23 = eye position,
+;            vf20..vf22 = 3x3 reflection basis, vf04 = prev^2, vf06x = prev^2 sum
+;   Outputs: vf03 = new reflected vector, vf05 = rotated prev, vf07 = normalized prev2
+; ---------------------------------------------------------------------------
+vu0_reflect_texcoord:
+    sub.xyzw vf01, vf01, vf23          | rsqrt Q, vf00w, vf06x
+    mulax.xyzw ACC, vf20, vf03x        | move.xyzw vf07, vf05
+    madday.xyzw ACC, vf21, vf03y       | nop
+    maddz.xyzw vf05, vf22, vf03z       | nop
+    mula.xyzw ACC, vf01, vf02          | nop
+    madd.xyzw vf08, vf01, vf02         | nop
+    addy.xyzw vf06, vf04, vf04y        | nop
+    mulaw.xyzw ACC, vf01, vf00w        | nop
+    msubax.xyzw ACC, vf02, vf08x       | nop
+    msubay.xyzw ACC, vf02, vf08y       | nop
+    msubz.xyzw vf03, vf02, vf08z       | nop
+    addz.xyzw vf06, vf06, vf04z        | waitq
+    mulq.xyzw vf07, vf07, Q            | nop
+    [E] nop                            | nop
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; 0x02b8: Arctangent of vf01x (and 0x02d0: arctangent of vf02x / vf01x) -> vf04x
+;   Evaluates pi/4 + t * (c1 + t^2 * (c3 + ... + c15 * t^14)) for t = (y - x)/(y + x)
+; ---------------------------------------------------------------------------
+vu0_atan:
+    [I] nop                            | loi 0x3f800000               ; 1.0f
+    addi.xyzw vf05, vf01, I            | b vu0_atan_poly
+    subi.xyzw vf06, vf01, I            | nop
+
+vu0_atan_ratio:
+    add.xyzw vf05, vf02, vf01          | nop
+    sub.xyzw vf06, vf02, vf01          | nop
+
+vu0_atan_poly:
+    nop                                | div Q, vf06x, vf05x          ; t = (y - x) / (y + x)
+    [I] nop                            | loi 0x3f800000               ; 1.0f
+    addi.xyzw vf08, vf00, I            | waitq
+    addq.xyzw vf01, vf00, Q            | nop
+    [I] mul.xyzw vf07, vf01, vf01      | loi 0x3f7ffff5               ; c1  =  0.99999934f
+    mulai.xyzw ACC, vf01, I            | nop
+    mul.xyzw vf05, vf07, vf01          | nop
+    [I] mul.xyzw vf06, vf05, vf07      | loi 0xbeaaa61c               ; c3  = -0.33329856f
+    maddai.xyzw ACC, vf05, I           | nop
+    [I] mul.xyzw vf05, vf06, vf07      | loi 0x3e4c40a6               ; c5  =  0.19946536f
+    maddai.xyzw ACC, vf06, I           | nop
+    [I] mul.xyzw vf06, vf05, vf07      | loi 0xbe0e6c63               ; c7  = -0.13908534f
+    maddai.xyzw ACC, vf05, I           | nop
+    [I] mul.xyzw vf05, vf06, vf07      | loi 0x3dc577df               ; c9  =  0.096420042f
+    maddai.xyzw ACC, vf06, I           | nop
+    [I] mul.xyzw vf06, vf05, vf07      | loi 0xbd6501c4               ; c11 = -0.055909887f
+    maddai.xyzw ACC, vf05, I           | nop
+    [I] mul.xyzw vf05, vf06, vf07      | loi 0x3cb31652               ; c13 =  0.021861229f
+    [I] maddai.xyzw ACC, vf06, I       | loi 0x3f490fdb               ; pi/4 = 0.78539819f
+    [I] maddai.xyzw ACC, vf08, I       | loi 0xbb84d7e7               ; c15 = -0.0040540579f
+    maddi.xyzw vf04, vf05, I           | nop
+    [E] nop                            | nop
+    nop                                | nop

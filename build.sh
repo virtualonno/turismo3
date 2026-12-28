@@ -19,6 +19,7 @@ Environment variables:
   EE_JOBS          Optional parallel unit compilation worker count
   EE_RUNNER        Optional command prefix for running 32-bit x86 Linux tools
   EE_RUNNER_BIN    Optional quoted runner executable (with optional EE_RUNNER_ARGS)
+  EE_VU_AS         VU0/VU1 microcode assembler command (or EE_VU_AS_BIN + EE_VU_AS_ARGS)
   EE_KIT_HEADERS   Space-separated SDK/kit header directories
   EE_KIT_LIBS      Space-separated SDK/kit static archive directories
   <COMPONENT>_EXE  Retail executable path(s) when extracting declared assets
@@ -187,6 +188,118 @@ resolve_tool() {
     esac
 }
 [ -n "${EE_RUNNER_BIN:-}" ] && EE_RUNNER_BIN=$(resolve_tool "$EE_RUNNER_BIN")
+[ -n "${EE_VU_AS_BIN:-}" ] && EE_VU_AS_BIN=$(resolve_tool "$EE_VU_AS_BIN")
+run_vu_as() {
+    if [ -n "${EE_VU_AS_BIN:-}" ]; then
+        "$EE_VU_AS_BIN" ${EE_VU_AS_ARGS:-} "$@"
+    elif [ -n "${EE_VU_AS:-}" ]; then
+        $EE_VU_AS "$@"
+    else
+        echo "error: .vsm microcode sources require EE_VU_AS or EE_VU_AS_BIN" >&2
+        return 1
+    fi
+}
+emit_vu_include() {
+    _in=$1 _out=$2 _fmt=$3 _cols=$4 _src=$5 _lcg=$6 _seed=$7 _mul=$8 _add=$9
+    mkdir -p "$(dirname "$_out")"
+    LC_ALL=C od -An -v -tu1 "$_in" | awk -v fmt="$_fmt" -v cols="$_cols" -v src="$_src" -v lcg="$_lcg" -v s="$_seed" -v m="$_mul" -v a="$_add" '
+      function xor8(x, y, bit, r) {
+        bit = 1; r = 0
+        while (x > 0 || y > 0) {
+          if ((x % 2) != (y % 2)) r += bit
+          x = int(x / 2); y = int(y / 2); bit *= 2
+        }
+        return r
+      }
+      { for (i = 1; i <= NF; i++) b[n++] = $i + 0 }
+      END {
+        if (lcg == 1) {
+          ml = m % 65536; mh = int(m / 65536)
+          for (i = 0; i < n; i++) {
+            sl = s % 65536; sh = int(s / 65536)
+            s = (sl * ml + ((sl * mh + sh * ml) % 65536) * 65536 + a) % 4294967296
+            b[i] = xor8(b[i], s % 256)
+          }
+        }
+        printf "/* Generated from %s -- edit the .vsm source, not this file. */\n", src
+        if (fmt == "c_u64") {
+          cnt = int(n / 8)
+          for (i = 0; i < cnt; i++) {
+            p = i * 8
+            l0 = b[p] + 256 * b[p+1]; l1 = b[p+2] + 256 * b[p+3]
+            h0 = b[p+4] + 256 * b[p+5]; h1 = b[p+6] + 256 * b[p+7]
+            printf "%s0x%04x%04x%04x%04xUL,", (i % cols == 0) ? "    " : " ", h1, h0, l1, l0
+            if ((i + 1) % cols == 0 || i + 1 == cnt) printf "\n"
+          }
+        } else if (fmt == "c_u32") {
+          cnt = int(n / 4)
+          for (i = 0; i < cnt; i++) {
+            p = i * 4
+            l0 = b[p] + 256 * b[p+1]; l1 = b[p+2] + 256 * b[p+3]
+            printf "%s0x%04x%04xU,", (i % cols == 0) ? "    " : " ", l1, l0
+            if ((i + 1) % cols == 0 || i + 1 == cnt) printf "\n"
+          }
+        } else if (fmt == "c_u8") {
+          for (i = 0; i < n; i++) {
+            printf "%s0x%02x,", (i % cols == 0) ? "    " : " ", b[i]
+            if ((i + 1) % cols == 0 || i + 1 == n) printf "\n"
+          }
+        } else if (fmt == "asm_u32") {
+          cnt = int(n / 4)
+          for (i = 0; i < cnt; i++) {
+            p = i * 4
+            l0 = b[p] + 256 * b[p+1]; l1 = b[p+2] + 256 * b[p+3]
+            printf "%s0x%04x%04x", (i % cols == 0) ? "\t.word\t" : ", ", l1, l0
+            if ((i + 1) % cols == 0 || i + 1 == cnt) printf "\n"
+          }
+        } else {
+          for (i = 0; i < n; i++) {
+            printf "%s0x%02x", (i % cols == 0) ? "\t.byte\t" : ", ", b[i]
+            if ((i + 1) % cols == 0 || i + 1 == n) printf "\n"
+          }
+        }
+      }' > "$_out"
+}
+emit_vu_obj_s() {
+    _in=$1 _out=$2 _sec=$3 _flags=$4 _align=$5 _sym=$6 _endsym=$7 _lcg=$8 _seed=$9
+    shift 9
+    _mul=$1 _add=$2
+    mkdir -p "$(dirname "$_out")"
+    LC_ALL=C od -An -v -tu1 "$_in" | awk -v sec="$_sec" -v flags="$_flags" -v al="$_align" -v sym="$_sym" -v endsym="$_endsym" -v lcg="$_lcg" -v s="$_seed" -v m="$_mul" -v a="$_add" '
+      function xor8(x, y, bit, r) {
+        bit = 1; r = 0
+        while (x > 0 || y > 0) {
+          if ((x % 2) != (y % 2)) r += bit
+          x = int(x / 2); y = int(y / 2); bit *= 2
+        }
+        return r
+      }
+      { for (i = 1; i <= NF; i++) b[n++] = $i + 0 }
+      END {
+        if (lcg == 1) {
+          ml = m % 65536; mh = int(m / 65536)
+          for (i = 0; i < n; i++) {
+            sl = s % 65536; sh = int(s / 65536)
+            s = (sl * ml + ((sl * mh + sh * ml) % 65536) * 65536 + a) % 4294967296
+            b[i] = xor8(b[i], s % 256)
+          }
+        }
+        printf "\t.section %s,\"%s\",@progbits\n\t.balign %d\n\t.globl\t%s\n\t.type\t%s,@object\n\t.size\t%s,%d\n%s:\n", sec, flags, al, sym, sym, sym, n, sym
+        wcnt = int(n / 4)
+        for (i = 0; i < wcnt; i++) {
+          p = i * 4
+          l0 = b[p] + 256 * b[p+1]; l1 = b[p+2] + 256 * b[p+3]
+          printf "%s0x%04x%04x", (i % 8 == 0) ? "\t.word\t" : ", ", l1, l0
+          if ((i + 1) % 8 == 0 || i + 1 == wcnt) printf "\n"
+        }
+        if (wcnt * 4 < n) {
+          printf "\t.byte\t"
+          for (i = wcnt * 4; i < n; i++) printf "%s0x%02x", (i == wcnt * 4) ? "" : ", ", b[i]
+          printf "\n"
+        }
+        if (endsym != "") printf "\t.globl\t%s\n%s:\n", endsym, endsym
+      }' > "$_out"
+}
 run_tool_seeded() {
     _seed=$1 _vpath=$2 _tool=$3; shift 3
     if ! is_linux_i386_tool "$_tool"; then
@@ -783,6 +896,12 @@ omit_eh_entries() {
     rm -f "$_plan" "$_pbuf"
 }
 
+build_vu_includes() {
+    run_vu_as --unit vu0 -o "$BUILD_DIR/generated/_vu_inc_0.bin" "$ROOT/src/shared/vu0_microcode.vsm"
+    emit_vu_include "$BUILD_DIR/generated/_vu_inc_0.bin" "$BUILD_DIR/generated/vu0_microcode.inc" c_u8 16 src/shared/vu0_microcode.vsm 0 0 0 0
+    run_vu_as --unit vu1 -o "$BUILD_DIR/generated/_vu_inc_1.bin" "$ROOT/src/shared/vu1_microcode.vsm"
+    emit_vu_include "$BUILD_DIR/generated/_vu_inc_1.bin" "$BUILD_DIR/generated/vu1_microcode.inc" c_u8 16 src/shared/vu1_microcode.vsm 1 841445488 1566083941 1
+}
 build_unit_0() {
     [ -n "$ONLY" ] && [ "$ONLY" != CORE_US ] && return 0
     cat > "$BUILD_DIR/tmp/collect2_CORE_US.s" <<'__COLLECT2_EOF__'
@@ -48107,6 +48226,7 @@ build_unit_2760() {
 }
 
 extract_assets
+build_vu_includes
 run_units 2761
 
 if [ -z "$ONLY" ] || [ "$ONLY" = CORE_US ]; then

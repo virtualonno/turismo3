@@ -1,6 +1,6 @@
 # Turismo 3
 
-A matching decompilation and disassembly of **Gran Turismo 3: A-Spec** (*グランツーリスモ3 A-spec*, Polyphony Digital / Sony Computer Entertainment, 2001) for PlayStation 2. One source tree reproduces all six Emotion Engine executables across three retail releases — Japan v1.01, North America v1.10, and Europe v2.00 — in C++, C, and MIPS R5900/VU0 assembly, including their linked Sony PS2 SDK 2.2.2–2.2.4, `libgcc`/`libstdc++`, and `newlib` runtime modules.
+A matching decompilation and disassembly of **Gran Turismo 3: A-Spec** (*グランツーリスモ3 A-spec*, Polyphony Digital / Sony Computer Entertainment, 2001) for PlayStation 2. One source tree reproduces all six Emotion Engine executables across three retail releases — Japan v1.01, North America v1.10, and Europe v2.00 — in C++, C, MIPS R5900/VU0 assembly, and VU0/VU1 microcode assembly, including their linked Sony PS2 SDK 2.2.2–2.2.4, `libgcc`/`libstdc++`, and `newlib` runtime modules.
 
 The full technical book and matching reference are published at [virtualonno.github.io/turismo3](https://virtualonno.github.io/turismo3/) ([read the book](https://virtualonno.github.io/turismo3/book/program-map.html) · [single-page / print edition](https://virtualonno.github.io/turismo3/book/complete.html)).
 
@@ -17,7 +17,7 @@ The full technical book and matching reference are published at [virtualonno.git
 | Compiled C/C++ source units | `986 / 1,042` (`94.6%`: `237` `.c`, `24` `.cc`, `725` `.cpp`) |
 | Retained game `.s`/`.S` units | `11 / 1,042` (`0` numeric GPR operands; every unit classified with binary witness in [Assembly](docs/assembly.md)) |
 | Sony SDK, newlib, and runtime `.s`/`.S` units | `45 / 1,042` (listed separately in [Assembly](docs/assembly.md), including the reviewed R5900 `libkernl` Timer 3 alarm kernel patch in `src/core/lib/libkernl/kpatch_alarm.S`) |
-| Data-only assembly / synthetic `src/data/` | `0` data-only microcode assembly splits; `0` synthetic `src/data/` splits (VU0/VU1 microcode, reflection model, and startup images are extracted retail inputs declared in [Build identities](docs/build-identities.md); the `libkernl` Timer 3 alarm kernel patch is assembled from source in [Assembly](docs/assembly.md)) |
+| VU0/VU1 microcode / synthetic `src/data/` | `0` data-only microcode assembly splits; `0` synthetic `src/data/` splits (VU0 and VU1 microprograms are assembled directly from reviewed `.vsm` sources in `src/shared/vu0_microcode.vsm` and `src/shared/vu1_microcode.vsm` with `0` `.raw` instructions; the `libkernl` Timer 3 alarm kernel patch is assembled from source in [Assembly](docs/assembly.md); only the regional startup images and reflection model remain extracted retail data in [Build identities](docs/build-identities.md)) |
 | Relocation shift check | Passes 256-byte shift across all 6 executables with all relocations resolved |
 | Runtime parity scope | `6/6` executables agree in lockstep emulation: 180 frames each across all 3 boot loaders (`boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00`) and 60 frames each across all 3 flat `CORE.GT3` main game engines (`boot_core_usa_v1_10`, `boot_core_japan_v1_01`, `boot_core_europe_v2_00`) through full 16-module IOP initialization (`2,017 / 36,944` live routines exercised); gameplay beyond startup remains unverified |
 

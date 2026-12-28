@@ -41,21 +41,22 @@ below are retained as inventory entries pending independent whole-media verifica
 
 ## Extracted retail content
 
-The content manifest pins the binary payloads extracted from the six retail executables and
-included by source units during compilation. Shared payloads carry identical digests across the
-loader and CORE (`display_vu1`/`pgl_vu1` and `display_vu0`/`pgl_vu0`). The `libkernl` Timer 3
-alarm kernel patch payloads (`0x80076000`, 1,856 bytes; `0x00082000`, 32 bytes) are assembled
-directly from reviewed R5900 assembly source in
-[`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S) rather than
-extracted from retail executables.
+The content manifest pins the remaining binary media payloads extracted from the six retail
+executables and included by source units during compilation. The shared VU0 (`920` bytes,
+`f40e75cbaf66031bee6f8285b61d5bef3bd129ff1323efb39c33bfff3ec674c0`) and VU1 (`15,784` bytes,
+`f3be431ef5e6b8db9dc58bfc35c81e439fa185da1f98709156590c4fbd520e34`) microprograms are assembled
+directly from reviewed `.vsm` assembly source in
+[`src/shared/vu0_microcode.vsm`](../src/shared/vu0_microcode.vsm) and
+[`src/shared/vu1_microcode.vsm`](../src/shared/vu1_microcode.vsm) rather than extracted from retail
+executables. Likewise, the `libkernl` Timer 3 alarm kernel patch payloads (`0x80076000`, 1,856
+bytes; `0x00082000`, 32 bytes) are assembled directly from reviewed R5900 assembly source in
+[`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S).
 
 | Asset ID | Owning source unit | Programs | Bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
 | `startup_image_us` | `src/loader/startup_image.cpp` | `PBPX` | 48,475 | `f10c3f064391d68d1a1bffa59baf15125353980b2cb73982effa0904a626de80` |
 | `startup_image_jp` | `src/loader/startup_image.cpp` | `SCPS` | 49,371 | `1bff0dac501c701a012041332694b469fbb99abe0bc633edacba744f2f203872` |
 | `startup_image_eu` | `src/loader/startup_image.cpp` | `SCES` | 46,774 | `0fbd506e9fe128da165cf33371a2c3a1d1cfcec6b5072e1fab368cc615b6c5b8` |
-| `display_vu1` / `pgl_vu1` | `src/loader/display_microcode.cpp`, `src/core/graphics/pgl_display.cpp` | All 6 | 15,784 | `f3be431ef5e6b8db9dc58bfc35c81e439fa185da1f98709156590c4fbd520e34` |
-| `display_vu0` / `pgl_vu0` | `src/loader/display_microcode.cpp`, `src/core/graphics/pgl_display.cpp` | All 6 | 920 | `f40e75cbaf66031bee6f8285b61d5bef3bd129ff1323efb39c33bfff3ec674c0` |
 | `envmap_model` | `src/core/camera/envmap_render.cpp` | `CORE_US`, `CORE_JP`, `CORE_EU` | 11,504 | `7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add` |
 
 ## Tool Chain 2.0 binaries and reference archives

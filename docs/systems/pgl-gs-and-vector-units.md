@@ -21,9 +21,20 @@ both vector programs:
 | 1 | `D1_CHCR` (VIF1) | `pglMicrocode` (`.data`, decoded in place) | 15,784 | 1,973 stored / 1,974 uploaded | 987 |
 | 2 | `D2_CHCR` (GIF) | Direct GS packets | — | — | — |
 
-The VU0 and VU1 binary payloads are extracted retail inputs shared identically with the boot
-loader ([build identities](../build-identities.md#extracted-retail-content)). This upload sequence
-establishes DMA transport geometry rather than the internal shader semantics of the microcode.
+Both vector microprograms are assembled directly from reviewed, semantically labeled `.vsm` source
+shared across the boot loader and CORE (`0` `.raw` instructions):
+
+- [`src/shared/vu0_microcode.vsm`](../../src/shared/vu0_microcode.vsm) (`920` bytes, `115` pairs):
+  post-multiply (`0x0000`), pre-multiply (`0x0090`), projection×modelview composition (`0x0120`),
+  parallel minimax sine/cosine (`0x01d0`), legacy pipelined reflection (`0x0240`), and
+  single-/two-argument minimax arctangent (`0x02b8` / `0x02d0`).
+- [`src/shared/vu1_microcode.vsm`](../../src/shared/vu1_microcode.vsm) (`15,784` bytes, `1,973`
+  pairs, LCG-scrambled at build time with seed `0x32277070`, multiplier `0x5d588b65`, addend `1`):
+  short-vertex and morph-target pre-passes, 15 ITOP-dispatched shading/lighting/reflection/flare
+  passes (using VU1 EFU `ERLENG` for sphere and cylindrical environment reflection + Fresnel
+  modulation), the 12-mode MSCAL draw dispatch table (`800..910`), unclipped/clipped/culled strip
+  pipelines, the 6-plane Sutherland-Hodgman frustum clipper, and two full-screen framebuffer
+  post-process passes (`0x763` color matrix and `0x78d` indexed channel split).
 
 ## Initialization and VIF `MPG` upload flow
 

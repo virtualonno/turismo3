@@ -56,18 +56,22 @@ units by observable compiler behavior:
 | Frame hooks (`loader-frames`) | `-O0 -G8` | `src/loader/frames.c`, `src/core/lib/frames.c`; slim registration hooks paired with native `collect2` table synthesis |
 | Runtime C++ support (`libgcc-eh`, `libgcc-cxx`, `libgcc-cxx-keep`) | `-O2 -G0` with `-fexceptions` or `-fkeep-inline-functions` | `_eh.c`, `exception.cc`, `tinfo.cc`, `tinfo2.cc`, `opnew.cc` |
 
-## Extracted binary content
+## Extracted binary content and generated VU includes
 
-Binary payloads extracted from the original executables are declared in the content manifest
+Media payloads extracted from the original executables are declared in the content manifest
 and included at compile time; their exact lengths, addresses and SHA-256 digests are listed in
 [build identities](build-identities.md#extracted-retail-content).
 
-- **Boot loaders:** regional gzip startup picture in [startup_image.cpp](../src/loader/startup_image.cpp)
-  and shared VU1 (15,784 bytes) and VU0 (920 bytes) vector programs in
-  [display_microcode.cpp](../src/loader/display_microcode.cpp).
-- **CORE:** the matching VU1 (`pglMicrocode`) and VU0 (`pglVu0Microcode`) programs in
-  [pgl_display.cpp](../src/core/graphics/pgl_display.cpp) and the 11,504-byte reflection model
-  (`envmapModel`) in [envmap_render.cpp](../src/core/camera/envmap_render.cpp).
+- **Boot loaders:** regional gzip startup picture in [startup_image.cpp](../src/loader/startup_image.cpp).
+- **CORE:** 11,504-byte reflection model (`envmapModel`) in [envmap_render.cpp](../src/core/camera/envmap_render.cpp).
+
+The shared VU0 (920 bytes, 115 pairs) and VU1 (15,784 bytes, 1,973 pairs, LCG XOR-scrambled with
+seed `0x32277070`, multiplier `0x5d588b65`, addend `1`) microprograms are assembled directly from
+reviewed `.vsm` assembly sources in [vu0_microcode.vsm](../src/shared/vu0_microcode.vsm) and
+[vu1_microcode.vsm](../src/shared/vu1_microcode.vsm) via `[[vu_include]]` into generated
+`vu0_microcode.inc` / `vu1_microcode.inc` headers included by both
+[display_microcode.cpp](../src/loader/display_microcode.cpp) and
+[pgl_display.cpp](../src/core/graphics/pgl_display.cpp).
 
 The `libkernl` Timer 3 alarm kernel patch payloads (`1,856` bytes copied to `0x80076000` and `32`
 bytes copied to `0x00082000`) are assembled directly from reviewed R5900 assembly source in
@@ -75,7 +79,7 @@ bytes copied to `0x00082000`) are assembled directly from reviewed R5900 assembl
 [kpatch.c](../src/loader/lib/libkernl/kpatch.c) and
 [thread_queue.c](../src/core/lib/libkernl/thread_queue.c).
 
-Builds that include the extracted content units remain dependent on original retail media for those payloads.
+Builds that include the extracted media units remain dependent on original retail media for those payloads.
 
 ## Loader and CORE link layouts
 
