@@ -1,0 +1,3 @@
+idx	component	unit	mpg	source	include	format	columns	lcg	seed	mul	add
+0	-	vu0	-	src/shared/vu0_microcode.vsm	vu0_microcode.inc	c_u8	16	0	0	0	0
+1	-	vu1	-	src/shared/vu1_microcode.vsm	vu1_microcode.inc	c_u8	16	1	841445488	1566083941	1

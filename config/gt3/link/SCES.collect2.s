@@ -1,0 +1,70 @@
+.section .data,"aw",@progbits
+.align 3
+.globl frame_table
+.type frame_table,@object
+frame_table:
+ .word _GLOBAL_$F$_$_Q24Boot11ImageChoice
+ .word _GLOBAL_$F$_4Boot$padBuffer
+ .word _GLOBAL_$F$_4Boot$displaySemaphore
+ .word _GLOBAL_$F$_$_Q211ImageLoader6Buffer
+ .word _GLOBAL_$F$compareDigest__6SHA512PCUlT1
+ .word _GLOBAL_$F$_$_13FileName_Base
+ .word _GLOBAL_$F$loaderCoreNoopFirst
+ .word _GLOBAL_$F$__Q211ImageLoader10HostSource
+ .word _GLOBAL_$F$__Q211ImageLoader10DiskSource
+ .word _GLOBAL_$F$formatted__Q211ImageLoader11MCardSourceUiUi
+ .word _GLOBAL_$F$discProduct
+ .word _GLOBAL_$F$readHostFile__11ImageLoaderPCcPUcUiUi
+ .word _GLOBAL_$F$_$_10BigIntBody
+ .word _GLOBAL_$F$_$_10Montgomery
+ .word _GLOBAL_$F$gcd__FRC6BigIntT0
+ .word _GLOBAL_$F$addMagnitude__10BigIntBodyRC10BigIntBody
+ .word _GLOBAL_$F$subtractMagnitude__10BigIntBodyRC10BigIntBody
+ .word _GLOBAL_$F$multiply__10BigIntBodyRC10BigIntBodyT1Ui
+ .word _GLOBAL_$F$divide__10BigIntBodyRC10BigIntBodyT1R10BigIntBody
+ .word _GLOBAL_$F$halve__10BigIntBody
+ .word _GLOBAL_$F$doubleValue__10BigIntBody
+ .word _GLOBAL_$F$_6pdistd$heapBase
+ .word _GLOBAL_$F$crc32__4GZIPPCUcUi
+ .word _GLOBAL_$F$__Q26pdistd9AllocatorUi
+ .word _GLOBAL_$F$__Q233_GLOBAL_$N$.._.._printf.cxxQakP7f11PrintTargetPcUi
+ .word _GLOBAL_$F$__Q26pdistd21PrintFormatTargetBase
+ .word _GLOBAL_$F$_6pdistd$decimalPowers
+ .word _GLOBAL_$F$__default_terminate
+ .word _GLOBAL_$F$terminate__Fv
+ .word _GLOBAL_$F$set_new_handler__FPFv_v+0xa0
+ .word _GLOBAL_$F$set_new_handler__FPFv_v+0xe8
+ .word _GLOBAL_$F$set_new_handler__FPFv_v+0x13c
+ .word _GLOBAL_$F$set_new_handler__FPFv_v+0x184
+ .word _GLOBAL_$F$_$_9type_info
+ .word _GLOBAL_$F$before__C9type_infoRC9type_info
+ .word _GLOBAL_$F$set_new_handler__FPFv_v
+ .word 0
+.size frame_table,.-frame_table
+.align 3
+.globl __CTOR_LIST__
+.type __CTOR_LIST__,@object
+__CTOR_LIST__:
+ .word 3
+ .word _GLOBAL_$I$_$_13FileName_Base
+ .word _GLOBAL_$I$_6pdistd$heapBase
+ .word reg_frame
+ .word 0
+.size __CTOR_LIST__,.-__CTOR_LIST__
+.align 3
+.globl __DTOR_LIST__
+.type __DTOR_LIST__,@object
+__DTOR_LIST__:
+ .word 3
+ .word _GLOBAL_$D$_$_13FileName_Base
+ .word _GLOBAL_$D$_6pdistd$heapBase
+ .word dereg_frame
+ .word 0
+.size __DTOR_LIST__,.-__DTOR_LIST__
+.section .sdata,"aw",@progbits
+.align 2
+.globl __main_reference
+.type __main_reference,@object
+__main_reference:
+ .word __main
+.size __main_reference,.-__main_reference
