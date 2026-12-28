@@ -45,10 +45,10 @@
 namespace gt2k_menu {
 
 struct LoggerControlFields {
-    unsigned char pad0[0x2e4];
-    int field2E4;
-    unsigned char pad2E8[0xb5c];
-    int fieldE44;
+    unsigned char controlPrefix[0x2e4];
+    int replayView;
+    unsigned char pageStorage[0xb5c];
+    int pageIndex;
 
     void setField2E4(int value);
     int getFieldE44() const;
@@ -115,7 +115,7 @@ extern __attribute__((aligned(8))) const char g_loggerPageTable[] = "menu/logger
 } // namespace gt2k_menu
 
 int g_loggerCallback = LoggerClosed;
-int g_loggerState548 = 0;
+int g_loggerSavedMode = 0;
 void *g_loggerData = 0;
 void *g_loggerTarget = 0;
 void *g_loggerWorkerStack = 0;
@@ -131,7 +131,7 @@ extern unsigned int g_loggerRangeBase;
 extern unsigned int g_loggerDirty;
 extern unsigned int g_loggerRangeStart;
 extern unsigned int g_loggerState58c;
-extern unsigned int g_loggerState590;
+extern unsigned int g_loggerPlaybackSpeedIndex;
 
 __attribute__((section(".sbss"))) LoggedOrganization *g_loggerActive = 0;
 __attribute__((section(".sbss"))) void *g_loggerRaceMemory = 0;
@@ -213,7 +213,7 @@ int launchLogger();
 struct LoggerCourseSession {
     unsigned char reserved[48];
     unsigned long categoryId;
-    unsigned char pad_0x38[4];
+    unsigned char reservedTail[4];
     GraphRace *control;
 };
 
@@ -230,7 +230,7 @@ struct LoggerInitControl {
 };
 
 struct LoggerStopControl {
-    unsigned char pad000[0x28c];
+    unsigned char controlBase[0x28c];
     RenderBase render;
     int frame;
     unsigned char page[4];
@@ -408,7 +408,7 @@ unsigned int g_loggerRangeBase = 0;
 unsigned int g_loggerDirty = 0;
 unsigned int g_loggerRangeStart = 0;
 unsigned int g_loggerState58c = 0;
-unsigned int g_loggerState590 = 0;
+unsigned int g_loggerPlaybackSpeedIndex = 0;
 
 float loggerPlaybackSpeeds[4] = { 1.0f, 0.5f, 0.25f, 0.0f };
 const char *loggerPageNames[4] = { "top", "replay_logger", "replay_logger", "replay_logger" };
@@ -642,7 +642,7 @@ unsigned int getLoggerModeFlag(int useAlt) {
     if (useAlt && g_loggerActive) {
         return 1;
     }
-    return g_loggerState548;
+    return g_loggerSavedMode;
 }
 
 ReplaySession *getLoggerActive() {
@@ -661,7 +661,7 @@ void resetLoggerRangeFlags() {
     g_loggerRangeBase = 0;
     g_loggerDirty = 0;
     g_loggerState58c = 0;
-    g_loggerState590 = 0;
+    g_loggerPlaybackSpeedIndex = 0;
 }
 
 void setLoggerRangeBase(unsigned int v) {
@@ -678,7 +678,7 @@ void setLoggerState58c(unsigned int v) {
 }
 
 void setLoggerState590(unsigned int v) {
-    g_loggerState590 = v;
+    g_loggerPlaybackSpeedIndex = v;
 }
 
 void markLoggerDirty() {
@@ -701,7 +701,7 @@ LoggerRender::~LoggerRender() {}
 void bindLoggerRender(char *render, int param) {
     g_loggerRenderFlagA = 0;
     g_loggerRenderFlagB = 0;
-    void *target = *(void **)(render + 0x58);
+    void *target = reinterpret_cast<LoggerRender *>(render)->replay;
     if (target != 0) {
         resetLoggerRenderTarget(target);
     }
@@ -807,7 +807,7 @@ void LoggerControl::runPage(const char *name) {
                     input.requestCameraChange();
                 if (g_loggerRangeBase || frame >= 0)
                     changesCamera = 0;
-                float speed = loggerPlaybackSpeeds[g_loggerState590];
+                float speed = loggerPlaybackSpeeds[g_loggerPlaybackSpeedIndex];
                 static_cast<MapClock *>(race->dynamics)->fraction = speed;
                 race->frameSeconds = speed * (1.0f / VideoFrameRate);
                 if (frame >= 0)
@@ -950,7 +950,7 @@ int launchLogger() {
 void runSavedLogger() {
     int size = ((int)RaceModeRegistration::maximumSize + 63) & ~63;
     g_loggerWorkerDone = 0;
-    g_loggerState548 = 1;
+    g_loggerSavedMode = 1;
     g_loggerActive = 0;
     void *memory = __builtin_alloca(size);
     g_loggerRaceMemory = memory;
@@ -996,7 +996,7 @@ void runSavedLogger() {
         RaceBase::destroy(race, 0);
     }
     releaseRaceSubsystems();
-    g_loggerState548 = 0;
+    g_loggerSavedMode = 0;
 }
 
 void setLoggerCallback(void *cb) {

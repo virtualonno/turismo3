@@ -16,12 +16,12 @@ struct ControllerSample {
 };
 
 struct DrivingInput : Control {
-    unsigned char padC4[0x130 - 0xc4];
+    unsigned char controlTail[0x130 - 0xc4];
     int paused;
-    int pad134;
+    int previousPaused;
     int rumbleEnabled;
     int active;
-    int pad140;
+    int activeState;
     int playerSlot;
 };
 

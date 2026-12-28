@@ -1,4 +1,6 @@
+#include <eetypes.h>
 #include "gt3/compiler.h"
+#include "core/camera/shot_bank.h"
 #include "core/camera/shot_car.h"
 #include "core/camera/shot_state.h"
 #include "core/graphics/pgl_matrix.h"
@@ -7,11 +9,6 @@
 #include "core/race/race_camera_base.h"
 #include <new>
 #include "core/system/rtti_runtime.h"
-
-#ifndef EE_UINT128_TYPEDEF
-#define EE_UINT128_TYPEDEF
-typedef unsigned int uint128_t __attribute__((mode(TI)));
-#endif
 
 struct CameraBank {
     const VirtualSlot *vtable;
@@ -51,9 +48,8 @@ EnvmapCameraState *initEnvmapCamera(EnvmapCameraState *camera) {
 }
 }
 
-void applyEnvmapCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 16));
-    return;
+void applyEnvmapCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+    pglMultiplyMatrix(reinterpret_cast<const EnvmapView *>(camera)->matrix);
 }
 
 extern "C" {
@@ -93,23 +89,23 @@ void captureShotEnvmap(EnvmapView *view, CameraBank *bank, float fraction) {
     pglPushMatrix();
     pglLoadIdentity();
     bank->applyView();
-    int current = *(int *)((char *)bank + 38616);
-    ShotState *shot = (ShotState *)((char *)bank + current * 9408 + 1184);
+    ShotBank *shotBank = reinterpret_cast<ShotBank *>(bank);
+    ShotState *shot = &shotBank->channels[shotBank->current].selection;
     centerEnvmapOnCar(view, shot->targets[0]->car, fraction);
     pglPopMatrix();
 }
 }
 
-float envmapCameraPosZ(unsigned int param_0) {
-    return ((const EnvmapCameraState *)param_0)->positionZ;
+float envmapCameraPosZ(unsigned int camera) {
+    return reinterpret_cast<const EnvmapCameraState *>(camera)->positionZ;
 }
 
-float envmapCameraPosY(unsigned int param_0) {
-    return ((const EnvmapCameraState *)param_0)->positionY;
+float envmapCameraPosY(unsigned int camera) {
+    return reinterpret_cast<const EnvmapCameraState *>(camera)->positionY;
 }
 
-float envmapCameraPosX(unsigned int param_0) {
-    return ((const EnvmapCameraState *)param_0)->positionX;
+float envmapCameraPosX(unsigned int camera) {
+    return reinterpret_cast<const EnvmapCameraState *>(camera)->positionX;
 }
 
 __asm__(".comm __ti19DynamicEnvmapCamera,12,8");

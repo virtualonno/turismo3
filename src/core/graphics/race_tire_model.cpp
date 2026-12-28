@@ -241,7 +241,7 @@ void drawSimpleTire(const TireDimensions *tire, float toe, float camber, float r
 }
 
 void uploadTireTexture() {
-    TexTable *table = *(TexTable **)((char *)tireResources + 16);
+    TexTable *table = tireResources->textures;
     tireTextureBuffer.upload(table);
     tireTextureLoaded = 1;
 }

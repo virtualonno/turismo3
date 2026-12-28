@@ -1,6 +1,6 @@
 # Assembly provenance
 
-GT3 retains 55 `.s`/`.S` source units: 11 game units and 44 Sony Tool Chain 2.0, newlib, and EE runtime units. The source tree has 1,041 code units in total: 986 C or C++, 11 game assembly, and 44 library or runtime assembly. No retained assembly unit is a data-only microcode split. The VU0 and VU1 payloads are extracted binary data owned by their C++ upload paths.
+GT3 retains 56 `.s`/`.S` source units: 11 game units and 45 Sony Tool Chain 2.0, newlib, and EE runtime units. The source tree has 1,042 code units in total: 986 C or C++, 11 game assembly, and 45 library or runtime assembly. No retained assembly unit is a data-only microcode split. The VU0 and VU1 payloads are extracted binary data owned by their C++ upload paths; the `libkernl` Timer 3 alarm kernel patch (`0x80076000` resident image and `0x00082000` user-mode callback trampoline) is assembled directly from reviewed R5900 assembly source in [`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S).
 
 A byte match proves the emitted bytes. It does not by itself prove that the original source was assembly. The category column therefore separates machine-contract evidence from an unverified claim about original authoring.
 
@@ -37,17 +37,17 @@ All eleven audited game assembly units use ABI register names rather than raw nu
 
 ## Sony SDK, newlib, and runtime assembly
 
-The 44 library/runtime units are retained as vendor or runtime assembly, separate from the 11 game units above. Their provenance is Tool Chain 2.0 and Sony/newlib machine support, not a claim about Polyphony Digital game source.
+The 45 library/runtime units are retained as vendor or runtime assembly, separate from the 11 game units above. Their provenance is Tool Chain 2.0 and Sony/newlib machine support, not a claim about Polyphony Digital game source.
 
 | Group | Exact units | Class and witness |
 | --- | --- | --- |
 | Shared newlib / TC20 machine support, 12 units | [`src/lib/c-tc20/machine/memchr.s`](../src/lib/c-tc20/machine/memchr.s), `memcmp.s`, `memcpy.s`, `memmove.s`, `memset.s`, `strcat.s`, `strchr.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncmp.s`, `strncpy.s` | Standard-library machine routines. The implementations use the Sony R5900 MMI and quadword memory contract where applicable and are tracked as library provenance, not game-unit handwriting. |
 | CORE newlib / TC20 machine support, 12 units | [`src/core/lib/c-tc20/machine/memchr.s`](../src/core/lib/c-tc20/machine/memchr.s), `memcmp.s`, `memcpy.s`, `memmove.s`, `memset.s`, `strcat.s`, `strchr.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncmp.s`, `strncpy.s` | The same Sony TC20 machine-library set linked into CORE. |
 | Loader newlib / TC20 machine support, 9 units | [`src/loader/lib/c-tc20/machine/memcmp.s`](../src/loader/lib/c-tc20/machine/memcmp.s), `memcpy.s`, `memmove.s`, `memset.s`, `strcat.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncpy.s` | Loader subset of the Sony TC20 machine-library set. `memchr.s`, `strchr.s`, and `strncmp.s` are not linked by the loader. |
-| CORE runtime, 4 units | [`src/core/lib/crt0.s`](../src/core/lib/crt0.s), [`src/core/lib/thread_exit.s`](../src/core/lib/thread_exit.s), [`src/core/lib/libkernl/crtend.s`](../src/core/lib/libkernl/crtend.s), [`src/core/lib/libkernl/sif_cache.s`](../src/core/lib/libkernl/sif_cache.s) | Startup, non-returning thread termination, end padding, and SIF cache writeback/invalidation. These are ABI/runtime contracts, not game algorithms. |
+| CORE and shared `libkernl` runtime, 5 units | [`src/core/lib/crt0.s`](../src/core/lib/crt0.s), [`src/core/lib/thread_exit.s`](../src/core/lib/thread_exit.s), [`src/core/lib/libkernl/crtend.s`](../src/core/lib/libkernl/crtend.s), [`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S), [`src/core/lib/libkernl/sif_cache.s`](../src/core/lib/libkernl/sif_cache.s) | Startup, non-returning thread termination, end padding, the Timer 3 alarm kernel patch copied from `.data` to `0x80076000` and `0x00082000` via `_kCopy` (COP0 EPC/Status `eret` kernel-to-user bridge, `syscall -8` return trampoline, and kseg0 absolute entry table; linked into all six executables), and SIF cache writeback/invalidation. These are ABI/runtime contracts, not game algorithms. |
 | Loader runtime, 7 units | [`src/loader/lib/libkernl/crt0.s`](../src/loader/lib/libkernl/crt0.s), [`src/loader/lib/libkernl/crtend.s`](../src/loader/lib/libkernl/crtend.s), [`src/loader/lib/libkernl/get_syscall.s`](../src/loader/lib/libkernl/get_syscall.s), [`src/loader/lib/libkernl/init_syscall.s`](../src/loader/lib/libkernl/init_syscall.s), [`src/loader/lib/libkernl/patch_syscalls.s`](../src/loader/lib/libkernl/patch_syscalls.s), [`src/loader/lib/libkernl/sif_cache.s`](../src/loader/lib/libkernl/sif_cache.s), [`src/loader/lib/libkernl/thread_exit.s`](../src/loader/lib/libkernl/thread_exit.s) | Loader startup, syscall installation and patching, SIF cache maintenance, and thread termination. `syscall`, `cache`, and entry/exit delay-slot contracts are the machine witnesses. |
 
-The 33 TC20/newlib machine units and 11 runtime units are not microcode or raw data. Their source notices and library identity remain separate from the game ledger.
+The 33 TC20/newlib machine units and 12 runtime units are not microcode or raw data. Their source notices and library identity remain separate from the game ledger.
 
 ## Owner-reviewed inline assembly in C and C++
 

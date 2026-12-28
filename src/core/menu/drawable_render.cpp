@@ -61,7 +61,7 @@ struct Drawable {
     Drawable *parent;
     int state;
     float priority;
-    const void *vtable;
+    const void *dispatch;
     CoordAxis x;
     CoordAxis y;
     float width;
@@ -138,8 +138,6 @@ void *drawableObjectTypeFn(void) __asm__("__tfQ29gt2k_menu6Object");
 unsigned int pack__CQ29gt2k_menu9MenuColorf(const Color4f *, float);
 void *allocateHudVertices(int);
 void submitHudStrip(void *, void *, void *, void *, int);
-void setHudBlend(int func);
-void setHudBlendAmount(int func, float reference);
 }
 
 namespace gt2k_menu {
@@ -365,36 +363,36 @@ extern "C" void onDraw__Q29gt2k_menu8Drawable(Drawable *drawable)
     }
 }
 
-float anchoredItemDepth(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->depth;
+float anchoredItemDepth(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->depth;
 }
 
-ee_u64 anchoredItemFlags(unsigned int param_0) {
-    return (int)reinterpret_cast<AnchoredItemView *>(param_0)->flags;
+ee_u64 anchoredItemFlags(unsigned int item) {
+    return (int)reinterpret_cast<AnchoredItemView *>(item)->flags;
 }
 
-float anchoredItemOffsetY(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->offsetY;
+float anchoredItemOffsetY(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->offsetY;
 }
 
-float anchoredItemOffsetX(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->offsetX;
+float anchoredItemOffsetX(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->offsetX;
 }
 
-float anchoredItemScaleY(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->scaleY;
+float anchoredItemScaleY(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->scaleY;
 }
 
-float anchoredItemScaleX(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->scaleX;
+float anchoredItemScaleX(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->scaleX;
 }
 
-float anchoredItemAnchorY(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->anchorY;
+float anchoredItemAnchorY(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->anchorY;
 }
 
-float anchoredItemAnchorX(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->anchorX;
+float anchoredItemAnchorX(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->anchorX;
 }
 
 extern "C" Color4f *drawableColorAt(Drawable *drawable, int index)
@@ -402,36 +400,36 @@ extern "C" Color4f *drawableColorAt(Drawable *drawable, int index)
     return &drawable->colors[index];
 }
 
-float anchoredItemCornerAlpha(unsigned int param_0, unsigned int param_1) {
-    return reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].a;
+float anchoredItemCornerAlpha(unsigned int item, unsigned int corner) {
+    return reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].a;
 }
 
-float anchoredItemCornerBlue(unsigned int param_0, unsigned int param_1) {
-    return reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].b;
+float anchoredItemCornerBlue(unsigned int item, unsigned int corner) {
+    return reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].b;
 }
 
-float anchoredItemCornerGreen(unsigned int param_0, unsigned int param_1) {
-    return reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].g;
+float anchoredItemCornerGreen(unsigned int item, unsigned int corner) {
+    return reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].g;
 }
 
-float anchoredItemCornerRed(unsigned int param_0, unsigned int param_1) {
-    return reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].r;
+float anchoredItemCornerRed(unsigned int item, unsigned int corner) {
+    return reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].r;
 }
 
-float anchoredItemHeight(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->height;
+float anchoredItemHeight(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->height;
 }
 
-float anchoredItemWidth(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->width;
+float anchoredItemWidth(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->width;
 }
 
-float anchoredItemPosY(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->posY.value;
+float anchoredItemPosY(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->posY.value;
 }
 
-float anchoredItemPosX(unsigned int param_0) {
-    return reinterpret_cast<AnchoredItemView *>(param_0)->posX.value;
+float anchoredItemPosX(unsigned int item) {
+    return reinterpret_cast<AnchoredItemView *>(item)->posX.value;
 }
 
 float *offsetFloatArray11(float *p) { return p + 11; }
@@ -513,12 +511,12 @@ extern "C" void setDrawableRenderFlags(Drawable *drawable, int mask)
     drawable->renderFlags |= mask;
 }
 
-void setAnchoredItemBlendMode(unsigned int param_0, unsigned int param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->blendMode = param_1;
+void setAnchoredItemBlendMode(unsigned int item, unsigned int blendMode) {
+    reinterpret_cast<AnchoredItemView *>(item)->blendMode = blendMode;
 }
 
-void setAnchoredItemDepth(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->depth = param_1;
+void setAnchoredItemDepth(unsigned int item, float depth) {
+    reinterpret_cast<AnchoredItemView *>(item)->depth = depth;
 }
 
 extern "C" void setDrawableAnchor(Drawable *drawable, Drawable *anchor, int flags)
@@ -527,40 +525,40 @@ extern "C" void setDrawableAnchor(Drawable *drawable, Drawable *anchor, int flag
     drawable->anchorFlags = flags;
 }
 
-extern "C" void setDrawableAuxRect(Drawable *drawable, float val0, float val1, float val2, float val3)
+extern "C" void setDrawableAuxRect(Drawable *drawable, float scaleX, float scaleY, float offsetX, float offsetY)
 {
-    drawable->scaleX = val0;
-    drawable->scaleY = val1;
-    drawable->offsetX = val2;
-    drawable->offsetY = val3;
+    drawable->scaleX = scaleX;
+    drawable->scaleY = scaleY;
+    drawable->offsetX = offsetX;
+    drawable->offsetY = offsetY;
 }
 
-void setFloatField152(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->offsetY = param_1;
+void setFloatField152(unsigned int item, float offsetY) {
+    reinterpret_cast<AnchoredItemView *>(item)->offsetY = offsetY;
 }
 
-void setFloatField148(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->offsetX = param_1;
+void setFloatField148(unsigned int item, float offsetX) {
+    reinterpret_cast<AnchoredItemView *>(item)->offsetX = offsetX;
 }
 
-void setAnchoredItemScaleY(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->scaleY = param_1;
+void setAnchoredItemScaleY(unsigned int item, float scaleY) {
+    reinterpret_cast<AnchoredItemView *>(item)->scaleY = scaleY;
 }
 
-void setFloatField140(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->scaleX = param_1;
+void setFloatField140(unsigned int item, float scaleX) {
+    reinterpret_cast<AnchoredItemView *>(item)->scaleX = scaleX;
 }
 
-void setWordField136(unsigned int param_0, unsigned int param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->customDraw = param_1;
+void setWordField136(unsigned int item, unsigned int customDraw) {
+    reinterpret_cast<AnchoredItemView *>(item)->customDraw = customDraw;
 }
 
-void setFloatField132(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->anchorY = param_1;
+void setFloatField132(unsigned int item, float anchorY) {
+    reinterpret_cast<AnchoredItemView *>(item)->anchorY = anchorY;
 }
 
-void setFloatField128(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->anchorX = param_1;
+void setFloatField128(unsigned int item, float anchorX) {
+    reinterpret_cast<AnchoredItemView *>(item)->anchorX = anchorX;
 }
 
 namespace gt2k_menu {
@@ -605,43 +603,43 @@ void QuadTint::setColor(unsigned i, float r, float g, float b, float a) {
 
 } // namespace gt2k_menu
 
-void setAnchoredItemCornerAlpha(unsigned int param_0, unsigned int param_1, float param_2) {
-    reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].a = param_2;
+void setAnchoredItemCornerAlpha(unsigned int item, unsigned int corner, float alpha) {
+    reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].a = alpha;
 }
 
-void setAnchoredItemCornerBlue(unsigned int param_0, unsigned int param_1, float param_2) {
-    reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].b = param_2;
+void setAnchoredItemCornerBlue(unsigned int item, unsigned int corner, float blue) {
+    reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].b = blue;
 }
 
-void setAnchoredItemCornerGreen(unsigned int param_0, unsigned int param_1, float param_2) {
-    reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].g = param_2;
+void setAnchoredItemCornerGreen(unsigned int item, unsigned int corner, float green) {
+    reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].g = green;
 }
 
-void setAnchoredItemCornerRed(unsigned int param_0, unsigned int param_1, float param_2) {
-    reinterpret_cast<AnchoredItemView *>((param_1 << 4) + param_0)->colors[0].r = param_2;
+void setAnchoredItemCornerRed(unsigned int item, unsigned int corner, float red) {
+    reinterpret_cast<AnchoredItemView *>((corner << 4) + item)->colors[0].r = red;
 }
 
-unsigned int setAnchoredItemBounds(unsigned int address, float first, float second, float third, float fourth) {
+unsigned int setAnchoredItemBounds(unsigned int address, float x, float y, float width, float height) {
     AnchoredItemView *item = reinterpret_cast<AnchoredItemView *>(address);
     float *start = &item->posX.velocity;
     float *end = &item->posY.velocity;
     start[0] = 0.0f;
     start[1] = 0.0f;
-    start[2] = first;
+    start[2] = x;
     end[0] = 0.0f;
     end[1] = 0.0f;
-    end[2] = second;
-    item->width = third;
-    item->height = fourth;
+    end[2] = y;
+    item->width = width;
+    item->height = height;
     return reinterpret_cast<unsigned int>(start);
 }
 
-void setAnchoredItemHeight(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->height = param_1;
+void setAnchoredItemHeight(unsigned int item, float height) {
+    reinterpret_cast<AnchoredItemView *>(item)->height = height;
 }
 
-void setFloatField56(unsigned int param_0, float param_1) {
-    reinterpret_cast<AnchoredItemView *>(param_0)->width = param_1;
+void setFloatField56(unsigned int item, float width) {
+    reinterpret_cast<AnchoredItemView *>(item)->width = width;
 }
 
 extern "C" void setDrawableY(Drawable *drawable, float y)

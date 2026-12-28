@@ -165,9 +165,9 @@ public:
 class RawScrollBar : public RawWindow {
 protected:
     RawScrollRange m_range;
-    int m_scrollField0;
-    int m_scrollField1;
-    int m_scrollField2;
+    int m_scrollState;
+    int m_scrollFlags;
+    int m_scrollMode;
 
 public:
     explicit RawScrollBar(const RawWindowParam *param);

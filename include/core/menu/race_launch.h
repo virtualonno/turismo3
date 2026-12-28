@@ -28,11 +28,11 @@ struct RaceListOwner {
 
 /* The parts of a race's rules that decide what the menus show and award. */
 struct RaceRules {
-    unsigned char pad_0x000[409];
+    unsigned char rulesHeader[409];
     unsigned char laps;
-    unsigned char pad_0x19a[467 - 410];
+    unsigned char lapsTail[467 - 410];
     unsigned char prizeCategory;
-    unsigned char pad_0x1d4[482 - 468];
+    unsigned char prizeTail[482 - 468];
     unsigned short seriesPrize;
 };
 
@@ -135,18 +135,18 @@ struct LaunchEntries {
 struct LaunchOrganization {
     int settings[6];
     LaunchEntries *entries;
-    unsigned char pad_0x1c[12];
+    unsigned char entriesTail[12];
     RaceDatabaseView *event;
-    unsigned char pad_0x2c[64 - 44];
+    unsigned char eventTail[64 - 44];
     struct Finish {
         int ghost, demo;
         bool record, best;
         bool isRecord() const { return record; }
         bool isBest() const { return best; }
     } finish;
-    unsigned char pad_0x50[108 - 80];
+    unsigned char finishTail[108 - 80];
     bool menuActive;
-    unsigned char pad_0x70[128 - 112];
+    unsigned char menuTail[128 - 112];
     bool demoActive;
     unsigned char raceData[2240 - 132];
     virtual ~LaunchOrganization();
@@ -169,11 +169,11 @@ LaunchOrganization *createLaunchOrganization(void *info) __asm__("createOrganiza
 
 /* Totals of the races driven, at the head of the game status. */
 struct RaceTally {
-    unsigned char pad_0x00[12];
+    unsigned char tallyHeader[12];
     int started;
-    int pad_0x10;
+    int finished;
     int won;
-    unsigned char pad_0x18[16];
+    unsigned char moneyBlock[16];
     int distance;
 };
 

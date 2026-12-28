@@ -10,7 +10,7 @@ namespace gt2k_menu {
 
 // The part of a menu item that holds the colour of each of its four corners.
 struct ColorTarget {
-    unsigned char pad00[0x40];
+    unsigned char itemHeader[0x40];
     MenuColor colors[4];
 };
 

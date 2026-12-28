@@ -3,24 +3,24 @@
 extern "C" void *memset(void *dst, int value, unsigned int size);
 
 struct RaceLimitsSource {
-    unsigned char pad00[408];
+    unsigned char recordHeader[408];
     unsigned char laps;
     unsigned char finishOption;
     unsigned char modeValue;
-    unsigned char pad19b;
+    unsigned char modePad;
     unsigned char tireGrip[2][4];
     unsigned char pitGrip[4];
     unsigned char pitPower[4];
     unsigned char pitBrake[4];
     signed char pitSpeed[4];
     unsigned char gapScalePercent;
-    unsigned char pad1b5;
+    unsigned char gapScalePad;
     unsigned char battleFinishFlag;
     unsigned char penaltyPercent;
     unsigned char penaltyStart;
-    unsigned char penaltyEnd10;
+    unsigned char penaltyEndTens;
     unsigned char boostStart;
-    unsigned char boostEnd10;
+    unsigned char boostEndTens;
     unsigned char boostPercent;
     unsigned char maxTireWear;
     unsigned char maxTireLoss;
@@ -29,14 +29,14 @@ struct RaceLimitsSource {
     unsigned char freshLoss;
     unsigned char wornWear;
     unsigned char wornLoss;
-    unsigned char pad1c4[484 - 452];
+    unsigned char wearTail[484 - 452];
     unsigned char minutes;
-    unsigned char pad1e5;
+    unsigned char minutesPad;
     unsigned short startOffset;
 };
 
 struct RaceLimitsContainer {
-    unsigned char pad00[24];
+    unsigned char orgHeader[24];
     RaceLimitsSource *source;
 };
 
@@ -77,10 +77,10 @@ extern "C" void loadRaceLimits(RaceLimits *limits, RaceLimitsContainer *containe
     limits->battleFinishFlag = container->source->battleFinishFlag;
     limits->penaltyPercent = container->source->penaltyPercent;
     limits->penaltyStart = container->source->penaltyStart;
-    limits->penaltyEnd10 = container->source->penaltyEnd10;
+    limits->penaltyEndTens = container->source->penaltyEndTens;
     limits->boostPercent = container->source->boostPercent;
     limits->boostStart = container->source->boostStart;
-    limits->boostEnd10 = container->source->boostEnd10;
+    limits->boostEndTens = container->source->boostEndTens;
     limits->maxTireWear = container->source->maxTireWear;
     limits->maxTireLoss = container->source->maxTireLoss;
     limits->pitWearThreshold = container->source->pitWearThreshold;

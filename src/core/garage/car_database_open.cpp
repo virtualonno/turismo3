@@ -127,11 +127,11 @@ int GroupedRecords::wideValue(int index, int key) const {
 }
 
 int GroupedRecords::wideField10(int index, int key) const {
-    return wide->entry(index, key)->field10;
+    return wide->entry(index, key)->groupLevel;
 }
 
 int GroupedRecords::wideField12(int index, int key) const {
-    return wide->entry(index, key)->field12;
+    return wide->entry(index, key)->detailValue;
 }
 
 int highestWideField(const GroupedRecords *records, int key) {
@@ -145,7 +145,7 @@ int highestWideField(const GroupedRecords *records, int key) {
 }
 
 int GroupedRecords::wideEnabled(int index, int key) const {
-    return wide->entry(index, key)->field8 == 1;
+    return wide->entry(index, key)->enabled == 1;
 }
 
 struct WideNameRecord {
@@ -190,11 +190,11 @@ int GroupedRecords::compactKey(int index, int key) const {
 }
 
 int GroupedRecords::compactField5(int index, int key) const {
-    return compact->entry(index, key)->field5;
+    return compact->entry(index, key)->subCategory;
 }
 
 int GroupedRecords::compactField6(int index, int key) const {
-    return compact->entry(index, key)->field6;
+    return compact->entry(index, key)->groupIndex;
 }
 
 int highestCompactField(const GroupedRecords *records, int key) {
@@ -208,11 +208,11 @@ int highestCompactField(const GroupedRecords *records, int key) {
 }
 
 int GroupedRecords::compactField8(int index, int key) const {
-    return compact->entry(index, key)->field8;
+    return compact->entry(index, key)->entryValue;
 }
 
 int GroupedRecords::compactEnabled(int index, int key) const {
-    return compact->entry(index, key)->field4 == 1;
+    return compact->entry(index, key)->enabled == 1;
 }
 
 int findCompactRecord(const GroupedRecords *records, const char *name, int key) {

@@ -1,3 +1,4 @@
+#include "core/garage/game_status_view.h"
 #include "core/garage/machine_test_record.h"
 #include "core/garage/race_category.h"
 #include "core/menu/operator_base.h"
@@ -42,40 +43,35 @@ extern const char *ShortMenuTranslations[];
 extern RaceUnits raceUnits;
 }
 
-struct ShortMenuGameStatus {
-    unsigned char pad00[0x2e560];
-    MachineTestRecordSet machineTest;
-};
-
-struct ShortMenuEntry16 {
+struct ShortMenuRankEntry {
     int time;
     const char *name;
     int highlight;
     float speed;
 };
 
-struct ShortMenuEntry24 {
+struct ShortMenuListEntry {
     unsigned long key;
     int count;
     int time;
     int highlight;
-    int pad14;
+    int reserved;
 };
 
 struct LicensePageView;
 
 struct ShortMenuTextState {
     int mode;
-    int pad04[3];
+    int modeState[3];
     int flag;
-    int pad14[4];
+    int sessionState[4];
     int totalTime;
-    int pad28;
+    int bestLapReserved;
     int totalLapCount;
     int lapIndex;
     LicensePageView *page;
-    ShortMenuEntry24 entries24[6];
-    ShortMenuEntry16 entries16[4];
+    ShortMenuListEntry listEntries[6];
+    ShortMenuRankEntry rankEntries[4];
 };
 
 struct LicenseRaceTime {
@@ -87,19 +83,19 @@ struct LicenseRaceTime {
 };
 
 struct LicenseRecordData {
-    unsigned char pad00[0x1c4];
+    unsigned char conditionsPrefix[0x1c4];
     LicenseRaceTime gold;
     LicenseRaceTime silver;
     LicenseRaceTime bronze;
 };
 
 struct LicenseArgBox {
-    unsigned char pad00[0x18];
+    unsigned char eventHeader[0x18];
     LicenseRecordData *record;
 };
 
 struct LicensePageView {
-    unsigned char pad00[0x54];
+    unsigned char pageState[0x54];
     virtual void v0();
     virtual void v1();
     virtual void v2();
@@ -154,7 +150,7 @@ ShortMenuText *createShortMenuTotalTimeItem(void *, unsigned int a, void *, unsi
 ShortMenuText *createShortMenuSpeedItem(void *, unsigned int a, void *, unsigned int b, int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    ShortMenuEntry16 *entry = &g_shortMenuTextState->entries16[index];
+    ShortMenuRankEntry *entry = &g_shortMenuTextState->rankEntries[index];
     float spd = raceUnits.speed(entry->speed);
     pdistd::sprintf(item->text, "%4.1f %s", spd, raceUnits.speedLabel());
     item->setText(item->text);
@@ -164,7 +160,7 @@ ShortMenuText *createShortMenuSpeedItem(void *, unsigned int a, void *, unsigned
 ShortMenuText *createShortMenuLapTimeItem(void *, unsigned int a, void *, unsigned int b, int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    ShortMenuEntry16 *entry = &g_shortMenuTextState->entries16[index];
+    ShortMenuRankEntry *entry = &g_shortMenuTextState->rankEntries[index];
     formatResultTime__FPci(item->text, entry->time);
     item->setText(item->text);
     if (entry->highlight != 0) {
@@ -176,7 +172,7 @@ ShortMenuText *createShortMenuLapTimeItem(void *, unsigned int a, void *, unsign
 ShortMenuText *createShortMenuDriverNameItem(void *, unsigned int a, void *, unsigned int b, int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    ShortMenuEntry16 *entry = &g_shortMenuTextState->entries16[index];
+    ShortMenuRankEntry *entry = &g_shortMenuTextState->rankEntries[index];
     const char *name = entry->name;
     if (name == 0) {
         item->setText("Polyphony Digital");
@@ -192,7 +188,7 @@ ShortMenuText *createShortMenuDriverNameItem(void *, unsigned int a, void *, uns
 ShortMenuText *createShortMenuCourseItem(void *, unsigned int a, void *, unsigned int b, int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    ShortMenuEntry24 *entry = &g_shortMenuTextState->entries24[index];
+    ShortMenuListEntry *entry = &g_shortMenuTextState->listEntries[index];
     unsigned long key = entry->key;
     if (key == 0) {
         item->setText("---");
@@ -211,7 +207,7 @@ ShortMenuText *createShortMenuMachineTestTimeItem(void *, unsigned int a, void *
                                                   int mode, int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    MachineTestRecordSet *mt = &static_cast<ShortMenuGameStatus *>(getGameStatus__9gt2k_gamev())->machineTest;
+    MachineTestRecordSet *mt = &gt2k_game::getGameStatus()->machineTestRecords;
     formatResultTime__FPci(item->text, mt->getTime(mode, index));
     item->setText(item->text);
     return item;
@@ -221,7 +217,7 @@ ShortMenuText *createShortMenuLapSectorTimeItem(void *, unsigned int a, void *, 
                                                 int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    ShortMenuEntry24 *entry = &g_shortMenuTextState->entries24[index];
+    ShortMenuListEntry *entry = &g_shortMenuTextState->listEntries[index];
     formatResultTime__FPci(item->text, entry->time);
     item->setText(item->text);
     if (entry->highlight != 0) {
@@ -233,7 +229,7 @@ ShortMenuText *createShortMenuLapSectorTimeItem(void *, unsigned int a, void *, 
 ShortMenuText *createShortMenuLapCountItem(void *, unsigned int a, void *, unsigned int b, int index) {
     void *res = findPageItemResourceTexture__FUiUi(a, b);
     ShortMenuText *item = new ShortMenuText(b, res);
-    ShortMenuEntry24 *entry = &g_shortMenuTextState->entries24[index];
+    ShortMenuListEntry *entry = &g_shortMenuTextState->listEntries[index];
     int count = entry->count;
     if (count >= 2) {
         pdistd::sprintf(item->text, "%d %s", count, ShortMenuTranslations[5]);

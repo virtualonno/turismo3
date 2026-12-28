@@ -52,7 +52,6 @@
 const char *garageCarCellName(unsigned int car);
 int savedGarageCarCount(unsigned int garage);
 void *savedGarageCarAt(unsigned int status, int index);
-void selectCarPreviewCode(void *mgr, const char *code);
 void playMenuSe(int soundId);
 void createAsyncLoadBuffer(int size);
 void releaseAsyncLoadBuffer();
@@ -62,11 +61,9 @@ extern const char *equipmentCarRecordString232(const EquipmentStringTables *car)
 extern "C" {
 unsigned long carDatabaseKey(const char *name);
 void constructCarEquipments(void *obj);
-void destroyCarEquipments(void *equipments, int flags);
 int startTransitiveScript(void *obj, const void *anim);
 void resetTransitiveScript(void *obj);
 void *createArcadeSpecLabel__FPvPCcPcf(void *owner, const char *name, void *parent, float size);
-int setPageMode(int);
 void playPageMovie(MpegSurface *, const void *);
 void playArcadeCarPanelExit(void *);
 void playArcadeCarPanelEnter(void *);
@@ -266,8 +263,8 @@ const char *ArcadeLabels::carKey(int player, int index) {
 void ArcadePreviewOwner::applyPreviewCar(int player) {
     int *classPtr = (player != 2) ? &classIndex0 : &classIndex1;
     int *carIdPtr = (player != 2) ? &carId0 : &carId1;
-    CarPreviewColorManager *p0 = &preview0;
-    CarPreviewColorManager *p1 = &preview1;
+    CarPreviewColorManager *p0 = &firstPreview;
+    CarPreviewColorManager *p1 = &secondPreview;
     CarPreviewColorManager *preview = (player == 2) ? p1 : p0;
     int carId = *carIdPtr;
 
@@ -416,8 +413,8 @@ Item *ArcadeColorChipOwner::createColorChipItem(int player) {
     void *c1 = color1;
     void *c2 = color2;
     SmartIndexT<int> *colors = reinterpret_cast<SmartIndexT<int> *>((player != 2) ? c1 : c2);
-    CarPreviewColorManager *p1 = &preview1;
-    CarPreviewColorManager *p2 = &preview2;
+    CarPreviewColorManager *p1 = &firstPreview;
+    CarPreviewColorManager *p2 = &secondPreview;
     CarPreviewColorManager *preview = (player == 2) ? p2 : p1;
     const char *name = (player != 2) ? "color_chip" : "color_chip_2p";
     void *arg = parent;

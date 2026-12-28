@@ -93,15 +93,18 @@ struct SelectedGarageEntrySlot {
 static SelectedGarageEntrySlot selectedGarageEntry __attribute__((aligned(16)));
 
 struct GarageBarMetrics {
-    unsigned char _pad_0[40];
+    unsigned char objectHeader[40];
     float centerX;
-    unsigned char _pad_2c[12];
+    unsigned char verticalSpring[12];
     float width;
 };
 
 struct SortModeHolder {
     int mode;
-    char pad4[16];
+    int minMode;
+    int maxMode;
+    int clampMode;
+    int wrapped;
     const VirtualSlot *vtable;
     int step(int dir) {
         const VirtualSlot &slot = vtable[4];
@@ -111,7 +114,7 @@ struct SortModeHolder {
 };
 
 struct InputCtrlVtbl {
-    char pad0[192];
+    char inputState[192];
     const VirtualSlot *vtable;
     int getButtons() {
         const VirtualSlot &slot = vtable[6];
@@ -121,12 +124,12 @@ struct InputCtrlVtbl {
 };
 
 struct InputCtrl : InputCtrlVtbl {
-    char pad196[40];
+    char buttonState[40];
     int cancelPressed;
 };
 
 struct GarageMenuControl {
-    char pad0[224];
+    char inputState[224];
     int leftPressed;
     int rightPressed;
 };
@@ -138,7 +141,7 @@ struct CursorRange {
 };
 
 struct GarageCarListVtbl {
-    char pad0[28];
+    char objectHeader[28];
     const VirtualSlot *vtable;
     GarageButton *getCurrent() {
         const VirtualSlot &slot = vtable[9];
@@ -148,19 +151,19 @@ struct GarageCarListVtbl {
 };
 
 struct GarageCarListBase : GarageCarListVtbl {
-    char pad32[144];
+    char drawableState[144];
     gt2k_menu::pList btnList;
     void *horizontal;
     void *wrap;
     void *resources;
-    char pad200[8];
+    char scrollState[8];
     CursorRange cursor;
-    char pad220[76];
+    char listState[76];
     void *garage;
     const char *title;
     GarageMenuControl *control;
-    char item1[256];
-    char item2[256];
+    char markItem[256];
+    char colorItem[256];
     SortModeHolder *sortHolder;
     int sortMode;
 };
@@ -176,21 +179,21 @@ struct GarageButtonCtor {
 };
 
 struct GarageButtonListLayout {
-    unsigned char pad00[28];
+    unsigned char objectHeader[28];
     void *vtable;
-    unsigned char pad20[184 - 32];
+    unsigned char drawableState[184 - 32];
     void *listVtable;
-    unsigned char padbc[308 - 188];
-    unsigned char firstItem[256];
-    unsigned char secondItem[256];
+    unsigned char listState[308 - 188];
+    unsigned char markItem[256];
+    unsigned char colorItem[256];
 };
 
 struct GarageButtonLayout {
-    unsigned char pad00[28];
+    unsigned char objectHeader[28];
     void *vtable;
-    unsigned char pad20[264 - 32];
+    unsigned char itemState[264 - 32];
     void *cellVtable;
-    unsigned char pad10c[368 - 268];
+    unsigned char buttonState[368 - 268];
     unsigned char primaryLabel[256];
     unsigned char secondaryLabel[256];
 };
@@ -378,7 +381,7 @@ extern "C" void sortGarageCarList(GarageCarListBase *list) {
 extern "C" GarageButtonCtor *createGarageButton(GarageCarListBase *list, void *name, void *layout, int idx, float fval) {
     GarageButtonCtor *btn = new GarageButtonCtor(
         list->garage, list, list->horizontal, list->resources, fval, layout, name,
-        &list->item1, &list->item2, idx, list->sortHolder);
+        &list->markItem, &list->colorItem, idx, list->sortHolder);
     attachTo__Q29gt2k_menu6ObjectPQ29gt2k_menu6Object(btn, list);
     return btn;
 }
@@ -724,8 +727,8 @@ void destroyGarageButtonList(void *obj, int flags) {
     GarageButtonListLayout *list = static_cast<GarageButtonListLayout *>(obj);
     list->listVtable = const_cast<VirtualSlot *>(garageButtonListListVtable);
     list->vtable = const_cast<VirtualSlot *>(garageButtonListVtable);
-    destroyGarageItemBase(list->secondItem, 2);
-    destroyGarageItemBase(list->firstItem, 2);
+    destroyGarageItemBase(list->colorItem, 2);
+    destroyGarageItemBase(list->markItem, 2);
     destroyGarageButtonListBase(obj, 0);
     if (flags & 1) {
         deleteGarageObject(obj);

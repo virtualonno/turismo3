@@ -100,8 +100,8 @@ extern "C" void attachMenuObjectByPriority(MenuObject *node, MenuObject *parent)
 extern "C" void detachMenuObject(MenuObject *node);
 extern "C" void broadcastEvent__Q29gt2k_menu6ObjectPv(MenuObject *node, void *msg);
 extern "C" void broadcastMenuEventRecursive(MenuObject *node, void *msg);
-extern "C" void visit__Q29gt2k_menu6ObjectPFvPQ29gt2k_menu6ObjectPvT2T2_vPvT2T2(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *userData0, void *userData1, void *userData2);
-extern "C" void visitMenuObjectsRecursive(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *userData0, void *userData1, void *userData2);
+extern "C" void visit__Q29gt2k_menu6ObjectPFvPQ29gt2k_menu6ObjectPvT2T2_vPvT2T2(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *firstArg, void *secondArg, void *thirdArg);
+extern "C" void visitMenuObjectsRecursive(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *firstArg, void *secondArg, void *thirdArg);
 extern "C" void markDead__Q29gt2k_menu6Object(MenuObject *node);
 extern "C" void *__Q29gt2k_menu10RootObject(MenuObjectRaw *root);
 extern "C" void _$_Q29gt2k_menu10RootObject(MenuObjectRaw *root, int flags);
@@ -261,17 +261,17 @@ extern "C" void broadcastMenuEventRecursive(MenuObject *node, void *msg)
     }
 }
 
-extern "C" void visit__Q29gt2k_menu6ObjectPFvPQ29gt2k_menu6ObjectPvT2T2_vPvT2T2(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *userData0, void *userData1, void *userData2)
+extern "C" void visit__Q29gt2k_menu6ObjectPFvPQ29gt2k_menu6ObjectPvT2T2_vPvT2T2(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *firstArg, void *secondArg, void *thirdArg)
 {
-    visitMenuObjectsRecursive(node, fn, userData0, userData1, userData2);
+    visitMenuObjectsRecursive(node, fn, firstArg, secondArg, thirdArg);
 }
 
-extern "C" void visitMenuObjectsRecursive(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *userData0, void *userData1, void *userData2)
+extern "C" void visitMenuObjectsRecursive(MenuObject *node, void (*fn)(MenuObject *, void *, void *, void *), void *firstArg, void *secondArg, void *thirdArg)
 {
-    fn(node, userData0, userData1, userData2);
+    fn(node, firstArg, secondArg, thirdArg);
     if (node->first) {
         for (MenuObject *child = node->first; child; child = child->next)
-            visitMenuObjectsRecursive(child, fn, userData0, userData1, userData2);
+            visitMenuObjectsRecursive(child, fn, firstArg, secondArg, thirdArg);
     }
 }
 

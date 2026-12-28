@@ -82,16 +82,14 @@ struct MenuStringCursor {
     unsigned int stringLength;
 };
 
-void resetMenuStringLength(unsigned int param_0, unsigned int param_1) {
-    struct MenuStringCursor *val_1;
-
-    val_1 = (struct MenuStringCursor *)param_0;
-    val_1->stringLength = param_1;
-    val_1->cursorIndex = 0;
+void resetMenuStringLength(unsigned int textObj, unsigned int length) {
+    MenuStringCursor *cursor = reinterpret_cast<MenuStringCursor *>(textObj);
+    cursor->stringLength = length;
+    cursor->cursorIndex = 0;
     return;
 }
 
-void setMenuStringCursor(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 264) = param_1;
+void setMenuStringCursor(unsigned int textObj, unsigned int cursorIndex) {
+    reinterpret_cast<MenuStringCursor *>(textObj)->cursorIndex = cursorIndex;
     return;
 }

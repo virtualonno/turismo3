@@ -165,18 +165,20 @@ void PrizeOrbit::update() {
 }
 
 void computeCameraOrbitOffset(const char *cam, int step, float *outX, float *outZ) {
+    const PrizeOrbit *orbit = reinterpret_cast<const PrizeOrbit *>(cam);
     float s, c;
-    float angle = (float)step * 360.0f / (float)*(const signed char *)(cam + 0x28);
+    float angle = (float)step * 360.0f / (float)orbit->count;
     sinCosDeg(&s, &c, angle);
-    *outX = *(const float *)(cam + 0x1c) * c;
-    *outZ = *(const float *)(cam + 0x1c) * s;
+    *outX = orbit->radius * c;
+    *outZ = orbit->radius * s;
 }
 
 void computeCameraRotatedOffset(const char *cam, int step, float *outX, float *outZ) {
+    const PrizeOrbit *orbit = reinterpret_cast<const PrizeOrbit *>(cam);
     float ox, oz;
     float s, c;
     computeCameraOrbitOffset(cam, step, &ox, &oz);
-    sinCosDeg(&s, &c, *(const float *)cam);
+    sinCosDeg(&s, &c, orbit->yaw);
     *outX = ox * c + oz * s;
     *outZ = -ox * s + oz * c;
 }
@@ -203,7 +205,7 @@ void CameraOrbitState::applyStep(int index) {
 
 } // namespace gt2k_menu
 
-struct HudVec3 {
+struct HudVertex {
     float x;
     float y;
     float z;
@@ -224,11 +226,11 @@ void drawHudRingSector(float start, float end, float radius) {
         drawHudRingSector(middle, end, radius);
         return;
     }
-    HudVec3 *verts = reinterpret_cast<HudVec3 *>(allocateHudVertices(24));
+    HudVertex *verts = reinterpret_cast<HudVertex *>(allocateHudVertices(24));
     float angle = start;
     float step = sweep / 15.0f;
     for (int i = 0; i < 32; i += 2) {
-        HudVec3 *v = &verts[i];
+        HudVertex *v = &verts[i];
         float s, c;
         sinCosDeg(&s, &c, angle);
         v[0].x = c;
@@ -245,9 +247,9 @@ void drawHudRingSector(float start, float end, float radius) {
 void drawHudRingQuadrants(unsigned int colorA, unsigned int colorB, float radius) {
     for (int q = 0; q < 4; q++) {
         float angle = q * 90.0f;
-        HudVec3 *verts = reinterpret_cast<HudVec3 *>(allocateHudVertices(24));
+        HudVertex *verts = reinterpret_cast<HudVertex *>(allocateHudVertices(24));
         unsigned int *colors = reinterpret_cast<unsigned int *>(allocateHudVertices(8));
-        HudVec3 *vp = verts;
+        HudVertex *vp = verts;
         unsigned int *cp = colors;
         float s, c;
         const float step = 6.0f;

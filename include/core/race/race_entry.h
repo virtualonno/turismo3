@@ -22,7 +22,7 @@ struct EntryCarSpec {
     unsigned int color;
     int colorIndex;
     unsigned short mode;
-    unsigned char pad12[6];
+    unsigned char modePad[6];
     unsigned long keys[27];
     int settings[56];
     unsigned char database[16];

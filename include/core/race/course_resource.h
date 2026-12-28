@@ -24,27 +24,27 @@ struct CourseResource {
     void *sceneModel;
     ModelGridSearch *simpleGrid;
     ModelResource *skyModel;
-    unsigned char pad18[4];
+    unsigned char skyTail[4];
     void *mirrorModel;
-    unsigned char pad20[4];
+    unsigned char mirrorTail[4];
     ModelResource *shadowModel;
     ModelGridSearch *shadowGrid;
-    unsigned char pad2c[8];
+    unsigned char shadowTail[8];
     ModelResource *reflectModel;
     ModelGridSearch *reflectGrid;
-    unsigned char pad3c[24];
+    unsigned char reflectTail[24];
     ModelResource *envModel;
     ModelResource *extraModel;
-    unsigned char pad5c[4];
+    unsigned char extraTail[4];
     ModelResource *environment;
-    unsigned char pad64[8];
+    unsigned char environmentTail[8];
     ModelResource *overlayModel;
     void *trackState;
     FlareResource *flares;
     ModelPassHeader *altPass;
-    unsigned char pad7c[4];
+    unsigned char altPassTail[4];
     SceneLightBlock *lights;
-    unsigned char pad84[8];
+    unsigned char lightsTail[8];
     TransformTrackSet *tracks;
 
     const unsigned short *partsAt(float x, float y, float z) const {

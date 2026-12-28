@@ -9,7 +9,7 @@ struct VariableCameraBaseState {
     signed char type;
     signed char subtype;
     short flags;
-    unsigned char pad08[56];
+    unsigned char cameraHeader[56];
     float matrix[16];
     float scale[2];
     float zoom[2];
@@ -27,7 +27,7 @@ struct VariableCameraBaseState {
     };
     int timerTwo;
     int stateFlags;
-    unsigned char pad248[8];
+    unsigned char flagsTail[8];
     unsigned seed;
 };
 

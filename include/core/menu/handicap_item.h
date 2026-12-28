@@ -7,7 +7,7 @@
 namespace gt2k_menu {
 
 struct HandicapData {
-    unsigned char pad0[0x34];
+    unsigned char dataHeader[0x34];
     int count;
 };
 

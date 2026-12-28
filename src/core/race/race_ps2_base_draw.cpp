@@ -200,7 +200,7 @@ struct RaceViewport : RaceViewDispatch {
     int mode;
     unsigned char settings[0x97c4 - 0x9788];
     SceneEmitter *emitter;
-    unsigned char reserved97c8[4];
+    void *sceneBuffer;
     DepthOfField focus;
     unsigned char flare[0xbc30 - 0x9830];
     unsigned char particles[0x60];
@@ -226,21 +226,6 @@ struct ScenePostSettings {
 };
 
 enum { courseEventId = GT3_RACE_COURSE_EVENT };
-
-struct CourseVisionHeader {
-    unsigned char pad00[8];
-    int visionList;
-};
-
-struct BasicCourseOrg {
-    unsigned char pad00[56];
-    CourseVisionHeader **courseSlot;
-};
-
-struct RaceBasicCourseLayout {
-    unsigned char pad00[4];
-    BasicCourseOrg *org;
-};
 
 struct SceneRace {
     int options[6];
@@ -530,9 +515,9 @@ void RaceViewport::drawScene(Surface *target) {
 extern "C" void beforeRaceBasicDraw(void) {}
 
 extern "C" void processBasicRaceCourse__FP9RaceBasicPv(char *raceObj, void *arg) {
-    BasicCourseOrg *race = reinterpret_cast<RaceBasicCourseLayout *>(raceObj)->org;
-    CourseVisionHeader *course = *race->courseSlot;
-    if (!course->visionList)
+    ViewRace *race = reinterpret_cast<RaceViewport *>(raceObj)->race;
+    CourseResource *course = *race->course;
+    if (!course->grid)
         post__14RaceEventQueueiii(reinterpret_cast<char *>(race) + 132, courseEventId, (int)"VisionList is invalid or empty", 0);
     processCourse(raceObj + 0xbcd0, arg);
 }

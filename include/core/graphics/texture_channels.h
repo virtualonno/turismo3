@@ -23,7 +23,7 @@ struct PaletteChannel {
 
 struct TextureChannels {
     unsigned short count;
-    unsigned short pad02;
+    unsigned short countPad;
     PaletteChannel *channels;
 
     void relocate(int delta);
@@ -42,7 +42,7 @@ struct TexSlot {
     unsigned magic;
     TexSlot *base;
     char *data;
-    unsigned pad0c;
+    unsigned headerReserved;
     unsigned short page, blocks;
     unsigned short entryCount, imageCount;
     PglTexture *entries;

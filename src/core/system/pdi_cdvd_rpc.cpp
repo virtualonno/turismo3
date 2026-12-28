@@ -1,10 +1,7 @@
 #include "core/system/pdi_client_rpc.h"
 
-#include "core/rtti/type_info_storage.h"
 #include "core/system/pdi_cdvd_rpc.h"
 #include "gt3/edition.h"
-#include "gt3/edition_manifest.h"
-#include "core/system/rtti_runtime.h"
 #if !GT3_SDK_224
 #include <libcdvd.h>
 #include <libscf.h>
@@ -18,30 +15,11 @@ void convertLocal(sceCdCLOCK *clock);
 }
 #endif
 
-// RPC and RPC2 sat in the unnamed namespace of pdicdvd.cxx, whose generated name
-// ends in characters drawn at random on each compile. Their type information is
-// spelled out under the classes' linkage names so the vtables resolve to it.
-namespace pdicdvd { class RPC; class RPC2; }
-typedef TypeInfoStorage<pdicdvd::RPC> RpcTypeInfo;
-typedef TypeInfoStorage<pdicdvd::RPC2> Rpc2TypeInfo;
-
-extern "C" {
-static const char rpc2TypeName[] = GT3_CDVD_RPC2_TYPE_NAME;
-static const char rpcTypeName[] = GT3_CDVD_RPC_TYPE_NAME;
-extern int __ti12PDIClientRpc[2];
-
-inline void *__tfQ27pdicdvd3RPC() {
-    if (!RpcTypeInfo::words[0]) {
-        __tf12PDIClientRpc();
-        __rtti_si(RpcTypeInfo::words, rpcTypeName, __ti12PDIClientRpc);
-    }
-    return RpcTypeInfo::words;
-}
-}
-
 namespace pdicdvd {
-
 static int s_cdvdMutex = -1;
+}
+
+namespace {
 
 class RPC : public PDIClientRpc {
 public:
@@ -82,7 +60,7 @@ public:
     }
 
     void readAsync(void *buf, unsigned int lsn, int sectors, int mode) {
-        WaitSema(s_cdvdMutex);
+        WaitSema(pdicdvd::s_cdvdMutex);
         WaitSema(m_sema);
         m_reading = 1;
         m_send.read.lsn = lsn;
@@ -91,7 +69,7 @@ public:
         m_send.read.mode = mode;
         SyncDCache(buf, (char *)buf + sectors);
         call(3, 1, m_recv, 64);
-        pdistdSignalSema(s_cdvdMutex);
+        pdistdSignalSema(pdicdvd::s_cdvdMutex);
     }
 
     int waitRead() {
@@ -100,27 +78,12 @@ public:
     }
 
     int isReading() {
-        WaitSema(s_cdvdMutex);
+        WaitSema(pdicdvd::s_cdvdMutex);
         int busy = m_reading;
-        pdistdSignalSema(s_cdvdMutex);
+        pdistdSignalSema(pdicdvd::s_cdvdMutex);
         return busy;
     }
 };
-
-} /* namespace pdicdvd */
-
-// Emitted among the inline members, in the order the classes are written.
-extern "C" {
-inline void *__tfQ27pdicdvd4RPC2() {
-    if (!Rpc2TypeInfo::words[0]) {
-        __tf12PDIClientRpc();
-        __rtti_si(Rpc2TypeInfo::words, rpc2TypeName, __ti12PDIClientRpc);
-    }
-    return Rpc2TypeInfo::words;
-}
-}
-
-namespace pdicdvd {
 
 class RPC2 : public PDIClientRpc {
 public:
@@ -141,9 +104,6 @@ public:
         return ((unsigned long long)buf[1] << 32) | buf[0];
     }
 };
-
-static RPC s_cdvdRpc;
-static RPC2 s_cdvdRpc2;
 
 RPC::RPC() {
     m_reading = 0;
@@ -168,10 +128,17 @@ RPC2::RPC2() {
 
 RPC2::~RPC2() {}
 
+} /* anonymous namespace */
+
+namespace pdicdvd {
+
+static RPC s_cdvdRpc;
+static RPC2 s_cdvdClockRpc;
+
 void init() {
     s_cdvdMutex = pdistdCreateSema(1);
     s_cdvdRpc.bind(0x50434456U);
-    s_cdvdRpc2.bind(0x50636476U);
+    s_cdvdClockRpc.bind(0x50636476U);
 }
 
 void stop() {
@@ -202,11 +169,11 @@ int isReading() {
 }
 
 void stop2() {
-    s_cdvdRpc2.stop();
+    s_cdvdClockRpc.stop();
 }
 
 unsigned long long readClockRaw() {
-    return s_cdvdRpc2.readClockRaw();
+    return s_cdvdClockRpc.readClockRaw();
 }
 
 static unsigned short s_yearDays[4] = { 0, 366, 731, 1096 };

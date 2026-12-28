@@ -69,8 +69,8 @@ RawList::RawList(const RawWindowParam *param) : RawListItem(param) {
     m_endInset = 0.0f;
     m_trailingMargin = 0.0f;
     m_vertical = 1;
-    m_field23c = 0;
-    m_field240 = 1;
+    m_wrap = 0;
+    m_transfer = 1;
     m_enabled = 1;
     m_windowFlag = 0;
     m_itemFlag = 0;
@@ -78,31 +78,30 @@ RawList::RawList(const RawWindowParam *param) : RawListItem(param) {
 
 RawList::~RawList() {}
 
+struct RawListFocusView {
+    Object *prev;
+    Object *next;
+    Object *child;
+    unsigned char linksTail[0x1c - 0x0c];
+    const VirtualSlot *vtbl;
+    unsigned char windowState[0x204 - 0x20];
+    Object *notifyTarget;
+    unsigned char listLinks[0x210 - 0x208];
+    RawWindow *selected;
+};
+
 } // namespace gt2k_menu
 
-void updateListAnimation(unsigned int param_0, ee_u64 param_1, ee_u64 param_2) {
-    int val_1;
-
-    val_1 = *(unsigned int *)(unsigned char *)(param_0 + 516);
-    if (val_1 != 0) {
-        ((gt2k_menu::RawAnimation *)val_1)->update();
+void updateListAnimation(unsigned int listAddr, ee_u64, ee_u64) {
+    gt2k_menu::RawAnimation *animation = reinterpret_cast<gt2k_menu::RawAnimation *>(
+        reinterpret_cast<gt2k_menu::RawListFocusView *>(listAddr)->notifyTarget);
+    if (animation != 0) {
+        animation->update();
     }
     return;
 }
 
 namespace gt2k_menu {
-
-struct RawListFocusView {
-    Object *field00;
-    Object *next;
-    Object *child;
-    unsigned char pad0c[0x1c - 0x0c];
-    const VirtualSlot *vtbl;
-    unsigned char pad20[0x204 - 0x20];
-    Object *notifyTarget;
-    unsigned char pad208[0x210 - 0x208];
-    RawWindow *selected;
-};
 
 class RawListFocus {
     unsigned char m_base[sizeof(RawList)];
@@ -134,11 +133,11 @@ void RawListFocus::appendChild(RawWindow *child) {
 }
 
 struct RawListNotifyView {
-    unsigned char pad00[0x1c];
+    unsigned char objectPrefix[0x1c];
     const VirtualSlot *vtbl;
-    unsigned char pad20[0x1f8 - 0x20];
+    unsigned char windowPrefix[0x1f8 - 0x20];
     int pendingFlag;
-    unsigned char pad1fc[0x238 - 0x1fc];
+    unsigned char listPrefix[0x238 - 0x1fc];
     int horizontal;
 };
 
@@ -249,7 +248,7 @@ int RawList::selectPrev() {
     RawListItem *item = m_selected->m_previous;
     m_itemFlag = -1;
     if (!item) {
-        if (!m_field23c) {
+        if (!m_wrap) {
             m_itemFlag = 0;
             return 0;
         }
@@ -266,7 +265,7 @@ int RawList::selectNext() {
     RawListItem *item = m_selected->m_next;
     m_itemFlag = 1;
     if (!item) {
-        if (!m_field23c) {
+        if (!m_wrap) {
             m_itemFlag = 0;
             return 0;
         }
@@ -323,8 +322,9 @@ extern "C" int selectListItem(ScrollingList *list, RawListItem *item) {
 
 } // namespace gt2k_menu
 
-void setRawListFocusMode(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 528) = param_1;
+void setRawListFocusMode(unsigned int listAddr, unsigned int selectedItem) {
+    reinterpret_cast<gt2k_menu::RawListFocusView *>(listAddr)->selected =
+        reinterpret_cast<gt2k_menu::RawWindow *>(selectedItem);
     return;
 }
 

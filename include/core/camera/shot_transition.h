@@ -5,13 +5,13 @@ struct ShotTransition {
     unsigned char header[8];
     short parameters[7];
     short mode;
-    unsigned char pad18[40];
+    unsigned char modeTail[40];
     float x, y, z;
-    unsigned char pad4c[40];
+    unsigned char positionTail[40];
     int savedParameters[7];
     short savedMode, saved;
     float savedX, savedY, savedZ;
-    unsigned char pada0[48];
+    unsigned char savedTail[48];
     short remaining, duration;
 
     void save();

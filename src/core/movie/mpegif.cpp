@@ -97,16 +97,16 @@ mpegif::mpegif(int *prio, int w, int h) {
     mpeg::configureInput((h >= 481) ? 4 : 5, 14);
 #endif
     this->stack = (void *)(ScratchpadBase + MpegThreadStackOffset);
-    this->prio0 = prio[0];
-    this->prio1 = prio[1];
-    this->prio2 = prio[2];
-    this->prio3 = prio[3];
+    this->highPriority = prio[0];
+    this->preloadPriority = prio[1];
+    this->streamPriority = prio[2];
+    this->decoderPriority = prio[3];
     this->threadId = -1;
     this->waitThreadSema = CreateSema(sp1);
     this->waitThreadId = -1;
     this->status = 0;
-    this->unk148 = 0;
-    memset(this->unk00, 0, 0x40);
+    this->streamReserved = 0;
+    memset(this->requestedFile, 0, 0x40);
     memset(this->path, 0, 0x40);
     memset(this->currentFile, 0, 0x40);
     memset(this->fileInfo, 0, 0x40);
@@ -137,7 +137,7 @@ void mpegif::preload(const char *name, int size) {
     readDatabaseFileRetry(name, (int *)&this->fileSectorStart, (int *)&this->fileSize, (char *)this->fileInfo);
     strncpy(this->currentFile, name, 0x40);
     int endAddr = this->startSector + size;
-    int oldPrio = ChangeThreadPriority(tid, this->prio1);
+    int oldPrio = ChangeThreadPriority(tid, this->preloadPriority);
     unsigned int alignedSize = ((unsigned long)this->fileSize + 0x7ffUL) >> 11;
     this->curSector = this->startSector;
     pdimpeg::open(1, this->fileSectorStart, alignedSize, this->fileInfo);
@@ -171,9 +171,9 @@ void mpegif::freePreload(void) {
 
 int mpegif::sendCmd(int cmd, const char *name) {
     int tid = GetThreadId();
-    int oldPrio = ChangeThreadPriority(tid, this->prio0);
+    int oldPrio = ChangeThreadPriority(tid, this->highPriority);
     int ret;
-    if (cmd == 2 && strncmp(name, this->unk00, 0x40) == 0) {
+    if (cmd == 2 && strncmp(name, this->requestedFile, 0x40) == 0) {
         return 1;
     }
     WaitSema(mpeg::streamMutex);
@@ -186,7 +186,7 @@ int mpegif::sendCmd(int cmd, const char *name) {
         case 1:
         case 2:
             if (!this->isMemory) {
-                strncpy(this->unk00, name, 0x40);
+                strncpy(this->requestedFile, name, 0x40);
             }
             this->status = 2;
             break;
@@ -213,14 +213,14 @@ void mpegif::startThread(const char *name, int useAudioWait, int playMode) {
     this->useAudioWait = useAudioWait;
     this->playMode = playMode;
     if (!this->isMemory) {
-        strncpy(this->unk00, name, 0x40);
-        readDatabaseFileRetry(this->unk00, (int *)&this->fileSectorStart, (int *)&this->fileSize, this->path);
+        strncpy(this->requestedFile, name, 0x40);
+        readDatabaseFileRetry(this->requestedFile, (int *)&this->fileSectorStart, (int *)&this->fileSize, this->path);
     }
     tp.option = 0;
     tp.entry = mpegif::threadEntry;
     tp.stack = this->stack;
     tp.stackSize = 0xc00;
-    tp.initPriority = this->prio2;
+    tp.initPriority = this->streamPriority;
     tp.gpReg = &_gp;
     int tid = CreateThread(&tp);
     this->threadId = tid;
@@ -318,15 +318,15 @@ void mpegif::runLoop(void) {
     case 0:
         for (;;) {
             this->streamLoop();
-            ChangeThreadPriority(this->threadId, this->prio0);
+            ChangeThreadPriority(this->threadId, this->highPriority);
             if (this->status != 2) {
                 goto out;
             }
             if (!this->isMemory) {
-                readDatabaseFileRetry(this->unk00, (int *)&this->fileSectorStart, (int *)&this->fileSize, this->path);
+                readDatabaseFileRetry(this->requestedFile, (int *)&this->fileSectorStart, (int *)&this->fileSize, this->path);
             }
             this->status = 1;
-            ChangeThreadPriority(this->threadId, this->prio2);
+            ChangeThreadPriority(this->threadId, this->streamPriority);
         }
     }
 out:
@@ -344,7 +344,7 @@ void mpegif::streamLoop(void) {
         pdibgm::setVolume(1.0f);
     }
     local |= 2;
-    this->player = mpeg::createDecoder(this->width, this->height, this->prio0, this->prio3);
+    this->player = mpeg::createDecoder(this->width, this->height, this->highPriority, this->decoderPriority);
     mpeg::stopRequested = 0;
     mpeg::queueFilled = 0;
     if (mem) {
@@ -363,11 +363,11 @@ void mpegif::streamLoop(void) {
             *(MpegChunk32K *)buf = *(const MpegChunk32K *)this->curSector;
             this->curSector += 0x8000;
         } else {
-            ChangeThreadPriority(this->threadId, this->prio1);
+            ChangeThreadPriority(this->threadId, this->preloadPriority);
             mpeg::audioBusy = 1;
             pdimpeg::read(buf, 0x8000);
             mpeg::audioBusy = 0;
-            ChangeThreadPriority(this->threadId, this->prio2);
+            ChangeThreadPriority(this->threadId, this->streamPriority);
         }
         for (i = 0; i < 8; i++) {
             do {

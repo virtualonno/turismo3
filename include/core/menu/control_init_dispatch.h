@@ -5,7 +5,7 @@ namespace gt2k_menu {
 
 // A page control seen through its table alone, which follows 648 bytes of state.
 struct ControlInitDispatch {
-    unsigned char pad000[0x288];
+    unsigned char controlHeader[0x288];
     virtual void pad0();
     virtual void initSub();
 };

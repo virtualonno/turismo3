@@ -328,7 +328,7 @@ void DemoFileManagerDefaults::setPendingEnd(int) {}
 void DemoFileManagerDefaults::setPendingStart(int) {}
 int DemoFileManagerDefaults::pollResult() { return 0; }
 void DemoFileManagerDefaults::clearResult() {}
-int mcDemoReturnOneC() { return 1; }
+int demoFileManagerDirectoryReady() { return 1; }
 #if GT3_SAVED_GAME_RESUME
 int DemoFileManagerDefaults::buildDirectory() { return 1; }
 #endif
@@ -337,13 +337,13 @@ void DemoFileManagerDefaults::resetScan() {}
 #if !GT3_SAVED_GAME_RESUME
 int DemoFileManagerDefaults::result() const { return 0; }
 #endif
-int mcDemoReturnZeroC() { return 0; }
+int demoFileManagerIdleState() { return 0; }
 #if GT3_SAVED_GAME_RESUME
 int DemoFileManagerDefaults::phase() const { return 0; }
 #else
 int DemoFileManagerDefaults::status() const { return 1; }
 #endif
-int mcDemoReturnOneE() { return 1; }
+int demoFileManagerCardReady() { return 1; }
 #if GT3_SAVED_GAME_RESUME
 int DemoFileManagerDefaults::isPS2Card() const { return 1; }
 #endif

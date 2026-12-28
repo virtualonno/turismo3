@@ -83,14 +83,14 @@ void configurePitSlotBody(PitSlot *slot, int index, RaceCourse *course, float ax
         float x = from.x;
         float y = from.y;
         float length = eeSqrtf(x * x + y * y);
-        slot->contacts[i].localPos2.x = x / length;
-        slot->contacts[i].localPos2.y = y / length;
+        slot->contacts[i].localDir.x = x / length;
+        slot->contacts[i].localDir.y = y / length;
         slot->contacts[i].flags = 0;
         slot->contacts[i].wall = 0;
 
         slot->constraints[i].ground = 0;
         slot->constraints[i].point = from;
-        slot->constraints[i].point2 = to;
+        slot->constraints[i].endPoint = to;
         x = to.y - from.y;
         y = -(to.x - from.x);
         length = eeSqrtf(x * x + y * y);
@@ -389,13 +389,17 @@ void updateContactImpact(PitSlot *slot, CarPhysics *car) {
     }
 }
 
+struct ContactCourseDataView {
+    CourseData *data;
+};
+
 void *saveContactState(PitSlot *slot, void *buffer) {
     PitContact *dst = (PitContact *)buffer;
     ((int *)dst)[1] = pitContactStateSize(slot);
-    int *owner = *(int **)slot->course;
+    CourseData *courseData = reinterpret_cast<const ContactCourseDataView *>(slot->course)->data;
     ((int *)dst)[0] = 0;
     dst = (PitContact *)((int *)dst + 2);
-    const CoursePosition *base = *(const CoursePosition **)(*(char **)(owner + 0x1c) + 0x3c);
+    const CoursePosition *base = reinterpret_cast<const CoursePosition *>(courseData->info->walls);
     for (int i = 0; i < 8; ++i) {
         dst[i] = slot->contacts[i];
         dst[i].wall = (const CoursePosition *)(dst[i].wall - base);
@@ -411,17 +415,17 @@ void *restoreContactState(PitSlot *slot, void *buffer) {
     if (flag != 0) {
         return (char *)dst + size;
     }
-    int *owner = *(int **)slot->course;
-    const CoursePosition *base = *(const CoursePosition **)(*(char **)(owner + 0x1c) + 0x3c);
+    CourseData *courseData = reinterpret_cast<const ContactCourseDataView *>(slot->course)->data;
+    const CoursePosition *base = reinterpret_cast<const CoursePosition *>(courseData->info->walls);
     for (int i = 0; i < 8; ++i) {
-        char savedLocal[8];
-        char savedLocal2[8];
-        memcpy(savedLocal, &slot->contacts[i].localPos, 8);
-        memcpy(savedLocal2, &slot->contacts[i].localPos2, 8);
+        char savedLocalPos[8];
+        char savedLocalDir[8];
+        memcpy(savedLocalPos, &slot->contacts[i].localPos, 8);
+        memcpy(savedLocalDir, &slot->contacts[i].localDir, 8);
         slot->contacts[i] = dst[i];
         slot->contacts[i].wall = base + (int)dst[i].wall;
-        memcpy(&slot->contacts[i].localPos, savedLocal, 8);
-        memcpy(&slot->contacts[i].localPos2, savedLocal2, 8);
+        memcpy(&slot->contacts[i].localPos, savedLocalPos, 8);
+        memcpy(&slot->contacts[i].localDir, savedLocalDir, 8);
     }
     return &dst[8];
 }

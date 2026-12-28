@@ -6,7 +6,7 @@
 #include <string.h>
 
 int isInMainRunLineRange(CourseLineAccessor *self, float dist, int margin);
-extern ee_u64 conductorCountdownFrames(unsigned int param_0);
+extern ee_u64 conductorCountdownFrames(unsigned int conductor);
 extern "C" void updatePitSlotsFrom(DynamicsConductor *race, int first);
 
 int DynamicsConductor::carInPosition(int rank) const {
@@ -141,19 +141,17 @@ unsigned long menuStubZeroB(void) { return 0; }
 
 unsigned long menuStubZeroC(void) { return 0; }
 
-ee_u64 conductorRaceFinishedFlag(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 0xb7ac);
+ee_u64 conductorRaceFinishedFlag(unsigned int conductor) {
+    return reinterpret_cast<const DynamicsConductor *>(conductor)->isReplay;
 }
 
 ee_u64 conductorDefaultPenalty(void) {
     return 0;
 }
 
-ee_u64 conductorHasRaceSession(unsigned int param_0) {
-    ee_u64 val_1;
-
-    val_1 = conductorCountdownFrames((unsigned int)param_0);
-    return (ee_s64)val_1 > 0;
+ee_u64 conductorHasRaceSession(unsigned int conductor) {
+    ee_u64 remaining = conductorCountdownFrames(conductor);
+    return (ee_s64)remaining > 0;
 }
 
 int menuStubNegOne(void) { return -1; }
@@ -188,8 +186,8 @@ RaceLimits *conductorLimitsPtr(unsigned int conductor) {
     return &((DynamicsConductor *)conductor)->limits;
 }
 
-ee_u64 conductorTimingStatePtr(unsigned int param_0) {
-    return (int)(param_0 + 0xba34);
+ee_u64 conductorTimingStatePtr(unsigned int conductor) {
+    return reinterpret_cast<int>(reinterpret_cast<DynamicsConductor *>(conductor)->pairHistory);
 }
 
 float DynamicsConductor::getDistanceGap(int a, int b) const {
@@ -259,9 +257,14 @@ unsigned long menuStubReturnZeroOne(void) { return 0; }
 
 int derefIntWordOne(const int *w) { return *w; }
 
+struct ConductorEntryHeaderView {
+    unsigned char header[172];
+    unsigned char entryHeader[0xc8 - 172];
+};
+
 #if GT3_MULTIPLAYER_CONDUCTOR
-ee_u64 conductorEntryHeaderPtr(unsigned int param_0) {
-    return (int)(param_0 + 172);
+ee_u64 conductorEntryHeaderPtr(unsigned int conductor) {
+    return reinterpret_cast<int>(reinterpret_cast<ConductorEntryHeaderView *>(conductor)->entryHeader);
 }
 #endif
 

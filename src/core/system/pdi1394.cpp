@@ -18,8 +18,20 @@ void disconnect(int node);
 
 unsigned char linkNodeIds[8 * 8] __attribute__((section(".bss")));
 
-ee_u64 linkNodeMatchesGroup(unsigned int param_0, unsigned int param_1, ee_u64 param_2);
-void beginLinkPacket(unsigned int param_0, unsigned int param_1);
+struct LinkProtocolView {
+    unsigned char id[4];
+    unsigned char outgoing[8];
+    unsigned char incoming[8][8];
+    unsigned char *input;
+    int cursor;
+    int localIndex, localGroup;
+    int groupSize[4];
+    int destination, status, connected;
+    int nodes[8], groups[8];
+};
+
+ee_u64 linkNodeMatchesGroup(unsigned int linkAddr, unsigned int nodeIndex, ee_u64 group);
+void beginLinkPacket(unsigned int linkAddr, unsigned int packetType);
 void sortNodes(int *nodes, unsigned char *ids, int count);
 int nodeIdGreater(const unsigned char *a, const unsigned char *b, int size);
 
@@ -93,16 +105,12 @@ int pdi1394::getLocalGroup() const {
     return localGroup;
 }
 
-ee_u64 linkNodeMatchesGroup(unsigned int param_0, unsigned int param_1, ee_u64 param_2) {
-    ee_u64 val_1;
-    int val_2;
-
-    val_1 = param_2;
-    val_2 = *(unsigned int *)(unsigned char *)(param_0 + (param_1 << 2) + 152);
-    if (val_1 == 3) {
-        return (ee_u64)(int)((unsigned int)val_2 - 1) < 2;
+ee_u64 linkNodeMatchesGroup(unsigned int linkAddr, unsigned int nodeIndex, ee_u64 group) {
+    int nodeGroup = reinterpret_cast<const LinkProtocolView *>(linkAddr)->groups[nodeIndex];
+    if (group == 3) {
+        return (ee_u64)(int)((unsigned int)nodeGroup - 1) < 2;
     }
-    return (ee_u64)val_2 == val_1;
+    return (ee_u64)nodeGroup == group;
 }
 
 void pdi1394::sendGroup(int group) {
@@ -170,8 +178,8 @@ int pdi1394::setDestination(int group) {
     return refresh(destination);
 }
 
-void setLinkDestination(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 108) = param_1;
+void setLinkDestination(unsigned int linkAddr, unsigned int destination) {
+    reinterpret_cast<LinkProtocolView *>(linkAddr)->destination = destination;
     return;
 }
 
@@ -272,22 +280,11 @@ int pdi1394::tryRefresh(int group) {
     return 0;
 }
 
-struct LinkPacketHeader {
-    unsigned char reservedA[4];
-    unsigned char packetType;
-    unsigned char reservedB[75];
-    unsigned int pending;
-};
-
-void beginLinkPacket(unsigned int param_0, unsigned int param_1) {
-    struct LinkPacketHeader *val_1;
-    int val_2;
-
-    val_1 = (struct LinkPacketHeader *)param_0;
-    val_2 = (unsigned int)val_1 + 4;
-    memset((void *)val_2, 0, 8);
-    *(unsigned char *)(unsigned char *)val_2 = param_1;
-    val_1->pending = 1;
+void beginLinkPacket(unsigned int linkAddr, unsigned int packetType) {
+    LinkProtocolView *link = reinterpret_cast<LinkProtocolView *>(linkAddr);
+    memset(link->outgoing, 0, sizeof(link->outgoing));
+    link->outgoing[0] = packetType;
+    link->cursor = 1;
 }
 
 void pdi1394::putByte(unsigned char data) {

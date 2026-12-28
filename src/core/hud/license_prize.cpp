@@ -30,7 +30,6 @@ extern UnitArena<64> raceModelArena;
 
 struct PrizeDisplayState;
 extern void displayLicensePrize(PrizeDisplayState *prize, Surface *surface, float opacity);
-extern const char *licensePrizeName(unsigned int grade);
 extern void formatNoticeTime(char *text, int time);
 extern int selectDisplayFont(FontDisplay *display, const char *name);
 extern int raceStartupFlags[];
@@ -43,22 +42,10 @@ void hidePrizeBaseRaw(void *) __asm__("hide__9PrizeBase");
 void post__14RaceEventQueueiii(void *, int, int, int);
 }
 
-struct LicensePrizeInitLayout {
-    unsigned char pad00[144];
-    const VirtualSlot *dispatch;
-    int primaryIndex;
-    int secondaryIndex;
-};
-
 struct LicenseSplitFade {
-    unsigned char pad00[8];
+    int split;
+    unsigned int time;
     signed char mode;
-};
-
-struct LicensePrizeView {
-    unsigned char pad00[144];
-    const VirtualSlot *vptr;
-    void destroy(int flags);
 };
 
 struct LicensePrizePanelSlot {
@@ -82,19 +69,17 @@ struct LicensePanel {
 };
 
 struct LicensePrizeState {
-    unsigned char pad0[140];
+    unsigned char modelState[140];
     unsigned char active;
-    unsigned char pad141[15];
+    unsigned char displayTail[15];
 };
 
 struct LicenseExamMessage {
     unsigned char active;
     unsigned char complete;
-    unsigned char pad2[2];
     void *vptr;
     int timer;
     unsigned char phase;
-    unsigned char pad13[3];
     float background;
     float opacity;
     float prizeOpacity;
@@ -139,11 +124,11 @@ struct LicenseResult {
 };
 
 struct LicensePrizeLayout {
-    unsigned char pad00[0x08];
+    unsigned char header[0x08];
     int remaining;
-    unsigned char pad0c[0x28 - 0x0c];
+    unsigned char phaseAndVisuals[0x28 - 0x0c];
     LicenseSplitTime splitTime;
-    unsigned char pad34[0x208 - 0x34];
+    unsigned char prizeSlots[0x208 - 0x34];
     PrizeBase *base;
 };
 

@@ -6,7 +6,7 @@
 
 struct ShotRaceEvents {
     ShotRace race;
-    char pad74[16];
+    char raceTail[16];
     RaceEventQueue queue;
 };
 

@@ -51,17 +51,17 @@ void Pointer::onDraw() {
 } // namespace gt2k_menu
 
 struct PointerTargetView {
-    unsigned char pad_0[276];
+    unsigned char itemBase[276];
     float targetX;
     float targetY;
 };
 
-float pointerTargetY(unsigned int param_0) {
-    return reinterpret_cast<PointerTargetView *>(param_0)->targetY;
+float pointerTargetY(unsigned int pointer) {
+    return reinterpret_cast<PointerTargetView *>(pointer)->targetY;
 }
 
-float pointerTargetX(unsigned int param_0) {
-    return reinterpret_cast<PointerTargetView *>(param_0)->targetX;
+float pointerTargetX(unsigned int pointer) {
+    return reinterpret_cast<PointerTargetView *>(pointer)->targetX;
 }
 
 namespace gt2k_menu {

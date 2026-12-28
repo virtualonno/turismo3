@@ -18,7 +18,6 @@ void setGameObject(GameObject *object);
 struct PageListStack;
 void selectPageListIndex(PageListStack *stack, int index);
 int pageRouterSavedResult(unsigned);
-extern "C" int setPageMode(int);
 extern "C" void playPageMovie(MpegSurface *, const void *);
 
 namespace gt2k_menu {

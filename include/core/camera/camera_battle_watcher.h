@@ -2,7 +2,7 @@
 #define CORE_CAMERA_CAMERA_BATTLE_WATCHER_H
 
 struct RaceCarPhysics {
-    char pad00[0x1465];
+    char physicsState[0x1465];
     signed char rank;
 
     float getInterpolatedX(float dt) const;
@@ -11,28 +11,28 @@ struct RaceCarPhysics {
 };
 
 struct RaceCarEntry {
-    char pad00[0x18];
+    char entryHeader[0x18];
     RaceCarPhysics *physics;
 };
 
 struct RaceCarList {
     int count;
-    int pad04;
+    int capacity;
     RaceCarEntry **cars;
 };
 
 struct RaceBattleContext {
-    char pad00[0x18];
+    char orgHeader[0x18];
     RaceCarList *carList;
 };
 
 struct CameraCarRelationTable {
-    char pad00[0x84];
+    char tableHeader[0x84];
     unsigned char relation[8][8];
 };
 
 struct CameraBattleDirector {
-    char pad00[0xba34];
+    char conductorState[0xba34];
     CameraCarRelationTable relations;
 };
 

@@ -7,7 +7,7 @@ extern "C" {
 int DeleteSema(int sema);
 int WaitSema(int sema);
 void SyncDCache(void *start, void *end);
-int pdistdCreateSema(int initCount);
+int pdistdCreateSema(unsigned int argument);
 void pdistdYieldThread(void);
 int pdistdSignalSema(int sema);
 }

@@ -68,7 +68,7 @@ struct PglSpriteVertex {
 
 struct PglLight {
     void *next; /* the light enabled before this one */
-    unsigned char pad04[4];
+    unsigned char nextPad[4];
     unsigned char enabled;
     signed char slot;
     int packedExponent;
@@ -134,8 +134,8 @@ struct PglState {
     signed char lightDirty;
     unsigned char lightCount, colorMaterial;
     unsigned char halfHeight;
-    unsigned char option14, fogExtended, fogEnabled, option16;
-    unsigned char textureMatrix, normalScale, option20;
+    unsigned char unusedCapA, fogExtended, fogEnabled, unusedCapB;
+    unsigned char textureMatrix, normalScale, textureTransformEnabled;
 
     sceGsColclamp colclamp;
     unsigned long dimx;
@@ -150,20 +150,20 @@ struct PglState {
     PglImageFormat frame;
     unsigned int frameMask;
     unsigned short offsetX;
-    unsigned char pad8a[2];
+    unsigned char offsetXPad[2];
     unsigned short offsetY;
-    unsigned char pad8e[2];
+    unsigned char offsetYPad[2];
     unsigned long fba;
     sceGsZbuf zbuf;
     sceGsScissor scissor;
-    unsigned char blend, pad_a9[3], fixedAlpha, pad_ad[3];
+    unsigned char blend, blendPad[3], fixedAlpha, fixedAlphaPad[3];
     sceGsTest test;
     union { unsigned long clamp; sceGsClamp region; };
     union { unsigned long tex2; sceGsTex0 clut; };
     union { unsigned long tex1; sceGsTex1 filter; };
     union { unsigned long tex0; sceGsTex0 image; };
-    union { unsigned long miptbp1; PglMipBase levels123; };
-    union { unsigned long miptbp2; PglMipBase levels456; };
+    union { unsigned long miptbp1; PglMipBase lowLevels; };
+    union { unsigned long miptbp2; PglMipBase highLevels; };
 
     unsigned long dirty, changed, enabled, savedEnabled[2];
     void *bufferBase;
@@ -189,7 +189,7 @@ struct PglState {
     /* The high word of XYZF: a 24-bit depth below the fog coefficient. */
     unsigned int depthFog;
     PglBuffer readBuffer, drawBuffer;
-    unsigned char pad198[20];
+    unsigned char drawBufferTail[20];
     int scissorX, scissorY, scissorWidth, scissorHeight;
     signed char field;
     unsigned char interlaced, inFrame;
@@ -201,7 +201,7 @@ struct PglState {
     unsigned int depthFunc;
     unsigned char depthMask, depthEnabled;
     float fogNear, fogFar;
-    unsigned char pad1dc[4];
+    unsigned char fogTail[4];
     /* Light vectors in model space, one component to a row and one light slot
        to a column, then the colors those slots contribute. */
     float lightRows[3][4], lightAmbient[4], lightDiffuse[4][4];
@@ -219,9 +219,9 @@ struct PglState {
     float textureProjection[4][4], textureTransform[16];
     float materialScale[2][4], materialBias[4];
     float scale[3];
-    unsigned char pad_b2c[20];
+    unsigned char scaleTail[20];
     float normal[4];
-    unsigned char pad_b50[16];
+    unsigned char normalTail[16];
     unsigned int color, scaledColor;
     int colorProperty, colorFace;
     float projectionScale;
@@ -284,10 +284,10 @@ extern int lastTexture, lastMaterial;
 extern "C" {
 /* Opens a frame and returns its packet, or null when one is already open. */
 PglPacket *pglBeginFrame(void);
-void pglEndFrame(void);
+void pglEndFrame();
 /* Records commands into a list that replayGraphCapture can call later. */
 PglList *beginGraphCapture(void);
-void endGraphCapture(void);
+void endGraphCapture();
 void replayGraphCapture(PglList *list);
 void pglFillStrip(int x0, int y0, int x1, int y1);
 void *pglAppendImagePacket(int qwc);
@@ -295,14 +295,14 @@ void pglSetTextureTransform(const float *matrix);
 void pglDrawStripBody(float *vertices, void *normals, void *colors, void *texCoords, int count);
 void pglSetLightVector(PglState *state, PglLight *light, int property, u_long128 value);
 void pglSetLightScalar(PglState *state, PglLight *light, int property, float value);
-int pglGetRGB(void);
+int pglGetRGB();
 /* The state set by pglDrawMode; pglGetDrawMode returns the culling mode. */
-int pglGetDrawState(void);
+int pglGetDrawState();
 void pglSetReadMode(int mode);
 /* Stalls or releases path 3 (IMAGE transfers through the GIF). */
 void pglMaskPath3(unsigned char mask);
 /* Marks every register shadow for transfer. */
-void pglInvalidateRegisters(void);
+void pglInvalidateRegisters();
 /* How the EE writes packets. */
 enum PglPacketAccess { PGL_CACHED = 0, PGL_UNCACHED = 1, PGL_UNCACHED_ACCELERATED = 2 };
 void pglUncachedPackets(unsigned int mode);

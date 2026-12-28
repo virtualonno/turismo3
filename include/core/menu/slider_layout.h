@@ -6,13 +6,13 @@
 namespace gt2k_menu {
 
 struct SliderLayout {
-    unsigned char pad000[0x160];
+    unsigned char itemHeader[0x160];
     void *callbackTarget;
-    unsigned char pad164[0x470 - 0x164];
+    unsigned char sliderBody[0x470 - 0x164];
     int step;
     int (*callback)(void *, int, int);
     int mode;
-    unsigned char pad47c[0x484 - 0x47c];
+    unsigned char modeTail[0x484 - 0x47c];
     int span;
     int showThumb;
     SmartIndexDoubleRange index;

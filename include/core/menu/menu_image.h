@@ -11,23 +11,23 @@ struct MenuCoord {
 };
 
 struct MenuImage {
-    char pad0[28];
+    char objectHeader[28];
     const void *vtable;
     MenuCoord xAxis;
     MenuCoord yAxis;
     float width;
     float height;
-    char pad40[64];
+    char geometryState[64];
     float anchorX;
     float anchorY;
-    char pad88[4];
+    char anchorTail[4];
     float scaleX;
     float scaleY;
-    char pad94[16];
+    char scaleTail[16];
     float alpha;
-    char pada8[4];
+    char alphaTail[4];
     int visible;
-    char padb0[20];
+    char visibleTail[20];
     int borderStyle;
     float borderWidth;
     TexTable *textures;

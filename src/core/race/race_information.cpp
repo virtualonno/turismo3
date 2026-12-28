@@ -35,9 +35,9 @@ int isCarHiddenByRegion(int id);
 }
 
 struct RaceSelectLayout {
-    unsigned char pad00[24];
+    unsigned char databaseHeader[24];
     unsigned char *conditions;
-    unsigned char pad1c[64 - 28];
+    unsigned char databaseAndSettings[64 - 28];
     unsigned long raceId;
     int entryLimit;
 };
@@ -118,12 +118,12 @@ int RaceInformation::resolveFirstOverride(int fallback) const {
 }
 
 #if !GT3_REVISED_HUD_EVENTS
-int raceInformationLastQueryJp(unsigned int param_0) {
-    return *(int *)(param_0 + 76);
+int raceInformationLastQueryJp(unsigned int info) {
+    return (int)reinterpret_cast<const RaceInfoSlotConfig *>(info)->secondarySlot;
 }
 #else
-int raceInformationLastQuery(unsigned int param_0) {
-    return *(int *)(param_0 + 76);
+int raceInformationLastQuery(unsigned int info) {
+    return (int)reinterpret_cast<const RaceInfoSlotConfig *>(info)->secondarySlot;
 }
 #endif
 
@@ -139,9 +139,8 @@ int RaceInformation::secondOverride() const {
     return overrides[1];
 }
 
-void raceInfoSetWord48(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 72) = param_1;
-    return;
+void raceInfoSetWord48(unsigned int info, unsigned int entryLimit) {
+    reinterpret_cast<RaceSelectLayout *>(info)->entryLimit = entryLimit;
 }
 
 int RaceInformation::getEntryLimit() const {
@@ -212,16 +211,16 @@ void RaceInformation::resetGridSeed() {
 
 extern "C" void *identityRaceInformation(void *player) { return player; }
 
-ee_u64 raceInfoSlotOptions(unsigned int param_0) {
-    return (int)((RaceInfoSlotConfig *)param_0)->options;
+ee_u64 raceInfoSlotOptions(unsigned int info) {
+    return (int)((RaceInfoSlotConfig *)info)->options;
 }
 
-void raceInfoSetPrimarySlot(unsigned int param_0, unsigned int param_1) {
-    ((RaceInfoSlotConfig *)param_0)->primarySlot = param_1;
+void raceInfoSetPrimarySlot(unsigned int info, unsigned int value) {
+    ((RaceInfoSlotConfig *)info)->primarySlot = value;
 }
 
-void raceInfoSetSecondarySlot(unsigned int param_0, unsigned int param_1) {
-    ((RaceInfoSlotConfig *)param_0)->secondarySlot = param_1;
+void raceInfoSetSecondarySlot(unsigned int info, unsigned int value) {
+    ((RaceInfoSlotConfig *)info)->secondarySlot = value;
 }
 
 extern const VirtualSlot raceInformationDispatch[] = {

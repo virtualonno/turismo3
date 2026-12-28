@@ -9,11 +9,11 @@ struct GridEntry {
     unsigned char equipment[0x20dc - 0x20]; /* starts with the car's CarEquipments */
     unsigned int database;
     int gridPosition;
-    unsigned char pad20e4[8];
+    unsigned char gridTail[8];
     int assistLevel;
     int stabilityAssist;
     int tractionAssist;
-    unsigned char pad20f8[12];
+    unsigned char assistTail[12];
     EngineCondition condition;
 };
 

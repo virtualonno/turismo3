@@ -80,8 +80,8 @@ protected:
     PageResources *m_res;
     Object *m_window;
     MemorycardLayerBounds *m_panel;
-    int m_flag34;
-    int m_flag38;
+    int m_visible;
+    int m_cancelable;
 
 public:
     static void *operator new(unsigned int size) { return initMcMenuA(reinterpret_cast<void *>(size)); }
@@ -90,7 +90,7 @@ public:
     MemorycardLayerMenu(int a1, int a2, PageResources *res, Object *layer, const char *opName, const char *windowName);
     virtual ~MemorycardLayerMenu();
     Object *window() const { return m_window; }
-    void setFlag38(int v) { m_flag38 = v; }
+    void setFlag38(int v) { m_cancelable = v; }
 };
 
 class MemorycardMenuItemItem : public MemorycardMenuItem {

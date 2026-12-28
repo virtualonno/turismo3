@@ -12,10 +12,10 @@ struct MapClock {
 
 // View of the simulation state and the render samples following the contacts.
 struct MapCar {
-    unsigned int field0;
+    unsigned int raceSession;
     MapClock *clock;
     RaceCourse *course;
-    unsigned int reserved0c;
+    unsigned int drivingRecord;
     CarParamsSub params;
     float distanceScale;
     float timeOffset;

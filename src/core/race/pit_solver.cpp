@@ -12,6 +12,10 @@ float computePitImpulse(PitSlot *slot, PitVec2 *outImpulse, const PitMat2 *rotA,
 void applyPitContactCorrection(PitSlot *slot, const PitMat2 *rotA, const PitMat2 *rotB);
 extern "C" int hasCollisionPair(CourseInfo *table, int a, int b);
 
+struct PitCourseDataView {
+    CourseData *data;
+};
+
 void integratePitSlot(PitSlot *slot) {
     if (!slot->enabled)
         return;
@@ -68,7 +72,7 @@ int PitSlot::detectCollision(int otherIndex) {
         return 0;
 
     if (motionSnapshot.hint != other->motionSnapshot.hint) {
-        CourseInfo *table = *(CourseInfo **)(*(char **)course + 112);
+        CourseInfo *table = reinterpret_cast<const PitCourseDataView *>(course)->data->info;
         if (!hasCollisionPair(table, motionSnapshot.hint, other->motionSnapshot.hint))
             return 0;
     }
@@ -153,8 +157,8 @@ int PitSlot::detectCollision(int otherIndex) {
             PitVec2 move;
             e0.x = constraints[i].point.x - a.x;
             e0.y = constraints[i].point.y - a.y;
-            e1.x = constraints[i].point2.x - a.x;
-            e1.y = constraints[i].point2.y - a.y;
+            e1.x = constraints[i].endPoint.x - a.x;
+            e1.y = constraints[i].endPoint.y - a.y;
             move.x = b.x - a.x;
             move.y = b.y - a.y;
             float cr0 = pitCross(e0, move);
@@ -315,7 +319,7 @@ void PitSlot::separate(int otherIndex) {
     PitSlot *other = &slots[otherIndex];
     if (!other->enabled) return;
     if (motionSnapshot.hint != other->motionSnapshot.hint) {
-        CourseInfo *table = *(CourseInfo **)(*(char **)course + 112);
+        CourseInfo *table = reinterpret_cast<const PitCourseDataView *>(course)->data->info;
         if (!hasCollisionPair(table, motionSnapshot.hint, other->motionSnapshot.hint)) return;
     }
     float dx = other->position.x - position.x;

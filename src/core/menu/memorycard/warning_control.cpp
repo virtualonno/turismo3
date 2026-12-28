@@ -30,7 +30,7 @@ void free(void *ptr);
 extern "C" {
 struct McWarningControlView {
     char prefix[648];
-    virtual void reserved1();
+    virtual void destroyControl();
     virtual void step();
 };
 

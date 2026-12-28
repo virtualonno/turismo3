@@ -216,12 +216,11 @@ MemorycardFile *MemorycardFileManager::fileAt(int position) {
     return file;
 }
 
-struct McDirEntry64 {
-    unsigned char raw[0x1c];
-    char name[0x40 - 0x1c];
+struct ScanEntry {
+    unsigned char data[64];
 } __attribute__((aligned(8)));
 
-extern "C" McDirEntry64 *findDirectoryEntry(void *cache, int index);
+extern "C" ScanEntry *findDirectoryEntry(void *cache, int index);
 int finalizeDirectoryScan(MemorycardFileManager *self);
 int filterDirectoryRecords(MemorycardFileManager *manager);
 
@@ -229,13 +228,13 @@ bool MemorycardFileManager::scanDirectory() {
     m_directory.reset();
     m_files.markStale();
     int i = 0;
-    McDirEntry64 *entry;
+    ScanEntry *entry;
     while ((entry = findDirectoryEntry(&m_directory, i)) != 0) {
-        MemorycardFile *file = m_files.findByName(entry->name);
+        MemorycardFile *file = m_files.findByName(reinterpret_cast<McDirEntry *>(entry)->entryName);
         if (file != 0) {
             MemorycardFile::Entry *dst = &file->m_entry;
             dst->index = i;
-            *reinterpret_cast<McDirEntry64 *>(dst->attributes + 4) = *entry;
+            *reinterpret_cast<ScanEntry *>(dst->attributes + 4) = *entry;
         }
         ++i;
     }
@@ -270,14 +269,14 @@ bool MemorycardFileManager::rescanDirectory() {
     m_directory.reset();
     m_files.markStale();
     i = 0;
-    McDirEntry64 *entry;
+    ScanEntry *entry;
     while ((entry = findDirectoryEntry(&m_directory, i)) != 0) {
-        MemorycardFile *file = m_files.findByName(entry->name);
+        MemorycardFile *file = m_files.findByName(reinterpret_cast<McDirEntry *>(entry)->entryName);
         if (file) {
             MemorycardFile::Entry *dst = &file->m_entry;
             int oldIndex = dst->originalIndex();
             dst->index = i;
-            *reinterpret_cast<McDirEntry64 *>(dst->attributes + 4) = *entry;
+            *reinterpret_cast<ScanEntry *>(dst->attributes + 4) = *entry;
             m_records[findKey(oldIndex)].index = i;
         }
         ++i;
@@ -291,14 +290,18 @@ bool MemorycardFileManager::rescanDirectory() {
 
 struct MemorycardFileManagerState {
 #if !GT3_SAVED_GAME_RESUME
-    unsigned char pad0[0xfaf8];
+    unsigned char filesStorage[0xfaf8];
 #else
-    unsigned char pad0[0xfb60];
+    unsigned char filesStorage[0xfb60];
 #endif
     int handle;
-    unsigned char pad1[0x2c];
+    int total, count, scanMode, limit, type;
+    long firstKey, secondKey;
+    int category, variant;
     int changed;
-    unsigned char pad2[0x28];
+    int phase, scanFlags, scanEnabled, scanOffset;
+    int cursor, firstVisible, visibleCount;
+    int pendingStart, pendingEnd, pendingIndex;
     int dirty;
 
     int checkChanged();
@@ -349,14 +352,14 @@ void MemorycardFileManager::releaseIcons(int skipSync) {
 }
 
 struct DirectoryView {
-    virtual void reserved1();
-    virtual void reserved2();
-    virtual void reserved3();
-    virtual void reserved4();
-    virtual void reserved5();
-    virtual void reserved6();
-    virtual void reserved7();
-    virtual void reserved8();
+    virtual void destroySlot();
+    virtual void portSlot();
+    virtual void fileCountSlot();
+    virtual void fileAtSlot();
+    virtual void isPS2CardSlot();
+    virtual void statusSlot();
+    virtual void phaseSlot();
+    virtual void resultSlot();
     virtual void activate();
 };
 
@@ -689,10 +692,6 @@ struct DirectoryScan {
     int category, variant;
 };
 
-struct ScanEntry {
-    unsigned char data[64];
-} __attribute__((aligned(8)));
-
 extern "C" void sortDirectoryRecords(DirectoryScan *scan, int first, int last);
 
 int filterDirectoryRecords(MemorycardFileManager *manager) {
@@ -704,25 +703,25 @@ int filterDirectoryRecords(MemorycardFileManager *manager) {
     if (scan->secondKey) car = regulationCarIndex(scan->secondKey);
     int i;
     for (i = 0; i < scan->total; ++i) {
-        ScanEntry *entry = reinterpret_cast<ScanEntry *>(findDirectoryEntry(&scan->directory, i));
+        ScanEntry *entry = findDirectoryEntry(&scan->directory, i);
         if (!entry) return 3;
         const char *name = reinterpret_cast<McDirEntry *>(entry)->entryName;
         if (matchesMcRegionDir(name)) {
             int prefix = getMcEntryPrefix(name);
             int entryCategory = decodeIdField1(name);
             int entryCar = decodeIdField0(name);
-            int field2 = decodeIdField2(name);
-            int field3 = decodeIdField3(name);
+            int entryMode = decodeIdField2(name);
+            int entryVariant = decodeIdField3(name);
             unsigned long key = 0;
             if ((scan->mode == 9 || scan->mode == 12) && category >= 0 && category != entryCategory) key = 1;
             if (scan->mode == 10 && car >= 0 && car != entryCar) key = 1;
-            if ((scan->mode == 9 || scan->mode == 12) && scan->category > 0 && scan->category != field2) key = 1;
-            if ((scan->mode == 9 || scan->mode == 12) && scan->variant > 0 && scan->variant != field3) key = 1;
+            if ((scan->mode == 9 || scan->mode == 12) && scan->category > 0 && scan->category != entryMode) key = 1;
+            if ((scan->mode == 9 || scan->mode == 12) && scan->variant > 0 && scan->variant != entryVariant) key = 1;
             if (scan->mode == 8 && prefix != 'R' && prefix != 'B') key = 1;
             if ((scan->mode == 9 || scan->mode == 12) && prefix != 'B') key = 1;
             if (scan->mode == 10 && prefix != 'S') key = 1;
             if (scan->mode == 7 && prefix == 'G') key = 2;
-            if (scan->mode == 12 && field2 == 17) key = 1;
+            if (scan->mode == 12 && entryMode == 17) key = 1;
             scan->records[first].index = i;
             scan->records[first++].key = key;
         } else {
@@ -1168,9 +1167,9 @@ void fileManagerBaseReleaseIcons(void) {}
 #endif
 
 namespace gt2k_menu {
-int mcMgrReturnOneA() { return 1; }
-int mcMgrReturnOneB() { return 1; }
-int mcMgrReturnZeroA() { return 0; }
+int fileManagerBasePollIdle() { return 1; }
+int fileManagerBasePollScan() { return 1; }
+int fileManagerBaseBuffer() { return 0; }
 } // namespace gt2k_menu
 
 #if !GT3_SAVED_GAME_RESUME
@@ -1200,7 +1199,7 @@ void fileManagerBaseSetPendingStart(void) {}
 #endif
 
 namespace gt2k_menu {
-int mcMgrReturnZeroB() { return 0; }
+int fileManagerBasePollResult() { return 0; }
 } // namespace gt2k_menu
 
 #if !GT3_SAVED_GAME_RESUME
@@ -1214,9 +1213,9 @@ void fileManagerBaseClearResult(void) {}
 #endif
 
 namespace gt2k_menu {
-int mcMgrReturnOneC() { return 1; }
+int fileManagerBaseDirectoryReady() { return 1; }
 #if GT3_SAVED_GAME_RESUME
-int mcMgrReturnOneD() { return 1; }
+int fileManagerBaseBuildDirectory() { return 1; }
 #endif
 } // namespace gt2k_menu
 
@@ -1237,9 +1236,9 @@ void fileManagerBaseResetDirectory(void) {}
 #endif
 
 namespace gt2k_menu {
-int mcMgrReturnZeroC() { return 0; }
+int fileManagerBaseIdleState() { return 0; }
 #if GT3_SAVED_GAME_RESUME
-int mcMgrReturnZeroD() { return 0; }
+int fileManagerBaseScanPhase() { return 0; }
 #endif
 } // namespace gt2k_menu
 
@@ -1250,9 +1249,9 @@ ee_u64 fileManagerBaseStatus(void) {
 #endif
 
 namespace gt2k_menu {
-int mcMgrReturnOneE() { return 1; }
+int fileManagerBaseCardReady() { return 1; }
 #if GT3_SAVED_GAME_RESUME
-int mcMgrReturnOneF() { return 1; }
+int fileManagerBaseIsPS2Card() { return 1; }
 #endif
 } // namespace gt2k_menu
 

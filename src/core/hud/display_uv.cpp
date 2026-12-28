@@ -12,7 +12,6 @@
 extern int raceStartupFlags[];
 
 float alignedDisplayPosition(float pos, float size, int alignment);
-void useStripTexture(PglTexture *texture);
 
 static inline void setHudQuad(float *v, float x, float y, float right, float bottom) {
     v[0] = x;

@@ -36,9 +36,9 @@ struct WheelState {
     unsigned char surface;
     unsigned char material;
     unsigned char surfaceFlags;
-    unsigned char pad27;
+    unsigned char surfacePad;
     unsigned char needRepair;
-    unsigned char pad29;
+    unsigned char repairPad;
     unsigned char speedForceEnabled;
     union { int repairState; float surfaceWear; };
     float surfaceScaleX;
@@ -52,7 +52,7 @@ struct WheelState {
     float wearGripFactor;
     unsigned char wearRateByte;
     signed char tireHeatLevel;
-    unsigned char pad5e;
+    unsigned char heatPad;
     unsigned char locked;
     float roadBump;
     float tireSlip;
@@ -107,7 +107,7 @@ struct SuspensionParams {
 };
 
 struct SurfaceTableOptions {
-    unsigned char param0[16];
+    unsigned char bumpAmplitudeRaw[16];
     short density[16];
     unsigned char flags[3][16];
 };
@@ -122,7 +122,7 @@ struct CarSetupOptions {
     unsigned char draftFallRaw;
     unsigned char axleScaleRaw;
     unsigned char powerLossCoeff;
-    unsigned char pad09[2];
+    unsigned char reservedPowerLoss[2];
     unsigned char airDragCount;
     unsigned char airDragSpeed[8];
     unsigned char airDragValue[8];
@@ -180,15 +180,15 @@ struct DriveForceParams {
     float throttleRate;
     float throttleThreshold;
     float throttleCutScale;
-    unsigned char flags2[4];
+    unsigned char understeerFlags[4];
     float tractionGain;
     float tractionSlipSlope;
     float tractionSlipThreshold;
     float tractionGripScale;
-    unsigned char active0;
-    unsigned char active1;
-    unsigned char active2;
-    unsigned char active3;
+    unsigned char oversteerBrakeActive;
+    unsigned char oversteerCutActive;
+    unsigned char understeerBrakeActive;
+    unsigned char understeerCutActive;
 };
 
 struct CarParamsSub {
@@ -201,9 +201,9 @@ struct CarParamsSub {
     float rearWeight;
     float frontWeight;
     float halfTrack[2];
-    unsigned char pad30;
+    unsigned char trackPad;
     unsigned char courseLineType;
-    unsigned char pad32;
+    unsigned char courseLinePad;
     unsigned char hasAero;
     float lateralTransfer;
     float longitudinalTransfer;
@@ -285,10 +285,10 @@ struct CarStateSub {
     float understeerAmount;
     float oversteerAmount;
     float travelScale;
-    unsigned char pad3a8[12];
+    unsigned char travelStateTail[12];
     float suspensionTravel[4];
     float suspensionForce[4];
-    unsigned char pad3d4[16];
+    unsigned char suspensionStateTail[16];
     float progress;
     unsigned char carIndex;
     signed char driverKind;
@@ -433,12 +433,12 @@ struct CarControl {
     CarPhysics *car;
     PitLane *lane;
     DriverLineTuning tuning;
-    unsigned char pad7c[4];
+    unsigned char tuningTail[4];
     unsigned char mode;
-    unsigned char pad_81[0x8c - 0x81];
+    unsigned char modeStateTail[0x8c - 0x81];
     float previousSpeed;
     float lineSpeed;
-    unsigned char pad94[0xbc - 0x94];
+    unsigned char speedStateTail[0xbc - 0x94];
 
     int select(int mode, int flag);
 };
@@ -492,14 +492,14 @@ public:
     short steerInputPrevious;
     float speed;
     float maxSpeed;
-    unsigned char pad_16b0[0x14];
+    unsigned char telemetryTail[0x14];
     unsigned int bestTime;
     float contactVibration;
     signed char contactType;
     signed char contactEdge;
     short countdown;
     GearboxState gearbox;
-    unsigned char pad16d2[2];
+    unsigned char gearboxPad[2];
     CarTailSub tail;
     float meterSpeed;
 
@@ -556,7 +556,7 @@ public:
 enum { hasStartShiftDelay = GT3_EXTENDED_PHYSICS };
 
 struct CarGridEntry {
-    unsigned char pad00[24];
+    unsigned char entryHeader[24];
     CarPhysics *car;
 };
 
@@ -566,7 +566,7 @@ struct CarGridList {
 };
 
 struct CarGridContext {
-    unsigned char pad00[24];
+    unsigned char contextHeader[24];
     CarGridList *grid;
 };
 

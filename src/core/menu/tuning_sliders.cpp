@@ -793,7 +793,7 @@ SliderSpec sliderElecAscc() {
     TuningCar *car = selectedTuningCar();
     if (car) {
         const EntryCarSpec *parts = (const EntryCarSpec *)car->parts;
-        int maxVal = assistSettingsA(parts)->levels0 + 1;
+        int maxVal = assistSettingsA(parts)->brakeRateLevels + 1;
         int curVal = parts->settings[SETTING_STABILITY_0];
         return SliderSpec(1, maxVal, curVal, 1, commitSliderElecAscc);
     }

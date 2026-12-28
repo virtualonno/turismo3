@@ -67,11 +67,6 @@ void releaseCameraMeter(void *meter, int flags);
 void destroyCameraBase(void *camera, int flags) __asm__("_$_10CameraBase");
 }
 
-struct CameraDirectorSlotHeader {
-    unsigned char reserved[38616];
-    unsigned int activeSlot;
-};
-
 struct CameraChannelHeader {
     char state[712];
     unsigned seed;
@@ -229,11 +224,48 @@ struct CameraChannelStorage {
     }
 };
 
+struct DirectorSettings {
+    float viewport[7];
+    float origin[2];
+    unsigned char trackState[532];
+    int overrideOrigin;
+    float customOrigin[2];
+    int overrideBounds;
+    float customBounds[4];
+    int projectionActive;
+    float projectionLevel;
+    int projectionFading;
+    ShotBank::BlendMode mode;
+    float blend;
+    int pending;
+    int requestedCar;
+    unsigned char lapHistory[136];
+};
+
+struct DirectorTiming {
+    int frameCounter;
+    short controlled[4];
+    int cueFrame;
+    unsigned demoActive : 8;
+    int demoFrame, demoCamera;
+};
+
+struct DirectorCueState {
+    int cue;
+    float cueTime;
+    signed char alternate, reverse, useFirst, alternatePhase, useSecond;
+    signed char changeTarget, nextTarget;
+    float effectsLevel, weight;
+    int countdown;
+};
+
 struct CameraDirectorLayout {
     CameraFunction const *dispatch;
-    unsigned char pad004[768 - 4];
+    DirectorSettings settings;
     CameraChannelStorage channels[4];
-    unsigned char pad9600[0x963c - 0x9600];
+    DirectorTiming timing;
+    unsigned seed;
+    DirectorCueState cueState;
     unsigned char meter[1];
 };
 
@@ -244,7 +276,7 @@ struct CameraDirectorBase {
 };
 
 struct CameraDirectorHeader {
-    unsigned char pad004[768 - 4];
+    DirectorSettings settings;
     CameraDirectorHeader(CameraDirectorBase *base) { base->dispatch = cameraDirectorDispatch; }
 };
 
@@ -262,9 +294,9 @@ struct DirectorRandom {
 struct CameraDirectorSetup : CameraDirectorBase {
     CameraDirectorHeader header;
     CameraChannelStorage channels[4];
-    unsigned char pad9600[28];
+    DirectorTiming timing;
     DirectorRandom random;
-    unsigned char pad9620[28];
+    DirectorCueState cueState;
     DirectorMeter meter;
 
     CameraDirectorSetup();
@@ -291,7 +323,7 @@ void releaseCameraDirector(CameraDirectorStorage *storage, int flags) {
 
 void CameraDirectorState::reset() {
     lastCar = -1;
-    wipeFrame = 0;
+    overrideBounds = 0;
     blendWeight = 0.5f;
     fadeFrame = 0.0f;
     fadeLength = 0.0f;
@@ -301,7 +333,7 @@ void CameraDirectorState::reset() {
     wipeMode = 0.0f;
     wipeScale = 1.0f;
     cutFrame = 0.0f;
-    cutLength = 0.0f;
+    projectionLevel = 0.0f;
     cutColor = 0.0f;
     cutMode = 0.0f;
     blendMode = 0.0f;
@@ -466,7 +498,7 @@ void ShotBank::reset(ShotRace *race, int car) {
         channels[i].view = &channels[i].designer;
         reinterpret_cast<ShotChannelHeader *>(&channels[i])->watcher.reset();
         resetShotState(&channels[i].selection, race, car);
-        reinterpret_cast<CameraBattleFocus *>(channels[i].pad)->reset(
+        reinterpret_cast<CameraBattleFocus *>(channels[i].battleFocus)->reset(
             reinterpret_cast<RaceBattleContext *>(race), car, ranges[i].end());
         ShotView *onboard = &channels[i].onboard;
         onboard->configure(selection);
@@ -730,17 +762,15 @@ int ShotBank::viewGroup() {
     return group;
 }
 
-float cameraDirectorClampedBlend(unsigned int param_0) {
-    float val_1;
-
-    val_1 = *(float *)(unsigned char *)(param_0 + 608);
-    if (val_1 < 0.0f) {
-        val_1 = 0.0f;
+float cameraDirectorClampedBlend(unsigned int bank) {
+    float level = reinterpret_cast<const ShotBank *>(bank)->projectionLevel;
+    if (level < 0.0f) {
+        level = 0.0f;
     }
-    if (1.0f < val_1) {
-        val_1 = 1.0f;
+    if (1.0f < level) {
+        level = 1.0f;
     }
-    return val_1;
+    return level;
 }
 
 void ShotBank::applyViewOffset() {
@@ -862,29 +892,25 @@ int previousShotIndex(ShotBank *bank, ShotRace *race, int start) {
     return start;
 }
 
-ee_u64 cameraDirectorSlotMode(unsigned int param_0, unsigned int param_1) {
-    return (short)*(unsigned short *)(unsigned char *)(param_1 * 0x24c0 + param_0 + 1192);
+ee_u64 cameraDirectorSlotMode(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<const ShotBank *>(bank)->channels[slot].selection.first;
 }
 
 ShotChannel *ShotBank::active() {
     return &channels[current];
 }
 
-void setCameraDirectorSlotFadeB(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 24) = param_1;
-    return;
+void setCameraDirectorSlotFadeB(unsigned int bank, float value) {
+    reinterpret_cast<ShotBank *>(bank)->viewport[5] = value;
 }
 
-void setCameraDirectorSlotFadeA(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 20) = param_1;
-    return;
+void setCameraDirectorSlotFadeA(unsigned int bank, float value) {
+    reinterpret_cast<ShotBank *>(bank)->viewport[4] = value;
 }
 
-ee_u64 cameraDirectorActiveMatrixPtr(unsigned int param_0) {
-    struct CameraDirectorSlotHeader *val_1;
-
-    val_1 = (struct CameraDirectorSlotHeader *)param_0;
-    return (int)(*(unsigned int *)(unsigned char *)(val_1->activeSlot * 0x24c0 + (unsigned int)val_1 + 1492) + 64);
+ee_u64 cameraDirectorActiveMatrixPtr(unsigned int bank) {
+    const ShotBank *director = reinterpret_cast<const ShotBank *>(bank);
+    return reinterpret_cast<int>(director->channels[director->current].view->transform);
 }
 
 float ShotBank::vectorZ(int index) {
@@ -914,11 +940,9 @@ void ShotBank::transformX() {
     channels[current].view->transformX();
 }
 
-ee_u64 cameraDirectorActiveCarIndex(unsigned int param_0) {
-    struct CameraDirectorSlotHeader *val_1;
-
-    val_1 = (struct CameraDirectorSlotHeader *)param_0;
-    return (int)*(unsigned int *)(unsigned char *)(val_1->activeSlot * 0x24c0 + (unsigned int)val_1 + 1208);
+ee_u64 cameraDirectorActiveCarIndex(unsigned int bank) {
+    const ShotBank *director = reinterpret_cast<const ShotBank *>(bank);
+    return reinterpret_cast<int>(director->channels[director->current].selection.targets[0]);
 }
 
 float ShotBank::lens() {
@@ -929,11 +953,9 @@ void ShotBank::applyLens() {
     channels[current].view->applyLens();
 }
 
-ee_u64 cameraDirectorActiveUpdated(unsigned int param_0) {
-    struct CameraDirectorSlotHeader *val_1;
-
-    val_1 = (struct CameraDirectorSlotHeader *)param_0;
-    return (int)*(unsigned int *)(*(unsigned char **)(unsigned char *)(val_1->activeSlot * 0x24c0 + (unsigned int)val_1 + 1492) + 216);
+ee_u64 cameraDirectorActiveUpdated(unsigned int bank) {
+    const ShotBank *director = reinterpret_cast<const ShotBank *>(bank);
+    return director->channels[director->current].view->tracking;
 }
 
 void ShotBank::setViewport() {
@@ -948,11 +970,9 @@ float ShotBank::scale() {
     return channels[current].view->scale;
 }
 
-ee_u64 cameraDirectorActiveSlotMode(unsigned int param_0) {
-    struct CameraDirectorSlotHeader *val_1;
-
-    val_1 = (struct CameraDirectorSlotHeader *)param_0;
-    return (short)*(unsigned short *)(unsigned char *)(val_1->activeSlot * 0x24c0 + (unsigned int)val_1 + 1192);
+ee_u64 cameraDirectorActiveSlotMode(unsigned int bank) {
+    const ShotBank *director = reinterpret_cast<const ShotBank *>(bank);
+    return director->channels[director->current].selection.first;
 }
 
 extern "C" {
@@ -971,62 +991,60 @@ void ShotBank::setWeight(float value) {
     viewWeight = value;
 }
 
-ee_u64 cameraDirectorModeBits(unsigned int param_0) {
-    return (ee_u64)*(unsigned int *)(unsigned char *)(param_0 + 0x9710) & 3;
+ee_u64 cameraDirectorModeBits(unsigned int bank) {
+    return (ee_u64)reinterpret_cast<const ShotBank *>(bank)->flags & 3;
 }
 
-ee_u64 cameraDirectorReplayTarget(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x9708);
+ee_u64 cameraDirectorReplayTarget(unsigned int bank) {
+    return (int)reinterpret_cast<const ShotBank *>(bank)->front;
 }
 
-ee_u64 cameraDirectorReplayState(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x970c);
+ee_u64 cameraDirectorReplayState(unsigned int bank) {
+    return (int)reinterpret_cast<const ShotBank *>(bank)->rear;
 }
 
-ee_u64 cameraDirectorCoursePtr(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x9704);
+ee_u64 cameraDirectorCoursePtr(unsigned int bank) {
+    return (int)reinterpret_cast<const ShotBank *>(bank)->secondary;
 }
 
-ee_u64 cameraDirectorRacePtr(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x9700);
+ee_u64 cameraDirectorRacePtr(unsigned int bank) {
+    return (int)reinterpret_cast<const ShotBank *>(bank)->primary;
 }
 
 void ShotBank::setState(int index, int value) {
     channels[index].state = value;
 }
 
-ee_u64 cameraDirectorActiveSlot(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x96d8);
+ee_u64 cameraDirectorActiveSlot(unsigned int bank) {
+    return reinterpret_cast<const ShotBank *>(bank)->current;
 }
 
-ee_u64 cameraDirectorSlotCount(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x96dc);
+ee_u64 cameraDirectorSlotCount(unsigned int bank) {
+    return reinterpret_cast<const ShotBank *>(bank)->previous;
 }
 
-float cameraDirectorFadeRate(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 620);
+float cameraDirectorFadeRate(unsigned int bank) {
+    return reinterpret_cast<const ShotBank *>(bank)->blend;
 }
 
-ee_u64 cameraDirectorFadeFlags(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 616);
+ee_u64 cameraDirectorFadeFlags(unsigned int bank) {
+    return (int)reinterpret_cast<const ShotBank *>(bank)->mode;
 }
 
-void setCameraDirectorBlend(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 608) = param_1;
-    return;
+void setCameraDirectorBlend(unsigned int bank, float level) {
+    reinterpret_cast<ShotBank *>(bank)->projectionLevel = level;
 }
 
-ee_u64 cameraDirectorBlendMode(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 604);
+ee_u64 cameraDirectorBlendMode(unsigned int bank) {
+    return reinterpret_cast<const ShotBank *>(bank)->projectionActive;
 }
 
 int ShotBank::hasOverride() {
     return overrideOrigin || overrideBounds;
 }
 
-void setCameraDirectorViewFlags(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 628) = param_1;
-    return;
+void setCameraDirectorViewFlags(unsigned int bank, unsigned int car) {
+    reinterpret_cast<ShotBank *>(bank)->requestedCar = car;
 }
 
 void ShotBank::requestUpdate() {
@@ -1041,72 +1059,72 @@ int ShotBank::rangeStart(int index) {
     return ranges[index].start();
 }
 
-ee_u64 cameraDirectorSlotActiveCamera(unsigned int param_0, unsigned int param_1) {
-    return (int)*(unsigned int *)(unsigned char *)(param_1 * 0x24c0 + param_0 + 1492);
+ee_u64 cameraDirectorSlotActiveCamera(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(reinterpret_cast<const ShotBank *>(bank)->channels[slot].view);
 }
 
 void ShotBank::setView(int index, ShotView *view) {
     channels[index].view = view;
 }
 
-ee_u64 cameraDirectorSlotEnvmapPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)*(unsigned int *)(unsigned char *)(param_1 * 0x24c0 + param_0 + 0x2780);
+ee_u64 cameraDirectorSlotEnvmapPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<const ShotBank *>(bank)->channels[slot].state;
 }
 
 ShotChannel *ShotBank::channel(int index) {
     return &channels[index];
 }
 
-ee_u64 cameraDirectorSlotStatePtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 1396);
+ee_u64 cameraDirectorSlotStatePtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(reinterpret_cast<ShotBank *>(bank)->channels[slot].battleFocus);
 }
 
-ee_u64 cameraDirectorSlotFrustumPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 800);
+ee_u64 cameraDirectorSlotFrustumPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(reinterpret_cast<ShotBank *>(bank)->channels[slot].header + 32);
 }
 
-ee_u64 cameraDirectorSlotControlPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 1184);
+ee_u64 cameraDirectorSlotControlPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].selection);
 }
 
-ee_u64 cameraDirectorSlotZoomupPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x22c0);
+ee_u64 cameraDirectorSlotZoomupPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].matrix);
 }
 
-ee_u64 cameraDirectorSlotMatrixPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x25c0);
+ee_u64 cameraDirectorSlotMatrixPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].logger);
 }
 
-ee_u64 cameraDirectorSlotHeliPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x2180);
+ee_u64 cameraDirectorSlotHeliPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].third);
 }
 
-ee_u64 cameraDirectorSlotLoggerPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x2440);
+ee_u64 cameraDirectorSlotLoggerPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].orbit);
 }
 
-ee_u64 cameraDirectorSlotAutomountPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x2000);
+ee_u64 cameraDirectorSlotAutomountPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].roadside);
 }
 
-ee_u64 cameraDirectorSlotAutomaticPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x1ec0);
+ee_u64 cameraDirectorSlotAutomaticPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].automatic);
 }
 
-ee_u64 cameraDirectorSlotStartingPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x1d80);
+ee_u64 cameraDirectorSlotStartingPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].second);
 }
 
-ee_u64 cameraDirectorSlotPasslinePtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 0x1c40);
+ee_u64 cameraDirectorSlotPasslinePtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].first);
 }
 
-ee_u64 cameraDirectorSlotDesignerPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 1920);
+ee_u64 cameraDirectorSlotDesignerPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].designer);
 }
 
-ee_u64 cameraDirectorSlotOnBoardPtr(unsigned int param_0, unsigned int param_1) {
-    return (int)(param_1 * 0x24c0 + param_0 + 1536);
+ee_u64 cameraDirectorSlotOnBoardPtr(unsigned int bank, unsigned int slot) {
+    return reinterpret_cast<int>(&reinterpret_cast<ShotBank *>(bank)->channels[slot].onboard);
 }
 
 extern "C" {

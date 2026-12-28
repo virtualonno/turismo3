@@ -5,7 +5,6 @@
 #include "core/menu/interrupt_lock.h"
 #include "core/race/race_course.h"
 
-extern "C" int disableInterrupts();
 
 // Values can be pointers, such as the course event, so posting writes the slot as one.
 struct PostedEvents {

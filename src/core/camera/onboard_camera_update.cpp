@@ -28,7 +28,6 @@ typedef unsigned int uint128_t __attribute__((mode(TI)));
 #endif
 
 extern "C" {
-float raceTangent(float);
 void *constructVariableCameraBase(void *camera);
 void destroyVariableCameraBase(void *camera, int flags);
 void *__tf18VariableCameraBase(void);
@@ -37,36 +36,36 @@ extern int __ti18VariableCameraBase[3];
 
 float interpolateHeadingFilter(const MapCar *car, float t);
 float interpolateHeadingVelocity(const MapCar *car, float t);
-void selectOnBoardCameraView(unsigned int param_0, unsigned int param_1);
+void selectOnBoardCameraView(unsigned int camera, unsigned int index);
 
 struct TrackShot {
-    unsigned char pad00[28];
+    unsigned char poseAndZoom[28];
     int flags;
-    unsigned char pad20[32];
+    unsigned char rest[32];
 };
 
 struct TrackShotList {
-    unsigned char pad00[104];
+    unsigned char prefix[104];
     int count;
     TrackShot *shots;
 };
 
 struct TrackShotSet {
-    int pad00;
+    int header;
     TrackShotList *list;
 };
 
 struct TrackShotCourse {
-    unsigned char pad00[4600];
+    unsigned char carState[4600];
     TrackShotSet *set;
 };
 
 struct TrackShotCamera {
-    unsigned char pad00[256];
+    unsigned char viewBase[256];
     int index;
-    unsigned char pad104[5];
+    unsigned char fovAndMirror[5];
     unsigned mirrored : 8;
-    unsigned char pad10a[82];
+    unsigned char motionState[82];
     TrackShotCourse *course;
 };
 
@@ -76,50 +75,50 @@ void findNextTrackShot(TrackShotCamera *camera, int step, int mask) __asm__("sea
 struct OnBoardCameraState {
     const VirtualSlot *dispatch;
     signed char mode, previousMode;
-    unsigned char pad06[250];
+    unsigned char viewHeader[250];
     int index;
     float angle;
-    unsigned char pad108[2];
+    unsigned char viewFlags[2];
     unsigned char flag;
     unsigned char canCut;
-    unsigned char pad10a[24];
+    unsigned char motionSprings[24];
     unsigned seed;
-    unsigned char pad128[52];
+    unsigned char shakeState[52];
     int target;
 };
 
 struct ReplayCameraInit {
-    unsigned char pad00[128];
-    float f_80;
-    float f_84;
-    float f_88;
-    unsigned char pad8c[208 - 140];
-    float f_d0;
-    unsigned char padD4[220 - 212];
-    int f_dc;
-    float f_e0;
-    float f_e4;
-    unsigned char padE8[256 - 232];
-    void *f_100;
+    unsigned char viewHeader[128];
+    float lens;
+    float previousLens;
+    float zoom;
+    unsigned char viewVectors[208 - 140];
+    float scale;
+    unsigned char scaleTracking[220 - 212];
+    int frame;
+    float previousFrame;
+    float roll;
+    unsigned char courseTiming[256 - 232];
+    void *shotSlot;
     float fov;
-    unsigned char f_108;
-    unsigned char f_109;
-    unsigned char f_10a;
-    unsigned char f_10b;
+    unsigned char mirrored;
+    unsigned char shotMirrored;
+    unsigned char selectable;
+    unsigned char showsBonnet;
     DampedInput inputA;
     DampedInput inputB;
-    unsigned char pad124[4];
+    unsigned char seedStorage[4];
     unsigned int tripleA[3];
     unsigned int tripleB[3];
-    unsigned char pad140[348 - 320];
+    unsigned char joltAndSpeed[348 - 320];
     void *targetPtr;
     int targetIndex;
 };
 
 struct ReplayCameraArg {
-    unsigned char pad00[8];
+    unsigned char shotHeader[8];
     short index;
-    unsigned char pad0a[24 - 10];
+    unsigned char modeHeader[24 - 10];
     void *ptr;
 };
 
@@ -149,17 +148,17 @@ void CameraShake::retarget(unsigned *seed) {
     }
 }
 
-float cameraShakeClampedLevel(unsigned int param_0) {
-    float val_1;
+float cameraShakeClampedLevel(unsigned int shakePtr) {
+    float level;
 
-    val_1 = *(float *)(unsigned char *)(unsigned int)param_0 * 0.0078125f;
-    if (val_1 < -1.0f) {
-        val_1 = -1.0f;
+    level = reinterpret_cast<const CameraShake *>(shakePtr)->value * 0.0078125f;
+    if (level < -1.0f) {
+        level = -1.0f;
     }
-    if (1.0f < val_1) {
-        val_1 = 1.0f;
+    if (1.0f < level) {
+        level = 1.0f;
     }
-    return val_1;
+    return level;
 }
 
 void CameraShake::advance(unsigned *seed, float strength) {
@@ -188,20 +187,20 @@ extern "C" void releaseOnBoardCamera(void *camera, int flags) {
 
 void initReplayCamera(ReplayCameraInit *cam, ReplayCameraArg *arg) {
     cam->targetPtr = 0;
-    cam->f_100 = 0;
-    cam->f_10a = 1;
-    cam->f_108 = 0;
-    cam->f_10b = 0;
-    cam->f_109 = 0;
+    cam->shotSlot = 0;
+    cam->selectable = 1;
+    cam->mirrored = 0;
+    cam->showsBonnet = 0;
+    cam->shotMirrored = 0;
     cam->targetPtr = arg->ptr;
     cam->targetIndex = arg->index;
     reinterpret_cast<CameraSelector *>(cam)->select(0);
-    cam->f_80 = 1.0f;
-    cam->f_88 = 1.0f / raceTangent(cam->fov * 0.5f * 6.2831855f / 360.0f);
-    cam->f_e4 = 0.0f;
-    float zero = cam->f_e4;
-    cam->f_dc = 0;
-    cam->f_d0 = 100.0f;
+    cam->lens = 1.0f;
+    cam->zoom = 1.0f / raceTangent(cam->fov * 0.5f * 6.2831855f / 360.0f);
+    cam->roll = 0.0f;
+    float zero = cam->roll;
+    cam->frame = 0;
+    cam->scale = 100.0f;
     cam->inputA.reset(zero, zero);
     cam->inputB.reset(zero, zero);
     resetTriple(cam->tripleA);
@@ -452,13 +451,12 @@ extern "C" void applyShotFrustum(ZoomProjection *camera, const float *frustum) {
     applyZoom(camera, frustum);
 }
 
-void applyOnBoardCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyOnBoardCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+    pglMultiplyMatrix(reinterpret_cast<const OnBoardCamera *>(camera)->transform);
 }
 
 void CameraSelector::select(int value) {
-    *reinterpret_cast<int *>(prefix + 256) = value;
+    reinterpret_cast<OnBoardCamera *>(this)->index = value;
     if (sequence)
         selectOnBoardCameraView((unsigned)this, value);
 }
@@ -469,8 +467,8 @@ void CameraSelector::selectPair(int value) {
     select(value);
 }
 
-ee_u64 onBoardCameraShotCount(unsigned int param_0) {
-    return (int)*(unsigned int *)(*(unsigned char **)(*(unsigned char **)(*(unsigned char **)(unsigned char *)(param_0 + 348) + 0x11f8) + 4) + 104);
+ee_u64 onBoardCameraShotCount(unsigned int camera) {
+    return reinterpret_cast<const OnBoardCamera *>(camera)->sequence->scene->list->count;
 }
 
 // Sides of the car a camera stands on, by 45-degree sector.
@@ -694,9 +692,9 @@ int OnBoardView::updateMode(void *target) {
     return updateView(target) ? 2 : 0;
 }
 
-void selectOnBoardCameraView(unsigned int param_0, unsigned int param_1) {
-    ((OnBoardCameraState *)param_0)->index = param_1;
-    findNextTrackShot(reinterpret_cast<TrackShotCamera *>(param_0), 0, 0);
+void selectOnBoardCameraView(unsigned int camera, unsigned int index) {
+    ((OnBoardCameraState *)camera)->index = index;
+    findNextTrackShot(reinterpret_cast<TrackShotCamera *>(camera), 0, 0);
 }
 
 ee_u64 onBoardCameraIsShotBlocked(void) {
@@ -748,8 +746,8 @@ float onBoardCameraWeight(void) {
     return 0.0f;
 }
 
-ee_u64 onBoardCameraCanCut(unsigned int param_0) {
-    return ((const OnBoardCameraState *)param_0)->canCut;
+ee_u64 onBoardCameraCanCut(unsigned int camera) {
+    return ((const OnBoardCameraState *)camera)->canCut;
 }
 
 ee_u64 onBoardCameraInTransition(void) {
@@ -764,26 +762,24 @@ unsigned long cameraStubReturnZeroTwo(void) { return 0; }
 
 unsigned long cameraStubReturnZeroThree(void) { return 0; }
 
-ee_u64 onBoardCameraSelectedIndex(unsigned int param_0) {
-    return ((const OnBoardCameraState *)param_0)->index;
+ee_u64 onBoardCameraSelectedIndex(unsigned int camera) {
+    return ((const OnBoardCameraState *)camera)->index;
 }
 
-void setOnBoardCameraFlag(unsigned int param_0, unsigned int param_1) {
-    ((OnBoardCameraState *)param_0)->flag = param_1;
-    return;
+void setOnBoardCameraFlag(unsigned int camera, unsigned int enabled) {
+    ((OnBoardCameraState *)camera)->flag = enabled;
 }
 
-ee_u64 onBoardCameraFlag(unsigned int param_0) {
-    return ((const OnBoardCameraState *)param_0)->flag;
+ee_u64 onBoardCameraFlag(unsigned int camera) {
+    return ((const OnBoardCameraState *)camera)->flag;
 }
 
-ee_u64 onBoardCameraTarget(unsigned int param_0) {
-    return ((const OnBoardCameraState *)param_0)->target;
+ee_u64 onBoardCameraTarget(unsigned int camera) {
+    return ((const OnBoardCameraState *)camera)->target;
 }
 
-void setOnBoardCameraSpeedScale(unsigned int param_0, float param_1) {
-    ((OnBoardCameraState *)param_0)->angle = param_1;
-    return;
+void setOnBoardCameraSpeedScale(unsigned int camera, float fov) {
+    ((OnBoardCameraState *)camera)->angle = fov;
 }
 
 __asm__(".comm __ti13OnBoardCamera,12,8");

@@ -7,13 +7,13 @@ class Ipic;
 
 class MpegImageOps {
 public:
-    unsigned char pad00[0x28];
+    unsigned char itemHeader[0x28];
     float m_posX;
-    unsigned char pad2c[0x34 - 0x2c];
+    unsigned char posXTail[0x34 - 0x2c];
     float m_posY;
     float m_scaleX;
     float m_scaleY;
-    unsigned char pad40[0x100 - 0x40];
+    unsigned char drawableState[0x100 - 0x40];
     float m_u;
     float m_v;
     float m_w;

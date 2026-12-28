@@ -47,7 +47,6 @@ extern "C" void advancePreviewChannels(ModelPassHeader *asset, float step, int i
     __asm__("updatePreviewChannels");
 extern "C" void decrementPreviewChannels(ModelPassHeader *asset, int id);
 void prepareWheelTexture(WheelAsset *asset);
-void setSceneFogRange(float start, float end);
 extern unsigned char databaseIoContext[];
 extern "C" void readDatabaseFile(const char *path, void *buf, int size, int flag, void *ctx);
 extern "C" unsigned long carDatabaseKey(const char *name);

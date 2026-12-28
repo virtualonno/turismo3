@@ -153,20 +153,20 @@ int EventTimeSet::allCompleted(int difficulty, int count) {
     return ok;
 }
 
-int allArcadeEasyCompleted(unsigned int param_0) {
-    return ((EventTimeSet *)param_0)->allCompleted(0, -1);
+int allArcadeEasyCompleted(unsigned int events) {
+    return reinterpret_cast<EventTimeSet *>(events)->allCompleted(0, -1);
 }
 
-int allArcadeNormalCompleted(unsigned int param_0) {
-    return ((EventTimeSet *)param_0)->allCompleted(1, -1);
+int allArcadeNormalCompleted(unsigned int events) {
+    return reinterpret_cast<EventTimeSet *>(events)->allCompleted(1, -1);
 }
 
-int allArcadeHardCompleted(unsigned int param_0) {
-    return ((EventTimeSet *)param_0)->allCompleted(2, -1);
+int allArcadeHardCompleted(unsigned int events) {
+    return reinterpret_cast<EventTimeSet *>(events)->allCompleted(2, -1);
 }
 
-int allArcadeProCompleted(unsigned int param_0) {
-    return ((EventTimeSet *)param_0)->allCompleted(3, -1);
+int allArcadeProCompleted(unsigned int events) {
+    return reinterpret_cast<EventTimeSet *>(events)->allCompleted(3, -1);
 }
 
 int EventTimeSet::countTierCompletions() {

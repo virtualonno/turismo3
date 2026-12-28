@@ -322,9 +322,13 @@ extern "C" int findCourseLineSpan(CourseLineAccessor *accessor, int mode, int *o
     return 1;
 }
 
+struct SamplingCourseDataView {
+    CourseData *data;
+};
+
 void initializeCourseLines(CourseLineAccessor *accessor, RaceCourse *course) {
     accessor->course = course;
-    accessor->courseLines = *(CourseLines **)(*(char **)course + 124);
+    accessor->courseLines = reinterpret_cast<CourseLines *>(reinterpret_cast<const SamplingCourseDataView *>(course)->data->lights);
     accessor->prepare();
     accessor->active = 1;
     if (!accessor->courseLines->lines[3] || !accessor->courseLines->lines[4]) accessor->active = 0;

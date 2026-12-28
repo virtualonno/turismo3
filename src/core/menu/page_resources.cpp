@@ -39,34 +39,30 @@ struct ResourcePage {
     ResourceGroup **groups;
 };
 
-struct PageResourcePmbPage {
-    unsigned char pad00[0x48];
-    int groupCount;
-    ResourceGroup **groups;
-};
-
 struct PmbHeader {
     int pageCount;
-    PageResourcePmbPage **pages;
+    ResourcePage **pages;
+    int textureCount;
+    ItemTextureArg *textures;
 };
 
 struct PageResourcesPmb {
     void *owner;
     PmbHeader *buffer;
-    PageResourcePmbPage *page;
+    ResourcePage *page;
     char path[64];
     ResourceGroup *group;
     void *selection;
-    int field84;
+    int state;
     int pageArg;
-    int field92;
+    int transitionMode;
 
     int load(const char *file);
     int selectPage(const char *name, int arg);
 };
 
 struct PmbGroupNode {
-    unsigned char pad00[0x40];
+    char name[0x40];
     int itemCount;
     ResourceItem **items;
     int subItemCount;
@@ -74,7 +70,7 @@ struct PmbGroupNode {
 };
 
 struct PmbPageNode {
-    unsigned char pad00[0x40];
+    char name[0x40];
     int itemCount;
     ResourceItem **items;
     int groupCount;
@@ -101,7 +97,7 @@ struct MenuTransitionCmd {
 };
 
 PageResources::PageResources(void *parent) : owner(parent), buffer(0), page(0),
-    group(0), selection(0), field84(0), pageArg(0), transitionMode(0) {
+    group(0), selection(0), pushedCommand(0), pageArg(0), transitionMode(0) {
     records.entries = 0;
     records.count = 0;
     records.param = 0;
@@ -179,9 +175,9 @@ void PageResources::setLinks(PageLink *data, int count, int param) {
 
 int PageResourcesPmb::selectPage(const char *name, int arg) {
     PmbHeader *hdr = buffer;
-    ResourcePage **foundPage = findNamed(reinterpret_cast<ResourcePage **>(hdr->pages), hdr->pageCount, name);
+    ResourcePage **foundPage = findNamed(hdr->pages, hdr->pageCount, name);
     if (foundPage) {
-        PageResourcePmbPage *pg = reinterpret_cast<PageResourcePmbPage *>(*foundPage);
+        ResourcePage *pg = *foundPage;
         page = pg;
         pageArg = arg;
         ResourceGroup **foundGroup = findNamed(pg->groups, pg->groupCount, "defaultLayer");
@@ -189,7 +185,7 @@ int PageResourcesPmb::selectPage(const char *name, int arg) {
             return 0;
         }
         group = *foundGroup;
-        field92 = 0;
+        transitionMode = 0;
         return 1;
     }
     page = 0;
@@ -198,8 +194,8 @@ int PageResourcesPmb::selectPage(const char *name, int arg) {
 
 } // namespace gt2k_menu
 
-void clearSliderWidgetField92(unsigned int param_0) {
-    *(unsigned int *)(unsigned char *)(param_0 + 92) = 0;
+void clearSliderWidgetField92(unsigned int resources) {
+    reinterpret_cast<gt2k_menu::PageResources *>(resources)->transitionMode = 0;
     return;
 }
 
@@ -266,15 +262,14 @@ void *PageResources::findItem(const char *name) const {
 
 } // namespace gt2k_menu
 
-ee_u64 findPageChildItem(unsigned int param_0) {
-    unsigned int val_1;
-
-    val_1 = *(unsigned int *)(unsigned char *)(param_0 + 8);
-    if (val_1 == 0) {
+ee_u64 findPageChildItem(unsigned int resources) {
+    gt2k_menu::ResourcePage *page = static_cast<gt2k_menu::ResourcePage *>(
+        reinterpret_cast<gt2k_menu::PageResources *>(resources)->page);
+    if (page == 0) {
         return 0;
     }
-    if ((ee_s64)(int)*(unsigned int *)(unsigned char *)(val_1 + 64) >= 1) {
-        return (int)*(unsigned int *)*(unsigned char * *)(unsigned char *)(val_1 + 68);
+    if (page->itemCount >= 1) {
+        return reinterpret_cast<int>(page->items[0]);
     }
     return 0;
 }
@@ -290,21 +285,12 @@ ResourceChild *PageResources::hiddenChild(const char *name) const {
 
 } // namespace gt2k_menu
 
-struct PageItemResourceFlag {
-    unsigned char _pad_0[64];
-    unsigned int f_40;
-    unsigned char _pad_44[28];
-    unsigned int f_60;
-};
-
-unsigned int findPageItemResourceTexture(unsigned int param_0, unsigned int param_1) {
-    struct PageItemResourceFlag *val_1;
-    unsigned int val_2;
-
-    val_1 = (struct PageItemResourceFlag *)param_1;
-    if (((ee_u64)val_1->f_40 & 1) != 0) {
-        val_2 = *(unsigned int *)(unsigned char *)val_1->f_60 << 3;
-        return *(unsigned int *)(*(unsigned char * *)(unsigned char *)(param_0 + 4) + 12) + val_2;
+unsigned int findPageItemResourceTexture(unsigned int resources, unsigned int item) {
+    const gt2k_menu::ItemDef *def = reinterpret_cast<const gt2k_menu::ItemDef *>(item);
+    if ((def->flags & 1) != 0) {
+        const gt2k_menu::PmbHeader *header = reinterpret_cast<const gt2k_menu::PmbHeader *>(
+            reinterpret_cast<const gt2k_menu::PageResources *>(resources)->buffer);
+        return reinterpret_cast<unsigned int>(&header->textures[def->uv->textureIndex]);
     }
     return 0;
 }

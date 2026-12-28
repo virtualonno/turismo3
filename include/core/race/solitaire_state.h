@@ -115,9 +115,9 @@ struct SolitaireGhost {
     GhostRecordSlot recordData;
     GhostRecordSlot *bestRecord;
     GhostRecordSlot *activeRecord;
-    int field12c;
+    int recordState;
     int locked;
-    unsigned char pad1[8];
+    unsigned char lockTail[8];
     int enabled;
     int activeFlag;
     int reservedLap;

@@ -29,7 +29,7 @@ struct TransformSource {
 /* Sources heard while a car is between the ends; level follows the number of cars there. */
 struct TransformTrack {
     unsigned int count;
-    unsigned int pad04[2];
+    unsigned int trackHeader[2];
     float level;
     TransformPoint ends[2];
     TransformSource sources[1];

@@ -32,7 +32,7 @@ extern void *raceDisplayLanguageResource;
 extern signed char raceDisplayMode;
 
 struct MessageDisplayActiveView {
-    unsigned char pad_0[0xa473];
+    unsigned char displayState[0xa473];
     unsigned char active;
 };
 
@@ -115,13 +115,9 @@ static const char *raceDisplayFontPath = "font/menu.fnt";
 
 // Shared external declarations.
 extern int raceStartupFlags[];
-extern const char *RaceDisplayTranslations[];
 extern unsigned char raceModeDatabaseRef[] __asm__("raceModeDatabase");
 extern void *loadTextureSetFile(const char *path);
-extern int loadDisplayFont(FontDisplay *display, const char *path);
-extern "C" void releaseFontGroup(FontDisplay *display, unsigned index);
 extern HudTexEnv *lookupHudTexture(void *table, const char *name);
-extern void useStripTexture(PglTexture *texture);
 extern void selectDisplayFont(FontDisplay *, const char *);
 extern void setScalePair(float *p, float x, float y);
 extern void race_display_object_base_setup_gs(void);
@@ -161,7 +157,6 @@ void race_display_apply_layout(void *objPtr);
 int applyInstrumentLayout(RaceInstruments *display, int selection);
 void hideRaceInstruments(RaceInstruments *display);
 void applyTimeLayout(RaceInstruments *display, int);
-HudTexEnv *displayTexture(const char *name);
 void drawTimeLimit(void *, int seconds);
 void updateLapTimes(NoticeDisplay *display, NoticeEntry *entry);
 void receiveLapTimes(NoticeDisplay *display, RaceFreeRun *race, int car);
@@ -188,7 +183,7 @@ struct DisplayMessage : DisplayItem {
     float elapsed, duration;
     float offsetX, offsetY;
     unsigned color;
-    int pad_28;
+    int reserved;
     float progress;
     int style[5];
     char text[64];
@@ -313,7 +308,7 @@ struct DisplaySelection {
     char data[24];
     CarGridContext *race;
     SelectedDisplayCar *cars;
-    char pad20[348];
+    char instruments[348];
     DisplayValue label;
     char display[raceDisplayBankSize - GT3_RACE_DISPLAY_SELECTION_OFFSET - 380 - sizeof(DisplayValue)];
     CarTransition transition;
@@ -389,9 +384,9 @@ void RaceDisplay::initialize(RaceBasic *basic, int requestedLayout, int requeste
     shownPlayer = -1;
     keepRaceLayout = keepRaceLayoutOption();
     endurance = false;
-    option2 = false;
+    displayReserved = false;
 #if GT3_REVISED_HUD_EVENTS
-    option3 = false;
+    hideLap = false;
     lastOption = true;
 #endif
 
@@ -621,9 +616,19 @@ struct DisplayGrid {
     DisplayCar **cars;
 };
 
+struct DisplayRaceGrid {
+    unsigned char header[24];
+    DisplayGrid *grid;
+};
+
+struct DisplayRaceOwner {
+    unsigned char header[24];
+    DisplayRaceGrid *race;
+};
+
 inline DisplayGrid *displayGrid(char *display) {
-    char *race = *(char **)(display + 24);
-    return *(DisplayGrid **)(race + 24);
+    DisplayRaceGrid *race = reinterpret_cast<DisplayRaceOwner *>(display)->race;
+    return race->grid;
 }
 
 static inline void setRoundMeterRedline(RaceRoundMeter *m, float v) { m->redline = v; }
@@ -1096,7 +1101,7 @@ struct NoticeCar {
 struct NoticeEntry {
     char header[24];
     NoticeCar *car;
-    int pad1c;
+    int reserved;
     EntryCarSpec spec;
     char specTail[8];
     RaceLapTime lapTime;
@@ -1374,7 +1379,7 @@ void RaceDisplay::drawBaseOverlay(ModeOverlay *overlay, void *) {
                 show(&sectors[i]);
             show(&splitTime);
 #if GT3_REVISED_HUD_EVENTS
-            if (!option3)
+            if (!hideLap)
                 show(&lap);
 #else
             show(&lap);
@@ -1976,18 +1981,18 @@ void RaceDisplay::setInstrumentLayout(int mode) {
 
 void race_display_apply_layout(void *objPtr) {
     struct LayoutRec {
-        unsigned char pad0[12];
-        unsigned char field_c;
-        unsigned char pad13[5];
-        unsigned char field_12;
-        unsigned char pad19[7];
+        unsigned char header[12];
+        unsigned char alignY;
+        unsigned char alignState[5];
+        unsigned char alignX;
+        unsigned char selectionHeader[7];
         short x;
         short y;
         short w;
         short h;
     };
     struct LayoutLoader {
-        unsigned char pad0[12];
+        unsigned char header[12];
         LayoutRec *rec;
     };
     RaceDisplayObjectBase *object = static_cast<RaceDisplayObjectBase *>(objPtr);
@@ -1995,7 +2000,7 @@ void race_display_apply_layout(void *objPtr) {
         LayoutLoader *loader = (LayoutLoader *)raceModeDatabaseRef;
         object->setPos(loader->rec->x, loader->rec->y);
         object->setSize(loader->rec->w, loader->rec->h);
-        object->setAlign(loader->rec->field_12, loader->rec->field_c);
+        object->setAlign(loader->rec->alignX, loader->rec->alignY);
         object->visible = 1;
     }
 }

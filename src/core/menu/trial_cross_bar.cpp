@@ -236,31 +236,31 @@ void TrialCrossBar::onDraw() {
 
 } // namespace gt2k_menu
 
-void setCrossBarMaxY(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 272) = param_1;
+void setCrossBarMaxY(unsigned int crossBar, float periodY) {
+    reinterpret_cast<gt2k_menu::TrialCrossBar *>(crossBar)->m_periodY = periodY;
     return;
 }
 
-void setCrossBarMinY(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 268) = param_1;
+void setCrossBarMinY(unsigned int crossBar, float periodX) {
+    reinterpret_cast<gt2k_menu::TrialCrossBar *>(crossBar)->m_periodX = periodX;
     return;
 }
 
-float crossBarScaleY(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 264);
+float crossBarScaleY(unsigned int crossBar) {
+    return reinterpret_cast<const gt2k_menu::TrialCrossBar *>(crossBar)->m_originY;
 }
 
-float crossBarScaleX(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 260);
+float crossBarScaleX(unsigned int crossBar) {
+    return reinterpret_cast<const gt2k_menu::TrialCrossBar *>(crossBar)->m_originX;
 }
 
-void setCrossBarScaleY(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 264) = param_1;
+void setCrossBarScaleY(unsigned int crossBar, float originY) {
+    reinterpret_cast<gt2k_menu::TrialCrossBar *>(crossBar)->m_originY = originY;
     return;
 }
 
-void setCrossBarScaleX(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 260) = param_1;
+void setCrossBarScaleX(unsigned int crossBar, float originX) {
+    reinterpret_cast<gt2k_menu::TrialCrossBar *>(crossBar)->m_originX = originX;
     return;
 }
 

@@ -107,8 +107,8 @@ const char *awardReasonName(signed char reason) {
     }
 }
 
-ee_u64 isValidAwardReason(ee_u64 param_0) {
-    return (param_0 & 255) < 23;
+ee_u64 isValidAwardReason(ee_u64 reason) {
+    return (reason & 255) < 23;
 }
 
 namespace ee {
@@ -473,17 +473,14 @@ AwardList *collectAwards(AwardList *list, const char *code, int place) {
 
 }
 
-ee_u64 awardListSize(unsigned int param_0) {
-    ee_u64 val_1;
-
-    val_1 = (ee_u64)(int)*(unsigned int *)(unsigned char *)(unsigned int)param_0;
-    return (ee_u64)val_1;
+ee_u64 awardListSize(unsigned int listAddr) {
+    return reinterpret_cast<const AwardList *>(listAddr)->count;
 }
 
-ee_u64 awardListKey(unsigned int param_0, unsigned int param_1) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + (param_1 << 2) + 4);
+ee_u64 awardListKey(unsigned int listAddr, unsigned int index) {
+    return reinterpret_cast<int>(reinterpret_cast<const AwardList *>(listAddr)->keys[index]);
 }
 
-ee_u64 awardListReason(unsigned int param_0, unsigned int param_1) {
-    return (signed char)*(unsigned char *)(unsigned char *)(param_0 + param_1 + 28);
+ee_u64 awardListReason(unsigned int listAddr, unsigned int index) {
+    return reinterpret_cast<const AwardList *>(listAddr)->reasons[index];
 }

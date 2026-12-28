@@ -3,10 +3,10 @@
 
 struct SlotFlags {
     unsigned char enabled[4];
-    int slot0;
-    int slot1;
-    int slot2;
-    int slot3;
+    int primarySlot;
+    int secondarySlot;
+    int tertiarySlot;
+    int quaternarySlot;
 
     void reset();
     void clearFlags();

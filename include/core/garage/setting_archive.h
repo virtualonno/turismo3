@@ -28,17 +28,17 @@ struct SavedEquipment {
     int downforceR;
     int asmLevel;
     int tcsLevel;
-    int susp0;
-    int susp1;
-    int susp2;
-    int susp3;
+    int assistA;
+    int assistB;
+    int assistC;
+    int assistD;
     int suspExtra[20];
     int lsdExtra[6];
     int gearExtra;
     int aycExtra;
-    int pad1b4[2];
+    int aycTail[2];
     int tireExtra[4];
-    int pad1cc;
+    int tireTail;
 };
 
 struct SettingEquipment {

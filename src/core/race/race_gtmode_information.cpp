@@ -22,8 +22,6 @@ struct CarEquipmentState;
 extern CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
 
 extern "C" {
-void destroyRaceInformation(RaceInfoHeader *info, int flags);
-void destroyCarEquipments(void *equipments, int flags);
 int copyCarEquipmentState(...) __asm__("copyEquipment__FP17CarEquipmentStatePC17CarEquipmentState");
 void *raceInformationTypeInfo() __asm__("__tf15RaceInformation");
 extern int raceInformationTypeInfoObj[2] __asm__("__ti15RaceInformation");
@@ -38,7 +36,8 @@ struct GTModeInfo : InfoLifetime {
 };
 
 struct GtModeInfo {
-    unsigned char pad00[0x60];
+    unsigned char raceInfoPrefix[0x58];
+    int options[2];
     unsigned char equipment[1];
 };
 
@@ -48,9 +47,9 @@ struct GtModeEquipment {
 };
 
 struct GtModeCar {
-    unsigned char pad00[0x14];
+    unsigned char linkHeader[0x14];
     int flag;
-    unsigned char pad18[0x20 - 0x18];
+    unsigned char carHeader[0x20 - 0x18];
     GtModeEquipment equipment;
 };
 
@@ -106,8 +105,8 @@ void prepareGTGrid(GridSetupInfo *info, RaceOrganization *org) {
     preparePlayerGrid(info, org);
 }
 
-void copyRaceCourseEntryEquipment(unsigned int param_0, ee_u64 param_1) {
-    copyCarEquipmentState((ee_u64)(int)(param_0 + 96), (ee_u64)param_1);
+void copyRaceCourseEntryEquipment(unsigned int info, ee_u64 sourceEquipment) {
+    copyCarEquipmentState((ee_u64)(int)reinterpret_cast<GtModeInfo *>(info)->equipment, sourceEquipment);
 }
 
 void RaceGTmodeInformation::selectCar(unsigned long id) {
@@ -115,20 +114,20 @@ void RaceGTmodeInformation::selectCar(unsigned long id) {
     car.setColorId(g_carColorDatabase.getColorId(car.carId(), 0));
 }
 
-ee_u64 courseWord92(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 92);
+ee_u64 courseWord92(unsigned int info) {
+    return reinterpret_cast<const GtModeInfo *>(info)->options[1];
 }
 
-void setCourseWord92(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 92) = param_1;
+void setCourseWord92(unsigned int info, unsigned int value) {
+    reinterpret_cast<GtModeInfo *>(info)->options[1] = value;
 }
 
-ee_u64 courseWord88(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 88);
+ee_u64 courseWord88(unsigned int info) {
+    return reinterpret_cast<const GtModeInfo *>(info)->options[0];
 }
 
-void setCourseWord88(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 88) = param_1;
+void setCourseWord88(unsigned int info, unsigned int value) {
+    reinterpret_cast<GtModeInfo *>(info)->options[0] = value;
 }
 
 extern "C" void *raceGTmodeInfoTypeInfo() __asm__("__tf21RaceGTmodeInformation");

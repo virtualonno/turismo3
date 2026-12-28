@@ -6,7 +6,7 @@ namespace mpeg { struct Decoder; }
 
 class mpegif {
 public:
-    char unk00[0x40];
+    char requestedFile[0x40];
     char path[0x40];
     unsigned int fileSize;
     int fileSectorStart;
@@ -22,13 +22,13 @@ public:
     int threadId;
     void *stack;
     mpeg::Decoder *player;
-    int prio3;
-    int prio2;
-    int prio1;
-    int prio0;
+    int decoderPriority;
+    int streamPriority;
+    int preloadPriority;
+    int highPriority;
     int waitThreadId;
     int waitThreadSema;
-    int unk148;
+    int streamReserved;
     int status;
 
     mpegif(int *prio, int w, int h);

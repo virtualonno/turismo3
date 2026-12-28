@@ -7,22 +7,22 @@ struct TexTable;
 
 struct ParticleSprite {
     short next;
-    unsigned char pad02;
+    unsigned char spritePad;
     unsigned char kind;
     unsigned color;
     float size;
     float fade, strength;
     float rotation;
-    unsigned char pad18[32 - 24];
+    unsigned char rotationTail[32 - 24];
     float position[3];
     float groundHeight;
     float ground[4];
 };
 
 struct ParticleScene {
-    unsigned char pad00[16];
+    unsigned char sceneHeader[16];
     unsigned flags;
-    unsigned char pad14[0x4d0 - 20];
+    unsigned char sceneBody[0x4d0 - 20];
     ParticleKind kinds[16];
     float tint;
     int widthDivisor;
@@ -39,7 +39,7 @@ struct SpriteDepth {
 struct SpriteSorter {
     ParticleSprite *sprites;
     short first;
-    unsigned char pad06[52 - 6];
+    unsigned char bucketStorage[52 - 6];
     TexTable *textures;
     ParticleScene *scene;
     const float (*uvs)[2];

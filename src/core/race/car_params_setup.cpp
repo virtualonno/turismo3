@@ -157,7 +157,7 @@ void initSuspensionHeights(CarParamsSub *params, SuspensionParams *axle,
         axle->bumpStop = (base + params->wheelOffset[axleIndex]) - droop;
     }
 
-    float minStop = axle->referenceHeight + (float)spec->pad66[axleIndex] * 0.001f;
+    float minStop = axle->referenceHeight + (float)spec->bumpHeightMm[axleIndex] * 0.001f;
     float stop = axle->preload / axle->springRate;
     axle->upperLimit = minStop;
     if (stop < minStop) {
@@ -170,60 +170,60 @@ TireSurfaceParams *CarParamsSub::tireSurface(int wheel, int surface) {
 }
 
 struct TireGripData {
-    unsigned char pad00[19];
+    unsigned char slipHeader[19];
     unsigned char negCount;
     unsigned char negX[6];
-    unsigned char negY0[6];
-    unsigned char negY1[6];
+    unsigned char negResistance[6];
+    unsigned char negGrip[6];
     unsigned char posCount;
     unsigned char posX[6];
-    unsigned char posY0[6];
-    unsigned char posY1[6];
+    unsigned char posResistance[6];
+    unsigned char posGrip[6];
 };
 
 struct TireSlipData {
-    unsigned char pad00;
+    unsigned char basePercent;
     unsigned char maxAngleDeg;
-    unsigned char count1;
-    unsigned char x1[8];
-    unsigned char y1[8];
-    unsigned char pad13[94 - 19];
-    unsigned char count2;
-    unsigned char x2[6];
-    unsigned char y2[6];
+    unsigned char lateralCount;
+    unsigned char lateralX[8];
+    unsigned char lateralY[8];
+    unsigned char gripAndSurfaceData[94 - 19];
+    unsigned char longitudinalCount;
+    unsigned char longitudinalX[6];
+    unsigned char longitudinalY[6];
 };
 
 struct TireSurfaceData {
     unsigned char basePercent;
-    unsigned char pad01[57 - 1];
+    unsigned char slipAndGripData[57 - 1];
     unsigned char loadCount;
     unsigned char loadX[4];
     unsigned char loadY[4];
-    unsigned char pad42[75 - 66];
+    unsigned char loadTail[75 - 66];
     unsigned char surfacePct[16];
-    unsigned char pad5b[107 - 91];
-    unsigned char scale107;
+    unsigned char longitudinalData[107 - 91];
+    unsigned char wearRatePercent;
 };
 
 struct TireSurfaceLayout {
     float baseGrip;
-    float f_004;
+    float wearRate;
     float surfaceScale[16];
     SplineTable lateral;
     float latX[8];
     float latY[8];
-    float f_094;
-    SplineTable curve98;
-    float c98X[6];
-    float c98Y[6];
-    SplineTable gripA;
+    float peakSlip;
+    SplineTable longitudinalCurve;
+    float longitudinalX[6];
+    float longitudinalY[6];
+    SplineTable resistanceCurve;
     float gripX[12];
-    float gripY0[12];
+    float resistanceY[12];
     float peakNegX;
     float peakPosX;
     float peakPosY;
-    SplineTable gripB;
-    float gripY1[12];
+    SplineTable gripCurve;
+    float gripY[12];
     SplineTable loadCurve;
     float loadX[4];
     float loadY[4];
@@ -231,10 +231,10 @@ struct TireSurfaceLayout {
 
 void initTireGripCurve(TireSurfaceLayout *tire, TireGripData *data) {
     data->negX[0] = 0;
-    data->negY1[0] = data->posY1[0];
-    data->negY0[0] = 0;
+    data->negGrip[0] = data->posGrip[0];
+    data->negResistance[0] = 0;
     data->posX[0] = 0;
-    data->posY0[0] = 0;
+    data->posResistance[0] = 0;
 
     int negCount = data->negCount;
     int posCount = data->posCount;
@@ -245,13 +245,13 @@ void initTireGripCurve(TireSurfaceLayout *tire, TireGripData *data) {
     for (i = 0; i < negCount; ++i) {
         int dst = negCount - 1 - i;
         tire->gripX[dst] = -(float)data->negX[i] / 255.0f;
-        tire->gripY0[dst] = (float)data->negY0[i] / 200.0f;
-        float y = tire->gripY0[dst];
+        tire->resistanceY[dst] = (float)data->negResistance[i] / 200.0f;
+        float y = tire->resistanceY[dst];
         if (y > maxY) {
             maxY = y;
             tire->peakNegX = tire->gripX[dst];
         }
-        tire->gripY1[dst] = (float)data->negY1[i] / 200.0f;
+        tire->gripY[dst] = (float)data->negGrip[i] / 200.0f;
     }
 
     maxY = 0.0f;
@@ -262,18 +262,18 @@ void initTireGripCurve(TireSurfaceLayout *tire, TireGripData *data) {
         int j = i - 1;
         int dst = negCount + j;
         tire->gripX[dst] = (float)data->posX[i] / 255.0f;
-        float y = (float)data->posY0[i] / 200.0f;
-        tire->gripY0[dst] = y;
+        float y = (float)data->posResistance[i] / 200.0f;
+        tire->resistanceY[dst] = y;
         if (y > maxY) {
             tire->peakPosX = tire->gripX[dst];
             maxY = y;
             tire->peakPosY = y;
         }
-        tire->gripY1[dst] = (float)data->posY1[i] / 200.0f;
+        tire->gripY[dst] = (float)data->posGrip[i] / 200.0f;
     }
 
-    tire->gripA.initialize(negCount + posCount - 1, tire->gripX, tire->gripY0, 0, 0);
-    tire->gripB.initialize(negCount + posCount - 1, tire->gripX, tire->gripY1, 0, 0);
+    tire->resistanceCurve.initialize(negCount + posCount - 1, tire->gripX, tire->resistanceY, 0, 0);
+    tire->gripCurve.initialize(negCount + posCount - 1, tire->gripX, tire->gripY, 0, 0);
 }
 
 void initTireSlipCurves(TireSurfaceLayout *tire, TireSlipData *data) {
@@ -281,30 +281,30 @@ void initTireSlipCurves(TireSurfaceLayout *tire, TireSlipData *data) {
     if (deg == 0) {
         deg = 90;
     }
-    data->x1[0] = 0;
-    data->y1[0] = 0;
+    data->lateralX[0] = 0;
+    data->lateralY[0] = 0;
     float maxAngle = (float)deg * 0.017453292f;
     if (maxAngle > 1.5707964f) {
         maxAngle = 1.5707964f;
     }
 
-    int count = data->count1;
+    int count = data->lateralCount;
     int i;
     for (i = 0; i < count; ++i) {
-        tire->latX[i] = (float)data->x1[i] * maxAngle / 255.0f;
-        tire->latY[i] = (float)data->y1[i] / 200.0f;
+        tire->latX[i] = (float)data->lateralX[i] * maxAngle / 255.0f;
+        tire->latY[i] = (float)data->lateralY[i] / 200.0f;
     }
     tire->lateral.initialize(count, tire->latX, tire->latY, 0, 0);
 
-    count = data->count2;
-    data->x2[0] = 0;
-    data->y2[0] = 0;
+    count = data->longitudinalCount;
+    data->longitudinalX[0] = 0;
+    data->longitudinalY[0] = 0;
     maxAngle = 1.5707964f;
     for (i = 0; i < count; ++i) {
-        tire->c98X[i] = (float)data->x2[i] * maxAngle / 255.0f;
-        tire->c98Y[i] = (float)data->y2[i] / 200.0f;
+        tire->longitudinalX[i] = (float)data->longitudinalX[i] * maxAngle / 255.0f;
+        tire->longitudinalY[i] = (float)data->longitudinalY[i] / 200.0f;
     }
-    tire->curve98.initialize(count, tire->c98X, tire->c98Y, 0, 0);
+    tire->longitudinalCurve.initialize(count, tire->longitudinalX, tire->longitudinalY, 0, 0);
 }
 
 void initTireSurfaceScale(CarParamsSub *, TireSurfaceLayout *tire, TireSurfaceData *data, float scale) {
@@ -325,7 +325,7 @@ void initTireSurfaceScale(CarParamsSub *, TireSurfaceLayout *tire, TireSurfaceDa
         }
     }
 
-    tire->f_004 = (float)data->scale107 * 0.01f;
+    tire->wearRate = (float)data->wearRatePercent * 0.01f;
     tire->surfaceScale[11] = ratio;
     if (ratio > 1.0f) {
         tire->surfaceScale[11] = 1.0f;
@@ -338,7 +338,7 @@ void initTireSurfaceScale(CarParamsSub *, TireSurfaceLayout *tire, TireSurfaceDa
         tire->loadY[i] = (float)data->loadY[i] / 200.0f;
     }
     tire->loadCurve.initialize(count, tire->loadX, tire->loadY, 0, 0);
-    tire->baseGrip = tire->gripB.evaluate(0.0f) * 9.8f;
+    tire->baseGrip = tire->gripCurve.evaluate(0.0f) * 9.8f;
 }
 
 int CarParamsSub::configure(CarEngineSpec *spec, int option, void *ctx, RaceLimits *limits,
@@ -473,9 +473,9 @@ int CarParamsSub::configure(CarEngineSpec *spec, int option, void *ctx, RaceLimi
 
     DriveForceParams *drive = &driveForces;
     unsigned char bits = spec->driveFlags;
-    drive->brakeRate = spec->driveRaw00 * 0.01f;
-    drive->brakeThreshold = spec->driveRaw04 * 0.01f;
-    drive->brakeCutScale = spec->driveRaw08 * 0.01f;
+    drive->brakeRate = spec->brakeRateRaw * 0.01f;
+    drive->brakeThreshold = spec->brakeThresholdRaw * 0.01f;
+    drive->brakeCutScale = spec->brakeCutScaleRaw * 0.01f;
     if (bits & 1) {
         drive->flags[0] = 1;
     } else {
@@ -485,27 +485,27 @@ int CarParamsSub::configure(CarEngineSpec *spec, int option, void *ctx, RaceLimi
     drive->flags[2] = (bits >> 2) & 1;
     drive->flags[3] = (bits >> 3) & 1;
     unsigned int m0 = *(unsigned int *)drive->flags;
-    drive->active0 = ((m0 & 0xffff) != 0 && drive->brakeRate != 0.0f);
-    drive->active1 = ((m0 & 0xffff0000) != 0 && drive->brakeCutScale != 0.0f);
+    drive->oversteerBrakeActive = ((m0 & 0xffff) != 0 && drive->brakeRate != 0.0f);
+    drive->oversteerCutActive = ((m0 & 0xffff0000) != 0 && drive->brakeCutScale != 0.0f);
 
-    drive->throttleRate = spec->driveRaw10 * 0.01f;
-    drive->throttleThreshold = spec->driveRaw14 * 0.01f;
-    drive->throttleCutScale = spec->driveRaw18 * 0.01f;
-    drive->flags2[0] = (bits >> 4) & 1;
-    drive->flags2[1] = (bits >> 5) & 1;
-    drive->flags2[2] = (bits >> 6) & 1;
-    drive->flags2[3] = (bits >> 7) & 1;
-    unsigned int m1 = *(unsigned int *)drive->flags2;
-    drive->active2 = ((m1 & 0xffff) != 0 && drive->throttleRate != 0.0f);
-    drive->active3 = ((m1 & 0xffff0000) != 0 && drive->throttleCutScale != 0.0f);
+    drive->throttleRate = spec->throttleRateRaw * 0.01f;
+    drive->throttleThreshold = spec->throttleThresholdRaw * 0.01f;
+    drive->throttleCutScale = spec->throttleCutScaleRaw * 0.01f;
+    drive->understeerFlags[0] = (bits >> 4) & 1;
+    drive->understeerFlags[1] = (bits >> 5) & 1;
+    drive->understeerFlags[2] = (bits >> 6) & 1;
+    drive->understeerFlags[3] = (bits >> 7) & 1;
+    unsigned int m1 = *(unsigned int *)drive->understeerFlags;
+    drive->understeerBrakeActive = ((m1 & 0xffff) != 0 && drive->throttleRate != 0.0f);
+    drive->understeerCutActive = ((m1 & 0xffff0000) != 0 && drive->throttleCutScale != 0.0f);
 
-    drive->tractionSlipSlope = spec->driveRaw24 * 0.1f;
-    drive->tractionSlipThreshold = spec->driveRaw28 * 0.01f;
-    drive->tractionGain = spec->driveRaw20 * 0.1f;
-    if (spec->driveRaw2c == 100 || spec->driveRaw2c == 0) {
+    drive->tractionSlipSlope = spec->tractionSlipSlopeRaw * 0.1f;
+    drive->tractionSlipThreshold = spec->tractionSlipThresholdRaw * 0.01f;
+    drive->tractionGain = spec->tractionGainRaw * 0.1f;
+    if (spec->tractionGripScaleRaw == 100 || spec->tractionGripScaleRaw == 0) {
         drive->tractionGripScale = 1.0f;
     } else {
-        drive->tractionGripScale = spec->driveRaw2c * 0.01f;
+        drive->tractionGripScale = spec->tractionGripScaleRaw * 0.01f;
     }
 
     maxSteerRad = spec->maxSteerDeg * 0.017453292f;
@@ -535,28 +535,28 @@ int CarParamsSub::configure(CarEngineSpec *spec, int option, void *ctx, RaceLimi
     }
 
     float yaw = 0.0f;
-    if (spec->yawInertia100 == 0) {
+    if (spec->yawInertiaHundreds == 0) {
         yaw = 6000.0f;
     } else {
-        yaw = spec->yawInertia100 * 100.0f;
+        yaw = spec->yawInertiaHundreds * 100.0f;
     }
     yawInertia = yaw;
     invYawInertia = 1.0f / yaw;
 
     float pitch = 0.0f;
-    if (spec->pitchInertia100 == 0) {
+    if (spec->pitchInertiaHundreds == 0) {
         pitch = 4000.0f;
     } else {
-        pitch = spec->pitchInertia100 * 100.0f;
+        pitch = spec->pitchInertiaHundreds * 100.0f;
     }
     pitchInertia[0] = axleDistance[0] * 6.2831855f / pitch;
     pitchInertia[1] = axleDistance[1] * 6.2831855f / pitch;
 
     float roll = 0.0f;
-    if (spec->rollInertia100 == 0) {
+    if (spec->rollInertiaHundreds == 0) {
         roll = 2000.0f;
     } else {
-        roll = spec->rollInertia100 * 100.0f;
+        roll = spec->rollInertiaHundreds * 100.0f;
     }
     rollInertia[0] = halfTrack[0] * 6.2831855f / roll;
     rollInertia[1] = halfTrack[1] * 6.2831855f / roll;

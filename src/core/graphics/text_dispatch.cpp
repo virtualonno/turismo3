@@ -3,53 +3,40 @@
 #include "core/graphics/pgl.h"
 #include "core/system/video_mode.h"
 
-struct FontGlyphMetrics {
-    unsigned char reservedA[12];
-    unsigned char bearingX;
-    unsigned char bearingY;
-    unsigned char reservedB[2];
-    unsigned char advanceX;
-    unsigned char advanceY;
-};
-
-ee_u64 fontGlyphBearingX(unsigned int param_0) {
-    struct FontGlyphMetrics *val_1;
-
-    val_1 = (struct FontGlyphMetrics *)*(unsigned char * *)(unsigned char *)(param_0 + 580);
-    if (val_1 == 0) {
+ee_u64 fontGlyphBearingX(unsigned int display) {
+    const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
+        reinterpret_cast<const FontDisplay *>(display)->font);
+    if (metrics == 0) {
         return 0;
     }
-    return val_1->bearingX;
+    return metrics->width;
 }
 
-ee_u64 fontGlyphBearingY(unsigned int param_0) {
-    struct FontGlyphMetrics *val_1;
-
-    val_1 = (struct FontGlyphMetrics *)*(unsigned char * *)(unsigned char *)(param_0 + 580);
-    if (val_1 == 0) {
+ee_u64 fontGlyphBearingY(unsigned int display) {
+    const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
+        reinterpret_cast<const FontDisplay *>(display)->font);
+    if (metrics == 0) {
         return 0;
     }
-    return val_1->bearingY;
+    return metrics->height;
 }
 
-ee_u64 fontGlyphAdvanceX(unsigned int param_0) {
-    struct FontGlyphMetrics *val_1;
-
-    val_1 = (struct FontGlyphMetrics *)*(unsigned char * *)(unsigned char *)(param_0 + 580);
-    if (val_1 == 0) {
+ee_u64 fontGlyphAdvanceX(unsigned int display) {
+    const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
+        reinterpret_cast<const FontDisplay *>(display)->font);
+    if (metrics == 0) {
         return 0;
     }
-    return val_1->advanceX;
+    return metrics->spaceWidth;
 }
 
-ee_u64 fontGlyphAdvanceY(unsigned int param_0) {
-    struct FontGlyphMetrics *val_1;
-
-    val_1 = (struct FontGlyphMetrics *)*(unsigned char * *)(unsigned char *)(param_0 + 580);
-    if (val_1 == 0) {
+ee_u64 fontGlyphAdvanceY(unsigned int display) {
+    const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
+        reinterpret_cast<const FontDisplay *>(display)->font);
+    if (metrics == 0) {
         return 0;
     }
-    return val_1->advanceY;
+    return metrics->wideHeight;
 }
 
 extern "C" {

@@ -39,7 +39,6 @@ extern int languageInfo;
 
 int raceCarCount(const RaceDatabaseView *db);
 void formatRacePrizeCar(const RaceDatabaseView *db, char *out, int index);
-int garageNamesMatch(const char *a, const char *b);
 
 namespace gt2k_menu {
 
@@ -146,8 +145,8 @@ GarageButtonList *createGaragePanel(GaragePanelOwner *owner, GaragePanelParent *
     int *extra = reinterpret_cast<int *>(&owner->base.m_sortCaption);
     GarageButtonList *panel = new GarageButtonList(
         reinterpret_cast<void *>(status), "hm/hm_gr_panel", b, c, reinterpret_cast<PageResources *>(d),
-        static_cast<const char **>(entries.field00()), count, reinterpret_cast<const ButtonListLayout *>(a),
-        reinterpret_cast<int>(entries.field08()), e, fieldE54, extra);
+        static_cast<const char **>(entries.entries()), count, reinterpret_cast<const ButtonListLayout *>(a),
+        reinterpret_cast<int>(entries.layouts()), e, fieldE54, extra);
     FreeAgent *agent = new FreeAgent(entries.image());
     agent->attachTo(panel);
     return panel;
@@ -173,8 +172,8 @@ GarageButtonList *createGarageTradePanel(GaragePanelOwner *owner, GaragePanelPar
     int *extra = reinterpret_cast<int *>(&owner->base.m_sortCaption);
     GarageButtonList *panel = new GarageButtonList(
         reinterpret_cast<void *>(status), "hm/hm_gr_panel", b, c, reinterpret_cast<PageResources *>(d),
-        static_cast<const char **>(entries.field00()), count, reinterpret_cast<const ButtonListLayout *>(a),
-        reinterpret_cast<int>(entries.field08()), e, fieldE54, extra);
+        static_cast<const char **>(entries.entries()), count, reinterpret_cast<const ButtonListLayout *>(a),
+        reinterpret_cast<int>(entries.layouts()), e, fieldE54, extra);
     FreeAgent *agent = new FreeAgent(entries.image());
     agent->attachTo(panel);
     return panel;
@@ -193,8 +192,8 @@ WheelButtonList *createWheelButtonList(void *, GaragePanelParent *parent, const 
         const char *name = wheelEntryName(reinterpret_cast<const WheelEntry *>(entry));
         entries.setEntry(i, id, def, name ? name : "default");
     }
-    WheelButtonList *list = new WheelButtonList(a, b, resources, reinterpret_cast<int>(entries.field00()),
-                                                 count, layout, reinterpret_cast<int>(entries.field08()), initial);
+    WheelButtonList *list = new WheelButtonList(a, b, resources, reinterpret_cast<int>(entries.entries()),
+                                                 count, layout, reinterpret_cast<int>(entries.layouts()), initial);
     FreeAgent *agent = new FreeAgent(entries.image());
     agent->attachTo(list);
     return list;

@@ -17,12 +17,12 @@ extern "C" void submitHudStrip(float *vertices, void *normals, void *colors, voi
 
 class MpegSurface {
 public:
-    unsigned char pad00[0x08];
+    unsigned char surfaceHeader[0x08];
     int width;
     int height;
-    unsigned char pad10[0x30];
+    unsigned char surfaceState[0x30];
     int active;
-    unsigned char pad44[0x08];
+    unsigned char activeTail[0x08];
     int texW;
     int texH;
 
@@ -40,7 +40,7 @@ extern MpegSurface g_mpegSurface;
 extern "C" void onUpdate__Q29gt2k_menu4Item(void *item);
 
 struct IpicView {
-    unsigned char pad00[0x08];
+    unsigned char header[0x08];
     int size;
     int width;
     int height;

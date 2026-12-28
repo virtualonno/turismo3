@@ -50,7 +50,7 @@ struct RecordLabels {
 };
 
 struct RecordsButtonList : public ButtonList {
-    void *m_recordsField128;
+    void *m_inputControl;
     RecordsListOwner *page;
     RecordsMenuArg *records;
     RecordLabels labels;
@@ -76,7 +76,7 @@ struct RecordsButtonListIter {
 RecordsButtonList::RecordsButtonList(int a, int b, int c, void *e0, int count, int d, void *e2, int e,
                                      RecordsListOwner *owner, RecordsListRender *render)
     : ButtonList(a, b, c),
-      m_recordsField128(*reinterpret_cast<void *const *>(c)),
+      m_inputControl(*reinterpret_cast<void *const *>(c)),
       page(owner),
       records(reinterpret_cast<RecordsMenuArg *>(render)) {
     const ButtonListLayout *layout = reinterpret_cast<const ButtonListLayout *>(d);
@@ -161,7 +161,7 @@ void RecordsButtonList::decide() {
     if (!button) return;
     if (!page->records->canEditName(button->index))
         openPanel("can_not_delete");
-    else if (static_cast<RecordsInput *>(m_recordsField128)->pressed(0x10000))
+    else if (static_cast<RecordsInput *>(m_inputControl)->pressed(0x10000))
         openPanel("select_panel_code");
     else
         openPanel("select_panel_normal");
@@ -247,10 +247,10 @@ struct RecordSectionState {
     unsigned char entries[4];
 };
 
-ee_u64 recordSectionEntries(unsigned int param_0) {
-    return (int)((RecordSectionState *)param_0)->entries;
+ee_u64 recordSectionEntries(unsigned int section) {
+    return (int)((RecordSectionState *)section)->entries;
 }
 
-ee_u64 recordSectionCount(unsigned int param_0) {
-    return ((RecordSectionState *)param_0)->count;
+ee_u64 recordSectionCount(unsigned int section) {
+    return ((RecordSectionState *)section)->count;
 }

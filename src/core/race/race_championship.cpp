@@ -42,13 +42,12 @@ struct RaceDatabaseView;
 extern void destroyGTModeInfo(RaceInfoHeader *object, int flags);
 extern unsigned carBestLapTime(unsigned);
 extern int racePoints(const RaceDatabaseView *, int index);
-extern CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
 extern void setEntryListSeries(unsigned int championship, const char *series);
 extern void setEntryListRound(unsigned int championship, const char *round);
 extern void setEntryListCurrent(unsigned int championship, unsigned int current);
 extern void setRosterWord136(unsigned int championship, unsigned int limit);
 extern void setEntryEquipment(EntryList *list, const CarEquipmentState *equipment, int index);
-extern void copyRaceCourseEntryEquipment(unsigned int param_0, ee_u64 param_1);
+extern void copyRaceCourseEntryEquipment(unsigned int info, ee_u64 equipment);
 extern void race_single_player_init(void *object, int playback);
 extern void updateRecordOverlay(void *overlay, void *org);
 extern void setResultArcadeIcons(unsigned int result, unsigned int icons);
@@ -159,9 +158,9 @@ struct ChampionshipEntry {
 };
 
 struct ChampionshipState {
-    unsigned char pad000[0x480];
+    unsigned char header[0x480];
     int targetPoints;
-    unsigned char pad484[0x678 - 0x484];
+    unsigned char playerEntryTail[0x678 - 0x484];
     ChampionshipEntry entries[7];
 };
 
@@ -423,8 +422,8 @@ void ChampionshipProgress::selectRound(const char *name, int continuing) {
 extern "C" void raceEntrySlotNoop(void) {
 }
 
-ee_u64 championshipPointsOf(unsigned int param_0, unsigned int param_1) {
-    return ((RaceEntrySlotTable *)param_0)->entries[param_1].value;
+ee_u64 championshipPointsOf(unsigned int info, unsigned int index) {
+    return reinterpret_cast<RaceEntrySlotTable *>(info)->entries[index].value;
 }
 
 void ChampionshipProgress::awardOpponentPoints(RaceOrganization *organization) {
@@ -498,17 +497,18 @@ int checkChampionshipStanding(void *champ) {
     return 1;
 }
 
-void setChampionshipEntryCar(unsigned int param_0, ee_u64 param_1) {
-    copyRaceCourseEntryEquipment((unsigned int)param_0, (ee_u64)param_1);
-    copyCarEquipmentState((ee_u64)(int)(param_0 + 664), (ee_u64)param_1);
+void setChampionshipEntryCar(unsigned int info, ee_u64 equipment) {
+    copyRaceCourseEntryEquipment(info, equipment);
+    copyCarEquipmentState(static_cast<ee_u64>(static_cast<int>(info + 664)), equipment);
 }
 
-void selectChampionshipEntryCar(unsigned int param_0, ee_u64 param_1) {
-    unsigned int val_1;
+void selectChampionshipEntryCar(unsigned int info, ee_u64 carId) {
+    unsigned int base;
 
-    selectGtModeRaceCar((unsigned int)param_0, (ee_u64)param_1);
-    val_1 = param_0;
-    copyCarEquipmentState((ee_u64)(int)(val_1 + 664), (ee_u64)(int)(val_1 + 96));
+    selectGtModeRaceCar(info, carId);
+    base = info;
+    copyCarEquipmentState(static_cast<ee_u64>(static_cast<int>(base + 664)),
+                          static_cast<ee_u64>(static_cast<int>(base + 96)));
 }
 
 DEFINE_RACE_ALLOCATION(RaceChampionship)

@@ -8,10 +8,6 @@
 #include "core/system/video_mode.h"
 
 extern "C" {
-void pglSetVertexDepth(float depth);
-void pglTexRecti(int x0, int y0, int x1, int y1, int srcU0, int srcV0, int srcU1, int srcV1);
-void pglTexRectf(float x0, float y0, float x1, float y1, float srcU0, float srcV0, float srcU1, float srcV1);
-void setHudBlend(int func);
 void setHudFade(int depth, int alpha);
 }
 

@@ -21,7 +21,7 @@ struct CarColorNameTable {
 
 struct CarColorDbHeader {
     unsigned int magic;
-    unsigned int pad04;
+    unsigned int version;
     int count;
     int dataOffset;
     int colorTableOffset;

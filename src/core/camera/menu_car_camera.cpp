@@ -350,24 +350,20 @@ void MenuCarCamera::updateOrbit() {
     trackTarget(rotation.y, rotationMotion[1], rotationMotion[2], rotationMotion[3]);
 }
 
-ee_u64 menuCarCameraTargetPtr(unsigned int param_0) {
-    return (int)(param_0 + 176);
+ee_u64 menuCarCameraTargetPtr(unsigned int camera) {
+    return (int)&reinterpret_cast<MenuCarCamera *>(camera)->angles.y;
 }
 
-float menuCarCameraTargetZ(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 184);
+float menuCarCameraTargetZ(unsigned int camera) {
+    return reinterpret_cast<const MenuCarCamera *>(camera)->angles.y.position;
 }
 
-ee_u64 menuCarCameraMode(unsigned int param_0) {
-    ee_u64 val_1;
-
-    val_1 = (ee_u64)(int)*(unsigned int *)(unsigned char *)((unsigned int)param_0 + 4);
-    return (ee_u64)val_1;
+ee_u64 menuCarCameraMode(unsigned int camera) {
+    return reinterpret_cast<const MenuCarCamera *>(camera)->mode;
 }
 
-void setMenuCarCameraMode(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 4) = param_1;
-    return;
+void setMenuCarCameraMode(unsigned int camera, unsigned int mode) {
+    reinterpret_cast<MenuCarCamera *>(camera)->mode = mode;
 }
 
 MenuCarCamera *initializeMenuCamera(MenuCarCamera *camera) {
@@ -398,16 +394,16 @@ void MenuCarCamera::updateEye() {
     trackTarget(eye.z, eyeMotion[2], eyeMotion[3], eyeMotion[4]);
 }
 
-unsigned long cameraOffsetAddr88(unsigned int param_0) {
-    return (unsigned long)(unsigned long)(long)(int)((unsigned int)param_0 + 88);
+unsigned long cameraOffsetAddr88(unsigned int camera) {
+    return (unsigned long)(long)(int)&reinterpret_cast<MenuCarCamera *>(camera)->target.z;
 }
 
-ee_u64 menuCarCameraFocusPtr(unsigned int param_0) {
-    return (int)(param_0 + 76);
+ee_u64 menuCarCameraFocusPtr(unsigned int camera) {
+    return (int)&reinterpret_cast<MenuCarCamera *>(camera)->target.y;
 }
 
-ee_u64 menuCarCameraEyePtr(unsigned int param_0) {
-    return (int)(param_0 + 64);
+ee_u64 menuCarCameraEyePtr(unsigned int camera) {
+    return (int)&reinterpret_cast<MenuCarCamera *>(camera)->target.x;
 }
 
 float *cameraOffsetFloatPtr8(float *p) { return p + 8; }

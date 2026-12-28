@@ -73,7 +73,6 @@ extern void unloadControlPage(void *ptr);
 extern int g_loggerRenderFlagA, g_loggerRenderFlagB;
 extern PageRecord cardPageRecords[];
 extern int cardPageRecordCount;
-void clearMcSlotsView(void *slotsObj);
 void updateCardSlots(MemorycardSlots *slots);
 int dateCardEntry(void *) __asm__("setCurrentTime__Q29gt2k_menu9CardDates");
 

@@ -16,8 +16,6 @@
 #define TO_DISPLAY_LINES(y) (y)
 #endif
 
-TextBuffer *relocateTextBuffer(TextBuffer *buffer);
-float getTextParameter(unsigned int key);
 int setFallbackDisplayFont(FontDisplay *display, const char *name) __asm__("selectDisplayFont");
 
 inline FontRegistry::FontRegistry() : freeList(0) { clearFontRegistry(this); }
@@ -176,7 +174,8 @@ void displayTextSpacing(FontDisplay *, float character, float line) {
 }
 
 void forwardTextSpacing(FontDisplay *display, float character, float line) {
-#if GT3_PAL_VIDEO // Layouts assume 448 lines; Europe displays 512.
+    // Layouts assume 448 lines; Europe displays 512.
+#if GT3_PAL_VIDEO
     line = line * 512.0f / 448.0f;
 #endif
     displayTextSpacing(display, character, line);
@@ -236,35 +235,38 @@ void displayColor(FontDisplay *, float r, float g, float b, float a) {
 
 }
 
-void setUniformScale(float *p, float scale) {
-    p[0x264 / 4] = scale;
-    p[0x268 / 4] = scale;
+void setUniformScale(float *display, float scale) {
+    FontDisplay *state = reinterpret_cast<FontDisplay *>(display);
+    state->scaleX = scale;
+    state->scaleY = scale;
 }
 
-void setScalePair(float *p, float x, float y) {
-    p[0x264 / 4] = x;
-    p[0x268 / 4] = y;
+void setScalePair(float *display, float x, float y) {
+    FontDisplay *state = reinterpret_cast<FontDisplay *>(display);
+    state->scaleX = x;
+    state->scaleY = y;
 }
 
-void setOffsetPair(float *p, float x, float y) {
-    p[0x26c / 4] = x;
-    p[0x270 / 4] = y;
+void setOffsetPair(float *display, float x, float y) {
+    FontDisplay *state = reinterpret_cast<FontDisplay *>(display);
+    state->offsetX = x;
+    state->offsetY = y;
 }
 
-float textLayoutHorizontalScale(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 612);
+float textLayoutHorizontalScale(unsigned int display) {
+    return reinterpret_cast<const FontDisplay *>(display)->scaleX;
 }
 
-float textLayoutLineHeight(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 616);
+float textLayoutLineHeight(unsigned int display) {
+    return reinterpret_cast<const FontDisplay *>(display)->scaleY;
 }
 
-float textLayoutScaleX(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 628);
+float textLayoutScaleX(unsigned int display) {
+    return reinterpret_cast<const FontDisplay *>(display)->sizeX;
 }
 
-float textLayoutScaleY(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 632);
+float textLayoutScaleY(unsigned int display) {
+    return reinterpret_cast<const FontDisplay *>(display)->sizeY;
 }
 
 extern "C" void clearFontRegistry(FontRegistry *registry) {

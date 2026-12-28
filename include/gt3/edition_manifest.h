@@ -272,28 +272,6 @@
 #define GT3_CONTACT_SPEED_LIMIT (1.0f / 3.6f)
 #endif
 
-/* Release-specific GNU v2 anonymous-namespace RTTI and linkage names. */
-
-#if GT3_SDK_224
-#define GT3_AUDIO_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdispu2.cxx9KEP7e3RPC"
-#define GT3_BGM_RPC_TYPE_NAME "Q233_GLOBAL_$N$.._.._pdibgm.cxxpLWmzt3RPC"
-#define GT3_CDVD_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdicdvd.cxxs1Kop73RPC"
-#define GT3_CDVD_RPC2_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdicdvd.cxxs1Kop74RPC2"
-#define GT3_MPEG_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdimpeg.cxxIPKYuE3RPC"
-#define GT3_PIPE_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdipipe.cxxIVS7RR3RPC"
-#define GT3_PRINTF_TARGET_TYPE_NAME "Q233_GLOBAL_$N$.._.._printf.cxxQakP7f11PrintTarget"
-#define GT3_VSPRINTF_TARGET_TYPE_NAME "Q235_GLOBAL_$N$.._.._vsprintf.cxxUhxD9r11PrintTarget"
-#else
-#define GT3_AUDIO_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdispu2.cxxPc4eYH3RPC"
-#define GT3_BGM_RPC_TYPE_NAME "Q233_GLOBAL_$N$.._.._pdibgm.cxxK7wcLL3RPC"
-#define GT3_CDVD_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdicdvd.cxxfjMk0l3RPC"
-#define GT3_CDVD_RPC2_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdicdvd.cxxfjMk0l4RPC2"
-#define GT3_MPEG_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdimpeg.cxxt4AZZY3RPC"
-#define GT3_PIPE_RPC_TYPE_NAME "Q234_GLOBAL_$N$.._.._pdipipe.cxxsFwsHk3RPC"
-#define GT3_PRINTF_TARGET_TYPE_NAME "Q233_GLOBAL_$N$.._.._printf.cxxwbfkFV11PrintTarget"
-#define GT3_VSPRINTF_TARGET_TYPE_NAME "Q235_GLOBAL_$N$.._.._vsprintf.cxxV2TGh611PrintTarget"
-#endif
-
 #if GT3_RTTI_TIMING_SPLIT_GENERAL
 #define GT3_TIMING_EVENT_TYPE_NAME "27RaceDisplayGeneralTimeEvent"
 #else

@@ -316,9 +316,9 @@ extern "C" void clearCardIconModel(int index)
     }
 }
 
-ee_u64 activeMemorycardPage(unsigned int param_0) {
-    if (pageFlags[param_0])
-        return (int)activePages[param_0];
+ee_u64 activeMemorycardPage(unsigned int index) {
+    if (pageFlags[index])
+        return (int)activePages[index];
     return 0;
 }
 
@@ -393,7 +393,6 @@ extern "C" unsigned shadeIconVertex(const IconLights *lights, const IconVector *
     return red | (blue | green);
 }
 
-extern "C" void pglTexRectf(float x0, float y0, float x1, float y1, float srcU0, float srcV0, float srcU1, float srcV1);
 void renderIconMesh(IconModel *, float time);
 // Constant, but the strip call takes writable pointers.
 extern const float iconQuadUV[8] = {
@@ -728,22 +727,12 @@ float PageCurves::sample(int index, float time) const {
 
 } // namespace gt2k_menu
 
-struct IconAnimCycle {
-    unsigned int f_0;
-    float f_4;
-    float f_8;
-};
-
-float advanceIconAnimCycle(unsigned int param_0, float param_1) {
-    struct IconAnimCycle *val_1;
-    int val_2;
-    float val_3, val_4;
-
-    val_1 = (struct IconAnimCycle *)param_0;
-    val_2 = val_1->f_0;
-    val_3 = param_1 * val_1->f_4 * 60.0f;
-    val_4 = val_3 + val_1->f_8;
-    return val_4 - (float)(int)((unsigned int)(int)(val_4 / (float)val_2) * (unsigned int)val_2);
+float advanceIconAnimCycle(unsigned int animation, float time) {
+    const IconAnimation *anim = reinterpret_cast<const IconAnimation *>(animation);
+    int frameCount = anim->frameCount;
+    float elapsed = time * anim->speed * 60.0f;
+    float total = elapsed + anim->offset;
+    return total - (float)(int)((unsigned int)(int)(total / (float)frameCount) * (unsigned int)frameCount);
 }
 
 // Weights are 4.12 fixed point; an animation without positive weight shows the first shape.

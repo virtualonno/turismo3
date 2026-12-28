@@ -110,7 +110,7 @@ class IpicControl : public ControlBase {
     Item *m_previewEffect;
     ArcadeIndicators m_firstIndicators;
     Item *m_overlay;
-    int m_field3b40; // cleared with the rest; no reader identified
+    int m_secondPanel; // cleared with the rest; no reader identified
     Item *m_secondHost, *m_secondModel;
     MiniCursor *m_secondCursor;
     Item *m_secondLabel, *m_secondColors, *m_secondChip, *m_secondDrive;
@@ -120,10 +120,21 @@ class IpicControl : public ControlBase {
     Item *m_trialPanels[14];
     int m_previewOnly;
 
+    friend struct ArcadeUpdate;
+    friend class ArcadeControl;
+    friend int runArcadeLoop(unsigned char *control);
+
 public:
     explicit IpicControl(ArcadeArgs *args);
     virtual ~IpicControl();
     virtual void onUpdate() __asm__("updatePage__Q29gt2k_menu12ArcadeUpdate");
+
+    ArcadeMode mode() const { return m_mode; }
+    ArcadeLevel level() const { return m_level; }
+    void setLevel(ArcadeLevel level) { m_level = level; }
+    void setCourseMovie(Item *movie) { m_courseMovie = movie; }
+    void setClassMovie(Item *movie) { m_classMovie = movie; }
+    void markIdleExpired() { m_idleExpired = 1; }
 };
 
 } // namespace gt2k_menu

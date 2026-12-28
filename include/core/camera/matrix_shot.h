@@ -5,15 +5,15 @@
 #include "core/camera/zoom_projection.h"
 
 struct MatrixShot : ZoomProjection {
-    char pad8c[68];
+    char projectionTail[68];
     float range;
-    char padd4[8];
+    char rangeTail[8];
     int elapsed;
-    int pade0;
+    int elapsedState;
     float roll;
-    char pade8[24];
+    char rollTail[24];
     unsigned seed;
-    char pad104[8];
+    char seedTail[8];
     float fov, distance, yaw, sweep, direction, height, rise;
     float fromX, toX, fromZ, toZ;
     float duration, remaining;

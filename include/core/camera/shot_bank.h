@@ -6,6 +6,7 @@
 #endif
 
 #include "core/camera/return_spring.h"
+#include "core/camera/rotation_damper.h"
 #include "core/camera/shot_state.h"
 #include "core/race/race_course.h"
 
@@ -26,7 +27,7 @@ struct CameraShotList {
 };
 
 struct CameraScene {
-    int pad00;
+    int header;
     CameraShotList *list;
 };
 
@@ -37,7 +38,7 @@ struct CameraSequence {
     char prefix[20];
     int index;
     MapCar *car;
-    char pad1c[4600 - 28];
+    char carState[4600 - 28];
     CameraScene *scene;
 };
 
@@ -51,16 +52,16 @@ struct CameraSelector {
     int pairChoices(ShotRace *race, int index, int *out, int size, int mask, int type);
 };
 
-// The race's cue source supplies both time to the next cue and its trigger.
+// The race's cue source (RaceBGMBase) supplies both time to the next cue and its trigger.
 struct CameraCueSource {
-    int pad00;
-    virtual void slot1() = 0;
-    virtual void slot2() = 0;
+    void *organization;
+    virtual void release() = 0;
+    virtual void update() = 0;
     virtual float timeToCue(int cue) = 0;
     virtual int triggered(int cue) = 0;
 };
 
-extern "C" char *getRaceEntryLabel(char *self);
+extern "C" char *getRaceEntryLabel(char *owner);
 int cameraBlendReady(int mode, float weight);
 
 struct ShotVector {
@@ -94,15 +95,14 @@ struct ShotDispatch {
 struct ShotView : ShotDispatch {
     unsigned char header[60];
     float transform[16];
-    float lens, pad84, zoom;
-    unsigned char pad8c[4];
+    float lens, previousLens, zoom, previousZoom;
     ShotVector vectors[4];
     float scale, previousScale;
     int tracking, frame, previousFrame;
     float roll;
     int phase, phaseFrames, holdFrames;
     RaceCourse *course;
-    unsigned char padf8[8];
+    unsigned char reserved[8];
 };
 
 // Places itself beside the course for the seconds it will be shown.
@@ -134,16 +134,27 @@ struct LapShotView : ShotView {
     virtual void startLap(ShotState *state, int lap, int car);
 };
 
+struct DesignerSample {
+    float position, velocity, target, rate, scale;
+};
+
 // Follows the camera path that a course file stores for each stretch of road.
 struct DesignerCamera : ShotView {
-    unsigned char pad100[384 - 256];
+    unsigned char onboardState[384 - 256];
     CourseCamera *shot;
-    unsigned char pad184[2648 - 388];
+    int shotHeader;
+    RotationDamperState yawDamper;
+    RotationDamperState pitchDamper;
+    unsigned char damperState[16];
+    unsigned seed;
+    unsigned char springState[28];
     short zooming, leaning;
     float zoomScale, leanSpeed, leanOffset;
     ReturnSpring spring;
     int lap;
-    unsigned char pada74[5312 - 2676];
+    unsigned char sampleHeader[24];
+    DesignerSample samples[128];
+    unsigned char sampleTail[52];
 
     virtual float weight();
     virtual int resolvedMode();
@@ -154,18 +165,18 @@ struct DesignerCamera : ShotView {
 struct ShotChannel {
     unsigned char header[416];
     ShotState selection;
-    unsigned char pad[308 - sizeof(ShotState)];
+    unsigned char battleFocus[308 - sizeof(ShotState)];
     ShotView *view;
-    unsigned char pad2[768 - 728];
+    unsigned char viewTail[768 - 728];
     ShotView onboard;
     unsigned char onboardParams[260 - sizeof(ShotView)];
     float onboardAngle;
     unsigned char onboardTail[384 - 264];
     DesignerCamera designer;
     FollowShotView first;
-    unsigned char pad3[320 - sizeof(ShotView)];
+    unsigned char firstTail[320 - sizeof(ShotView)];
     FollowShotView second;
-    unsigned char pad4[320 - sizeof(ShotView)];
+    unsigned char secondTail[320 - sizeof(ShotView)];
     CourseShotView automatic;
     unsigned char automaticTail[320 - sizeof(ShotView)];
     TimedShotView roadside;
@@ -179,12 +190,12 @@ struct ShotChannel {
     LapShotView logger;
     unsigned char loggerTail[448 - sizeof(ShotView)];
     int state;
-    unsigned char padState[60];
+    unsigned char stateTail[60];
 };
 
 struct ShotBounds {
-    unsigned char pad00[2432];
-    float x, y, z, pad0c[2], radius;
+    unsigned char sceneLights[2432];
+    float x, y, z, gradeParams[2], radius;
 };
 
 struct ShotRange {
@@ -244,7 +255,6 @@ struct ShotBank {
     float cueTime;
     signed char alternate, reverse, useFirst, alternatePhase, useSecond;
     signed char changeTarget, nextTarget;
-    char pad962f;
     float effectsLevel, weight;
     int countdown;
     char grooveMeter[0x96d8 - 0x963c];

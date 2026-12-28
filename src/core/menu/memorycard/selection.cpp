@@ -45,7 +45,6 @@ static const char *g_slotIconNames[2] = {
     "icon_view_slot2",
 };
 
-void clearMcSlotsView(void *slotsObj);
 void updateMcSlotsView(void *raw);
 
 inline int MemorycardSlot::row() const {

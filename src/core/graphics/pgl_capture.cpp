@@ -106,7 +106,7 @@ extern "C" void pglEnable(int mode) {
         pgl->lightDirty |= LIGHT_LIST;
         break;
     case 14:
-        pgl->option14 = 1;
+        pgl->unusedCapA = 1;
         break;
     case PGL_CULL_FACE:
         pgl->fogEnabled = 1;
@@ -117,7 +117,7 @@ extern "C" void pglEnable(int mode) {
         pglUpdateFog(pgl);
         break;
     case 16:
-        pgl->option16 = 1;
+        pgl->unusedCapB = 1;
         break;
     case PGL_TEXTURE_MATRIX:
         pgl->textureMatrix = 1;
@@ -127,7 +127,7 @@ extern "C" void pglEnable(int mode) {
         pgl->matrixDirty = 1;
         break;
     case PGL_TEXTURE_TRANSFORM:
-        pgl->option20 = 1;
+        pgl->textureTransformEnabled = 1;
         break;
     }
 }
@@ -202,7 +202,7 @@ extern "C" void pglDisable(int mode) {
         pgl->lightDirty |= LIGHT_LIST;
         break;
     case 14:
-        pgl->option14 = 0;
+        pgl->unusedCapA = 0;
         break;
     case PGL_CULL_FACE:
         pgl->fogEnabled = 0;
@@ -213,7 +213,7 @@ extern "C" void pglDisable(int mode) {
         pglUpdateFog(pgl);
         break;
     case 16:
-        pgl->option16 = 0;
+        pgl->unusedCapB = 0;
         break;
     case PGL_TEXTURE_MATRIX:
         pgl->textureMatrix = 0;
@@ -223,7 +223,7 @@ extern "C" void pglDisable(int mode) {
         pgl->matrixDirty = 1;
         break;
     case PGL_TEXTURE_TRANSFORM:
-        pgl->option20 = 0;
+        pgl->textureTransformEnabled = 0;
         break;
     }
 }

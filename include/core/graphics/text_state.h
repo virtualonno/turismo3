@@ -13,7 +13,7 @@ struct FontGlyph {
 };
 
 struct FontMetrics {
-    int pad00;
+    int magic;
     const FontGlyph *glyphs;
     unsigned short first, last;
     unsigned char width, height;
@@ -58,9 +58,9 @@ struct TextState {
     float lineSpacing;
     float scaleX, scaleY;
     float x, y;
-    float reservedB4[2];
+    float cursorReserved[2];
     float right, bottom;
-    int reservedC4[2];
+    int boundsReserved[2];
     unsigned char drawing;
     /* Two-byte characters: their font, palette and place in video memory, and
        whether this packet has set up their texture. */
@@ -129,7 +129,7 @@ void beginTextDrawing(void);
 void drawTextEncoded(const char *text);
 int drawWideGlyph(int code);
 extern "C" void drawFormattedText(const char *format, va_list args);
-extern "C" void flushTextPacket(void);
-extern "C" void endTextDrawing(void);
+extern "C" void flushTextPacket();
+extern "C" void endTextDrawing();
 
 #endif

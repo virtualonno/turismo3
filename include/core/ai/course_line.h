@@ -3,7 +3,7 @@
 
 struct RunPoint {
     unsigned char type;
-    unsigned char pad1[3];
+    unsigned char adjustments[3];
     float x;
     float z;
     float y;
@@ -23,7 +23,7 @@ struct RunLine {
 
 struct CourseLines {
     int size;
-    int pad4;
+    int headerPad;
     RunLine *lines[8];
 };
 

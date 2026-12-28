@@ -91,29 +91,33 @@ extern "C" void printSimpleCameraState(void *camera) {
                    c->targetX, c->targetY, c->targetZ);
 }
 
-float simpleCameraFarPlane(unsigned int param_0) {
-    return ((const SimpleCameraStorage *)param_0)->farPlane;
+float simpleCameraFarPlane(unsigned int camera) {
+    return ((const SimpleCameraStorage *)camera)->farPlane;
 }
 
-float simpleCameraNearPlane(unsigned int param_0) {
-    return ((const SimpleCameraStorage *)param_0)->nearPlane;
+float simpleCameraNearPlane(unsigned int camera) {
+    return ((const SimpleCameraStorage *)camera)->nearPlane;
 }
 
-float simpleCameraEyeZ(unsigned int param_0) {
-    return ((const SimpleCameraStorage *)param_0)->eyeZ;
+float simpleCameraEyeZ(unsigned int camera) {
+    return ((const SimpleCameraStorage *)camera)->eyeZ;
 }
 
-float simpleCameraEyeY(unsigned int param_0) {
-    return ((const SimpleCameraStorage *)param_0)->eyeY;
+float simpleCameraEyeY(unsigned int camera) {
+    return ((const SimpleCameraStorage *)camera)->eyeY;
 }
 
-float simpleCameraEyeX(unsigned int param_0) {
-    return ((const SimpleCameraStorage *)param_0)->eyeX;
+float simpleCameraEyeX(unsigned int camera) {
+    return ((const SimpleCameraStorage *)camera)->eyeX;
 }
 
-void setCameraNearFloat56 ( unsigned int param_0 , float param_1 ) { ((SimpleCameraStorage *)param_0)->farPlane = param_1; return ; }
+void setCameraNearFloat56(unsigned int camera, float farPlane) {
+    ((SimpleCameraStorage *)camera)->farPlane = farPlane;
+}
 
-void setCameraNearFloat52 ( unsigned int param_0 , float param_1 ) { ((SimpleCameraStorage *)param_0)->nearPlane = param_1; return ; }
+void setCameraNearFloat52(unsigned int camera, float nearPlane) {
+    ((SimpleCameraStorage *)camera)->nearPlane = nearPlane;
+}
 
 extern "C" void setCameraFrustumBounds(void *, float, float, float, float, float, float, float);
 

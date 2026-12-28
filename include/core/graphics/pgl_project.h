@@ -5,16 +5,16 @@
    These bring the clip matrix up to date, then load the viewport, the projection or the
    model matrix into vf20-vf23. */
 extern "C" {
-void pgluSyncMatrix(void);
-void pgluLoadViewport(void);
-void pgluLoadProjectionMatrix(void);
-void pgluLoadModelMatrix(void);
+void pgluSyncMatrix();
+void pgluLoadViewport();
+void pgluLoadProjectionMatrix();
+void pgluLoadModelMatrix();
 }
 
 /* Projects points through the clip matrix that pgluLoadClipMatrix leaves in
    vf24-vf27. It also loads the clip scale, the largest view coordinates and the
    viewport into vf20-vf23. The point travels in vf16. */
-extern "C" void pgluLoadClipMatrix(void);
+extern "C" void pgluLoadClipMatrix();
 
 /* The two doublewords of an unaligned vector; a point has only a word of the
    second. */

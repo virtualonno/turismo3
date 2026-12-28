@@ -14,7 +14,6 @@ static void *(*const copyRecord)(void *, const void *, unsigned int) = memcpy;
 
 struct CarEquipmentState;
 
-int copyDatabaseView(void *view, const RegulationDatabase *database);
 extern unsigned long usesHundredfoldCredits(void);
 
 CarEquipmentState *copyEquipment(CarEquipmentState *dest, const CarEquipmentState *src);
@@ -155,11 +154,11 @@ int getCarPrice(void *spec) {
 
 // These two records end before their price in car_part_records.h.
 struct PricedSteering : SteeringRecord {
-    int pad_0x38;
+    int unusedTail;
     int price;
 };
 struct PricedTractionControl : TractionControlRecord {
-    int pad_0x18;
+    int unusedTail;
     int price;
 };
 
@@ -296,8 +295,8 @@ extern "C" int loadCarFlagsByName(CarInformationFlags *flags, const char *name) 
     return flags->load(carDatabaseKey(name));
 }
 
-float carInfoOilLife(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 504);
+float carInfoOilLife(unsigned int car) {
+    return reinterpret_cast<const GarageCarInfo *>(car)->service.engine.engineDistance;
 }
 
 void setCarEngineDistance(GarageCarInfo *car, float distance) {
@@ -316,8 +315,8 @@ void setCarWear(GarageCarInfo *car, float wear) {
     car->service.engine.setWear(wear);
 }
 
-float carInfoWashLevel(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 512);
+float carInfoWashLevel(unsigned int car) {
+    return reinterpret_cast<const GarageCarInfo *>(car)->service.engine.wear;
 }
 
 void changeCarOil(GarageCarInfo *car) {
@@ -332,16 +331,16 @@ float carOilWear(GarageCarInfo *car) {
     return car->service.engine.oilWear();
 }
 
-float carInfoPowerScale(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 508);
+float carInfoPowerScale(unsigned int car) {
+    return reinterpret_cast<const GarageCarInfo *>(car)->service.engine.oilDistance;
 }
 
 void overhaulCar(GarageCarInfo *car) {
     car->service.engine.overhaul();
 }
 
-unsigned long carInfoWearStatePtr(unsigned int param_0) {
-    return (int)(param_0 + 500);
+unsigned long carInfoWearStatePtr(unsigned int car) {
+    return reinterpret_cast<int>(&reinterpret_cast<GarageCarInfo *>(car)->service.engine);
 }
 
 void setCarEngineCondition(GarageCarInfo *car, const EngineCondition *condition) {

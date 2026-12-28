@@ -11,7 +11,6 @@
 
 extern "C" {
 int disableInterrupts();
-void waitForMcCompletion(int *command, int *result);
 int startWorkerThread(McWorker *worker, void (*entry)(McContext *), void *arg, int priority, void *stack, int size);
 void joinWorkerThread(McWorker *thread);
 void exitWorkerThread(McWorker *worker);

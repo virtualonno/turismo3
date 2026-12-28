@@ -37,7 +37,6 @@ extern const char g_mcRegionCode[];
 extern int regulationCarIndex(unsigned long carId);
 extern int regulationCategoryIndex(unsigned long categoryId);
 int databaseFileSize(const char *path, int mode, DatabaseIoContext *context);
-void useStripTexture(PglTexture *texture);
 IconModel *activeMemorycardPage(unsigned index);
 
 namespace ee {
@@ -1474,10 +1473,11 @@ void MemorycardFileList::removeStale() {
     while (MemorycardFile *file = it.next()) {
 #if GT3_SAVED_GAME_RESUME
         if (file->m_entry.index <= -1024)
+            recycle(file);
 #else
         if (file->m_entry.index == -3)
-#endif
             recycle(file);
+#endif
     }
 }
 

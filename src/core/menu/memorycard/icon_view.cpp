@@ -547,43 +547,9 @@ struct McFileDateView {
     McDateStamp modified;
 };
 
-struct McGameMetaView {
-    unsigned char pad0[0x08];
-    long long credits;
-    int days;
-    unsigned char pad1[4];
-    int completion;
-};
-
-struct McReplayMetaView {
-    unsigned char pad0[0x08];
-    int count;
-    unsigned char pad1[4];
-    unsigned long trackKey;
-    unsigned char pad2[0x0c];
-    float power;
-};
-
-struct McBestlapMetaView {
-    unsigned char pad0[0x08];
-    union {
-        int time;
-        float speed;
-    } value;
-    unsigned char pad1[4];
-    unsigned long trackKey;
-    unsigned char pad2[0x08];
-    float power;
-    float weight;
-    unsigned char pad3[0x2c];
+struct SavedGhostMetaSummary : SavedGhostSummary {
+    unsigned char extraMeta[0x2c];
     int mode;
-};
-
-struct McSettingMetaView {
-    unsigned char pad0[0x08];
-    unsigned long trackKey;
-    unsigned char pad1[8];
-    float power;
 };
 
 struct FileStatusView {
@@ -634,7 +600,7 @@ void formatMcDate(char *buf, const unsigned char *date) {
 #else
     unsigned int day = date[4];
     unsigned int month = date[5];
-    unsigned int year = *(const unsigned short *)(date + 6);
+    unsigned int year = reinterpret_cast<const McDateStamp *>(date)->year;
     formatMcDateComponents(buf, day, month, year, 1);
 #endif
 }
@@ -739,26 +705,26 @@ extern "C" void copyGameLicense(void *cardObj, char *out) {
 }
 
 void getMcGameCompletionText(MemorycardControl *ctrl, char *buf) {
-    const McGameMetaView *meta = reinterpret_cast<const McGameMetaView *>(
+    const GarageSummary *meta = reinterpret_cast<const GarageSummary *>(
         getMcGameMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        formatCreditsString(buf, meta->completion);
+        formatCreditsString(buf, meta->days);
     }
 }
 
 void getMcGameCreditsText(MemorycardControl *ctrl, char *buf) {
-    const McGameMetaView *meta = reinterpret_cast<const McGameMetaView *>(
+    const GarageSummary *meta = reinterpret_cast<const GarageSummary *>(
         getMcGameMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        formatCreditsString(buf, meta->credits);
+        formatCreditsString(buf, meta->money);
     }
 }
 
 void getMcGameDaysText(MemorycardControl *ctrl, char *buf) {
-    const McGameMetaView *meta = reinterpret_cast<const McGameMetaView *>(
+    const GarageSummary *meta = reinterpret_cast<const GarageSummary *>(
         getMcGameMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        formatCreditsString(buf, meta->days);
+        formatCreditsString(buf, meta->carCount);
     }
 }
 
@@ -775,10 +741,10 @@ extern "C" void formatGameCompletion(void *control, char *out) {
 }
 
 void getMcReplayCountText(MemorycardControl *ctrl, char *buf) {
-    const McReplayMetaView *meta = reinterpret_cast<const McReplayMetaView *>(
+    const SavedReplaySummary *meta = reinterpret_cast<const SavedReplaySummary *>(
         getMcReplayMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        formatResultTime(buf, meta->count);
+        formatResultTime(buf, meta->time);
     }
 }
 
@@ -809,12 +775,12 @@ static inline void formatMcPower(char *buf, float power) {
 }
 
 void getMcReplayTrackName(MemorycardControl *ctrl, char *buf) {
-    const McReplayMetaView *meta = reinterpret_cast<const McReplayMetaView *>(
+    const SavedReplaySummary *meta = reinterpret_cast<const SavedReplaySummary *>(
         getMcReplayMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        strcpy(buf, getMcTrackPrefix(meta->trackKey));
+        strcpy(buf, getMcTrackPrefix(meta->carId));
         strcat(buf, g_mcTrackSep);
-        strcat(buf, getMcTrackSuffix(meta->trackKey));
+        strcat(buf, getMcTrackSuffix(meta->carId));
     }
 }
 
@@ -827,7 +793,7 @@ extern "C" void copyReplayCourseName(MemorycardControl *control, char *out) {
 }
 
 void getMcReplayPowerText(MemorycardControl *ctrl, char *buf) {
-    const McReplayMetaView *meta = reinterpret_cast<const McReplayMetaView *>(
+    const SavedReplaySummary *meta = reinterpret_cast<const SavedReplaySummary *>(
         getMcReplayMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
         formatMcPower(buf, meta->power);
@@ -835,24 +801,24 @@ void getMcReplayPowerText(MemorycardControl *ctrl, char *buf) {
 }
 
 void getMcBestlapValueText(MemorycardControl *ctrl, char *buf) {
-    const McBestlapMetaView *meta = reinterpret_cast<const McBestlapMetaView *>(
+    const SavedGhostMetaSummary *meta = reinterpret_cast<const SavedGhostMetaSummary *>(
         getMcBestlapMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
         if (meta->mode == 17) {
-            formatResultSpeed(buf, meta->value.speed);
+            formatResultSpeed(buf, meta->speed);
         } else {
-            formatResultTime(buf, meta->value.time);
+            formatResultTime(buf, meta->time);
         }
     }
 }
 
 void getMcBestlapTrackName(MemorycardControl *ctrl, char *buf) {
-    const McBestlapMetaView *meta = reinterpret_cast<const McBestlapMetaView *>(
+    const SavedGhostMetaSummary *meta = reinterpret_cast<const SavedGhostMetaSummary *>(
         getMcBestlapMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        strcpy(buf, getMcTrackPrefix(meta->trackKey));
+        strcpy(buf, getMcTrackPrefix(meta->carId));
         strcat(buf, g_mcTrackSep);
-        strcat(buf, getMcTrackSuffix(meta->trackKey));
+        strcat(buf, getMcTrackSuffix(meta->carId));
     }
 }
 
@@ -865,7 +831,7 @@ extern "C" void copyBestlapCourseName(MemorycardControl *control, char *out) {
 }
 
 void getMcBestlapPowerText(MemorycardControl *ctrl, char *buf) {
-    const McBestlapMetaView *meta = reinterpret_cast<const McBestlapMetaView *>(
+    const SavedGhostMetaSummary *meta = reinterpret_cast<const SavedGhostMetaSummary *>(
         getMcBestlapMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
         formatMcPower(buf, meta->power);
@@ -873,7 +839,7 @@ void getMcBestlapPowerText(MemorycardControl *ctrl, char *buf) {
 }
 
 void getMcBestlapWeightText(MemorycardControl *ctrl, char *buf) {
-    const McBestlapMetaView *meta = reinterpret_cast<const McBestlapMetaView *>(
+    const SavedGhostMetaSummary *meta = reinterpret_cast<const SavedGhostMetaSummary *>(
         getMcBestlapMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
         int val = (int)meta->weight;
@@ -882,12 +848,12 @@ void getMcBestlapWeightText(MemorycardControl *ctrl, char *buf) {
 }
 
 void getMcSettingTrackName(MemorycardControl *ctrl, char *buf) {
-    const McSettingMetaView *meta = reinterpret_cast<const McSettingMetaView *>(
+    const SettingSummary *meta = reinterpret_cast<const SettingSummary *>(
         getMcSettingMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
-        strcpy(buf, getMcTrackPrefix(meta->trackKey));
+        strcpy(buf, getMcTrackPrefix(meta->carId));
         strcat(buf, g_mcTrackSep);
-        strcat(buf, getMcTrackSuffix(meta->trackKey));
+        strcat(buf, getMcTrackSuffix(meta->carId));
     }
 }
 
@@ -900,7 +866,7 @@ extern "C" void copySettingCourseName(MemorycardControl *control, char *out) {
 }
 
 void getMcSettingPowerText(MemorycardControl *ctrl, char *buf) {
-    const McSettingMetaView *meta = reinterpret_cast<const McSettingMetaView *>(
+    const SettingSummary *meta = reinterpret_cast<const SettingSummary *>(
         getMcSettingMetadata__FPQ29gt2k_menu17MemorycardControlPc(ctrl, buf));
     if (meta != 0) {
         formatMcPower(buf, meta->power);

@@ -80,9 +80,11 @@ nonzero feeds an 8,192-byte, 64-byte-aligned refill buffer into `GZIP::InflateLo
 ## Embedded loader and CORE payloads
 
 The startup picture is a complete gzip member through its 4-byte `ISIZE` trailer; the object
-immediately after it in `.data` is separate. Vector programs and kernel patches are raw byte
-arrays. Virtual addresses below match the extracted content manifest (digests in
-[build identities](build-identities.md#extracted-retail-content)).
+immediately after it in `.data` is separate. Vector programs and the reflection model are extracted
+retail binary arrays (digests in [build identities](build-identities.md#extracted-retail-content));
+the `libkernl` Timer 3 alarm kernel patch images (`0x80076000` and `0x00082000`) are assembled
+directly into `.data` from
+[`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S).
 
 | Payload | Loader VA (US / JP / EU) | CORE VA (US / JP / EU) | Stored bytes |
 | --- | --- | --- | ---: |
@@ -90,15 +92,16 @@ arrays. Virtual addresses below match the extracted content manifest (digests in
 | VU1 program (`.data`) | `01034730` / `010364b0` / `010340b0` | `002f7440` / `002f3980` / `002f8a80` | 15,784 |
 | VU0 program (`.rdata`) | `01040c00` / `01041180` / `01040580` | `00349600` / `00343900` / `0034af00` | 920 |
 | Reflection model `envmapModel` (`.data`) | — | `00339540` / `00333840` / `0033ae80` | 11,504 |
-| Kernel patch `80076000` (`.data`) | `0103d288` / `0103d5a8` / `0103cc08` | `00307a18` / `00302430` / `00309098` | 1,856 |
-| Kernel patch `00082000` (`.data`) | `0103d9c8` / `0103dce8` / `0103d348` | `00308158` / `00302b70` / `003097d8` | 32 |
+| Kernel patch `80076000` (`.data`, assembled) | `0103d288` / `0103d5a8` / `0103cc08` | `00307a18` / `00302430` / `00309098` | 1,856 |
+| Kernel patch `00082000` (`.data`, assembled) | `0103d9c8` / `0103dce8` / `0103d348` | `00308158` / `00302b70` / `003097d8` | 32 |
 
 Stored VU byte sizes differ from DMA upload spans: `pglLoadMicrocode()` rounds the 15,784-byte
 VU1 array (1,973 eight-byte microinstructions) up to 16-byte DMA quadwords, transferring 1,974
 instruction units (15,792 bytes) across eight VIF `MPG` chunks
 ([VU1 upload rounding](findings.md#vu1-upload-counts-exceed-the-stored-instruction-count-by-one)).
-The Japanese `80076000` kernel patch differs in content from the US/EU image despite matching in
-length.
+The Japanese `80076000` kernel patch differs from the US/EU image only in the four alarm syscall
+numbers in `kpatch_entry_table` (`0x18`/`0x1e`/`0x19`/`0x1f` under SDK 2.2.2 vs.
+`0xfc`/`0xfe`/`0xfd`/`0xff` under SDK 2.2.4).
 
 ## Inflate table entries
 

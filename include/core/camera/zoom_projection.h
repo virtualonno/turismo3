@@ -4,7 +4,7 @@
 struct ZoomProjection {
     unsigned char header[64];
     float matrix[16];
-    float scale, pad84, zoom;
+    float scale, projectionPad, zoom;
 };
 
 long shotRandomSeed(void);

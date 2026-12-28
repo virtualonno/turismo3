@@ -12,32 +12,32 @@ struct CameraPath {
     unsigned flags;
     float start, end;
     float speed;
-    int pad10[2];
+    int speedTail[2];
     int index;
     float depth[3];
     float minZoom, maxZoom;
-    int pad30;
+    int zoomHeader;
     CameraCurve *zoom;
-    int pad38[2];
+    int eyeHeader[2];
     CameraCurve *eye[3];
-    int pad4c[3];
+    int targetHeader[3];
     CameraCurve *target[3];
 };
 
 struct ShotGrid {
-    int count, pad04;
+    int count, capacity;
     CameraTarget **cars;
 };
 
 struct ShotRace {
-    char pad00[24];
+    char orgHeader[24];
     ShotGrid *grid;
-    char pad1c[28];
+    char eventHeader[28];
     RaceCourse *course;
     RaceBase *race;
-    char pad40[28];
+    char raceLinks[28];
     int startDelay;
-    char pad60[12];
+    char delayTail[12];
     int resultOption;
     int skipping;
 
@@ -55,21 +55,21 @@ struct ShotState {
     short flags, phase;
     ShotRace *race;
     short first, second;
-    char pad0c[10];
+    char slotHeader[10];
     short mode;
     CameraTarget *targets[2];
-    char pad20[20];
+    char targetState[20];
     unsigned short changed;
     unsigned elapsed : 16;
     float distance, progress, position[3], previous[3], scale;
-    char pad5c[20];
+    char motionTail[20];
     int lap, savedIndex;
-    char pad78[26];
+    char lapTail[26];
     short tracking;
-    char pad94[12];
+    char trackingTail[12];
     int previousMode;
     CameraTarget *previousTargets[2];
-    char padac[20];
+    char previousTail[20];
     ShotCurve curve;
     short remaining, duration;
 };

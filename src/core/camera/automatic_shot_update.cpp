@@ -68,7 +68,7 @@ int updateAutomaticShot(ShotBank *bank, ShotRace *race, int, Control *control, i
             changed = 1;
         }
     } else {
-        CameraBattleFocus *focus = reinterpret_cast<CameraBattleFocus *>(channel->pad);
+        CameraBattleFocus *focus = reinterpret_cast<CameraBattleFocus *>(channel->battleFocus);
         ShotView *designer = &channel->designer;
         int ready = designer->activate() != 0;
         if (!focus->pending) ready = 0;

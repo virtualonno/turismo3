@@ -6,10 +6,14 @@ All six Emotion Engine executables — the three boot loaders (`PBPX_955.03`, `S
 content (`0` archive members, `0` differing bytes), and pass the 256-byte relocation shift check. A
 complete build reproduces all six [executable identities](build-identities.md) independently.
 
-There is no standalone build script checked into this repository; `.github/workflows/verify.yml`
-publishes the committed match reports exported from verified local builds without compiling in CI.
-Building and verification run through the configured recipes and extracted content manifests in the
-target configuration.
+A standalone POSIX build script (`build.sh`) ships in the public repository to extract declared
+retail assets (`config/gt3/assets.tsv`), compile, assemble, link and SHA-256-verify all six
+executables using reader-supplied toolchain binaries, SDK headers and original executables
+(`EE_CC`, `EE_CXX`, `EE_AS`, `EE_LD`, `EE_OBJCOPY`, `EE_STRIP`, `EE_KIT_HEADERS`, optional
+`EE_KIT_LIBS`, and `ORIG_*`; run `sh build.sh --help`). `.github/workflows/verify.yml` publishes
+the committed match reports exported from verified local builds without compiling proprietary SDK
+headers in CI. Building and verification run through the configured recipes and extracted content
+manifests in the target configuration.
 
 ## Reference inputs and compiler environment
 
@@ -48,7 +52,7 @@ units by observable compiler behavior:
 | Indexed palette loops (`loader-indexed`, `loader-indexed-no-exceptions`) | `-O2 -G8 -fno-strength-reduce` | `texture_channels.cpp`, `texture_animation.cpp`; preserves indexed record stepping |
 | Register packets and title codec (`loader-packet`, `loader-packet-no-exceptions`) | `-O1 -G8` (optional `-fno-exceptions`) | `pgl_registers.cpp`, `title_codec.cpp`, `display_registers.cpp`; retains pointer increment and shift order |
 | Exception-free leaf wrappers (`loader-no-exceptions`, `core-no-exceptions`, `core-kernel-cxx`) | `-O2 -G8 -fno-exceptions` (or `-G0`) | Enables sibling tail calls without C++ exception frames |
-| Common RTTI record (`loader-conserve-space`) | `-O2 -G8 -fconserve-space` | `src/loader/printf.cpp`; emits explicit `printTargetType` in common storage |
+| Anonymous-namespace `pdistd` drivers (`anon_seed` / `anon_source_path`) | `-O2 -G8` with deterministic GCC 2.95 seeding | `src/loader/printf.cpp`, `src/core/audio_rpc.cpp`, `src/core/system/pdi_{bgm,cdvd,mpeg,pipe}_rpc.cpp`, `src/core/system/pdistd_{printf,vsprintf}.cpp`; emits native `namespace { ... }` RTTI, vtables, and `.eh_frame` entries directly |
 | Frame hooks (`loader-frames`) | `-O0 -G8` | `src/loader/frames.c`, `src/core/lib/frames.c`; slim registration hooks paired with native `collect2` table synthesis |
 | Runtime C++ support (`libgcc-eh`, `libgcc-cxx`, `libgcc-cxx-keep`) | `-O2 -G0` with `-fexceptions` or `-fkeep-inline-functions` | `_eh.c`, `exception.cc`, `tinfo.cc`, `tinfo2.cc`, `opnew.cc` |
 
@@ -58,17 +62,20 @@ Binary payloads extracted from the original executables are declared in the cont
 and included at compile time; their exact lengths, addresses and SHA-256 digests are listed in
 [build identities](build-identities.md#extracted-retail-content).
 
-- **Boot loaders:** regional gzip startup picture in [startup_image.cpp](../src/loader/startup_image.cpp),
-  shared VU1 (15,784 bytes) and VU0 (920 bytes) vector programs in
-  [display_microcode.cpp](../src/loader/display_microcode.cpp), and two kernel patch payloads
-  (`1,856` and `32` bytes) in [kpatch.c](../src/loader/lib/libkernl/kpatch.c).
+- **Boot loaders:** regional gzip startup picture in [startup_image.cpp](../src/loader/startup_image.cpp)
+  and shared VU1 (15,784 bytes) and VU0 (920 bytes) vector programs in
+  [display_microcode.cpp](../src/loader/display_microcode.cpp).
 - **CORE:** the matching VU1 (`pglMicrocode`) and VU0 (`pglVu0Microcode`) programs in
-  [pgl_display.cpp](../src/core/graphics/pgl_display.cpp), the 11,504-byte reflection model
-  (`envmapModel`) in [envmap_render.cpp](../src/core/camera/envmap_render.cpp), and the two kernel
-  patch payloads (`kernelPatchImage` and `kernelPatchVector`) in
-  [thread_queue.c](../src/core/lib/libkernl/thread_queue.c).
+  [pgl_display.cpp](../src/core/graphics/pgl_display.cpp) and the 11,504-byte reflection model
+  (`envmapModel`) in [envmap_render.cpp](../src/core/camera/envmap_render.cpp).
 
-Builds that include these units remain dependent on original retail media for those payloads.
+The `libkernl` Timer 3 alarm kernel patch payloads (`1,856` bytes copied to `0x80076000` and `32`
+bytes copied to `0x00082000`) are assembled directly from reviewed R5900 assembly source in
+[kpatch_alarm.S](../src/core/lib/libkernl/kpatch_alarm.S) and linked ahead of
+[kpatch.c](../src/loader/lib/libkernl/kpatch.c) and
+[thread_queue.c](../src/core/lib/libkernl/thread_queue.c).
+
+Builds that include the extracted content units remain dependent on original retail media for those payloads.
 
 ## Loader and CORE link layouts
 
@@ -87,7 +94,7 @@ section headers and `.shstrtab` ordering. Raw byte differences can be inspected 
 `cmp -l PBPX_955.03 PBPX.elf` (noting `cmp` prints 1-based byte offsets).
 
 The owned CORE link plans (`CORE_US`, `CORE_JP`, `CORE_EU`) emit the initialized flat load images
-starting at `0x00100000` (`_start` at `0x00100008`), linking `805` / `797` / `806` compiled source
+starting at `0x00100000` (`_start` at `0x00100008`), linking `806` / `798` / `807` compiled source
 objects (`0` archive members) with `small_common_limit = 8`, per-region `.sbss` `commons_order`
 (`70` / `68` / `70` symbols), native `collect2` constructor/destructor/frame table synthesis, and
 exact `.text`, `.data` (folded with `.eh_frame`, `.ctors`, `.dtors`), `.rodata`, `.rdata`,

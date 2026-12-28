@@ -12,12 +12,17 @@ void advanceSectorHistory(DynamicsConductor *conductor);
 void applyCarOptions(DynamicsConductor *race, int index, int *a, int *b, int *mode, int *second);
 }
 
+struct RaceStartModeView {
+    unsigned char header[84];
+    int startMode;
+};
+
 DynamicsConductorSinglePlayer::DynamicsConductorSinglePlayer() {
     limits = singlePlayerLimits;
 }
 
 void queryPitLapLimit(DynamicsConductor *race, int index, int *kind, int *limit, int *laps) {
-    if (*(int *)((char *)race->race + 84) == 3) {
+    if (reinterpret_cast<const RaceStartModeView *>(race->race)->startMode == 3) {
         if (!index) *kind = 8;
         *laps = 80;
         return;
@@ -27,7 +32,7 @@ void queryPitLapLimit(DynamicsConductor *race, int index, int *kind, int *limit,
 
 void tickPitCountdown(DynamicsConductor *race) {
     RaceFreeRun *session = race->race;
-    if (*(int *)((char *)session + 84) == 3) {
+    if (reinterpret_cast<const RaceStartModeView *>(session)->startMode == 3) {
         CarPhysics *car = race->carAt(0);
         int ready;
         if (car->countdown <= 0) ready = 0;
@@ -68,8 +73,8 @@ extern "C" void singlePlayerUpdatePits(DynamicsConductor *race) {
     race->updatePits();
 }
 
-ee_u64 singlePlayerFinishFlag(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 0xe362);
+ee_u64 singlePlayerFinishFlag(unsigned int conductor) {
+    return reinterpret_cast<const DynamicsConductor *>(conductor)->limits.battleFinishFlag;
 }
 
 ee_u64 singlePlayerModeFlagA(void) {

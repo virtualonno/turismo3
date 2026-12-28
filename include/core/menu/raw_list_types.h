@@ -38,42 +38,42 @@ public:
 
 #ifdef RAW_LIST_OWNER
 struct RawListItemDeferred {
-    static ee_u64 rawListScrollX(unsigned int param_0) __asm__("rawListScrollX__FUi");
-    static ee_u64 rawListScrollY(unsigned int param_0) __asm__("rawListScrollY__FUi");
-    static void setRawListScrollX(unsigned int param_0, unsigned int param_1) __asm__("setRawListScrollX__FUiUi");
-    static void setRawListScrollY(unsigned int param_0, unsigned int param_1) __asm__("setRawListScrollY__FUiUi");
-    static ee_u64 rawListCellWidth(unsigned int param_0) __asm__("rawListCellWidth__FUi");
-    static ee_u64 rawListCellHeight(unsigned int param_0) __asm__("rawListCellHeight__FUi");
-    static void setRawListVisibleCount(unsigned int param_0, unsigned int param_1)
+    static ee_u64 rawListScrollX(unsigned int list) __asm__("rawListScrollX__FUi");
+    static ee_u64 rawListScrollY(unsigned int list) __asm__("rawListScrollY__FUi");
+    static void setRawListScrollX(unsigned int list, unsigned int value) __asm__("setRawListScrollX__FUiUi");
+    static void setRawListScrollY(unsigned int list, unsigned int value) __asm__("setRawListScrollY__FUiUi");
+    static ee_u64 rawListCellWidth(unsigned int list) __asm__("rawListCellWidth__FUi");
+    static ee_u64 rawListCellHeight(unsigned int list) __asm__("rawListCellHeight__FUi");
+    static void setRawListVisibleCount(unsigned int list, unsigned int count)
         __asm__("setRawListVisibleCount__FUiUi");
 };
 
-inline ee_u64 RawListItemDeferred::rawListScrollX(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 496);
+inline ee_u64 RawListItemDeferred::rawListScrollX(unsigned int list) {
+    return (int)*(unsigned int *)(unsigned char *)(list + 496);
 }
 
-inline ee_u64 RawListItemDeferred::rawListScrollY(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 500);
+inline ee_u64 RawListItemDeferred::rawListScrollY(unsigned int list) {
+    return (int)*(unsigned int *)(unsigned char *)(list + 500);
 }
 
-inline void RawListItemDeferred::setRawListScrollX(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 496) = param_1;
+inline void RawListItemDeferred::setRawListScrollX(unsigned int list, unsigned int value) {
+    *(unsigned int *)(unsigned char *)(list + 496) = value;
 }
 
-inline void RawListItemDeferred::setRawListScrollY(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 500) = param_1;
+inline void RawListItemDeferred::setRawListScrollY(unsigned int list, unsigned int value) {
+    *(unsigned int *)(unsigned char *)(list + 500) = value;
 }
 
-inline ee_u64 RawListItemDeferred::rawListCellWidth(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 488);
+inline ee_u64 RawListItemDeferred::rawListCellWidth(unsigned int list) {
+    return (int)*(unsigned int *)(unsigned char *)(list + 488);
 }
 
-inline ee_u64 RawListItemDeferred::rawListCellHeight(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 492);
+inline ee_u64 RawListItemDeferred::rawListCellHeight(unsigned int list) {
+    return (int)*(unsigned int *)(unsigned char *)(list + 492);
 }
 
-inline void RawListItemDeferred::setRawListVisibleCount(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 508) = param_1;
+inline void RawListItemDeferred::setRawListVisibleCount(unsigned int list, unsigned int count) {
+    *(unsigned int *)(unsigned char *)(list + 508) = count;
 }
 #endif
 
@@ -102,8 +102,8 @@ protected:
     float m_startInset, m_leadingMargin, m_endInset, m_trailingMargin;
     friend void ensureSelectedVisible(RawWindow *window);
     int m_vertical;
-    int m_field23c;
-    int m_field240;
+    int m_wrap;
+    int m_transfer;
     int m_enabled;
 
 public:
@@ -156,65 +156,65 @@ public:
 
 #ifdef RAW_LIST_OWNER
 struct RawListDeferred {
-    static ee_u64 rawListFocusMode(unsigned int param_0) __asm__("rawListFocusMode__FUi");
-    static void setRawListScrollStep(unsigned int param_0, unsigned int param_1) __asm__("setRawListScrollStep__FUiUi");
-    static void setRawListScrollLimit(unsigned int param_0, unsigned int param_1) __asm__("setRawListScrollLimit__FUiUi");
-    static ee_u64 rawListItemStride(unsigned int param_0) __asm__("rawListItemStride__FUi");
-    static void setRawListAnimation(unsigned int param_0, unsigned int param_1) __asm__("setRawListAnimation__FUiUi");
-    static void setRawListRowCount(unsigned int param_0, unsigned int param_1) __asm__("setRawListRowCount__FUiUi");
-    static void setRawListColumnCount(unsigned int param_0, unsigned int param_1) __asm__("setRawListColumnCount__FUiUi");
-    static void setRawListMarginLeft(unsigned int param_0, float param_1) __asm__("setRawListMarginLeft__FUif");
-    static void setRawListMarginRight(unsigned int param_0, float param_1) __asm__("setRawListMarginRight__FUif");
-    static void setRawListMarginTop(unsigned int param_0, float param_1) __asm__("setRawListMarginTop__FUif");
-    static void setRawListMarginBottom(unsigned int param_0, float param_1) __asm__("setRawListMarginBottom__FUif");
+    static ee_u64 rawListFocusMode(unsigned int list) __asm__("rawListFocusMode__FUi");
+    static void setRawListScrollStep(unsigned int list, unsigned int step) __asm__("setRawListScrollStep__FUiUi");
+    static void setRawListScrollLimit(unsigned int list, unsigned int limit) __asm__("setRawListScrollLimit__FUiUi");
+    static ee_u64 rawListItemStride(unsigned int list) __asm__("rawListItemStride__FUi");
+    static void setRawListAnimation(unsigned int list, unsigned int value) __asm__("setRawListAnimation__FUiUi");
+    static void setRawListRowCount(unsigned int list, unsigned int rows) __asm__("setRawListRowCount__FUiUi");
+    static void setRawListColumnCount(unsigned int list, unsigned int columns) __asm__("setRawListColumnCount__FUiUi");
+    static void setRawListMarginLeft(unsigned int list, float margin) __asm__("setRawListMarginLeft__FUif");
+    static void setRawListMarginRight(unsigned int list, float margin) __asm__("setRawListMarginRight__FUif");
+    static void setRawListMarginTop(unsigned int list, float margin) __asm__("setRawListMarginTop__FUif");
+    static void setRawListMarginBottom(unsigned int list, float margin) __asm__("setRawListMarginBottom__FUif");
 };
 
-inline ee_u64 RawListDeferred::rawListFocusMode(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 528);
+inline ee_u64 RawListDeferred::rawListFocusMode(unsigned int list) {
+    return (int)*(unsigned int *)(unsigned char *)(list + 528);
 }
 
-inline void RawListDeferred::setRawListScrollStep(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 572) = param_1;
+inline void RawListDeferred::setRawListScrollStep(unsigned int list, unsigned int step) {
+    *(unsigned int *)(unsigned char *)(list + 572) = step;
 }
 
-inline void RawListDeferred::setRawListScrollLimit(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 576) = param_1;
+inline void RawListDeferred::setRawListScrollLimit(unsigned int list, unsigned int limit) {
+    *(unsigned int *)(unsigned char *)(list + 576) = limit;
 }
 
 inline int RawList::itemIndex(RawListItem *item) const {
     return indexOf(item);
 }
 
-inline ee_u64 RawListDeferred::rawListItemStride(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 532);
+inline ee_u64 RawListDeferred::rawListItemStride(unsigned int list) {
+    return (int)*(unsigned int *)(unsigned char *)(list + 532);
 }
 
-inline void RawListDeferred::setRawListAnimation(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 516) = param_1;
+inline void RawListDeferred::setRawListAnimation(unsigned int list, unsigned int value) {
+    *(unsigned int *)(unsigned char *)(list + 516) = value;
 }
 
-inline void RawListDeferred::setRawListRowCount(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 544) = param_1;
+inline void RawListDeferred::setRawListRowCount(unsigned int list, unsigned int rows) {
+    *(unsigned int *)(unsigned char *)(list + 544) = rows;
 }
 
-inline void RawListDeferred::setRawListColumnCount(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 548) = param_1;
+inline void RawListDeferred::setRawListColumnCount(unsigned int list, unsigned int columns) {
+    *(unsigned int *)(unsigned char *)(list + 548) = columns;
 }
 
-inline void RawListDeferred::setRawListMarginLeft(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 552) = param_1;
+inline void RawListDeferred::setRawListMarginLeft(unsigned int list, float margin) {
+    *(float *)(unsigned char *)(list + 552) = margin;
 }
 
-inline void RawListDeferred::setRawListMarginRight(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 556) = param_1;
+inline void RawListDeferred::setRawListMarginRight(unsigned int list, float margin) {
+    *(float *)(unsigned char *)(list + 556) = margin;
 }
 
-inline void RawListDeferred::setRawListMarginTop(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 560) = param_1;
+inline void RawListDeferred::setRawListMarginTop(unsigned int list, float margin) {
+    *(float *)(unsigned char *)(list + 560) = margin;
 }
 
-inline void RawListDeferred::setRawListMarginBottom(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 564) = param_1;
+inline void RawListDeferred::setRawListMarginBottom(unsigned int list, float margin) {
+    *(float *)(unsigned char *)(list + 564) = margin;
 }
 
 inline RawList *castToRawList(RawWindow *win) {

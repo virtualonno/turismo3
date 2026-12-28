@@ -1,31 +1,9 @@
 #include "core/system/pdi_client_rpc.h"
-#include "core/rtti/type_info_storage.h"
 #include "gt3/edition.h"
-#include "gt3/edition_manifest.h"
-#include "core/system/rtti_runtime.h"
 
 extern "C" char *strcpy(char *dst, const char *src);
 
-// RPC sat in the unnamed namespace of pdimpeg.cxx, whose generated name
-// ends in characters drawn at random on each compile. Its type information is
-// spelled out under the class's linkage name so the vtable resolves to it.
-namespace pdimpeg { class RPC; }
-typedef TypeInfoStorage<pdimpeg::RPC> RpcTypeInfo;
-
-extern "C" {
-static const char rpcTypeName[] = GT3_MPEG_RPC_TYPE_NAME;
-extern int __ti12PDIClientRpc[2];
-
-inline void *__tfQ27pdimpeg3RPC() {
-    if (!RpcTypeInfo::words[0]) {
-        __tf12PDIClientRpc();
-        __rtti_si(RpcTypeInfo::words, rpcTypeName, __ti12PDIClientRpc);
-    }
-    return RpcTypeInfo::words;
-}
-}
-
-namespace pdimpeg {
+namespace {
 
 class RPC : public PDIClientRpc {
 public:
@@ -106,18 +84,22 @@ public:
 #endif
 };
 
-#if GT3_DUAL_MPEG_RPC
-static RPC s_mpegRpc[2];
-#else
-static RPC s_mpegRpc;
-#endif
-
 RPC::RPC() {
     m_sendBuf = &m_buf;
     m_sendSize = sizeof(m_buf);
 }
 
 RPC::~RPC() {}
+
+} /* anonymous namespace */
+
+namespace pdimpeg {
+
+#if GT3_DUAL_MPEG_RPC
+static RPC s_mpegRpc[2];
+#else
+static RPC s_mpegRpc;
+#endif
 
 void init() {
 #if GT3_DUAL_MPEG_RPC

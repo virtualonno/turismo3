@@ -33,27 +33,19 @@ extern int __tiQ29gt2k_menu5Image[3];
 
 extern const int defaultItemScript[24];
 
-struct MenuItemTextLayoutView {
-    unsigned char pad_0[240];
-    unsigned int field_f0;
-    float field_f4;
-    float field_f8;
-    unsigned int field_fc;
-};
-
 namespace gt2k_menu {
 
 void restoreClip();
 void clipBoxTop(float x, float w);
 
 struct ItemDtorHost {
-    unsigned char pad00[0x1c];
+    unsigned char objectPrefix[0x1c];
     const void *vtable;
-    unsigned char pad20[0xcc - 0x20];
-    int fieldCC;
-    unsigned char padD0[0xe8 - 0xd0];
-    void *bufA;
-    void *bufB;
+    unsigned char drawableState[0xcc - 0x20];
+    int texture;
+    unsigned char textState[0xe8 - 0xd0];
+    void *allocatedTexture;
+    void *text;
 };
 
 struct ItemTextRecord {
@@ -242,14 +234,14 @@ Item::Item(const char *name, void *resources, void *rect)
 extern "C" void destroyItem(gt2k_menu::ItemDtorHost *item, int flags) __asm__("_$_Q29gt2k_menu4Item");
 extern "C" void destroyItem(gt2k_menu::ItemDtorHost *item, int flags) {
     item->vtable = &itemVtable;
-    if (item->bufA) {
-        pdistdAllocatorFree(currentMenuHeapAddress(), item->bufA);
-        item->bufA = 0;
-        item->fieldCC = 0;
+    if (item->allocatedTexture) {
+        pdistdAllocatorFree(currentMenuHeapAddress(), item->allocatedTexture);
+        item->allocatedTexture = 0;
+        item->texture = 0;
     }
-    if (item->bufB) {
-        pdistdAllocatorFree(currentMenuHeapAddress(), item->bufB);
-        item->bufB = 0;
+    if (item->text) {
+        pdistdAllocatorFree(currentMenuHeapAddress(), item->text);
+        item->text = 0;
     }
     destroyTransitiveBase(item, 0);
     if (flags & 1) {
@@ -486,22 +478,22 @@ int startItemScript(Item *item, const void *script) {
 
 } // namespace gt2k_menu
 
-void menuItemSetFieldFc(unsigned int param_0, unsigned int param_1) {
-    reinterpret_cast<MenuItemTextLayoutView *>(param_0)->field_fc = param_1;
+void menuItemSetFieldFc(unsigned int item, unsigned int disabled) {
+    reinterpret_cast<gt2k_menu::ItemState *>(item)->disabled = disabled;
     return;
 }
 
-void menuItemSetFieldF0(unsigned int param_0, unsigned int param_1) {
-    reinterpret_cast<MenuItemTextLayoutView *>(param_0)->field_f0 = param_1;
+void menuItemSetFieldF0(unsigned int item, unsigned int color) {
+    reinterpret_cast<gt2k_menu::ItemState *>(item)->color = color;
     return;
 }
 
-float menuItemFieldF8(unsigned int param_0) {
-    return reinterpret_cast<MenuItemTextLayoutView *>(param_0)->field_f8;
+float menuItemFieldF8(unsigned int item) {
+    return reinterpret_cast<gt2k_menu::ItemState *>(item)->offsetY;
 }
 
-float menuItemFieldF4(unsigned int param_0) {
-    return reinterpret_cast<MenuItemTextLayoutView *>(param_0)->field_f4;
+float menuItemFieldF4(unsigned int item) {
+    return reinterpret_cast<gt2k_menu::ItemState *>(item)->offsetX;
 }
 
 struct ItemVtableBlock {

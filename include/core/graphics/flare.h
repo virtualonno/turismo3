@@ -86,7 +86,7 @@ PglDisplayList *getQuadList(void);
 PglDisplayList *getTwelveVertexList(void);
 PglDisplayList *getRingList(void);
 PglDisplayList *getGeneratedList(void);
-extern "C" void buildRingList(void);
+extern "C" void buildRingList();
 extern "C" void buildGeneratedList(void);
 
 /* These queue a visibility test, and return zero when the light lies off screen. */

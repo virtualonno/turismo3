@@ -53,23 +53,23 @@ void CarEngineSpec::load(CarEquipments *car, int option, int raceMode, int flags
         memcpy(tireCurve[0].y, y, sizeof(y));
     }
     if (raceMode == 2) {
-        driveRaw24 = 0;
-        driveRaw28 = 0;
-        driveRaw20 = 0;
+        tractionSlipSlopeRaw = 0;
+        tractionSlipThresholdRaw = 0;
+        tractionGainRaw = 0;
         driveFlags = 0;
-        driveRaw00 = 0;
-        driveRaw04 = 0;
-        driveRaw08 = 0;
-        driveRaw10 = 0;
-        driveRaw14 = 0;
-        driveRaw18 = 0;
+        brakeRateRaw = 0;
+        brakeThresholdRaw = 0;
+        brakeCutScaleRaw = 0;
+        throttleRateRaw = 0;
+        throttleThresholdRaw = 0;
+        throttleCutScaleRaw = 0;
     }
     if (!downforceOffsetRaw[0])
         downforceOffsetRaw[0] = 100;
     if (!downforceOffsetRaw[1])
         downforceOffsetRaw[1] = 100;
-    if (driveRaw2c == 100)
-        driveRaw20 = 0;
+    if (tractionGripScaleRaw == 100)
+        tractionGainRaw = 0;
     enabled = 1;
 
     unsigned char indices[16] = {0, 0, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2};

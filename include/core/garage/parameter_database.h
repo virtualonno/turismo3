@@ -7,16 +7,16 @@
 /* One table, which the retail class DataBlock lies over. Its records are sorted by key. */
 struct ParameterTable {
     int magic;
-    unsigned short raw04, raw06;
+    unsigned short version, flags;
     unsigned short count, stride;
-    int raw0C;
+    int reserved;
     char records[1];
 };
 
 /* The file of tables. An entry, less the bits of the mask, is an offset past dataOffset. */
 struct ParameterFile {
     int magic;
-    int raw04;
+    int version;
     unsigned int dataOffset, offsetMask;
     unsigned int entries[1];
 };
@@ -25,9 +25,9 @@ struct ParameterFile {
    its start. Each leads to the length of a string in bytes, and the string follows. */
 struct ParameterStrings {
     int magic;
-    int raw04;
-    unsigned short characterSize, raw0A;
-    int raw0C;
+    int version;
+    unsigned short characterSize, flags;
+    int reserved;
     unsigned int offsets[1];
 };
 

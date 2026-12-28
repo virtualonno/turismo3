@@ -60,7 +60,6 @@ class PageResources;
 
 Item *createBlinkingCursor(void *control, unsigned int resources, int index, unsigned int rect);
 Item *createBlinkingFrame(void *control, unsigned int resources, int index, unsigned int rect);
-Item *createButton(ArcadeControl *page, const void *arg, int index, const void *data);
 Item *createConnectStatus(void *control, const void *resources, int index, const void *rect);
 Item *createCountdownItem(void *control, PageResources *resources);
 Item *createCourseClearMark(void *control, void *resources, int index, void *rect, int course,
@@ -69,9 +68,7 @@ Item *createCourseDescription(void *control, void *resources, int index, void *r
 Item *createCourseMini(void *control, void *resources, int index, void *rect, int course);
 Item *createCoursePrize(void *, void *resources, int, void *rect, int first, int limit, int difficulty);
 FlashItem *createFlashItem(const void *unused, const void *arg, const void *unused2, const void *data);
-void createFirstButton(ArcadeControl *page, const void *arg, int index, const void *data);
 Item *createPortNameItem(void *control, PageResources *resources);
-void createSecondButton(ArcadeControl *page, const void *arg, int index, const void *data);
 Item *createUnlockedCourseBanner(void *control, const void *resources, int index, const void *rect);
 Item *createUnlockedCourseItem(void *control, const void *resources, int index, const void *rect);
 

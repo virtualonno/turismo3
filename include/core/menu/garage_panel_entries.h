@@ -7,7 +7,7 @@ struct ButtonEntry;
 
 struct PanelText {
     unsigned int flags;
-    int field04;
+    int style;
     const char *label;
     const char *font;
 };
@@ -16,9 +16,9 @@ struct PanelLayout {
     char name[64];
     unsigned flags;
     float x, y;
-    int field4C;
+    int depth;
     float width, height;
-    int field58;
+    int layoutFlags;
     PanelLayout *alternate;
     const void *texture;
     const void *colors;
@@ -38,8 +38,8 @@ struct GaragePanelEntries {
 
     GaragePanelEntries(int count);
     void setEntry(int index, int id, const void *arg, const char *label);
-    void *field00() const { return m_entries; }
-    void *field08() const { return m_layouts; }
+    void *entries() const { return m_entries; }
+    void *layouts() const { return m_layouts; }
     void *image() const { return m_image; }
 };
 

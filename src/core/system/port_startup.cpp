@@ -66,7 +66,6 @@ PortFrame portSendBuffer __attribute__((aligned(64), section(".bss")));
 extern const SemaParam linkWorkerSemaphore __attribute__((aligned(8))) = { 0, 1, 0, 0, 0, 0 };
 
 void refreshLinkState();
-void runLinkWorker(void *context);
 
 void initializeLinkLayer() {
     activePortMap = new pdi1394(GT3_ILINK_NODE_ID);

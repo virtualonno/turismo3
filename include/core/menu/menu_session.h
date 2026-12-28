@@ -22,7 +22,7 @@ struct MenuSession {
     int raceMode;
     int arcadeMode;
     int garageCars[2];
-    unsigned char padd8[0x540 - 0xd8];
+    unsigned char carSlotStorage[0x540 - 0xd8];
     SessionCar *battleCars[2];
 };
 

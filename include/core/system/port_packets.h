@@ -47,7 +47,7 @@ PortPacket *mappedPacket(int port);
 void flushPortCommand(void);
 void processPortCommands(void);
 int exchangePortFrames(PortFrame *output, PortReceiveBuffer *input, int size, int mode, int sequence);
-extern "C" void serviceLinkPorts(void);
-extern "C" int transmitPortOutput(void);
+extern "C" void serviceLinkPorts();
+extern "C" int transmitPortOutput();
 
 #endif

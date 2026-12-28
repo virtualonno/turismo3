@@ -77,19 +77,19 @@ struct ClassPage {
 };
 
 struct CourseDocOwner {
-    unsigned char pad0000[0x2e4];
+    unsigned char controlHeader[0x2e4];
     PageManager page;
     unsigned char pageTail[0x38c0 - 0x2e4 - sizeof(PageManager)];
     int selection;
 #if !GT3_DUAL_MPEG_RPC
-    unsigned char pad38c4[0x3a24 - 0x38c4];
+    unsigned char selectionTail[0x3a24 - 0x38c4];
 #else
-    unsigned char pad38c4[0x3a44 - 0x38c4];
+    unsigned char selectionTail[0x3a44 - 0x38c4];
 #endif
     Item *arrow;
-    unsigned char pad3a48[0x3a4c - 0x3a48];
+    unsigned char arrowTail[0x3a4c - 0x3a48];
     Item *docItem;
-    unsigned char pad3a50[0x3aa8 - 0x3a50];
+    unsigned char docTail[0x3aa8 - 0x3a50];
     ScrollTarget *target;
 
     void createCourseDoc();
@@ -106,7 +106,7 @@ static inline ArcadeChoices *lastChoices() {
 }
 
 struct SelectionInput {
-    unsigned char pad000[624];
+    unsigned char inputState[624];
     bool m_idleExpired;
 
     const SelectionKeys *keys() const { return reinterpret_cast<const SelectionKeys *>(this); }

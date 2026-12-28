@@ -6,10 +6,10 @@
 struct DriverState {
     DynamicsConductor *race;
     CarPhysics *car;
-    unsigned char pad08[16];
+    unsigned char stateHeader[16];
     float rate, start, end;
-    unsigned char pad24[0x94 - 36];
-    float remaining, pad98, level, target, delta;
+    unsigned char stateBody[0x94 - 36];
+    float remaining, remainingPad, level, target, delta;
     short counter, timer;
 };
 

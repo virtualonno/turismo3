@@ -42,7 +42,7 @@ public:
 };
 
 struct PageTreeNode {
-    unsigned char pad00[0x144];
+    unsigned char nodeHeader[0x144];
     int childCount;
     PageTreeNode **children;
 };

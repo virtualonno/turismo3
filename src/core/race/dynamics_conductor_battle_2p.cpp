@@ -61,8 +61,15 @@ void setHandicapLimits(DynamicsConductor *race, int index, int *active, int *amo
     }
 }
 
-ee_u64 battle2pCourseMode(unsigned int param_0) {
-    return (int)*(unsigned int *)(*(unsigned char **)(unsigned char *)(unsigned int)param_0 + 8);
+struct BattleRaceParamsView {
+    int header[2];
+    int parameters[4];
+};
+
+ee_u64 battle2pCourseMode(unsigned int conductor) {
+    const BattleRaceParamsView *race =
+        reinterpret_cast<const BattleRaceParamsView *>(reinterpret_cast<const DynamicsConductor *>(conductor)->race);
+    return race->parameters[0];
 }
 
 extern "C" int battle2PSettings(RaceSettings **settings, void *out) {
@@ -138,8 +145,8 @@ extern "C" void battle2PUpdatePits(DynamicsConductor *race) {
     race->updatePits();
 }
 
-ee_u64 battle2pFinishFlag(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 0xe362);
+ee_u64 battle2pFinishFlag(unsigned int conductor) {
+    return reinterpret_cast<const DynamicsConductor *>(conductor)->limits.battleFinishFlag;
 }
 
 extern "C" void battle2POptions(DynamicsConductor *race, int index, int *a, int *b, int *c, int *d) {

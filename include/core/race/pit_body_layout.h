@@ -22,14 +22,14 @@ struct PitPosition {
 
 struct PitContact {
     PitPosition localPos;
-    PitPosition localPos2;
+    PitPosition localDir;
     PitPosition position, next;
     int flags;
     int hit;
     float hitTime;
     const CoursePosition *wall;
     PitPosition wallNormal;
-    unsigned char pad38[4];
+    unsigned char wallNormalPad[4];
     int otherSlot;
     int otherEdge;
     PitContact() {}
@@ -37,7 +37,7 @@ struct PitContact {
 
 struct PitConstraint {
     PitPosition point;
-    PitPosition point2;
+    PitPosition endPoint;
     PitPosition normal;
     float bias;
     void *ground;
@@ -67,7 +67,7 @@ struct PitSlot {
     float nextZ;
     float nextAngle;
     PitPosition delta;
-    unsigned char pad3bc[8];
+    unsigned char deltaTail[8];
     PitPosition velocity;
     float velocityZ;
     float angVel;
@@ -109,7 +109,7 @@ struct PitSlot {
     float marginX;
     float marginY;
     PitSlot *slots;
-    unsigned char pad49c[0x4bc - 0x49c];
+    unsigned char slotListTail[0x4bc - 0x49c];
     float pairDistSq[8];
     float spinScale;
     int impactTimer;

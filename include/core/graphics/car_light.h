@@ -11,13 +11,13 @@ struct FlareAxis {
 // along axis.
 struct CarLightEntry {
     FlareAxis axis;
-    unsigned char pad10[16];
+    unsigned char axisTail[16];
     SceneVector direction;
     float directionPad;
     SceneVector position;
     float positionPad;
     float width, height;
-    float pad44;
+    float sizePad;
     SceneVector center;
     float color[3];
     unsigned int falloff;

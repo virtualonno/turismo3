@@ -17,15 +17,15 @@ extern void *findPageChildItem(unsigned int a);
 
 extern "C" {
 struct RecordView {
-    virtual void reserved1();
-    virtual void reserved2();
-    virtual void reserved3();
-    virtual void reserved4();
-    virtual void reserved5();
-    virtual void reserved6();
-    virtual void reserved7();
-    virtual void reserved8();
-    virtual void reserved9();
+    virtual void slotA();
+    virtual void slotB();
+    virtual void slotC();
+    virtual void slotD();
+    virtual void slotE();
+    virtual void slotF();
+    virtual void slotG();
+    virtual void slotH();
+    virtual void slotI();
     virtual void setValue(int);
 };
 
@@ -41,13 +41,13 @@ void deleteSelectedRecord(RecordValuePage *pageObj);
 namespace gt2k_menu {
 
 struct RecordsListParent {
-    unsigned char pad000[0x108];
+    unsigned char objectState[0x108];
     const int *m_ids;
 };
 
 class RecordsButtonList {
     Object m_base;
-    unsigned char m_pad[0x86c - sizeof(Object)];
+    unsigned char m_listState[0x86c - sizeof(Object)];
 
 public:
     static void *operator new(size_t size) { return Object::operator new(size); }
@@ -89,13 +89,13 @@ extern TextRecord g_recordsRecords[];
 /* An entry's ten-character code, and the same three groups as the records page prints them,
    parted by dashes. */
 struct EntryCode {
-    char group1[4], group2[2], group3[4];
+    char prefix[4], middle[2], suffix[4];
 };
 
 struct PrintedEntryCode {
-    char group1[4], firstDash;
-    char group2[2], secondDash;
-    char group3[4], terminator;
+    char prefix[4], firstDash;
+    char middle[2], secondDash;
+    char suffix[4], terminator;
 };
 
 class RecordsEntryCode {
@@ -130,7 +130,7 @@ static RecordsButtonList *createRecordsButtonList(
         entries.setEntry(i, id, def, "");
     }
     RecordsButtonList *list = new RecordsButtonList(
-        b, c, d, entries.field00(), count, a, entries.field08(), e, owner, render);
+        b, c, d, entries.entries(), count, a, entries.layouts(), e, owner, render);
     ImageGzChild *child = new ImageGzChild(entries.image());
     child->attachTo(list->asObject());
     return list;
@@ -164,9 +164,9 @@ namespace gt2k_menu {
 void RecordsEntryCode::format(char *out, const char *in) {
     PrintedEntryCode *printed = reinterpret_cast<PrintedEntryCode *>(out);
     const EntryCode *code = reinterpret_cast<const EntryCode *>(in);
-    memcpy(printed->group1, code->group1, sizeof(code->group1));
-    memcpy(printed->group2, code->group2, sizeof(code->group2));
-    memcpy(printed->group3, code->group3, sizeof(code->group3));
+    memcpy(printed->prefix, code->prefix, sizeof(code->prefix));
+    memcpy(printed->middle, code->middle, sizeof(code->middle));
+    memcpy(printed->suffix, code->suffix, sizeof(code->suffix));
     printed->firstDash = '-';
     printed->secondDash = '-';
     printed->terminator = '\0';

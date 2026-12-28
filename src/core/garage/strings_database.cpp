@@ -30,8 +30,8 @@ struct StringsDatabaseHeader {
     void *tables;
     void *names;
     void *descriptions;
-    unsigned int pad_0x0c;
-    unsigned int pad_0x10;
+    unsigned int flags;
+    unsigned int reservedState;
     const VirtualSlot *vtable;
 };
 
@@ -46,7 +46,7 @@ struct DataTableHeader {
     unsigned short magic;
     unsigned short version;
     unsigned short formatTag;
-    unsigned short pad_0x06;
+    unsigned short reservedHeader;
     unsigned short rowCount;
     unsigned short rowStride;
     unsigned int flags;
@@ -62,13 +62,6 @@ struct StringsTableHeader {
 
 struct StringsTableHolder {
     StringsTableHeader *header;
-};
-
-struct DataBlockView {
-    unsigned int word0;
-    unsigned int namesPtr;
-    unsigned int word8;
-    unsigned int flags;
 };
 
 struct ParameterDatabaseState {
@@ -92,7 +85,7 @@ extern "C" unsigned long carDatabaseKey(const char *name) {
 }
 
 extern "C" char *initializeDatabaseView(char *view) {
-    *(char **)(view + 20) = (char *)databaseViewDispatch;
+    reinterpret_cast<StringsDatabaseHeader *>(view)->vtable = databaseViewDispatch;
     return view;
 }
 
@@ -214,7 +207,7 @@ extern const VirtualSlot databaseViewDispatch[] = {
 extern "C" void *carDatabaseTable(const void *db, int tableIndex) {
     struct Header {
         int magic;
-        int pad_0x04;
+        int version;
         unsigned int dataOffset;
         unsigned int offsetMask;
         unsigned int entries[1];
@@ -233,7 +226,6 @@ int copyDatabaseView(void *view, const RegulationDatabase *database) {
     return 1;
 }
 
-extern "C" int findDatabaseKeyIndex(const void *table, unsigned long key);
 
 extern "C" void *findCarDatabaseRecord(const void *db, int tableIndex, unsigned long key) {
     int idx = findDatabaseKeyIndex(carDatabaseTable(db, tableIndex), key);
@@ -327,16 +319,16 @@ extern "C" void initGlobalRegulationDatabase(void) {
 extern "C" void coreEmptyHookTwelve(void) {
 }
 
-ee_u64 stringsTableEntryOffset(unsigned int param_0, unsigned int param_1) {
-    return (int)reinterpret_cast<StringsTableHolder *>(param_0)->header->offsets[param_1];
+ee_u64 stringsTableEntryOffset(unsigned int holder, unsigned int index) {
+    return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->offsets[index];
 }
 
-ee_u64 stringsTableDataSize(unsigned int param_0) {
-    return (int)reinterpret_cast<StringsTableHolder *>(param_0)->header->dataSize;
+ee_u64 stringsTableDataSize(unsigned int holder) {
+    return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->dataSize;
 }
 
-ee_u64 stringsTableEntryCount(unsigned int param_0) {
-    return (int)reinterpret_cast<StringsTableHolder *>(param_0)->header->entryCount;
+ee_u64 stringsTableEntryCount(unsigned int holder) {
+    return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->entryCount;
 }
 
 extern "C" int carDatabaseDescriptionLength(void *db, int index) {
@@ -359,8 +351,8 @@ extern "C" const char *carDatabaseNameAt(void *db, int index) {
     return stringsTableEntryAt(table, index);
 }
 
-ee_u64 carDatabaseHeaderWord(unsigned int param_0) {
-    return (int)reinterpret_cast<StringsTableHolder *>(param_0)->header->version;
+ee_u64 carDatabaseHeaderWord(unsigned int holder) {
+    return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->version;
 }
 
 extern "C" int carDatabaseFindByName(void *db, int tableIndex, const char *name) {
@@ -391,12 +383,12 @@ extern "C" void *__tf11CarDataBase() {
     return __ti11CarDataBase;
 }
 
-ee_u64 dataBlockFlags(unsigned int param_0) {
-    return (int)reinterpret_cast<const DataBlockView *>(param_0)->flags;
+ee_u64 dataBlockFlags(unsigned int block) {
+    return (int)reinterpret_cast<const StringsDatabaseHeader *>(block)->flags;
 }
 
-ee_u64 dataBlockNamesPtr(unsigned int param_0) {
-    return (int)reinterpret_cast<const DataBlockView *>(param_0)->namesPtr;
+ee_u64 dataBlockNamesPtr(unsigned int block) {
+    return reinterpret_cast<int>(reinterpret_cast<const StringsDatabaseHeader *>(block)->names);
 }
 
 extern "C" int stringsTableCharCount(const char *strTable, int index) {
@@ -422,24 +414,24 @@ extern "C" void *dataTableRecordAt(void *table, int index) {
     return entries + stride * index;
 }
 
-ee_u64 dataTableRowCount(unsigned int param_0) {
-    return reinterpret_cast<const DataTableHeader *>(param_0)->rowCount;
+ee_u64 dataTableRowCount(unsigned int table) {
+    return reinterpret_cast<const DataTableHeader *>(table)->rowCount;
 }
 
-ee_u64 dataTableRowStride(unsigned int param_0) {
-    return reinterpret_cast<const DataTableHeader *>(param_0)->rowStride;
+ee_u64 dataTableRowStride(unsigned int table) {
+    return reinterpret_cast<const DataTableHeader *>(table)->rowStride;
 }
 
-ee_u64 dataTableElementStride(unsigned int param_0) {
-    return reinterpret_cast<const DataTableHeader *>(param_0)->rowStride;
+ee_u64 dataTableElementStride(unsigned int table) {
+    return reinterpret_cast<const DataTableHeader *>(table)->rowStride;
 }
 
-ee_u64 dataTableHeaderWord12(unsigned int param_0) {
-    return (int)reinterpret_cast<const DataTableHeader *>(param_0)->flags;
+ee_u64 dataTableHeaderWord12(unsigned int table) {
+    return (int)reinterpret_cast<const DataTableHeader *>(table)->flags;
 }
 
-ee_u64 dataTableFormatTag(unsigned int param_0) {
-    return reinterpret_cast<const DataTableHeader *>(param_0)->formatTag;
+ee_u64 dataTableFormatTag(unsigned int table) {
+    return reinterpret_cast<const DataTableHeader *>(table)->formatTag;
 }
 
 extern "C" void coreEmptyHookFourteen(void) {

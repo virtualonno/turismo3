@@ -364,7 +364,7 @@ extern ResourceChild *findChild(const char *name, const ResourceGroup *group);
 extern void setMcMenuChildFloat18(char *item, float v);
 
 MemorycardLayerMenu::MemorycardLayerMenu(int initialIndex, int allowCancel, PageResources *res, Object *layer, const char *opName, const char *windowName)
-    : MemorycardMenu(initialIndex, allowCancel), m_res(res), m_panel(0), m_flag34(1), m_flag38(1) {
+    : MemorycardMenu(initialIndex, allowCancel), m_res(res), m_panel(0), m_visible(1), m_cancelable(1) {
     m_window = findNamedPageItem(res, opName, 0);
     m_window->attachTo(layer);
     if (windowName) {

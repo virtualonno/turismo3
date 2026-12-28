@@ -10,11 +10,9 @@
 #include "core/system/video_mode.h"
 #include "core/menu/page_manager.h"
 
-extern "C" int setPageMode(int);
 extern "C" void flushTexturePath();
 extern "C" void pglWaitForPaths();
 extern "C" void pglColor3f(float r, float g, float b);
-extern "C" void pglTexRectf(float x0, float y0, float x1, float y1, float srcU0, float srcV0, float srcU1, float srcV1);
 void mcIdlePoll();
 void startDisplay(GraphicsMemory *display, int interlace, int mode, int frame);
 

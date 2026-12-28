@@ -29,8 +29,8 @@ extern "C" ButtonList *createLabeledButtonList(ButtonLabelSource *owner, const B
     float x = layout->x + width * 0.5f;
     float y = 448.0f - (layout->y + height * 0.5f);
     ButtonList *list = new ButtonList(horizontal, wrap, resources, x, y, width, height,
-                                      static_cast<const char **>(entries.field00()), count, 4.0f, true, start,
-                                      reinterpret_cast<int>(entries.field08()));
+                                      static_cast<const char **>(entries.entries()), count, 4.0f, true, start,
+                                      reinterpret_cast<int>(entries.layouts()));
     FreeAgent *agent = new FreeAgent(entries.image());
     agent->attachTo(list);
     return list;

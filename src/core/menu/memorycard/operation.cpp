@@ -29,7 +29,7 @@
 #include "core/menu/memorycard/menu_slots.h"
 #include "core/system/virtual_slot.h"
 
-void setConfirmDialogPosition(float param_0, float param_1);
+void setConfirmDialogPosition(float x, float y);
 extern "C" void clearCardIconModel(int index);
 
 // The menu's dispatch tables are defined with the other menu tables; a comment item
@@ -101,7 +101,6 @@ inline ConfirmMenu::ConfirmMenu(MemorycardControl *ctrl, const char *name, const
 struct CardDirectory;
 int deleteDirectory(CardDirectory *dir, int handle, void (*progress)(float, void *), void *userData);
 int renameCardThumbnail(MemorycardFile *, int, const char *, void (*)(void *, float), void *);
-void clearMcSlotsView(void *slotsObj);
 void refreshMcSlotsSelection(char *view);
 
 int copyDirectory(CardDirectory *dir, int srcHandle, int dstHandle, int overwrite, int format, void (*progress)(float, void *), void *userData);
@@ -641,9 +640,9 @@ unsigned long updateOperationMenu(void *menuObj, void *control)
 
 } // extern "C"
 
-void setConfirmDialogPosition(float param_0, float param_1) {
-    gt2k_menu::confirmDialogX = param_0;
-    gt2k_menu::confirmDialogY = param_1;
+void setConfirmDialogPosition(float x, float y) {
+    gt2k_menu::confirmDialogX = x;
+    gt2k_menu::confirmDialogY = y;
 }
 
 namespace gt2k_menu {
@@ -879,12 +878,12 @@ void CopyOption::update(MemorycardControl *control) {
 } // namespace gt2k_menu
 
 struct LayerMenuWindowView {
-    unsigned char pad_0[36];
+    unsigned char base[36];
     unsigned int window;
 };
 
-ee_u64 memorycardLayerMenuWindow(unsigned int param_0) {
-    return (int)reinterpret_cast<LayerMenuWindowView *>(param_0)->window;
+ee_u64 memorycardLayerMenuWindow(unsigned int menu) {
+    return (int)reinterpret_cast<LayerMenuWindowView *>(menu)->window;
 }
 
 extern "C" void *rtti_tf_CopyMenu() {

@@ -1,6 +1,8 @@
+#include <eetypes.h>
 #include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/automatic_camera_state.h"
+#include "core/camera/variable_camera_base.h"
 #include "core/camera/zoom_projection.h"
 #include "core/camera/zoom_projection_types.h"
 #include "core/graphics/pgl_matrix.h"
@@ -12,11 +14,6 @@
 #include "core/system/unit_arena_64.h"
 #include "core/race/race_camera_base.h"
 #include "core/system/rtti_runtime.h"
-
-#ifndef EE_UINT128_TYPEDEF
-#define EE_UINT128_TYPEDEF
-typedef unsigned int uint128_t __attribute__((mode(TI)));
-#endif
 
 struct AutomaticCameraView {
     typedef void (*Start)(void *, void *, int, float);
@@ -240,33 +237,31 @@ bool AutomaticShot::placeBeside(MapCar *car, RaceCourse *track, float) {
     return !failed;
 }
 
-ee_u64 claimAutomaticCameraActive(unsigned int param_0) {
-    unsigned int val_1;
-    ee_u64 val_2;
+ee_u64 claimAutomaticCameraActive(unsigned int camera) {
+    VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
+    ee_u64 claimed;
 
-    val_1 = param_0 + 220;
-    if (*(unsigned char **)(unsigned char *)val_1 != 0) {
-        val_2 = 1;
+    if (state->active != 0) {
+        claimed = 1;
     } else {
-        *(unsigned int *)(unsigned char *)val_1 = 1;
-        val_2 = 0;
+        state->active = 1;
+        claimed = 0;
     }
-    return val_2;
+    return claimed;
 }
 
 int cameraReplayReturnThree(void) { return 3; }
 
-ee_u64 automaticCameraFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 6);
+ee_u64 automaticCameraFlags(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
 
 extern "C" void applyAutomaticFrustum(ZoomProjection *camera, const float *frustum) {
     applyZoom(camera, frustum);
 }
 
-void applyAutomaticCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyAutomaticCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+    pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
 float automaticCameraWeight(void) {

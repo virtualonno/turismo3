@@ -5,8 +5,8 @@
 #include "core/system/gif_packet_writer.h"
 
 extern "C" {
-void drawIndexedPass(unsigned int texture, unsigned int frame0, unsigned int frame1,
-                     unsigned int frame2, unsigned int work, unsigned int clut,
+void drawIndexedPass(unsigned int texture, unsigned int redFrame, unsigned int greenFrame,
+                     unsigned int blueFrame, unsigned int work, unsigned int clut,
                      unsigned int indices, unsigned long scissor, int stride);
 
 /* The GS uses the opposite order for bits 3 and 4 of an 8-bit CLUT index. */
@@ -30,7 +30,7 @@ void uploadIdentityClut(unsigned int base) {
     }
 }
 
-void prepareIndexedPass(unsigned int frame0, unsigned int frame1, unsigned int frame2,
+void prepareIndexedPass(unsigned int redFrame, unsigned int greenFrame, unsigned int blueFrame,
                         int width, int height, unsigned int work) {
     PglState *pgl = pglContext();
     int texture = (int)pgl->image.TBP0 << 6;
@@ -39,7 +39,7 @@ void prepareIndexedPass(unsigned int frame0, unsigned int frame1, unsigned int f
     unsigned int clut = work + 6144, indices = work + 6400;
     uploadIdentityClut(clut);
     pglLoadPaletteIndices(indices);
-    drawIndexedPass(texture, frame0, frame1, frame2, work, clut, indices, scissor, stride);
+    drawIndexedPass(texture, redFrame, greenFrame, blueFrame, work, clut, indices, scissor, stride);
 }
 
 /* Install the two GS contexts used by the indexed-color pass. */
@@ -80,15 +80,15 @@ static inline void writeIndexedDrawState(unsigned int frame, unsigned long sciss
 /* The parameters of the VU1 program that repeats the pass over each page. */
 struct IndexedPassHeader {
     int packetStart, packetEnd, packetPairs, oddPages;
-    int clutEntry, frameEntry0, frameEntry2, frameEntry1;
+    int clutEntry, redEntry, blueEntry, greenEntry;
     int texture, textureHigh, lastPage;
-    unsigned char pad2c[4];
-    int frame0, frame0High;
-    unsigned char pad38[8];
-    int frame1, frame1High;
-    unsigned char pad48[8];
-    int frame2, frame2High;
-    unsigned char pad58[8];
+    unsigned char textureQwordRest[4];
+    int redFrame, redFrameHigh;
+    unsigned char redQwordRest[8];
+    int greenFrame, greenFrameHigh;
+    unsigned char greenQwordRest[8];
+    int blueFrame, blueFrameHigh;
+    unsigned char blueQwordRest[8];
 };
 
 /* Copies the 8 columns of a page through one channel. */
@@ -115,14 +115,14 @@ struct IndexedPassHeader {
         (writer).putPair(0x2000080, (unsigned int)(0x41800080 + (i << 7))); \
     }
 
-void drawIndexedPass(unsigned int texture, unsigned int frame0, unsigned int frame1,
-                     unsigned int frame2, unsigned int work, unsigned int clut,
+void drawIndexedPass(unsigned int texture, unsigned int redFrame, unsigned int greenFrame,
+                     unsigned int blueFrame, unsigned int work, unsigned int clut,
                      unsigned int indices, unsigned long scissor, int stride) {
     PglState *pgl = pglContext();
     texture >>= 6;
-    frame0 >>= 11;
-    frame1 >>= 11;
-    frame2 >>= 11;
+    redFrame >>= 11;
+    greenFrame >>= 11;
+    blueFrame >>= 11;
     work >>= 11;
     clut >>= 6;
     indices >>= 6;
@@ -130,7 +130,7 @@ void drawIndexedPass(unsigned int texture, unsigned int frame0, unsigned int fra
 
     unsigned int *tag = pgl->packet;
     IndexedPassHeader *header = (IndexedPassHeader *)(tag + 4);
-    int frameEntry0, frameEntry1, frameEntry2;
+    int redEntry, greenEntry, blueEntry;
     int i;
     GifPacketWriter writer;
     writer.reset((GifQword *)(header + 1));
@@ -150,9 +150,9 @@ void drawIndexedPass(unsigned int texture, unsigned int frame0, unsigned int fra
     writer.beginListTag(4, 0x53d3, 16);
     PUT_INDEXED_COLUMNS(writer, 0x200040, 0x84008000, 0x42000c0, 0x85008080,
                         0x300040, 0x84008080, 0x43000c0, 0x85008100)
-    PUT_INDEXED_BLOCKS(writer, frameEntry0, work, indexTexture)
-    PUT_INDEXED_BLOCKS(writer, frameEntry1, work + 1, indexTexture)
-    PUT_INDEXED_BLOCKS(writer, frameEntry2, work + 2, indexTexture)
+    PUT_INDEXED_BLOCKS(writer, redEntry, work, indexTexture)
+    PUT_INDEXED_BLOCKS(writer, greenEntry, work + 1, indexTexture)
+    PUT_INDEXED_BLOCKS(writer, blueEntry, work + 2, indexTexture)
     writer.endPacket();
 
     GifQword *listEnd = writer.end();
@@ -181,16 +181,16 @@ void drawIndexedPass(unsigned int texture, unsigned int frame0, unsigned int fra
     header->oddPages = pages & 1;
     header->texture = texture | 0xa9308000;
     header->textureHigh = 0xa0000000;
-    header->frame0 = frame0 | 0x40000000;
-    header->frame0High = 0x34800000;
-    header->frame1 = frame1 | 0x40000000;
-    header->frame1High = 0x34800000;
-    header->frame2 = frame2 | 0x40000000;
-    header->frame2High = 0x34800000;
+    header->redFrame = redFrame | 0x40000000;
+    header->redFrameHigh = 0x34800000;
+    header->greenFrame = greenFrame | 0x40000000;
+    header->greenFrameHigh = 0x34800000;
+    header->blueFrame = blueFrame | 0x40000000;
+    header->blueFrameHigh = 0x34800000;
     header->clutEntry = clutEntry;
-    header->frameEntry0 = frameEntry0;
-    header->frameEntry2 = frameEntry2;
-    header->frameEntry1 = frameEntry1;
+    header->redEntry = redEntry;
+    header->blueEntry = blueEntry;
+    header->greenEntry = greenEntry;
     /* All that the pass sets but ALPHA. */
     pgl->dirty |= DIRTY_PABE | DIRTY_PRMODECONT | DIRTY_FRAME | DIRTY_XYOFFSET | DIRTY_FBA |
                   DIRTY_ZBUF | DIRTY_SCISSOR | DIRTY_TEST | DIRTY_CLAMP | DIRTY_TEX2 |

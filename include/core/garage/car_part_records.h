@@ -122,14 +122,17 @@ enum CarSetting {
     SETTING_STABILITY_3 = 54
 };
 
-/* What every part record begins with: its own key, the car it fits and its upgrade stage. */
-struct CarPartRecord {
+/* Every car-specific part record begins with its own key and the car it fits. */
+struct CarPartHeader {
     unsigned long key, carKey;
+};
+
+/* What every part record begins with: its own key, the car it fits and its upgrade stage. */
+struct CarPartRecord : CarPartHeader {
     unsigned char stage;
 };
 
-struct BrakeControllerRecord {
-    unsigned long key, carKey;
+struct BrakeControllerRecord : CarPartHeader {
     unsigned char stage;
     unsigned char frontLevels, frontMin, frontMax, defaultLevel;
     unsigned char rearLevels, rearMin, rearMax;
@@ -137,8 +140,7 @@ struct BrakeControllerRecord {
     int price;
 };
 
-struct AeroRecord {
-    unsigned long key, carKey;
+struct AeroRecord : CarPartHeader {
     unsigned char stage;
     unsigned char frontMin, frontMax, frontDefault;
     int price;
@@ -151,8 +153,7 @@ struct AeroRecord {
     float dragArea;
 };
 
-struct CenterDiffRecord {
-    unsigned long key, carKey;
+struct CenterDiffRecord : CarPartHeader {
     unsigned char stage;
     unsigned char minimum, maximum, defaultValue;
     unsigned char driveLayout, centerDiff;
@@ -160,8 +161,7 @@ struct CenterDiffRecord {
     int price;
 };
 
-struct PropellerShaftRecord {
-    unsigned long key, carKey;
+struct PropellerShaftRecord : CarPartHeader {
     unsigned char stage;
     unsigned char flywheelPercent, wheelInertiaPercent[2], wheelMassPercent[2];
     int pad_0x18;
@@ -170,35 +170,32 @@ struct PropellerShaftRecord {
 
 /* Mufflers, intercoolers, port polishing, displacement and computer parts all scale the
    torque curve at its start and end. */
-struct TorqueScaleRecord {
-    unsigned long key, carKey;
+struct TorqueScaleRecord : CarPartHeader {
     unsigned char stage;
     unsigned char endPercent, startPercent;
     int price;
 };
 
-/* Four adjustable channels. Each has two enable bits, packed into the spec's drive flags. */
-struct StabilityControlRecord {
-    unsigned long key, carKey;
+/* Four adjustable stability channels (brake rate, brake cut, throttle rate, throttle cut).
+   Each has two enable bits, packed into the spec's drive flags. */
+struct StabilityControlRecord : CarPartHeader {
     unsigned char stage;
-    unsigned char levels0, default0, raw04, min0, max0;
-    unsigned char enable1, enable0;
-    unsigned char levels1, min1, max1, default1;
-    unsigned char enable3, enable2;
-    unsigned char levels2, min2, max2, default2, raw14;
-    unsigned char levels3, min3, max3, default3;
+    unsigned char brakeRateLevels, brakeRateDefault, brakeThreshold, brakeRateMin, brakeRateMax;
+    unsigned char brakeCutEnable, brakeRateEnable;
+    unsigned char brakeCutLevels, brakeCutMin, brakeCutMax, brakeCutDefault;
+    unsigned char throttleCutEnable, throttleRateEnable;
+    unsigned char throttleRateLevels, throttleRateMin, throttleRateMax, throttleRateDefault, throttleThreshold;
+    unsigned char throttleCutLevels, throttleCutMin, throttleCutMax, throttleCutDefault;
     int pad_0x28;
     int price;
 };
 
-struct TractionControlRecord {
-    unsigned long key, carKey;
+struct TractionControlRecord : CarPartHeader {
     unsigned char stage;
-    unsigned char defaultLevel, levels, raw20, raw24, minimum, maximum, raw28;
+    unsigned char defaultLevel, levels, gain, slipSlope, minimum, maximum, slipThreshold;
 };
 
-struct BrakeRecord {
-    unsigned long key, carKey;
+struct BrakeRecord : CarPartHeader {
     unsigned char stage;
     unsigned char torqueRaw[2], handTorqueRaw;
     int price;
@@ -208,79 +205,71 @@ struct CurvePoints {
     unsigned char x[6], y[6];
 };
 
-struct SteeringRecord {
-    unsigned long key, carKey;
+struct SteeringRecord : CarPartHeader {
     unsigned char stage;
     unsigned char maxSteerDeg;
     CurvePoints rearTire, steer, frontTire;
 };
 
-struct ChassisRecord {
-    unsigned long key, carKey;
+struct ChassisRecord : CarPartHeader {
     unsigned char frontWeightPercent, pad_0x11;
     unsigned char frontGripRaw, pad_0x13; // Grip is stored less 124.
     unsigned short lengthMm, heightMm, wheelBaseMm, massKg;
-    unsigned char yawInertia100, gravityHeightRaw, rearGripRaw;
+    unsigned char yawInertiaHundreds, gravityHeightRaw, rearGripRaw;
 };
 
-struct LightWeightRecord {
-    unsigned long key, carKey;
+struct LightWeightRecord : CarPartHeader {
     unsigned char stage;
     unsigned char inertiaPercent;
     unsigned short massPermille;
     int price;
 };
 
-struct EngineRecord {
-    unsigned long key, carKey;
+struct EngineRecord : CarPartHeader {
     unsigned char pad_0x10[4];
     unsigned short aspirationName, soundNumber; // The number is that of its sound banks.
     unsigned short torqueRaw[16];
     // Peak figures, and the strings that name the displacement and the peak engine speeds.
     unsigned short displacementLabel, power, powerRpmLabel, torque, torqueRpmLabel;
-    unsigned char baseScale10, shiftMargin10, idleRpm10, redline100, shiftRpm100;
+    unsigned char baseScaleTenths, shiftMarginTens, idleRpmTens, redlineHundreds, shiftRpmHundreds;
     unsigned char rpmPoints[16], numPoints;
 };
 
 /* Engine balancing and naturally aspirated tuning also move the torque curve up the revs. */
-struct EngineTuneRecord {
-    unsigned long key, carKey;
+struct EngineTuneRecord : CarPartHeader {
     unsigned char stage;
-    unsigned char curveRpm100, redline100, endPercent, startPercent;
+    unsigned char curveRpmHundreds, redlineHundreds, endPercent, startPercent;
     int pad_0x18;
     int price;
 };
 
-struct TurbineRecord {
-    unsigned long key, carKey;
+struct TurbineStage {
+    unsigned char boost, rpm, response;
+};
+
+struct TurbineRecord : CarPartHeader {
     unsigned char stage;
-    unsigned char boostLimit10;
-    unsigned char boost0, boostRpm0, response0, boost1, boostRpm1, response1;
-    unsigned char redline100, shiftRpm100, pad_0x1a, startPercent;
+    unsigned char boostLimitTenths;
+    TurbineStage stages[2];
+    unsigned char redlineHundreds, shiftRpmHundreds, pad_0x1a, startPercent;
     unsigned short endPercent;
     int pad_0x20;
     int price;
 };
 
-struct FlywheelRecord {
-    unsigned long key, carKey;
+/* Flywheels and clutches share the same inertia-scaling layout; clutches also supply
+   the engagement byte copied to CarEngineSpec::padCC. */
+struct ClutchRecord : CarPartHeader {
     unsigned char stage;
     unsigned char flywheelPercent, flywheelInertiaPercent, wheelInertiaPercent[2];
+    unsigned char engagementByte; // copied to CarEngineSpec::padCC; physics role unconfirmed
     int pad_0x18;
     int price;
 };
 
-struct ClutchRecord {
-    unsigned long key, carKey;
-    unsigned char stage;
-    unsigned char flywheelPercent, flywheelInertiaPercent, wheelInertiaPercent[2];
-    unsigned char raw15;
-    int pad_0x18;
-    int price;
-};
+typedef ClutchRecord FlywheelRecord;
 
-struct TransmissionRecord {
-    unsigned long key, carKey;
+struct TransmissionRecord : CarPartHeader {
     unsigned char stage;
     unsigned char gearCount;
     unsigned short ratios[8];
@@ -310,23 +299,22 @@ struct StabilizerRange {
 };
 
 /* Arrays of two hold the front axle first. */
-struct SuspensionRecord {
-    unsigned long key, carKey;
+struct SuspensionRecord : CarPartHeader {
     unsigned char stage;
     SettingRange camber[2], toe[2];
     unsigned char height[2], bumpHeight[2];
     SettingRange springRate[2];
     unsigned char springPercent[2];
-    unsigned char damperRaw02[2];
+    unsigned char bumpRate[2];
     DamperRange boundFront, reboundFront, boundRear, reboundRear;
     StabilizerRange stabilizer[2];
     unsigned char pad_0x4f;
     HeightRange heightLimit[2];
-    unsigned char damperRaw03[2];
+    unsigned char unsprungMass[2];
     unsigned char toeAngle[2];
     unsigned char aeroAngleFront[4], aeroForceFront[4], aeroAngleRear[4], aeroForceRear[4];
     unsigned char damperRateFront[4], damperRateRear[4];
-    unsigned char damperRaw12[2], damperRaw13[2];
+    unsigned char droopMm[2], bumpDamping[2];
     int price;
 };
 
@@ -339,8 +327,7 @@ struct LsdAxle {
     LsdRange initial, accel, decel;
 };
 
-struct LsdRecord {
-    unsigned long key, carKey;
+struct LsdRecord : CarPartHeader {
     unsigned char stage;
     LsdAxle axles[2];
     int pad_0x28;
@@ -348,8 +335,7 @@ struct LsdRecord {
 };
 
 /* The compound and surface grip of a tire on each of three kinds of road. */
-struct TireRecord {
-    unsigned long key, carKey;
+struct TireRecord : CarPartHeader {
     unsigned char stage;
     int price;
     unsigned long sizeKey;
@@ -358,7 +344,7 @@ struct TireRecord {
 
 struct TireSizeRecord {
     unsigned long key;
-    unsigned char rimInches, aspect5, width5;
+    unsigned char rimInches, aspectStep, widthStep;
 };
 
 struct TireSurfaceRecord {

@@ -2,7 +2,6 @@
 #include "core/system/audio_rpc.h"
 #include "core/system/control.h"
 
-extern "C" int setPageMode(int mode);
 
 namespace gt2k_menu {
 void setMaxTextBoxLen(int length);

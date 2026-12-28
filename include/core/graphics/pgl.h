@@ -8,17 +8,17 @@
 /* Polyphony graphics library (PGL): a C-linkage immediate-mode API whose
    state lives in scratchpad RAM. */
 struct PglMipBase {
-    unsigned long base0 : 14, width0 : 6;
-    unsigned long base1 : 14, width1 : 6;
-    unsigned long base2 : 14, width2 : 6;
+    unsigned long firstBase : 14, firstWidth : 6;
+    unsigned long secondBase : 14, secondWidth : 6;
+    unsigned long thirdBase : 14, thirdWidth : 6;
     unsigned long reserved : 4;
 };
 
 struct PglTexture {
     union { unsigned long tex0; sceGsTex0 image; };
     union { unsigned long tex1; sceGsTex1 filter; };
-    union { unsigned long miptbp1; PglMipBase levels123; };
-    union { unsigned long miptbp2; PglMipBase levels456; };
+    union { unsigned long miptbp1; PglMipBase lowLevels; };
+    union { unsigned long miptbp2; PglMipBase highLevels; };
     union { unsigned long clamp; sceGsClamp region; };
 
     /* Japan uses the extent itself; subsequent builds use the last texel. */
@@ -163,8 +163,8 @@ void pglTextureRegion(PglTexture *texture, int axis, int min, int max);
 int pglImageSize(int format, int width, int height, int *stride);
 void pglBindTexture(PglTexture *texture);
 void pgluCallTstrip(PglDisplayList *list);
-void __pglFlushVertices(void);
-int pglInFrame(void);
+void __pglFlushVertices();
+int pglInFrame();
 void pglDisplayEnable(int enable);
 void pglDisplayRect(int x, int y, int width, int height);
 void pglDisplayBuffer(int base, int format, int width, int height);
@@ -187,22 +187,22 @@ void pglTexSize(int width, int height);
 void pglTexEnv(int mode);
 void pglTexParameter(int parameter, int value);
 void pglTexRegion(int axis, int min, int max);
-void pglTexFlush(void);
+void pglTexFlush();
 void pglWritePixels(int base, int format, int stride, int x, int y, int width, int height, const void *pixels);
 void pglWritePixelsDirect(int base, int format, int stride, int x, int y, int width, int height, const void *pixels);
 void pglReadPixels(int base, int format, int stride, int x, int y, int width, int height, void *pixels);
 void pglMatrixMode(int mode);
 void pglOrtho(float left, float right, float bottom, float top, float nearPlane, float farPlane);
 void pglPushAttrib(int mask);
-void pglPopAttrib(void);
+void pglPopAttrib();
 /* Skips scan lines, by parity or by the field on screen. */
 void pglDrawMode(int mode);
 void pglFillRect(int x, int y, int width, int height);
 void pglTexRect(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1);
-int pglGetDrawMode(void);
+int pglGetDrawMode();
 void pglSetDrawMode(int mode);
 void setHudWriteMask(unsigned int mask);
-int pglGetField(void);
+int pglGetField();
 void pglGetDrawBuffer(int *base, int *format, int *width, int *height);
 void pglGetScissor(int *x, int *y, int *width, int *height);
 unsigned int pglPackColor(float red, float green, float blue, float alpha, float scale);
@@ -220,8 +220,8 @@ void setModelBlendMode(int failure);
 void setModelDepthOffset(float offset);
 
 void pglLightParameter(int light, int property, const float *value);
-void pglResetLighting(void);
-void pglResetDraw(void);
+void pglResetLighting();
+void pglResetDraw();
 /* The plane and tint of the lighting program that colors a model by its position. */
 void pglSetPlane(float x, float y, float z, float w);
 void pglSetTint(float red, float green, float blue, float alpha);
@@ -232,8 +232,8 @@ void pglSetModelScale(int factor, const float *value);
 void setModelFactor(int factor, float value);
 
 /* Strips drawn between the first two calls share one batch. */
-void beginHudStrips(void);
-void endHudStrips(void);
+void beginHudStrips();
+void endHudStrips();
 void pglDrawLine(const float *start, const float *end);
 /* The depth of the two-dimensional shapes that follow. */
 void pglSetVertexDepth(float depth);

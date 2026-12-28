@@ -22,10 +22,8 @@ unsigned char serverStack[4096] __attribute__((aligned(64), section(".bss")));
 unsigned char driverStack[4096] __attribute__((aligned(64), section(".bss")));
 
 pdistd::SlotPool *createPool(int type);
-void destroyPool(int type);
 void setPoolState(pdistd::SlotPool *pool, int state);
 int driverInterrupt(int);
-void driverLoop();
 
 static inline void clearRequest(DriverRequest *request) {
     memset(request, 0, sizeof(DriverRequest));

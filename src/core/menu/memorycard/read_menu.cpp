@@ -25,7 +25,6 @@ namespace gt2k_menu {
 
 extern template class List<MemorycardMenuItem>;
 
-extern void initMcMenuB(void *memory);
 
 static inline void deleteMcMenuItemHelper(void *item, int flags) {
     destroyMcMenuItemBase__9gt2k_menuPvi(item, 0);

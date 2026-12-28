@@ -43,7 +43,11 @@ below are retained as inventory entries pending independent whole-media verifica
 
 The content manifest pins the binary payloads extracted from the six retail executables and
 included by source units during compilation. Shared payloads carry identical digests across the
-loader and CORE (`display_vu1`/`pgl_vu1`, `display_vu0`/`pgl_vu0`, and the kernel patch images).
+loader and CORE (`display_vu1`/`pgl_vu1` and `display_vu0`/`pgl_vu0`). The `libkernl` Timer 3
+alarm kernel patch payloads (`0x80076000`, 1,856 bytes; `0x00082000`, 32 bytes) are assembled
+directly from reviewed R5900 assembly source in
+[`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S) rather than
+extracted from retail executables.
 
 | Asset ID | Owning source unit | Programs | Bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
@@ -53,9 +57,6 @@ loader and CORE (`display_vu1`/`pgl_vu1`, `display_vu0`/`pgl_vu0`, and the kerne
 | `display_vu1` / `pgl_vu1` | `src/loader/display_microcode.cpp`, `src/core/graphics/pgl_display.cpp` | All 6 | 15,784 | `f3be431ef5e6b8db9dc58bfc35c81e439fa185da1f98709156590c4fbd520e34` |
 | `display_vu0` / `pgl_vu0` | `src/loader/display_microcode.cpp`, `src/core/graphics/pgl_display.cpp` | All 6 | 920 | `f40e75cbaf66031bee6f8285b61d5bef3bd129ff1323efb39c33bfff3ec674c0` |
 | `envmap_model` | `src/core/camera/envmap_render.cpp` | `CORE_US`, `CORE_JP`, `CORE_EU` | 11,504 | `7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add` |
-| `kernel_patch_80076000` / `core_kernel_patch_80076000` | `src/loader/lib/libkernl/kpatch.c`, `src/core/lib/libkernl/thread_queue.c` | `PBPX`, `SCES`, `CORE_US`, `CORE_EU` | 1,856 | `91fea21c5fbac87ffaa363b2810520e72a916b9dcd79f35033036a548e19c914` |
-| `kernel_patch_80076000_jp` / `core_kernel_patch_80076000_jp` | `src/loader/lib/libkernl/kpatch.c`, `src/core/lib/libkernl/thread_queue.c` | `SCPS`, `CORE_JP` | 1,856 | `18e22c37f27983914a0602b768aa3ecfceff047a559f68e4c1202bcffe849075` |
-| `kernel_patch_00082000` / `core_kernel_patch_00082000` | `src/loader/lib/libkernl/kpatch.c`, `src/core/lib/libkernl/thread_queue.c` | All 6 | 32 | `d47a999d39291b36c3dc88f5d1592309257244b14f28df195fdaafe5ce698a78` |
 
 ## Tool Chain 2.0 binaries and reference archives
 

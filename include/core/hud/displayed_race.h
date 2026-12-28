@@ -9,7 +9,7 @@ extern const char *raceCategoryDescription(RaceDatabaseView *db, unsigned long k
 
 // The parts of a running race that its display reads.
 struct DisplayedRaceRecord : RaceRecord {
-    unsigned char padRace[484 - sizeof(RaceRecord)];
+    unsigned char recordBody[484 - sizeof(RaceRecord)];
     unsigned char endurance;
 
     int laps() const { return conditions[1]; }
@@ -18,15 +18,15 @@ struct DisplayedRaceRecord : RaceRecord {
 struct DisplayedRace {
     unsigned char header[24];
     CarGridList *grid;
-    unsigned char pad1c[40 - 28];
+    unsigned char gridTail[40 - 28];
     RaceDatabaseView *database;
     unsigned long category;
     unsigned char state[92 - 56];
     int countdown;
-    int pad60;
+    int countdownTail;
     int timeLimit;
     int framesLeft;
-    int pad6c;
+    int framesTail;
     int twoPlayers;
     unsigned char options[128 - 116];
     int demonstration;

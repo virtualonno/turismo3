@@ -6,21 +6,6 @@
 #include "core/system/wake_queue.h"
 #include "core/lib/kernel.h"
 
-/* Copied into kernel memory: code linked to run at 0x80076000, and 32 bytes for 0x82000. */
-#if !GT3_SDK_224
-unsigned char kernelPatchImage[1856] = {
-#include "content/core_kernel_patch_80076000_jp.inc"
-};
-#else
-unsigned char kernelPatchImage[1856] = {
-#include "content/core_kernel_patch_80076000.inc"
-};
-#endif
-
-unsigned char kernelPatchVector[32] = {
-#include "content/core_kernel_patch_00082000.inc"
-};
-
 /* System calls and their handlers: 0x5a is the copy, 0x5b the patch itself, which supplies the
    handlers of the rest. SDK 2.2.2 replaces alarm calls 0x18..0x1f; SDK 2.2.4 replaces 0xfc..0xff. */
 int k_syscall_patch_table[] = {

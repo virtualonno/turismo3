@@ -9,11 +9,11 @@
 #include_next <eekernel.h>
 
 struct AutomaticShot : ZoomProjection {
-    unsigned char pad8c[68];
+    unsigned char projectionTail[68];
     float range;
-    unsigned char padd4[8];
+    unsigned char rangeTail[8];
     int elapsed;
-    unsigned char pade0[32];
+    unsigned char elapsedTail[32];
     RaceCourse *course;
     unsigned seed;
 

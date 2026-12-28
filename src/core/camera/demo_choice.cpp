@@ -132,7 +132,7 @@ void setShotControls(void *data, int player, int view, int preset, int mode) {
         resetShotTime((ShotTransition *)shot);
         break;
     }
-    CameraBattleFocus *focus = (CameraBattleFocus *)bank->channels[view].pad;
+    CameraBattleFocus *focus = (CameraBattleFocus *)bank->channels[view].battleFocus;
     focus->reset((RaceBattleContext *)player, shot->first, mode);
     ((CameraDirectorState *)data)->reset();
     DirectorOptions::Settings *settings = &((DirectorOptions *)gt2k_game::getGameStatus())->settings;

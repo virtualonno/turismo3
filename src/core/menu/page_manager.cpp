@@ -29,7 +29,6 @@
 
 extern void clearTextBuffer(void *buffer, int size);
 extern void playMenuSe(int soundId);
-int garageNamesMatch(const char *a, const char *b);
 int lookupNamedValue(NamedValue *entry, const char *key);
 int handlePageButton(void *page, int button, int control, void *data);
 int forwardPageButton(void *page, int button, int control, int event, void *data);
@@ -53,9 +52,9 @@ struct TextPageState {
 };
 
 struct PageListStack {
-    unsigned char reserved[0xae4];
+    unsigned char managerPrefix[0xae4];
     int depth;
-    unsigned char reservedae8[8];
+    gt2k_menu::Object *roots[2];
     gt2k_menu::ButtonList *lists[1];
 };
 
@@ -82,7 +81,7 @@ struct PageFactory {
 };
 
 struct PageNodeHeader {
-    unsigned char pad00[0xc4];
+    unsigned char entryHeader[0xc4];
     char eventName[64];
     int childCount;
 };
@@ -107,36 +106,36 @@ struct NavigationEntry : PageEntry {
 };
 
 struct PageControlState {
-    int state;
-    int pad04;
+    int done;
+    int result;
     PageDirectory dir;
-    PageResources res0;
-    PageResources res1;
-    PageResources *curRes;
-    int pad1E0;
-    unsigned char pad1E4[0xa18 - 0x1e4];
-    int arg0;
-    int arg1;
-    char name0[0x40];
-    char name1[0x40];
+    PageResources commonResources;
+    PageResources localResources;
+    PageResources *activeResources;
+    PageResources *importedResources;
+    unsigned char historyAndInput[0xa18 - 0x1e4];
+    int horizontal;
+    int wrap;
+    char pageName[0x40];
+    char returnName[0x40];
     char path[0x40];
     RootObject *root;
-    int index;
-    Object *objA[2];
-    Object *objB[2];
-    unsigned char padAF8[0xb00 - 0xaf8];
-    int clearWords[15];
-    int padB3C;
-    int flagB40;
+    int depth;
+    Object *roots[2];
+    Object *pages[2];
+    unsigned char musicState[0xb00 - 0xaf8];
+    int handlerWords[15];
+    int savedSelections;
+    int currentCommand;
 };
 
 struct PageManagerOwner {
-    unsigned char pad00[0x20];
+    unsigned char objectHeader[0x20];
     int paused;
 };
 
 struct RecordsOwner {
-    unsigned char pad00[0x20];
+    unsigned char objectHeader[0x20];
     void *page;
 };
 
@@ -308,43 +307,43 @@ void PageManager::reset(void *ownerObj, int param) {
 extern "C" void updateControl(void *ptr) {
     gt2k_menu::PageControlState *state = static_cast<gt2k_menu::PageControlState *>(ptr);
     for (int i = 0; i < 2; i++) {
-        if (state->objA[i]) {
-            state->objA[i]->markDead();
-            state->objA[i] = 0;
+        if (state->roots[i]) {
+            state->roots[i]->markDead();
+            state->roots[i] = 0;
         }
-        if (state->objB[i]) {
-            state->objB[i]->markDead();
-            state->objB[i] = 0;
+        if (state->pages[i]) {
+            state->pages[i]->markDead();
+            state->pages[i] = 0;
         }
     }
     state->root->clear();
-    state->flagB40 = 0;
-    state->curRes = 0;
-    state->pad1E0 = 0;
-    state->arg0 = 0;
-    state->arg1 = 0;
-    state->name0[0] = 0;
-    state->name1[0] = 0;
+    state->currentCommand = 0;
+    state->activeResources = 0;
+    state->importedResources = 0;
+    state->horizontal = 0;
+    state->wrap = 0;
+    state->pageName[0] = 0;
+    state->returnName[0] = 0;
     state->path[0] = 0;
-    state->clearWords[0] = 0;
-    state->clearWords[1] = 0;
-    state->clearWords[2] = 0;
-    state->clearWords[3] = 0;
-    state->clearWords[4] = 0;
-    state->clearWords[5] = 0;
-    state->clearWords[6] = 0;
-    state->clearWords[7] = 0;
-    state->clearWords[8] = 0;
-    state->clearWords[9] = 0;
-    state->clearWords[10] = 0;
-    state->clearWords[11] = 0;
-    state->clearWords[12] = 0;
-    state->clearWords[13] = 0;
-    state->clearWords[14] = 0;
-    state->state = 0;
-    state->index = 0;
-    state->res0.resetArgs();
-    state->res1.resetArgs();
+    state->handlerWords[0] = 0;
+    state->handlerWords[1] = 0;
+    state->handlerWords[2] = 0;
+    state->handlerWords[3] = 0;
+    state->handlerWords[4] = 0;
+    state->handlerWords[5] = 0;
+    state->handlerWords[6] = 0;
+    state->handlerWords[7] = 0;
+    state->handlerWords[8] = 0;
+    state->handlerWords[9] = 0;
+    state->handlerWords[10] = 0;
+    state->handlerWords[11] = 0;
+    state->handlerWords[12] = 0;
+    state->handlerWords[13] = 0;
+    state->handlerWords[14] = 0;
+    state->done = 0;
+    state->depth = 0;
+    state->commonResources.resetArgs();
+    state->localResources.resetArgs();
     state->dir.clearSelection();
     *reinterpret_cast<int *>(reinterpret_cast<unsigned char *>(state->root) + 0x20) = 0;
 }
@@ -357,7 +356,7 @@ int loadControlPage(void *ptr, const void *file) {
         setDebugText("no such file [%s]", file);
     }
     strcpy(state->path, state->dir.formatFirstPath());
-    if (!state->res0.load(state->path)) {
+    if (!state->commonResources.load(state->path)) {
         setDebugText("no such file [%s]", state->path);
     }
     return 1;
@@ -365,8 +364,8 @@ int loadControlPage(void *ptr, const void *file) {
 
 void unloadControlPage(void *ptr) {
     PageControlState *state = static_cast<PageControlState *>(ptr);
-    state->res1.release();
-    state->res0.release();
+    state->localResources.release();
+    state->commonResources.release();
     state->dir.release();
 }
 
@@ -501,7 +500,7 @@ void RecordsNavigation::push(int arg) {
     }
     history.push(name);
     int d = depth;
-    activeResources->field84 = arg;
+    activeResources->pushedCommand = arg;
     int *entry = reinterpret_cast<int *>(pages[d]);
     if (entry != 0) {
         entry[0xec / 4] = 0;
@@ -525,7 +524,7 @@ int handlePageButton(void *page, int button, int control, void *data) {
                 router->dispatchEvent(command, control);
             nav->history.push(nav->name);
             int depth = nav->depth;
-            nav->activeResources->field84 = button;
+            nav->activeResources->pushedCommand = button;
             if (nav->pages[depth])
                 reinterpret_cast<int *>(nav->pages[depth])[0xec / 4] = 0;
             nav->depth = depth + 1;
@@ -597,7 +596,7 @@ void RecordsNavigation::restorePage() {
     const char *prev = history.last();
     history.pop();
     if (prev) {
-        activeResources->field84 = 0;
+        activeResources->pushedCommand = 0;
         close();
         --depth;
         reinterpret_cast<RecordsOwner *>(owner)->page = 0;

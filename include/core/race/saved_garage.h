@@ -23,7 +23,7 @@ struct CareerStatus {
     int nextCarIndex;                   // given to the next car added
     int selectedCar, riddenCar;         // positions on the car list, -1 for none
     int carCount, wheelCount;
-    int pad40;
+    int inventoryReserved;
     int arcadeCourseLevel;              // how far the arcade courses are open
     int arcadeGroupsWon[12];            // the course groups won, on normal and then on hard
     char playerName[64];

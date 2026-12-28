@@ -418,7 +418,7 @@ int setupCar(CarPhysics *car, CarEngineSpec *spec, int hint, float x, float y, f
     int enabled = session->list->entries[index]->stabilityAssist;
     if (!enabled) spec->driveFlags = 0;
     enabled = session->list->entries[index]->tractionAssist;
-    if (!enabled) spec->driveRaw20 = 0;
+    if (!enabled) spec->tractionGainRaw = 0;
     state->isAiEntry = entry;
     state->carIndex = index;
     CarControl *control = &car->control;

@@ -7,14 +7,14 @@ struct DesignerCameraState {
     const VirtualSlot *dispatch;
     signed char mode;
     signed char previousMode;
-    unsigned char pad06[240 - 6];
+    unsigned char cameraBody[240 - 6];
     int holdFrames;
-    unsigned char padf4[266 - 244];
+    unsigned char holdTail[266 - 244];
     unsigned char mirrored;
-    unsigned char pad10b[2680 - 267];
+    unsigned char mirrorTail[2680 - 267];
     int shotMode;
     unsigned shotFlags;
-    unsigned char pada80[10];
+    unsigned char flagsTail[10];
     unsigned char resetPending;
 
     void setPreviousMode(int value) { previousMode = value; }

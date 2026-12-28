@@ -59,8 +59,8 @@ struct StatusGrid {
 struct GarageStatusCopy {
     int options[25];
 #if GT3_SCREEN_POSITION_ADJUST
-    int euFlag0;
-    int euFlag1;
+    int screenOffsetX;
+    int screenOffsetY;
 #endif
     unsigned char clearedOptions[GT3_SELECT_EDITION(108, 112, 100)];
     int clearedTail;

@@ -64,7 +64,7 @@ extern int loadControlPage(void *ptr, const void *file);
 extern void unloadControlPage(void *ptr);
 
 struct EventRenderClear {
-    unsigned char pad00[0x3c];
+    unsigned char renderHeader[0x3c];
     int clearMode;
     bool clearArg;
     inline void setClear() {
@@ -77,9 +77,9 @@ struct TitleMovieSpec {
     const char *path;
     int width;
     int height;
-    int loop;
-    int pad10;
-    int pad14;
+    int fieldMode;
+    int waitAudio;
+    int repeat;
 };
 
 enum SelectStep {
@@ -171,9 +171,9 @@ int EventMenuFlow::runTitlePage(const char *name, int position) {
     spec.path = "stream/title_full.pss";
     spec.width = 640;
     spec.height = VideoHeight;
-    spec.loop = 1;
-    spec.pad10 = 0;
-    spec.pad14 = 0;
+    spec.fieldMode = 1;
+    spec.waitAudio = 0;
+    spec.repeat = 0;
     playPageMovie(&g_mpegSurface, &spec);
     flowNavigation(this)->open(name, 0);
     flowNavigation(this)->enter(0);
@@ -301,21 +301,21 @@ void EventMenuFlow::runTrade() {
 }
 
 class GtmodeControlAccessors {
-    unsigned char pad00[0x28c];
-    unsigned int m_subObjA;
-    unsigned int m_subObjB;
-    unsigned char pad294[0x2e4 - 0x294];
-    unsigned char m_subObjC[0xdc8 - 0x2e4];
+    unsigned char controlAndRenderHeader[0x28c];
+    unsigned int m_renderContext;
+    unsigned int m_renderRoot;
+    unsigned char renderRootTail[0x2e4 - 0x294];
+    unsigned char m_pageManager[0xdc8 - 0x2e4];
     int m_activeIndex;
-    unsigned char paddcc[0xdd4 - 0xdcc];
+    Object *m_pageRoots[2];
     void *m_items[8];
-    unsigned char paddf4[0xe48 - 0xdf4];
-    int m_fieldE48;
-    int m_fieldE4C;
-    int m_fieldE50;
-    int m_fieldE54;
+    unsigned char pageHandlersTail[0xe48 - 0xdf4];
+    int m_entryPage;
+    int m_enterMap;
+    int m_powerBefore;
+    int m_sortMode;
     SmartIndexT<int> m_smartIndex;
-    int m_fieldE70;
+    int m_oilCylinder;
 
 public:
     int getFieldE70() const;
@@ -335,11 +335,11 @@ public:
 };
 
 struct GtmodeControlFlags {
-    unsigned char pad0[0xdc8];
+    unsigned char controlAndPages[0xdc8];
     int activeSlot;
-    int padDC[2];
+    Object *pageRoots[2];
     int slots[4];
-    unsigned char padE4[0x60];
+    unsigned char pageTail[0x60];
     int primaryEnabled;
     int mode;
     int secondaryEnabled;
@@ -348,21 +348,21 @@ struct GtmodeControlFlags {
     void enablePrimary();
 };
 
-int GtmodeControlAccessors::getFieldE70() const { return m_fieldE70; }
-void GtmodeControlAccessors::setFieldE70(int v) { m_fieldE70 = v; }
-void *GtmodeControlAccessors::getSubObjB() { return &m_subObjB; }
-void *GtmodeControlAccessors::getSubObjA() { return &m_subObjA; }
-int GtmodeControlAccessors::getFieldE50() const { return m_fieldE50; }
-void GtmodeControlAccessors::setFieldE50(int v) { m_fieldE50 = v; }
+int GtmodeControlAccessors::getFieldE70() const { return m_oilCylinder; }
+void GtmodeControlAccessors::setFieldE70(int v) { m_oilCylinder = v; }
+void *GtmodeControlAccessors::getSubObjB() { return &m_renderRoot; }
+void *GtmodeControlAccessors::getSubObjA() { return &m_renderContext; }
+int GtmodeControlAccessors::getFieldE50() const { return m_powerBefore; }
+void GtmodeControlAccessors::setFieldE50(int v) { m_powerBefore = v; }
 SmartIndexT<int> *GtmodeControlAccessors::getSmartIndex() { return &m_smartIndex; }
 void GtmodeControlAccessors::setSmartIndexValue(int v) { m_smartIndex.setValue(v); }
-int GtmodeControlAccessors::getFieldE54() const { return m_fieldE54; }
-void GtmodeControlAccessors::setFieldE54(int v) { m_fieldE54 = v; }
-int GtmodeControlAccessors::getFieldE48() const { return m_fieldE48; }
-void GtmodeControlAccessors::setFieldE48(int v) { m_fieldE48 = v; }
+int GtmodeControlAccessors::getFieldE54() const { return m_sortMode; }
+void GtmodeControlAccessors::setFieldE54(int v) { m_sortMode = v; }
+int GtmodeControlAccessors::getFieldE48() const { return m_entryPage; }
+void GtmodeControlAccessors::setFieldE48(int v) { m_entryPage = v; }
 void GtmodeControlFlags::enableSecondary() { secondaryEnabled = 1; }
 void GtmodeControlFlags::enablePrimary() { primaryEnabled = 1; }
-void *GtmodeControlAccessors::getSubObjC() { return m_subObjC; }
+void *GtmodeControlAccessors::getSubObjC() { return m_pageManager; }
 void *GtmodeControlAccessors::getActiveItem() const { return m_items[m_activeIndex]; }
 
 } // namespace gt2k_menu

@@ -69,7 +69,6 @@ struct PglPackedLong { unsigned long value __attribute__((packed)); };
 
 float floatMaximum = 3.40282347e+38f;
 char *attributeTop = 0;
-void setSceneFogRange(float start, float end);
 
 extern "C" void pglPushAttrib(int mask) {
     PglState *pgl = pglContext();

@@ -101,13 +101,13 @@ inline void RaceRoundMeterBase::drawDial() {
    lengths are in units of needleLen. */
 class RaceRoundMeter : public RaceRoundMeterBase {
 public:
-    int pad_0x48;
+    int dialReserved;
     int bufferIndex;    // the buffer the dial was built in, -1 before the first time
     float redline;      // ticks from here on take redlineColor; in the first division, none
     float ringRadius;   // of the ring's inner edge
     float ringWidth;
     float tickFill;     // the part of a division its tick covers
-    float pad_meter60;
+    float tickSpacingPad;
     float division;     // the value from one tick to the next
     unsigned int tickColor;
     unsigned int redlineColor;

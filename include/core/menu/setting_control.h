@@ -25,9 +25,9 @@ public:
     unsigned char settings[0x30];
     Slider *gearSliders[8]; // gears 1 to 7, then the final drive
     Button *gearAutoLevel;
-    int field1094;
-    unsigned char pad1098[0x20];
-    int field10b8;
+    int gearScrollState;
+    unsigned char gearSliderState[0x20];
+    int gearAutoEnabled;
     int step;  // what runSettingMenu does next: 1 loads settings, 2 saves them
     int saved; // the garage car has taken a change
 

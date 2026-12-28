@@ -15,8 +15,6 @@ PglMaterial tireStripMaterial __attribute__((aligned(16))) = {
 
 extern "C" void useWheelTexture(TireShape *shape);
 extern "C" void drawWheelInstance(TireOwner *owner);
-extern "C" void pgluSetStripMode(int mode);
-void useStripMaterial(PglMaterial *material);
 extern "C" void sinCosPair(float angle, float *sine, float *cosine);
 // A prebuilt strip of 20 vertices: positions, normals and flat grey colors.
 static const unsigned int tireStripPacket[23 * 4] __attribute__((aligned(16))) = {
@@ -60,7 +58,7 @@ TirePacket::TirePacket()
     lists[2] = 0;
     hasTread = 0;
     segments = 30;
-    param0c = 1;
+    bevelShoulder = 1;
     random = rand() * (1.0f / 2147483648.0f);
 }
 
@@ -68,14 +66,14 @@ TirePacket::~TirePacket()
 {
 }
 
-void TirePacket::setupPacket(float param00, TireOwner *owner, int segments, int param0c, int hasInnerWall, int hasTread)
+void TirePacket::setupPacket(float stripStart, TireOwner *owner, int segments, int bevelShoulder, int hasInnerWall, int hasTread)
 {
     this->owner = owner;
     this->segments = segments;
-    this->param0c = param0c;
+    this->bevelShoulder = bevelShoulder;
     this->hasTread = hasTread;
     this->hasInnerWall = hasInnerWall;
-    this->param00 = param00;
+    this->stripStart = stripStart;
 }
 
 void TirePacket::drawPacket()
@@ -215,12 +213,12 @@ void TirePacket::emitTreadBand(TStripBuilder *builder, const TirePoint *ring,
     }
 
     float v;
-    if (param0c) v = 0.5f;
+    if (bevelShoulder) v = 0.5f;
     else v = 1.0f - 0.375f / (1.0f - bevelRatio());
-    float left = (param0c ? bevel : 0.0f) + param00;
+    float left = (bevelShoulder ? bevel : 0.0f) + stripStart;
     float right;
     if (owner->shape->flags >> 1 & 1) {
-        if (param0c) right = owner->width - bevel;
+        if (bevelShoulder) right = owner->width - bevel;
         else right = owner->width;
     } else {
         right = owner->width;
@@ -236,9 +234,9 @@ void TirePacket::emitTreadBand(TStripBuilder *builder, const TirePoint *ring,
         left = tmp;
     }
     float nx = -0.70710677f;
-    if (param0c) nx = -0.38268343f;
+    if (bevelShoulder) nx = -0.38268343f;
     float nr = 0.70710677f;
-    if (param0c) nr = 0.9238795f;
+    if (bevelShoulder) nr = 0.9238795f;
 
     float position[3], normal[3], texcoord[2];
     unsigned int color;
@@ -302,11 +300,11 @@ void TirePacket::emitSidewallBand(TStripBuilder *builder, const TirePoint *ring,
     }
 
     float innerV = 1.0f, v;
-    if (param0c) v = 0.625f;
+    if (bevelShoulder) v = 0.625f;
     else v = innerV - 0.375f / (1.0f - bevelRatio());
-    float x = side ? owner->width : param00;
+    float x = side ? owner->width : stripStart;
     float inner = owner->outerRadius;
-    float outer = owner->treadRadius - (param0c ? bevel : 0.0f);
+    float outer = owner->treadRadius - (bevelShoulder ? bevel : 0.0f);
     float inv = 1.0f / owner->outerRadius;
     inner *= inv;
     x *= inv;
@@ -314,9 +312,9 @@ void TirePacket::emitSidewallBand(TStripBuilder *builder, const TirePoint *ring,
     float innerNX = -0.70710677f;
     float innerNR = -0.70710677f;
     float outerNX = -0.70710677f;
-    if (param0c) outerNX = -0.9238795f;
+    if (bevelShoulder) outerNX = -0.9238795f;
     float outerNR = 0.70710677f;
-    if (param0c) outerNR = 0.38268343f;
+    if (bevelShoulder) outerNR = 0.38268343f;
     if (side) {
         outerNX = -outerNX;
         innerNX = 0.70710677f;
@@ -375,7 +373,7 @@ void TirePacket::emitShoulderBevel(TStripBuilder *builder, const TirePoint *ring
                             int textured, int colored, int flip, int side)
 {
     TireOwner *owner = this->owner;
-    if (!param0c) return;
+    if (!bevelShoulder) return;
     int wheel = owner->wheel;
     int odd = wheel & 1;
     int mirrored = owner->layout->mirrored(wheel);
@@ -395,9 +393,9 @@ void TirePacket::emitShoulderBevel(TStripBuilder *builder, const TirePoint *ring
 
     float innerV = 0.625f, v = 0.5f;
     float inner = owner->treadRadius;
-    float outerX = side ? owner->width - bevel : bevel + param00;
+    float outerX = side ? owner->width - bevel : bevel + stripStart;
     float outerNX = -0.38268343f, outerNR = 0.9238795f;
-    float innerX = side ? owner->width : param00;
+    float innerX = side ? owner->width : stripStart;
 
     inner -= bevel;
     float innerNX = -0.9238795f, innerNR = 0.38268343f;

@@ -317,8 +317,7 @@ inline ee_u64 raceInputSlotCount(unsigned int param_0) {
 }
 
 inline void setRaceInputPortHandle(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(void *)((unsigned int)param_0 + 200) = param_1;
-    return;
+    reinterpret_cast<unsigned int *>(param_0)[50] = param_1;
 }
 
 inline ee_u64 raceInputPortHandle(unsigned int param_0) {

@@ -1,15 +1,8 @@
-#include "gt3/edition_manifest.h"
 #include "loader/print.h"
-#include "core/system/rtti_runtime.h"
 
-// The original class sat in the unnamed namespace of printf.cxx, whose generated
-// name carries characters drawn at random on each compile. Its type information
-// is declared under the class's linkage name so the vtable resolves to it.
-extern "C" void *__tfQ26pdistd11PrintTarget();
+namespace {
 
-namespace pdistd {
-
-class PrintTarget : public PrintFormatTargetBase {
+class PrintTarget : public pdistd::PrintFormatTargetBase {
     char *buffer;
     unsigned int limit;
     unsigned int length;
@@ -35,10 +28,14 @@ int PrintTarget::put(int c) {
 void PrintTarget::flush() {
     if (length) {
         buffer[length] = 0;
-        printString(buffer);
+        pdistd::printString(buffer);
         length = 0;
     }
 }
+
+}
+
+namespace pdistd {
 
 int vprintf(const char *format, va_list args) {
     char buffer[256];
@@ -56,19 +53,4 @@ int printf(const char *format, ...) {
     return result;
 }
 
-}
-
-// GNU v2 single-inheritance type information: the object is filled in on first use.
-extern "C" {
-static const char printTargetTypeName[] = GT3_PRINTF_TARGET_TYPE_NAME;
-int printTargetType[3];
-extern int __tiQ26pdistd21PrintFormatTargetBase[2];
-
-inline void *__tfQ26pdistd11PrintTarget() {
-    if (!printTargetType[0]) {
-        __tfQ26pdistd21PrintFormatTargetBase();
-        __rtti_si(printTargetType, printTargetTypeName, __tiQ26pdistd21PrintFormatTargetBase);
-    }
-    return printTargetType;
-}
 }

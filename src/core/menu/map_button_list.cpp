@@ -18,8 +18,6 @@ void playMenuSe(int soundId);
 extern "C" {
 void setUniformScale__FPff(float *display, float scale);
 void setOffsetPair__FPfff(float *display, float x, float y);
-void pglPushMatrix();
-void pglPopMatrix();
 }
 
 namespace gt2k_menu {

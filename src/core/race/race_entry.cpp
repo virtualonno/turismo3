@@ -64,7 +64,7 @@ float readCarSpeed(CarPhysics *car, float *scale, int *gear, int *direction);
 void scaleWheelSpeedForce(CarPhysics *car, int wheel, float x, float y, float *outX, float *outY);
 void interpolateContact(const MapCar *car, float *out, int i, float t);
 
-void setRaceEntryComment(unsigned int param_0, const char *param_1) __asm__("setRaceEntryComment__FUiUl");
+void setRaceEntryComment(unsigned int entry, const char *comment) __asm__("setRaceEntryComment__FUiUl");
 
 struct RaceEntryInformationLayout {
     unsigned char base[476];
@@ -74,13 +74,61 @@ struct RaceEntryInformationLayout {
 };
 
 struct RaceEntryCarLayout {
-    unsigned char pad00[8512];
+    unsigned char entryBody[8512];
     const VirtualSlot *dispatch;
 };
 
 struct EntryListLayout {
-    unsigned char pad00[28];
+    unsigned char listFields[28];
     const VirtualSlot *dispatch;
+};
+
+struct RaceEntryBaseView {
+    unsigned int count;
+    unsigned int capacity;
+    RaceEntryCar **entries;
+    RaceEntryCar *first;
+    RaceEntryCar *last;
+    RaceEntryCar *leader;
+    RaceEntryCar *trailer;
+};
+
+struct RaceEntrySectorTimesView {
+    unsigned int sector[4];
+    unsigned int lap;
+};
+
+struct RaceEntryActivityBufferHeader {
+    unsigned int header;
+    unsigned int value;
+};
+
+struct RaceEntryCarView {
+    int status;
+    RaceEntryCar *previous;
+    RaceEntryCar *next;
+    RaceEntryCar *previousRank;
+    RaceEntryCar *nextRank;
+    int index;
+    RaceCarPhysics *car;
+    unsigned int reserved;
+    unsigned char spec[0x210 - 0x20];
+    unsigned char lapTime[0x11c8 - 0x210];
+    RaceEntrySectorTimesView bestSectors;
+    RaceEntrySectorTimesView sectors;
+    unsigned int bestLap;
+    unsigned int totalTime;
+    RaceEntryActivityBufferHeader *activityBuffer;
+    unsigned char activityModel[0x18bc - 0x11fc];
+    int activityEnabled;
+    int soundChanged;
+    unsigned char sound[0x20dc - 0x18c4];
+    unsigned int ghost;
+    unsigned char gridFlags[0x2100 - 0x20e0];
+    float topSpeed;
+    EntryGridData gridSettings;
+    char comment[20];
+    EntryDate date;
 };
 
 struct RaceEntryActivityView {
@@ -172,7 +220,7 @@ struct SoundingEntry {
 struct EngineSoundState {
     unsigned char reserved[1168];
     short rpm;
-    unsigned char pad_0x492[1250 - 1170];
+    unsigned char engineState[1250 - 1170];
     unsigned short turboSpeed;
     unsigned char exhaustLevel, intakeLevel, turboLevel;
     float backfire;
@@ -685,9 +733,8 @@ void RaceEntryCar::setLapTime(unsigned int time) {
     lapTime.addLap(time);
 }
 
-void setRaceEntryComment(unsigned int param_0, const char *param_1) {
-    strcpy((char *)(param_0 + 0x2124), param_1);
-    return;
+void setRaceEntryComment(unsigned int entry, const char *comment) {
+    strcpy(reinterpret_cast<RaceEntryCarView *>(entry)->comment, comment);
 }
 
 static inline int decodeBCD(int value) {
@@ -808,24 +855,24 @@ void RaceEntryBase::sortByRank() {
     }
 }
 
-ee_u64 entryPtrTableAt(unsigned int param_0, unsigned int param_1) {
-    return (int)*(unsigned int *)(unsigned char *)((param_1 << 2) + *(unsigned int *)(unsigned char *)(param_0 + 8));
+ee_u64 entryPtrTableAt(unsigned int list, unsigned int index) {
+    return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->entries[index]);
 }
 
-ee_u64 entryCarPtr(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 24);
+ee_u64 entryCarPtr(unsigned int list) {
+    return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->trailer);
 }
 
-ee_u64 entryWord20(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 20);
+ee_u64 entryWord20(unsigned int list) {
+    return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->leader);
 }
 
-ee_u64 entryWord16(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 16);
+ee_u64 entryWord16(unsigned int list) {
+    return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->last);
 }
 
-ee_u64 entryWord12(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 12);
+ee_u64 entryWord12(unsigned int list) {
+    return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->first);
 }
 
 int readEntryWord(const int *w) { return *w; }
@@ -842,29 +889,28 @@ void RaceEntryCar::setGridData(const EntryGridData &settings) {
     gridSettings = settings;
 }
 
-void setEntryFloat2100(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 0x2100) = param_1;
-    return;
+void setEntryFloat2100(unsigned int entry, float topSpeed) {
+    reinterpret_cast<RaceEntryCarView *>(entry)->topSpeed = topSpeed;
 }
 
-float entryFloat2100(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 0x2100);
+float entryFloat2100(unsigned int entry) {
+    return reinterpret_cast<const RaceEntryCarView *>(entry)->topSpeed;
 }
 
 void RaceEntryCar::copyGridData(const EntryGridData *settings) {
     gridSettings = *settings;
 }
 
-ee_u64 entryOffset2104(unsigned int param_0) {
-    return (int)(param_0 + 0x2104);
+ee_u64 entryOffset2104(unsigned int entry) {
+    return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->gridSettings);
 }
 
-ee_u64 entryOffset2138(unsigned int param_0) {
-    return (int)(param_0 + 0x2138);
+ee_u64 entryOffset2138(unsigned int entry) {
+    return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->date);
 }
 
-ee_u64 entryOffset2124(unsigned int param_0) {
-    return (int)(param_0 + 0x2124);
+ee_u64 entryOffset2124(unsigned int entry) {
+    return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->comment);
 }
 
 void RaceEntryCar::setActivitySource(void *source) {
@@ -877,94 +923,88 @@ extern "C" void setEntryPlayerSlot(char *entry, int slot) {
     ((RaceEntryPlayerSlotView *)player)->slot = slot;
 }
 
-ee_u64 entryWord20dc(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x20dc);
+ee_u64 entryWord20dc(unsigned int entry) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->ghost);
 }
 
-void setEntryWord20dc(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 0x20dc) = param_1;
-    return;
+void setEntryWord20dc(unsigned int entry, unsigned int ghost) {
+    reinterpret_cast<RaceEntryCarView *>(entry)->ghost = ghost;
 }
 
-void stopEntryCarSound(unsigned int param_0) {
-    ((CarSound *)(param_0 + 0x18c4))->stop();
-    return;
+void stopEntryCarSound(unsigned int entry) {
+    reinterpret_cast<CarSound *>(reinterpret_cast<RaceEntryCarView *>(entry)->sound)->stop();
 }
 
-void startEntryCarSound(unsigned int param_0) {
-    ((CarSound *)(param_0 + 0x18c4))->start();
-    return;
+void startEntryCarSound(unsigned int entry) {
+    reinterpret_cast<CarSound *>(reinterpret_cast<RaceEntryCarView *>(entry)->sound)->start();
 }
 
-ee_u64 entryCarSound(unsigned int param_0) {
-    return (int)(param_0 + 0x18c4);
+ee_u64 entryCarSound(unsigned int entry) {
+    return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->sound);
 }
 
-void setEntryActivityEnabled(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 0x18bc) = param_1;
-    return;
+void setEntryActivityEnabled(unsigned int entry, unsigned int enabled) {
+    reinterpret_cast<RaceEntryCarView *>(entry)->activityEnabled = enabled;
 }
 
-ee_u64 entryActivityEnabled(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x18bc);
+ee_u64 entryActivityEnabled(unsigned int entry) {
+    return reinterpret_cast<const RaceEntryCarView *>(entry)->activityEnabled;
 }
 
-ee_u64 entryOffset11fc(unsigned int param_0) {
-    return (int)(param_0 + 0x11fc);
+ee_u64 entryOffset11fc(unsigned int entry) {
+    return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->activityModel);
 }
 
-ee_u64 entryPtr11f8Field4(unsigned int param_0) {
-    return (int)*(unsigned int *)(*(unsigned char **)(unsigned char *)(param_0 + 0x11f8) + 4);
+ee_u64 entryPtr11f8Field4(unsigned int entry) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->activityBuffer->value);
 }
 
-ee_u64 entryPtr11f8(unsigned int param_0) {
-    return (int)(param_0 + 0x11f8);
+ee_u64 entryPtr11f8(unsigned int entry) {
+    return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->activityBuffer);
 }
 
-void setEntryWord11f4(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 0x11f4) = param_1;
-    return;
+void setEntryWord11f4(unsigned int entry, unsigned int totalTime) {
+    reinterpret_cast<RaceEntryCarView *>(entry)->totalTime = totalTime;
 }
 
-ee_u64 entryWord11f4(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x11f4);
+ee_u64 entryWord11f4(unsigned int entry) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->totalTime);
 }
 
-ee_u64 entrySectors11c8(unsigned int param_0) {
-    return (int)(param_0 + 0x11c8);
+ee_u64 entrySectors11c8(unsigned int entry) {
+    return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->bestSectors);
 }
 
-ee_u64 entrySectors11dc(unsigned int param_0) {
-    return (int)(param_0 + 0x11dc);
+ee_u64 entrySectors11dc(unsigned int entry) {
+    return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->sectors);
 }
 
-ee_u64 entryWord11ec(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x11ec);
+ee_u64 entryWord11ec(unsigned int entry) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->sectors.lap);
 }
 
-ee_u64 entrySector11dcAt(unsigned int param_0, unsigned int param_1) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + (param_1 << 2) + 0x11dc);
+ee_u64 entrySector11dcAt(unsigned int entry, unsigned int sector) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->sectors.sector[sector]);
 }
 
-ee_u64 entryWord11d8(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 0x11d8);
+ee_u64 entryWord11d8(unsigned int entry) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->bestSectors.lap);
 }
 
-ee_u64 entrySector11c8At(unsigned int param_0, unsigned int param_1) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + (param_1 << 2) + 0x11c8);
+ee_u64 entrySector11c8At(unsigned int entry, unsigned int sector) {
+    return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->bestSectors.sector[sector]);
 }
 
-ee_u64 entryOffset11f0(unsigned int param_0) {
-    return (int)(param_0 + 0x11f0);
+ee_u64 entryOffset11f0(unsigned int entry) {
+    return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->bestLap);
 }
 
-ee_u64 entryLapTime(unsigned int param_0) {
-    return (int)(param_0 + 528);
+ee_u64 entryLapTime(unsigned int entry) {
+    return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->lapTime);
 }
 
-void entrySpecLabel(unsigned int param_0) {
-    ((const EntryCarSpec *)(param_0 + 32))->specLabel();
-    return;
+void entrySpecLabel(unsigned int entry) {
+    reinterpret_cast<const EntryCarSpec *>(reinterpret_cast<const RaceEntryCarView *>(entry)->spec)->specLabel();
 }
 
 const char *RaceEntryCar::modelId() const {
@@ -975,8 +1015,8 @@ unsigned long RaceEntryCar::carId() const {
     return spec.carId();
 }
 
-ee_u64 entryEquipment(unsigned int param_0) {
-    return (int)(param_0 + 32);
+ee_u64 entryEquipment(unsigned int entry) {
+    return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->spec);
 }
 
 int RaceEntryCar::setCarId(unsigned long value) {
@@ -1103,12 +1143,12 @@ void *__tf12RaceEntryCar() {
 }
 }
 
-int raceCarEntryWord488(unsigned int param_0) {
-    return *(int *)(param_0 + 488);
+int raceCarEntryWord488(unsigned int info) {
+    return reinterpret_cast<const RaceEntryInformationLayout *>(info)->state;
 }
 
 void raceEntrySetGridFlag(RaceEntryCar *entry, int value) {
-    *reinterpret_cast<int *>(reinterpret_cast<unsigned char *>(entry) + 0x1e8) = value;
+    reinterpret_cast<RaceEntryInformationLayout *>(entry)->state = value;
 }
 
 extern "C" {

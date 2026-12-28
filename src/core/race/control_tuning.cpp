@@ -6,9 +6,9 @@
 #include "core/race/steer_curve.h"
 
 SteerCurve raceTableCurve __attribute__((section(".bss"))) = { 0 };
-float raceTableScale1 __attribute__((section(".sdata"))) = 0.0f;
-float raceTableScale0 __attribute__((section(".sdata"))) = 1.0f;
-float raceTableScale2 __attribute__((section(".sdata"))) = 0.0f;
+float raceFfbCamberPullGain __attribute__((section(".sdata"))) = 0.0f;
+float raceFfbLateralSlipGain __attribute__((section(".sdata"))) = 1.0f;
+float raceFfbSteerVelocityGain __attribute__((section(".sdata"))) = 0.0f;
 float raceTableRatio0 __attribute__((section(".sdata"))) = 0.0f;
 float raceTableAngle0 __attribute__((section(".sdata"))) = 0.0f;
 float raceTableRatio1 __attribute__((section(".sdata"))) = 0.0f;
@@ -16,10 +16,10 @@ float raceTableAngle1 __attribute__((section(".sdata"))) = 0.0f;
 
 extern "C" void initRaceControlTables() {
     RaceControlConfig *cfg = &raceControlConfig;
-    raceTableScale0 = (float)cfg->tableScale0Raw * 0.01f;
-    raceTableScale1 = (float)cfg->tableScale1Raw * 0.1f;
+    raceFfbLateralSlipGain = (float)cfg->tableScale0Raw * 0.01f;
+    raceFfbCamberPullGain = (float)cfg->tableScale1Raw * 0.1f;
     initSteerCurve(&raceTableCurve, cfg->tableCurveMode, cfg->tableCurveParam);
-    raceTableScale2 = (float)cfg->tableScale2Raw * 0.01f * (1.0f / 4096.0f);
+    raceFfbSteerVelocityGain = (float)cfg->tableScale2Raw * 0.01f * (1.0f / 4096.0f);
     raceTableAngle0 = (float)cfg->tableAngle0Raw * 0.0017453292f;
     if (cfg->tableRatio0Raw == 0) {
         raceTableRatio0 = 0.0f;
@@ -45,12 +45,12 @@ void updateCarAngles(CarPhysics *car) {
     float target = state->wheels[0].slipLateral + state->wheels[1].slipLateral;
     target /= params->axleWeight[0];
     if (raceControlConfig.scaleBySpeed) target *= state->steerForceScale;
-    target *= raceTableScale0;
+    target *= raceFfbLateralSlipGain;
     if (target > 1.0f) target = 1.0f;
     else if (target < -1.0f) target = -1.0f;
     float force = 0.0f;
     target = evalSteerCurve(&raceTableCurve, target, 0);
-    target += (car->steerInputCurrent - car->steerInputPrevious) * raceFramesPerSecond * raceTableScale2;
+    target += (car->steerInputCurrent - car->steerInputPrevious) * raceFramesPerSecond * raceFfbSteerVelocityGain;
     float steer = state->steerAngle;
     if (steer > raceTableAngle0) steer = raceTableAngle0;
     else if (steer < -raceTableAngle0) steer = -raceTableAngle0;
@@ -127,7 +127,7 @@ void updateCarAngles(CarPhysics *car) {
     float stiffness = params->suspension[0].springRate;
     stiffness = (stiffness + 49000.0f) / 196000.0f;
     pull *= stiffness;
-    force += pull * raceTableScale1 / params->axleWeight[0];
+    force += pull * raceFfbCamberPullGain / params->axleWeight[0];
     // Below 2 km/h, replace dynamic slip torque with a gentle centering spring.
     float speed = eeSqrtf(state->velocity[0] * state->velocity[0] + state->velocity[1] * state->velocity[1]);
     if (speed < 2.0f / 3.6f) {

@@ -42,7 +42,7 @@ struct VoiceHandle {
 
 struct Voice {
     unsigned char state, stopRequest, reserved, priority;
-    unsigned char pad04, changes, keyOn, keyOff;
+    unsigned char changePad, changes, keyOn, keyOff;
     StereoVolume volume;
     unsigned short pitch;
     unsigned address;
@@ -119,10 +119,10 @@ struct VolumeFade {
 
 struct Tone {
     unsigned int address;
-    unsigned short pad04;
+    unsigned short addressPad;
     short volume;
     unsigned short root, sample;
-    unsigned char priority, pan, flags, pad0f;
+    unsigned char priority, pan, flags, flagsPad;
     unsigned char lowNote, highNote, bendDown, bendUp;
     Envelope envelope;
 };

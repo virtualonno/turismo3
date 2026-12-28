@@ -13,9 +13,9 @@ RawScrollRange::RawScrollRange() {
 }
 
 RawScrollBar::RawScrollBar(const RawWindowParam *param) : RawWindow(param) {
-    m_scrollField0 = 0;
-    m_scrollField1 = 0;
-    m_scrollField2 = 0;
+    m_scrollState = 0;
+    m_scrollFlags = 0;
+    m_scrollMode = 0;
 }
 
 RawScrollBar::~RawScrollBar() {}

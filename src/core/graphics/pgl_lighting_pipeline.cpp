@@ -219,10 +219,6 @@ extern "C" void pglUploadSpecularLights(PglState *state) {
     else state->lightProgram = 175;
 }
 
-extern "C" void pglUploadSpecularLight(PglState *state);
-extern "C" void pglUpdateLightList(PglState *state);
-extern "C" void pglUpdateLightVectors(PglState *state);
-extern "C" void pglUpdateLightColors(PglState *state);
 
 /* Refreshes stale light data, then uploads what the enabled lights need. */
 extern "C" void pglUpdateLighting(PglState *state) {
@@ -452,7 +448,7 @@ extern "C" void pglUpdateTextureProjection(PglState *state) {
         vu0_vwaitq();
         VU0_VMULQ_Z(23, 23);
     }
-    if (state->option20) {
+    if (state->textureTransformEnabled) {
         VU_LOAD(1, state->textureTransform); VU_LOAD(2, state->textureTransform + 4);
         VU_LOAD(3, state->textureTransform + 8);
         VU_ROTATE(20, 1, 2, 3, 20); VU_ROTATE(21, 1, 2, 3, 21); VU_ROTATE(22, 1, 2, 3, 22);

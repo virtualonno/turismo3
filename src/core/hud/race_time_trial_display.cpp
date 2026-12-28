@@ -21,18 +21,18 @@
 #include "core/hud/prize_model_context_types.h"
 
 struct TimeTrialRenderContext {
-    int pad0[2];
+    int header[2];
     int width;
 };
 
 struct TimeTrialExamMessage {
     unsigned char active;
     unsigned char complete;
-    unsigned char pad2[2];
+    unsigned char flagsAlign[2];
     void *vptr;
     int timer;
     unsigned char phase;
-    unsigned char pad13[3];
+    unsigned char phaseAlign[3];
     float background;
     float opacity;
     const char *msg;
@@ -263,14 +263,11 @@ void tickTimeTrialFailure(TimeTrialExamMessage *obj) {
     }
 }
 
-unsigned int decrementTimeTrialExamTimer(unsigned int param_0) {
-    unsigned int val_1;
-    int val_2;
-
-    val_1 = param_0 + 8;
-    val_2 = *(unsigned int *)(unsigned char *)val_1 - 1;
-    *(unsigned int *)(unsigned char *)val_1 = val_2;
-    return (ee_u64)val_2;
+unsigned int decrementTimeTrialExamTimer(unsigned int message) {
+    TimeTrialExamMessage *exam = reinterpret_cast<TimeTrialExamMessage *>(message);
+    int remaining = exam->timer - 1;
+    exam->timer = remaining;
+    return static_cast<ee_u64>(remaining);
 }
 
 void TimeTrialExamMessage::renderFailure(TimeTrialRenderContext *ctx) {
@@ -323,8 +320,8 @@ void TimeTrialDisplayState::setFlag(int index, int value) {
     status.flags[index] = value;
 }
 #else
-void setSolitaireChannelFlagJp(unsigned int param_0, unsigned int param_1, unsigned int param_2) {
-    ((SolitaireChannelFlags *)param_0)->flags[param_1] = param_2;
+void setSolitaireChannelFlagJp(unsigned int display, unsigned int index, unsigned int value) {
+    reinterpret_cast<SolitaireChannelFlags *>(display)->flags[index] = value;
 }
 #endif
 
@@ -425,8 +422,8 @@ extern "C" void initializeTrialDisplay(char *display) {
 #if GT3_REVISED_HUD_EVENTS
 void TimeTrialDisplayState::setInput(void *value) { status.input = value; }
 
-ee_u64 raceDisplayToggleEnabled(unsigned int param_0) {
-    return ((RaceDisplayToggle *)param_0)->enabled;
+ee_u64 raceDisplayToggleEnabled(unsigned int display) {
+    return reinterpret_cast<const RaceDisplayToggle *>(display)->enabled;
 }
 
 void TimeTrialDisplayState::advancePhaseFlag() { ++status.flags[ExaminationStatus::Phase]; }
@@ -436,27 +433,27 @@ int TimeTrialDisplayState::getFlag(int index) const {
     return status.flags[index];
 }
 #else
-void displayChannelSetMode(unsigned int param_0, unsigned int param_1) {
-    ((DisplayChannelFlags *)param_0)->mode = param_1;
+void displayChannelSetMode(unsigned int display, unsigned int mode) {
+    reinterpret_cast<DisplayChannelFlags *>(display)->mode = mode;
 }
 
-ee_u64 displayChannelFlag1(unsigned int param_0) {
-    return ((DisplayChannelFlags *)param_0)->flags[1];
+ee_u64 displayChannelFlag1(unsigned int display) {
+    return reinterpret_cast<const DisplayChannelFlags *>(display)->flags[1];
 }
 
-unsigned int displayChannelNextFlag1(unsigned int param_0) {
-    DisplayChannelFlags *state = (DisplayChannelFlags *)param_0;
-    unsigned int next = (unsigned int)state->flags[1] + 1;
+unsigned int displayChannelNextFlag1(unsigned int display) {
+    DisplayChannelFlags *state = reinterpret_cast<DisplayChannelFlags *>(display);
+    unsigned int next = static_cast<unsigned int>(state->flags[1]) + 1;
     state->flags[1] = next;
     return next;
 }
 
-void displayChannelSetFlag1(unsigned int param_0, unsigned int param_1) {
-    ((DisplayChannelFlags *)param_0)->flags[1] = param_1;
+void displayChannelSetFlag1(unsigned int display, unsigned int value) {
+    reinterpret_cast<DisplayChannelFlags *>(display)->flags[1] = value;
 }
 
-ee_u64 displayChannelFlagAt(unsigned int param_0, unsigned int param_1) {
-    return ((DisplayChannelFlags *)param_0)->flags[param_1];
+ee_u64 displayChannelFlagAt(unsigned int display, unsigned int index) {
+    return reinterpret_cast<const DisplayChannelFlags *>(display)->flags[index];
 }
 #endif
 

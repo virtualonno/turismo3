@@ -48,7 +48,6 @@ void displayPoint(FontDisplay *, float, float, float);
 void pglPushMatrix();
 void pglPopMatrix();
 void pglLoadIdentity();
-void setHudDrawMode(int mode);
 void pglColor3f(float red, float green, float blue);
 void pglColor4fv(const float *color);
 void pglDrawLine3f(float x0, float y0, float z0, float x1, float y1, float z1);
@@ -56,7 +55,6 @@ void pglDrawLineStrip2fv(const float *vertices, int count);
 void *beginGraphCapture();
 void endGraphCapture();
 void replayGraphCapture(void *);
-void setGraphOffset(float, float);
 float secondaryMarkerDistance__C16RaceOrganizationi(const RaceOrganization *, int);
 void initRawClassRegistry(void *, const gt2k_menu::RawClassDesc *) __asm__("__Q29gt2k_menu16RawClassRegistryPCQ29gt2k_menu12RawClassDesc");
 void resetReplayOwner(void *, int);
@@ -939,7 +937,7 @@ void LoggerRaceGraph::drawDistanceScale(float top) {
     selectDisplayFont(&hudFontDisplay, "sw_12*50");
     displayTextFlags(&hudFontDisplay, 0);
     for (int tick = first; tick <= last; ++tick) {
-#if GT3_US_CUSTOMARY_UNITS || GT3_PAL_VIDEO
+#if GT3_CONVERTED_UNITS
         int distance = (int)(tick * minorTick * 4.0f);
 #else
         int distance = tick * 100;

@@ -4,6 +4,7 @@
 #include "core/graphics/pgl.h"
 #include "core/graphics/vram.h"
 #include "core/menu/menu_color.h"
+#include "core/menu/menu_command.h"
 #include "core/menu/object.h"
 #include "core/menu/operator_base.h"
 #include "core/menu/operator_list.h"
@@ -72,46 +73,17 @@ extern const float g_carIconQuadPos[] = {
     -1.0f,  1.0f, 0.0f, 1.0f,  1.0f, 0.0f
 };
 
-struct CarIconTex {
-    unsigned char pad00[0x2040];
-    const void *pixels;
-};
-
-struct CarIconItemView {
-    unsigned char pad00[0x38];
-    float m_scaleX;
-    float m_scaleY;
-    unsigned char pad40[0xa4 - 0x40];
-    float alpha;
-    unsigned char padA8[0x100 - 0xa8];
-    const CarIconTex *tex;
-};
-
 } // namespace gt2k_menu
 
-struct ResultBarEvent {
-    int type;
-    int field04;
-    int field08;
-    int field0c;
-    float field10;
-    float field14;
-    int field18;
-    int field1c;
-    int field20;
-    int field24;
-    int field28;
-    int field2c;
-};
-
 struct RankAnchor {
-    unsigned char pad00[0xac];
+    unsigned char transitiveState[0xac];
     int active;
 };
 
 struct ResultTitleBarState {
     RaceMenuWindow window;
-    unsigned char padWindow[8];
+    RaceMenuWindow *previous;
+    float delay;
     RankAnchor *anchors[3];
     void setMode(int mode);
 };
@@ -128,7 +100,8 @@ struct ResultRankBarState {
 
 struct ResultRankBarLoadState {
     RaceMenuWindow window;
-    unsigned char pad34[8];
+    RaceMenuWindow *previous;
+    float delay;
     gt2k_menu::Item *rankItem;
     gt2k_menu::Item *carNameItem;
     gt2k_menu::Item *timeItem;
@@ -192,16 +165,6 @@ struct ResultPanel {
     void setIcon(int, int);
 };
 
-struct ResultLayerObj {
-    unsigned char pad00[0x2c];
-    const VirtualSlot *vtable;
-};
-
-struct ResultBarOwnerView {
-    unsigned char pad_0[256];
-    unsigned int owner;
-};
-
 void showTitle(ResultTitleBar *bar, int mode) __asm__("setMode__19ResultTitleBarStatei");
 void hideTerm(ResultTermBar *bar) __asm__("hide__18ResultTermBarState");
 void clearRow(ResultRankBar *bar) __asm__("clearRankBar__18ResultRankBarState");
@@ -210,33 +173,25 @@ void loadRow(ResultRankBar *, RaceMenuPage *, int) __asm__("loadRankBar__22Resul
 static inline void enterAfter(ResultBar &bar, float seconds) { bar.delay = seconds; }
 static inline void follow(ResultBar &bar, RaceMenuWindow *window) { bar.previous = window; }
 
-extern const VirtualSlot raceMenuWindowDispatch[] __asm__("_vt$14RaceMenuWindow");
-
-static inline void raceMenuLayerDtorThunk(ResultLayerObj *layer, int flags) {
-    layer->vtable = raceMenuWindowDispatch;
-    destroyRaceMenuLayerBase(layer, flags);
-}
-
 CarIconItem::CarIconItem(const char *name, const void *page)
     : gt2k_menu::Item(name, page), icon(0) {}
 
 void CarIconItem::onDraw() {
     using namespace gt2k_menu;
-    CarIconItemView *view = reinterpret_cast<CarIconItemView *>(this);
-    if (!view->tex) {
+    if (!icon) {
         return;
     }
-    gVramPool.uploadImage(0, 64, 32, view->tex->pixels);
+    gVramPool.uploadImage(0, 64, 32, icon->pixels);
     pglDisable(5);
     pglDisable(4);
     pglDisable(8);
     pglEnable(6);
     pglAlphaFunc(68, 1.0f);
-    pglColor4f(1.0f, 1.0f, 1.0f, view->alpha);
-    float gx = getGlobalX__CQ29gt2k_menu10Transitive(view);
-    float gy = getGlobalY__CQ29gt2k_menu10Transitive(view);
-    float hw = view->m_scaleX * 0.5f;
-    float hh = view->m_scaleY * 0.5f;
+    pglColor4f(1.0f, 1.0f, 1.0f, m_alpha);
+    float gx = getGlobalX__CQ29gt2k_menu10Transitive(this);
+    float gy = getGlobalY__CQ29gt2k_menu10Transitive(this);
+    float hw = m_scaleX * 0.5f;
+    float hh = m_scaleY * 0.5f;
     pglTexParameter(4, 2);
     pglTexParameter(5, 2);
     pglTexRegion(0, 0, 63);
@@ -295,13 +250,13 @@ void ResultBar::draw() {
     }
 }
 
-extern const ResultBarEvent g_resultBarExitEvent[2] = {
-    { 0x19, 0, 0, 0, -2.0f, 0.5f, 0, 0, 0, 0, 0, 1 },
-    { 0x03, 0, 0, 0,  0.0f, 0.0f, 0, 0, 0, 0, 0, 1 },
+extern const gt2k_menu::MenuCommand g_resultBarExitEvent[2] = {
+    { gt2k_menu::MenuCommand::Fade, { 0 }, 0, 0, { -2.0f, 0.5f }, 1 },
+    { gt2k_menu::MenuCommand::Stop, { 0 }, 0, 0, { 0.0f }, 1 },
 };
 
 void ResultBar::exitAfter(float) {
-    broadcastEvent(const_cast<ResultBarEvent *>(g_resultBarExitEvent));
+    broadcastEvent(const_cast<gt2k_menu::MenuCommand *>(g_resultBarExitEvent));
 }
 
 void ResultTitleBar::load(RaceMenuPage *page) {
@@ -315,10 +270,10 @@ void ResultTitleBar::load(RaceMenuPage *page) {
     setAnchor(titles[0]);
 }
 
-extern const ResultBarEvent g_resultTitleHideEvent[3] = {
-    { 0x18, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0 },
-    { 0x19, 0, 0, 0, 2.0f, 0.5f, 0, 0, 0, 0, 0, 1 },
-    { 0x03, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1 },
+extern const gt2k_menu::MenuCommand g_resultTitleHideEvent[3] = {
+    { gt2k_menu::MenuCommand::SetAlpha, { 0 }, 0, 0, { 0.0f }, 0 },
+    { gt2k_menu::MenuCommand::Fade, { 0 }, 0, 0, { 2.0f, 0.5f }, 1 },
+    { gt2k_menu::MenuCommand::Stop, { 0 }, 0, 0, { 0.0f }, 1 },
 };
 
 void ResultTitleBarState::setMode(int mode) {
@@ -340,23 +295,23 @@ void ResultTitleBarState::setMode(int mode) {
         break;
     }
     resetLayerItems(&window);
-    window.broadcastEvent(const_cast<ResultBarEvent *>(g_resultTitleHideEvent));
+    window.broadcastEvent(const_cast<gt2k_menu::MenuCommand *>(g_resultTitleHideEvent));
 }
 
 void ResultTermBar::load(RaceMenuPage *page) {
     loadWindow(page, "term_bar", "b_term");
 }
 
-extern const ResultBarEvent g_resultTermHideEvent[3] = {
-    { 0x18, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0 },
-    { 0x19, 0, 0, 0, 2.0f, 0.5f, 0, 0, 0, 0, 0, 1 },
-    { 0x03, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1 },
+extern const gt2k_menu::MenuCommand g_resultTermHideEvent[3] = {
+    { gt2k_menu::MenuCommand::SetAlpha, { 0 }, 0, 0, { 0.0f }, 0 },
+    { gt2k_menu::MenuCommand::Fade, { 0 }, 0, 0, { 2.0f, 0.5f }, 1 },
+    { gt2k_menu::MenuCommand::Stop, { 0 }, 0, 0, { 0.0f }, 1 },
 };
 
 void ResultTermBarState::hide() {
     window.setY(-1000.0f);
     resetLayerItems(&window);
-    window.broadcastEvent(const_cast<ResultBarEvent *>(g_resultTermHideEvent));
+    window.broadcastEvent(const_cast<gt2k_menu::MenuCommand *>(g_resultTermHideEvent));
 }
 
 void ResultRankBarLoadState::loadRankBar(RaceMenuPage *page, int rank) {
@@ -370,16 +325,16 @@ void ResultRankBarLoadState::loadRankBar(RaceMenuPage *page, int rank) {
     rankItem->setText(rankText);
 }
 
-extern const ResultBarEvent g_resultRankClearEvent[3] = {
-    { 0x18, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0 },
-    { 0x19, 0, 0, 0, 2.5f, 0.4f, 0, 0, 0, 0, 0, 1 },
-    { 0x03, 0, 0, 0, 0.0f, 0.0f, 0, 0, 0, 0, 0, 1 },
+extern const gt2k_menu::MenuCommand g_resultRankClearEvent[3] = {
+    { gt2k_menu::MenuCommand::SetAlpha, { 0 }, 0, 0, { 0.0f }, 0 },
+    { gt2k_menu::MenuCommand::Fade, { 0 }, 0, 0, { 2.5f, 0.4f }, 1 },
+    { gt2k_menu::MenuCommand::Stop, { 0 }, 0, 0, { 0.0f }, 1 },
 };
 
 void ResultRankBarState::clearRankBar() {
     window.setY(-1000.0f);
     resetLayerItems(&window);
-    window.broadcastEvent(const_cast<ResultBarEvent *>(g_resultRankClearEvent));
+    window.broadcastEvent(const_cast<gt2k_menu::MenuCommand *>(g_resultRankClearEvent));
     reinterpret_cast<ResultRankBar *>(this)->setName("", 0);
     reinterpret_cast<ResultRankBar *>(this)->setRunning();
 }

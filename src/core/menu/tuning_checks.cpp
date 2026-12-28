@@ -322,7 +322,7 @@ bool checkAssistA() {
     TuningCar *car = selectedTuningCar();
     if (!car)
         return false;
-    return assistSettingsA(car->parts)->levels0 != 1;
+    return assistSettingsA(car->parts)->brakeRateLevels != 1;
 }
 
 bool checkAssistB() {

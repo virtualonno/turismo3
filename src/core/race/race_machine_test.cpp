@@ -55,8 +55,6 @@ extern void setPitRequest(CarPhysics *car, int request);
 
 extern "C" {
 extern const VirtualSlot entryTable[] __asm__("_vt$17ResultMachineTest");
-void destroyRaceInformation(RaceInfoHeader *info, int flags);
-void destroyCarEquipments(void *equipment, int flags);
 void constructRacePauseWithRetryRaw(void *) __asm__("__18RacePauseWithRetry");
 void destroyRacePauseWithRetryRaw(void *, int) __asm__("_$_18RacePauseWithRetry");
 void constructDynamicsConductorMachineTestRaw(void *) __asm__("__28DynamicsConductorMachineTest");

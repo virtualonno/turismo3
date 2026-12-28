@@ -286,7 +286,7 @@ int runGtModeEvent(void *event, int useOptionShift) {
                 LapTimeState lap;
                 TimeAttackRecordSet *records = &gt2k_game::getGameStatus()->freeTTRecords;
                 for (int i = 0; i < 3; ++i) {
-                    result.field00 = records->getCarId(course, i);
+                    result.carKey = records->getCarId(course, i);
                     text.results[i] = result;
                 }
                 for (int i = 0; i < 3; ++i) {
@@ -435,7 +435,7 @@ int runTimeTrial(ArcadeArgs *args) {
                 TrialRecordSet *records = &gt2k_game::getGameStatus()->compulsoryRecords;
                 for (int i = 0; i < 3; ++i) {
                     lap.maxTimeMs = records->getTime(index, i);
-                    lap.field04 = reinterpret_cast<int>(records->getCarCode(index, i));
+                    lap.carCode = reinterpret_cast<int>(records->getCarCode(index, i));
                     text.laps[i] = lap;
                 }
             }
@@ -559,24 +559,24 @@ int runTimeTrial(ArcadeArgs *args) {
 } // namespace gt2k_menu
 
 void LapTimeState::reset() {
-    field04 = 0;
-    field08 = 0;
+    carCode = 0;
+    entryFlags = 0;
     maxTimeMs = 359999999;
-    field0c = 0;
+    topSpeedBits = 0;
 }
 
 struct RaceResultTimeState {
-    long long field00;
-    int field08;
+    long long carKey;
+    int totalTimeMs;
     int maxTimeMs;
-    int field10;
+    int didNotFinish;
 
     void reset();
 };
 
 void RaceResultTimeState::reset() {
-    field00 = 0;
-    field08 = 0;
+    carKey = 0;
+    totalTimeMs = 0;
     maxTimeMs = 359999999;
-    field10 = 0;
+    didNotFinish = 0;
 }

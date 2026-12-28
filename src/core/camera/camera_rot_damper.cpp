@@ -4,19 +4,17 @@
 #include "core/system/rtti_runtime.h"
 
 extern const VirtualSlot rotationDamperDispatch[];
-float shotSpringGain(unsigned int param_0);
+float shotSpringGain(unsigned int spring);
 
-float shotHeadingDelta(float param_0, float param_1) {
-    float val_1;
-
-    val_1 = param_0 - param_1;
-    if (180.0f < val_1) {
-        val_1 -= 360.0f;
+float shotHeadingDelta(float angle, float reference) {
+    float delta = angle - reference;
+    if (180.0f < delta) {
+        delta -= 360.0f;
     }
-    if (val_1 < -180.0f) {
-        val_1 += 360.0f;
+    if (delta < -180.0f) {
+        delta += 360.0f;
     }
-    return val_1;
+    return delta;
 }
 
 float normalizeShotHeading(float angle) {
@@ -169,16 +167,16 @@ extern "C" void stepRotationDamper(RotationDamperState *damper, int snap, float 
     damper->angle = normalizeShotHeading(damper->angle + damper->velocity / 60.0f);
 }
 
-float rotationDamperAngle(unsigned int param_0) {
-    return ((const RotationDamperState *)param_0)->angle;
+float rotationDamperAngle(unsigned int damper) {
+    return reinterpret_cast<const RotationDamperState *>(damper)->angle;
 }
 
 extern "C" float rotationDamperSpringGain(void *damper) {
-    return shotSpringGain((unsigned int)damper + 1064);
+    return shotSpringGain(reinterpret_cast<unsigned int>(&reinterpret_cast<RotationDamperState *>(damper)->spring));
 }
 
-float rotationDamperLimit(unsigned int param_0) {
-    return ((const RotationDamperState *)param_0)->velocity;
+float rotationDamperLimit(unsigned int damper) {
+    return reinterpret_cast<const RotationDamperState *>(damper)->velocity;
 }
 
 __asm__(".comm __ti15CameraRotDamper,8,8");

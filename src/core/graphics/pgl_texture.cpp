@@ -22,28 +22,28 @@ void pglTextureImage(PglTexture *texture, int level, unsigned int base, int form
         texture->image.TCC = 1;
         break;
     case 1:
-        texture->levels123.base0 = base;
-        texture->levels123.width0 = stride;
+        texture->lowLevels.firstBase = base;
+        texture->lowLevels.firstWidth = stride;
         break;
     case 2:
-        texture->levels123.base1 = base;
-        texture->levels123.width1 = stride;
+        texture->lowLevels.secondBase = base;
+        texture->lowLevels.secondWidth = stride;
         break;
     case 3:
-        texture->levels123.base2 = base;
-        texture->levels123.width2 = stride;
+        texture->lowLevels.thirdBase = base;
+        texture->lowLevels.thirdWidth = stride;
         break;
     case 4:
-        texture->levels456.base0 = base;
-        texture->levels456.width0 = stride;
+        texture->highLevels.firstBase = base;
+        texture->highLevels.firstWidth = stride;
         break;
     case 5:
-        texture->levels456.base1 = base;
-        texture->levels456.width1 = stride;
+        texture->highLevels.secondBase = base;
+        texture->highLevels.secondWidth = stride;
         break;
     case 6:
-        texture->levels456.base2 = base;
-        texture->levels456.width2 = stride;
+        texture->highLevels.thirdBase = base;
+        texture->highLevels.thirdWidth = stride;
         break;
     }
 }

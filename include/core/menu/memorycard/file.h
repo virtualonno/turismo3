@@ -90,7 +90,7 @@ class MemorycardPS1File : public MemorycardFile {
         unsigned char display, blocks;
         char title[64];
         int titleEnd;
-        unsigned char reserved[24];
+        unsigned char headerExtension[24];
         unsigned short palette[16];
         unsigned char frames[3][128];
     } m_header __attribute__((aligned(16)));

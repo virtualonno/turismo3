@@ -1,21 +1,31 @@
 #ifndef CORE_CAMERA_CAMERA_DIRECTOR_H
 #define CORE_CAMERA_CAMERA_DIRECTOR_H
 
+#include "core/camera/shot_bank.h"
+
 // The shot bank as its fades, wipes and demo playback see it.
 struct CameraDirectorState {
-    unsigned char pad000[572];
+    void *dispatch;
+    float viewport[7];
+    float origin[2];
+    unsigned char cameraState[532];
     float fadeFrame, fadeLength, fadeScale;
-    int wipeFrame;
+    int overrideBounds;
     float wipeLength, wipeColor, wipeMode, wipeScale;
-    float cutFrame, cutLength, cutColor, cutMode;
+    float cutFrame, projectionLevel, cutColor, cutMode;
     float blendWeight, blendMode;
     int lastCar;
-    unsigned char pad278[0x960c - 632];
+    unsigned char viewState[136];
+    ShotChannel channels[4];
+    int frameCounter;
+    short controlled[4];
     int cueFrame;
-    int pad9610;
+    int demoActive;
     int demoFrame, demoCar;
-    unsigned char pad961c[0x9628 - 0x961c];
-    signed char paused, finished, replaying, showing, enabled, hidden, active, pad962f;
+    unsigned seed;
+    int cue;
+    float cueTime;
+    signed char paused, finished, replaying, showing, enabled, hidden, active;
     float effectsLevel, musicLevel;
     int fieldRate;
 

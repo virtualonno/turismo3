@@ -21,7 +21,7 @@ struct PictureBuffers {
     void *pictures[3];
 };
 extern void *bPicture, *forwardPicture, *backwardPicture, *outputPicture;
-extern int horizontalSize, verticalSize, mpeg2, progressiveSequence, topFieldFirst;
+extern int horizontalSize, verticalSize, isMpeg2Stream, progressiveSequence, topFieldFirst;
 extern int pictureType;
 
 IpuCallback setCallback(int index, IpuCallback callback, void *context);

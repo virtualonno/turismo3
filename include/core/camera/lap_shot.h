@@ -7,20 +7,20 @@
 
 /* Watches a car from a fixed boom offset while the mount sways. */
 struct LapShot : ZoomProjection {
-    unsigned char pad8c[68];
+    unsigned char projectionTail[68];
     float range;
-    unsigned char padd4[8];
-    int active, pade0;
+    unsigned char rangeTail[8];
+    int active, activeState;
     float roll;
     int mode, duration, delay;
-    unsigned char padf4[12];
+    unsigned char delayTail[12];
     unsigned seed;
     float boom[3];
-    unsigned char pad110[12];
+    unsigned char boomTail[12];
     float fov;
     int inCameraRange;
     MountOffset pitchSway, yawSway, sideSway, forwardSway;
-    unsigned char pad154[384 - 340];
+    unsigned char swayTail[384 - 340];
     int target, lap;
     float scale;
 

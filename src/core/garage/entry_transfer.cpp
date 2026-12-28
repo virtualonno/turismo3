@@ -58,8 +58,8 @@ void GarageStatusCopy::reset() {
     options[19] = 0;
     options[20] = 1;
 #if GT3_SCREEN_POSITION_ADJUST
-    euFlag0 = 0;
-    euFlag1 = 0;
+    screenOffsetX = 0;
+    screenOffsetY = 0;
 #endif
     memset(clearedOptions, 0, sizeof(clearedOptions));
     clearedTail = 0;

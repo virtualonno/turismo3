@@ -45,7 +45,7 @@ extern int g_optionEventCount;
 extern const char g_optionPageTable[] __attribute__((aligned(8))) = "menu/option.mbl";
 
 struct OptionControlVtable {
-    unsigned char pad000[0x288];
+    unsigned char controlAndRenderPrefix[0x288];
     const VirtualSlot *vtable;
     void onInit() {
         const VirtualSlot &slot = vtable[2];
@@ -55,14 +55,14 @@ struct OptionControlVtable {
 };
 
 struct OptionPageResourcesView {
-    unsigned char pad000[0x3b8];
-    PageResources resources0;
-    unsigned char padRes0[0x43c - 0x3b8 - sizeof(PageResources)];
-    PageResources resources1;
+    unsigned char controlAndDirectoryPrefix[0x3b8];
+    PageResources commonResources;
+    unsigned char commonTail[0x43c - 0x3b8 - sizeof(PageResources)];
+    PageResources localResources;
 };
 
 struct OptionPageHandlersView {
-    unsigned char pad000[0xb18];
+    unsigned char pageState[0xb18];
     PageAction *actions;
     int actionCount;
     void *actionContext;
@@ -72,7 +72,7 @@ struct OptionPageHandlersView {
 };
 
 struct OptionGameStatus {
-    unsigned char pad000[0x2ff38];
+    unsigned char recordsPrefix[0x2ff38];
     unsigned char options[1];
 };
 
@@ -118,16 +118,16 @@ void OptionControl::init() {
     pageManager->reset(renderBase->getRoot(), 0);
     int recCount = g_optionRecordCount;
     PageRecord *rec = g_optionRecords;
-    res->resources0.setRecords(rec, recCount, reinterpret_cast<int>(this));
-    res->resources1.setRecords(rec, recCount, reinterpret_cast<int>(this));
+    res->commonResources.setRecords(rec, recCount, reinterpret_cast<int>(this));
+    res->localResources.setRecords(rec, recCount, reinterpret_cast<int>(this));
     int valCount = g_optionValueCount;
     PageValue *val = g_optionValues;
-    res->resources0.setValues(val, valCount, reinterpret_cast<int>(this));
-    res->resources1.setValues(val, valCount, reinterpret_cast<int>(this));
+    res->commonResources.setValues(val, valCount, reinterpret_cast<int>(this));
+    res->localResources.setValues(val, valCount, reinterpret_cast<int>(this));
     int linkCount = g_optionLinkCount;
     PageLink *link = g_optionLinks;
-    res->resources0.setLinks(link, linkCount, reinterpret_cast<int>(this));
-    res->resources1.setLinks(link, linkCount, reinterpret_cast<int>(this));
+    res->commonResources.setLinks(link, linkCount, reinterpret_cast<int>(this));
+    res->localResources.setLinks(link, linkCount, reinterpret_cast<int>(this));
     OptionPageHandlersView *handlers = reinterpret_cast<OptionPageHandlersView *>(pageManager);
     handlers->actions = g_optionActions;
     handlers->actionCount = g_optionActionCount;
@@ -218,16 +218,16 @@ int runOptionMenu() {
 }
 
 struct OptionControlState {
-    unsigned char pad0[0x134];
-    unsigned char sub134[0x1b0];
-    unsigned char sub2e4[0xb5c];
+    unsigned char controlBase[0x134];
+    unsigned char renderState[0x1b0];
+    unsigned char pagePanel[0xb5c];
     KeyConfigItem *primary;
     int primaryDepth;
     KeyConfigItem *secondary;
     int secondaryDepth;
-    int fieldE50;
-    int fieldE54;
-    unsigned char subE58[4];
+    int activePage;
+    int currentSelection;
+    unsigned char optionValues[4];
 
     int getFieldE54() const;
     void setFieldE54(int value);
@@ -239,31 +239,31 @@ struct OptionControlState {
 };
 
 int OptionControlState::getFieldE54() const {
-    return fieldE54;
+    return currentSelection;
 }
 
 void OptionControlState::setFieldE54(int value) {
-    fieldE54 = value;
+    currentSelection = value;
 }
 
 int OptionControlState::getFieldE50() const {
-    return fieldE50;
+    return activePage;
 }
 
 void OptionControlState::setFieldE50(int value) {
-    fieldE50 = value;
+    activePage = value;
 }
 
 void *OptionControlState::getSubE58() {
-    return subE58;
+    return optionValues;
 }
 
 void *OptionControlState::getSub2E4() {
-    return sub2e4;
+    return pagePanel;
 }
 
 void *OptionControlState::getSub134() {
-    return sub134;
+    return renderState;
 }
 
 int g_optionEventCount = 2;

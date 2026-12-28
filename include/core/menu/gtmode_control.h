@@ -33,7 +33,7 @@ class GtmodeControl : public ControlBase {
 public:
     GtmodeRenderCtor m_render;
     PageManager m_pages;
-    int m_field3648;
+    int m_titleState;
     bool m_returnToRoot;                   // leave the page for the title page
     int m_entryPage;                       // the title page's menu to start on
     bool m_enterMap;                       // leave the title page for the map

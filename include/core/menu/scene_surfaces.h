@@ -8,8 +8,8 @@ struct SceneSurfaceView {
     int setup;
     int camera;
     int depth;
-    int field0c;
-    int field10;
+    int firstSurfaceEnabled;
+    int secondSurfaceEnabled;
     Surface surfaceA;
     Surface surfaceB;
     float lightX;

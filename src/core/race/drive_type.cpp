@@ -3,12 +3,12 @@
 void CarEngineSpec::tireDimensions(int axle, float *radius, float *width, float *sidewall) {
     int mm, rim, aspect;
     if (axle == 0) {
-        mm = tireWidth5[0] * 5;
-        aspect = aspect5[0];
+        mm = tireWidthStep[0] * 5;
+        aspect = tireAspectStep[0];
         rim = rimInches[0];
     } else {
-        mm = tireWidth5[1] * 5;
-        aspect = aspect5[1];
+        mm = tireWidthStep[1] * 5;
+        aspect = tireAspectStep[1];
         rim = rimInches[1];
         if (!mm) {
             mm = 10;

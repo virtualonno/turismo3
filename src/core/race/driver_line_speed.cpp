@@ -57,7 +57,7 @@ float driverCurveSpeed(DriverLine *line, int index) {
         if (points[index].dirZ > 0.0f) total /= 1.0f - raceCosine(points[index].dirZ);
     }
     float root = cornerRoot(&line->tuning, total);
-    float speed = withOffsets(&line->tuning, root, line->lineAdjustment, (signed char)points[index].pad1[1]);
+    float speed = withOffsets(&line->tuning, root, line->lineAdjustment, (signed char)points[index].adjustments[1]);
     if (speed > params->topSpeed) speed = params->topSpeed;
     else if (speed < 5.555556f) speed = 5.555556f;
     return speed;

@@ -41,10 +41,10 @@ struct CourseMarker {
 };
 
 struct CourseSection {
-    unsigned int unknown00;
+    unsigned int sectionFlags;
     ModelGridVertex *vertices;
     ModelGridTriangle *triangles;
-    unsigned int unknown0c;
+    unsigned int sectionReserved;
     unsigned short *gates;
     unsigned short gateCount;
     unsigned short count;
@@ -86,7 +86,7 @@ struct CourseInfo {
     unsigned int header[6];
     float length;
     float distance1c;
-    unsigned char field20, localLighting;
+    unsigned char isClosedLoop, localLighting;
     unsigned short markerCount;
     CourseMarker *markers;
     unsigned int gridCount;
@@ -128,17 +128,17 @@ struct CameraCurve {
 struct CourseCamera {
     unsigned int flags;
     float start, end;
-    unsigned char unknown0c[0x30 - 0x0c];
+    unsigned char framingHeader[0x30 - 0x0c];
     CameraCurve *curves[13];
     float weight;
-    unsigned char unknown68[0x80 - 0x68];
+    unsigned char cameraTail[0x80 - 0x68];
     void relocate(int delta);
 };
 
 struct CameraRange {
     float start, end;
     unsigned int flags;
-    unsigned char unknown0c[0x14];
+    unsigned char rangeTail[0x14];
     int intersects(float from, float to, unsigned int mask);
 };
 
@@ -147,7 +147,7 @@ struct CourseCameraTable {
     CourseCameraTable *base;
     unsigned int header[4];
     float lapLength, totalLength;
-    unsigned int field20;
+    unsigned int tableReserved;
     int count;
     CourseCamera *entries;
     int secondaryCount;
@@ -184,13 +184,13 @@ struct CourseData {
     ModelResource *skyModel;
     ModelGridSearch *skyGrid;
     ModelGridSearch *extraGrid;
-    unsigned int pad20;
+    unsigned int gridTail;
     ModelResource *shadowModel;
     ModelGridSearch *shadowGrid;
-    unsigned int pad2c[2];
+    unsigned int shadowTail[2];
     ModelResource *reflectModel;
     ModelGridSearch *reflectGrid;
-    unsigned int pad3c[6];
+    unsigned int reflectTail[6];
     ModelResource *envModel;
     ModelResource *extraModel;
     ModelResource *sideModels[2];
@@ -238,7 +238,7 @@ class RaceCourse {
     friend struct EngineVoices;
     friend struct ShotBank;
     CourseData *data;
-    void *field04;
+    void *particles;
     CoursePlacementManager *placementManager;
     CourseEffectManager *effects;
     // GNU v2 appends the first virtual table pointer here, at 0x10.

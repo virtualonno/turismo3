@@ -40,7 +40,6 @@ namespace gt2k_menu {
 
 struct ColorTarget;
 int readResourceColor(MenuColor *out, const PageResources *res, const char *name, int index);
-void fillColors(const MenuColor *src, ColorTarget *dst);
 
 } // namespace gt2k_menu
 

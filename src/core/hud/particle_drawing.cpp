@@ -16,8 +16,6 @@ extern "C" {
 void pglPushMatrix();
 void pglPopMatrix();
 void pglLoadIdentity();
-void beginHudStrips();
-void endHudStrips();
 void projectParticle(float *, const float *);
 void drawModelStrip(float *vertices, void *normals, void *colors, void *texCoords, int count);
 void slot___tf15ParticleManager() __asm__("__tf15ParticleManager");
@@ -39,7 +37,6 @@ struct TrailRecord {
     int type;
 };
 
-void useStripTexture(PglTexture *texture);
 void initializeTrail(unsigned long, float *, float *, float, float, float *, float, int);
 float raceCosine(float angle);
 float raceSine(float angle);
@@ -122,7 +119,7 @@ static const SurfaceDebris surfaceDebris[7] = {
 
 void drawParticleSegment(float *start, float *end, float width, unsigned int color);
 unsigned int particleTrailColor(ParticleTrail *trail);
-ee_u64 allocParticleNode(unsigned int param_0);
+ee_u64 allocParticleNode(unsigned int rendererAddr);
 
 extern "C" void initializeTrail__FUlPfT1ffT1fi(TrailRecord *trail, float *position, float *velocity, float mass,
                                                 float radius, float *plane, float lifetime, int type) {
@@ -239,12 +236,12 @@ void drawParticleSegment(float *start, float *end, float width, unsigned int col
     float x0 = start[0], y0 = start[1], z0 = start[2];
     float x1 = end[0], y1 = end[1], z1 = end[2];
     float dx = x1 - x0, dy = y1 - y0;
-    float length2 = dx * dx + dy * dy;
+    float lengthSq = dx * dx + dy * dy;
     colors[0] = color;
     colors[1] = color;
     colors[2] = color;
     colors[3] = color;
-    if (length2 == 0.0f) {
+    if (lengthSq == 0.0f) {
         vertices[0] = x0 + width;
         vertices[1] = y0 + width;
         vertices[2] = z0;
@@ -258,7 +255,7 @@ void drawParticleSegment(float *start, float *end, float width, unsigned int col
         vertices[10] = y0 - width;
         vertices[11] = z0;
     } else {
-        float scale = EeMath::rsqrt(width, length2);
+        float scale = EeMath::rsqrt(width, lengthSq);
         dx *= scale;
         dy *= scale;
         vertices[0] = x0 - dx - dy;
@@ -427,8 +424,8 @@ void emitSparks(ParticleRenderer *renderer, float *position, float *direction, f
     }
 }
 
-ee_u64 allocParticleNode(unsigned int param_0) {
-    ParticleRenderer *renderer = reinterpret_cast<ParticleRenderer *>(param_0);
+ee_u64 allocParticleNode(unsigned int rendererAddr) {
+    ParticleRenderer *renderer = reinterpret_cast<ParticleRenderer *>(rendererAddr);
     Particle *node = static_cast<Particle *>(renderer->freeList);
     if (!node) {
         return 0;

@@ -143,7 +143,7 @@ void distributeDriveTorque(CarPhysics *car) {
             torque = engine;
         } else {
             if (state->clutchState == 3) {
-                torque = trans->field9c;
+                torque = trans->weightForce;
             } else {
                 torque = state->driveTorque * 0.05f;
                 if (engine > 0.0f) torque += engineSpeedFactor(state->shiftStartEngineSpeed - state->shiftTargetEngineSpeed) * engine;

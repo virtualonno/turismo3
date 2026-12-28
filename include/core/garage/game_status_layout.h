@@ -14,7 +14,7 @@
 #include "gt3/edition.h"
 
 extern "C" {
-extern void gameStatusPlayerPtr(void *);
+extern void *gameStatusPlayerPtr(void *player);
 extern void clear__Q29gt2k_menu5pList(void *);
 extern void destroyCellValue(void *, int) __asm__("_$_14CarInformation");
 extern char garageCarCellVt[] __asm__("_vt$Q29gt2k_menut4Cell1Z9GarageCar");
@@ -89,38 +89,38 @@ struct GarageWheelList : GarageListLinks {
 
 struct GarageSessionState {
     char modeName[0x40];
-    int field040;
-    char text044[0x80];
+    int modeIndex;
+    char raceName[0x80];
     int nextMode;
     int raceMode;
-    int field0cc;
-    int field0d0;
-    int field0d4;
+    int arcadeMode;
+    int firstCarSource;
+    int secondCarSource;
     SessionCarCell carA;
-    unsigned char gap2d8[0x308 - 0x2d8];
+    unsigned char carATail[0x308 - 0x2d8];
     SessionCarCell carB;
-    unsigned char gap508[0x538 - 0x508];
+    unsigned char carBTail[0x538 - 0x508];
     void *currentCar;
     void *currentCarBody;
-    int field540;
-    int field544;
+    int primaryBattleCar;
+    int secondaryBattleCar;
     char focusedWheelCode[0x40];
     int buyColor;
     int focusedGarageCar;
     int focusedWheel;
     NamedValue namedValue;
     int focusedPart;
-    int field5dc;
-    int field5e0;
-    int field5e4;
-    int field5e8;
-    int field5ec;
-    int field5f0;
-    int field5f4;
-    int field5f8;
+    int arcadeChoiceMode;
+    int arcadeChoiceLevel;
+    int arcadeChoiceCourse;
+    int arcadeChoiceClass;
+    int arcadeChoiceCar;
+    int gameCardPort;
+    int replayCardPort;
+    int ghostCardPort;
     GarageStatusCopy statusCopies[8];
-    int field4a40;
-    int field4a44;
+    int demoLastCategory;
+    int demoRepeats;
 
     GarageSessionState();
     void reset();
@@ -159,19 +159,18 @@ public:
     int podiums;
     int currentCar;
     int currentWheel;
-    int field38;
-    int field3c;
-    int field40;
-    int field44;
+    int carCount;
+    int wheelCount;
+    int inventoryReserved;
+    int arcadeCourseLevel;
     int slots[12];
-    unsigned char flag78;
-    unsigned char gap79[0xb8 - 0x79];
-    int fieldB8;
-    int fieldBC;
-    int fieldC0;
-    int fieldC4;
-    int fieldC8;
-    int fieldCC;
+    unsigned char playerName[64];
+    int trophies;
+    int playedShortEnding;
+    int playedLongEnding;
+    int prizeCars;
+    int firstFlags;
+    int secondFlags;
 #if !GT3_LOCALIZED_TEXT
     int flags[26];
 #else
@@ -193,7 +192,7 @@ public:
     EntryFlags entryFlags;
     RecordEntryArray recordEntries;
     GarageStatusCopy statusCopy;
-    unsigned char gap307c0[8];
+    unsigned char sessionAlignment[8];
     GarageSessionState session;
 
     GameStatusObj();

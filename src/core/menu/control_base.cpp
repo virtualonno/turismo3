@@ -11,23 +11,26 @@
 namespace gt2k_menu {
 
 struct ControlBaseView {
-    unsigned char pad00[0x134];
-    Control pad;
-    unsigned char pad1f8[0x26c - 0x1f8];
-    int stateA;
-    int stateB;
-    int target;
+    MenuControl firstPad;
+    MenuControl secondPad;
+    int modeFlag;
+    int idleFrames;
+    int idleExpired;
+    int idleLimit;
+    int reservedState[2];
+    int nextState;
+    int returnCode;
 
-    void setTarget(int t);
+    void setTarget(int limit);
 };
 
 ControlBase::ControlBase() {
-    m_field616 = 0;
+    m_inputState = 0;
     m_idleFrames = 0;
     m_idleExpired = 0;
     m_idleLimit = 0;
-    m_field632 = 0;
-    m_field636 = 0;
+    m_idleMode = 0;
+    m_screenSaverFlag = 0;
     m_resultA = 0;
     m_resultB = 0;
 }
@@ -94,26 +97,23 @@ void ControlBase::onUpdate() {
 
 } // namespace gt2k_menu
 
-ee_u64 controlBaseReturnCode(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 644);
+ee_u64 controlBaseReturnCode(unsigned int control) {
+    return reinterpret_cast<const gt2k_menu::ControlBaseView *>(control)->returnCode;
 }
 
-ee_u64 controlBaseNextState(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 640);
+ee_u64 controlBaseNextState(unsigned int control) {
+    return reinterpret_cast<const gt2k_menu::ControlBaseView *>(control)->nextState;
 }
 
-unsigned int incrementControlBaseTick(unsigned int param_0) {
-    unsigned int val_1;
-    int val_2;
-
-    val_1 = param_0 + 620;
-    val_2 = *(unsigned int *)(unsigned char *)val_1 + 1;
-    *(unsigned int *)(unsigned char *)val_1 = val_2;
-    return (ee_u64)val_2;
+unsigned int incrementControlBaseTick(unsigned int control) {
+    gt2k_menu::ControlBaseView *view = reinterpret_cast<gt2k_menu::ControlBaseView *>(control);
+    int next = view->idleFrames + 1;
+    view->idleFrames = next;
+    return (ee_u64)next;
 }
 
-ee_u64 controlBaseTickCount(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 620);
+ee_u64 controlBaseTickCount(unsigned int control) {
+    return reinterpret_cast<const gt2k_menu::ControlBaseView *>(control)->idleFrames;
 }
 
 namespace gt2k_menu {
@@ -123,16 +123,16 @@ void ControlBase::resetIdleFrames() {
     m_idleExpired = 0;
 }
 
-void ControlBaseView::setTarget(int t) {
-    target = t;
-    stateA = 0;
-    stateB = 0;
+void ControlBaseView::setTarget(int limit) {
+    idleLimit = limit;
+    idleFrames = 0;
+    idleExpired = 0;
 }
 
 } // namespace gt2k_menu
 
-ee_u64 controlBaseInputPtr(unsigned int param_0) {
-    return (int)(param_0 + 308);
+ee_u64 controlBaseInputPtr(unsigned int control) {
+    return reinterpret_cast<int>(&reinterpret_cast<gt2k_menu::ControlBaseView *>(control)->secondPad);
 }
 
 extern "C" void *identityPlayerPtr(void *player) {

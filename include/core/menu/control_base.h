@@ -34,12 +34,12 @@ class ControlBase {
 protected:
     MenuControl m_firstPad;
     MenuControl m_secondPad;
-    int m_field616;
+    int m_inputState;
     int m_idleFrames;
     bool m_idleExpired;
     int m_idleLimit;
-    int m_field632;
-    int m_field636;
+    int m_idleMode;
+    int m_screenSaverFlag;
     int m_resultA;
     int m_resultB;
 

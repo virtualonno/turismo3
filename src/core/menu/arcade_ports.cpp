@@ -13,7 +13,6 @@ extern "C" {
 int localPortIndex();
 int linkedPortCount();
 void resetReplayOwner(void *, int);
-int setPageMode(int);
 void setTextBuffer__13TextPageStatePv(void *, void *);
 int refresh__7pdi1394i(pdi1394 *, int);
 void sendByte__7pdi1394Uc(pdi1394 *, unsigned char);

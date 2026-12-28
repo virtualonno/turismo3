@@ -10,8 +10,8 @@ struct ResultPanelIndex {
     int index;
 };
 
-inline ee_u64 resultPanelIndex(unsigned int param_0) {
-    return ((ResultPanelIndex *)param_0)->index;
+inline ee_u64 resultPanelIndex(unsigned int panel) {
+    return ((ResultPanelIndex *)panel)->index;
 }
 
 #endif

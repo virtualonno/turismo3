@@ -65,17 +65,17 @@ struct CardSlotStorage {
     void *manager;
     int index, selection;
     CardSlotFlag active;
-    CardSlotFlag flag16;
+    CardSlotFlag dirty;
     int reserved[2];
-    CardSlotFlag flag28;
+    CardSlotFlag populated;
     MemorycardFile *newFile;
 
     CardSlotStorage() {
         index = 0;
         selection = 0;
         active = SLOT_FLAG_OFF;
-        flag16 = SLOT_FLAG_OFF;
-        flag28 = SLOT_FLAG_OFF;
+        dirty = SLOT_FLAG_OFF;
+        populated = SLOT_FLAG_OFF;
         newFile = 0;
     }
 };
@@ -142,7 +142,7 @@ class MemorycardControl : public ControlBase {
     void *m_pageMemory;
     int m_pageCapacity;
     int m_pagesActive;
-    int m_field778;
+    int m_commentState;
     char m_comment[33];
 
 public:
@@ -207,12 +207,12 @@ public:
 // The control as the manager helpers see it: its two card managers and the current operation.
 struct MemorycardControlState {
 #if !GT3_SAVED_GAME_RESUME
-    unsigned char pad0[0x30550];
+    unsigned char controlState[0x30550];
 #else
-    unsigned char pad0[0x30620];
+    unsigned char controlState[0x30620];
 #endif
     struct SlotInterface *slots[2];
-    unsigned char pad1[0x84];
+    unsigned char slotsState[0x84];
     int state;
 
     bool isConfirmState() const;

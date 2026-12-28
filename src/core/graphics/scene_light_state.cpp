@@ -7,15 +7,11 @@
 #include <new>
 
 extern "C" {
-void pglSetPlane(float x, float y, float z, float w);
-void pglSetTint(float red, float green, float blue, float alpha);
 void pglSetAmbient(int parameter, const float *value);
-void pglLightParameter(int light, int property, const float *value);
 void projectModelDirection(float x, float y, float z);
 }
 
 void setSceneAxes(float upX, float upY, float upZ, float x, float y, float z);
-void setSceneFogRange(float start, float end);
 void setSceneFogColor(float, float, float);
 void configureSceneEmitter(SceneEmitter *emitter, float size, float radius, float height, float range, float drift, float fall);
 float sceneAtan2(float y, float x);

@@ -19,17 +19,32 @@ extern "C" void destroyVariableCameraBase(void *camera, int flags);
 
 extern const VirtualSlot passlineCameraDispatch[];
 
+struct PasslineCameraState {
+    const VirtualSlot *vtable;
+    signed char mode;
+    signed char previousMode;
+    short flags;
+    char viewHeader[120];
+    float scale;
+    float previousScale;
+    float zoom;
+    char viewVectors[80];
+    int active;
+    char timingState[20];
+    int splineId;
+    char courseReserved[8];
+    void *spline;
+    short segment;
+    short segmentReserved;
+    float progress;
+};
+
 extern "C" void *constructPasslineCamera(void *camera) {
-    struct Cam {
-        const VirtualSlot *vtable;
-        signed char f04;
-        signed char f05;
-    };
-    Cam *c = (Cam *)camera;
+    PasslineCameraState *c = (PasslineCameraState *)camera;
     constructVariableCameraBase(c);
     c->vtable = passlineCameraDispatch;
-    c->f04 = 1;
-    c->f05 = 1;
+    c->mode = 1;
+    c->previousMode = 1;
     return c;
 }
 
@@ -52,30 +67,16 @@ extern "C" void startPasslineCameraDefault(void *camera, void *target) {
 }
 
 extern "C" void startPasslineCameraSpline(void *camera, void *course, int splineId) {
-    struct Cam {
-        char pad00[128];
-        float f80;
-        float pad84;
-        float zoom;
-        char pad8C[80];
-        int active;
-        char padE0[20];
-        int fF4;
-        char padF8[8];
-        void *spline;
-        int pad104;
-        float t;
-    };
-    Cam *c = (Cam *)camera;
-    c->fF4 = splineId;
+    PasslineCameraState *c = (PasslineCameraState *)camera;
+    c->splineId = splineId;
     c->spline = 0;
     if (splineId) {
         c->spline = RaceCourse::startTable->entries;
     }
-    c->f80 = 1.0f;
+    c->scale = 1.0f;
     c->zoom = 1.428148f;
     c->active = 0;
-    c->t = 0.0f;
+    c->progress = 0.0f;
 }
 
 extern "C" int updateStartingPath(StartingShot *view, ShotRace *, void *, StartCameraPose *, CameraLapHistory *) {
@@ -129,8 +130,8 @@ extern "C" int updateStartingPath(StartingShot *view, ShotRace *, void *, StartC
 
 int cameraStubReturnThreeOne ( void ) { return 3 ; }
 
-ee_u64 passlineCameraFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 6);
+ee_u64 passlineCameraFlags(unsigned int camera) {
+    return reinterpret_cast<const PasslineCameraState *>(camera)->flags;
 }
 
 #ifndef EE_UINT128_TYPEDEF
@@ -145,30 +146,28 @@ extern "C" void applyPasslineCameraFrustum(void *camera, const float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), state->zoom[0]);
 }
 
-void applyPasslineCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyPasslineCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+    pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
-float passlineCameraTime(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 264);
+float passlineCameraTime(unsigned int camera) {
+    return reinterpret_cast<const PasslineCameraState *>(camera)->progress;
 }
 
-void setPasslineCameraTime(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 264) = param_1;
-    return;
+void setPasslineCameraTime(unsigned int camera, float progress) {
+    reinterpret_cast<PasslineCameraState *>(camera)->progress = progress;
 }
 
-ee_u64 passlineCameraSegment(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 260);
+ee_u64 passlineCameraSegment(unsigned int camera) {
+    return reinterpret_cast<const PasslineCameraState *>(camera)->segment;
 }
 
-ee_u64 passlineCameraSplineId(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 244);
+ee_u64 passlineCameraSplineId(unsigned int camera) {
+    return reinterpret_cast<const PasslineCameraState *>(camera)->splineId;
 }
 
-ee_u64 passlineCameraSplinePtr(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 256);
+ee_u64 passlineCameraSplinePtr(unsigned int camera) {
+    return (int)reinterpret_cast<const PasslineCameraState *>(camera)->spline;
 }
 
 float passlineCameraWeight(void) {

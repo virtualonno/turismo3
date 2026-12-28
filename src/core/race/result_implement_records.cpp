@@ -19,9 +19,6 @@ static const float resultStep = 1.0f / VideoFrameRate;
 
 extern "C" {
 void finish__14RaceResultBase(void *);
-void displayColor(FontDisplay *, float r, float g, float b, float a);
-void forwardTextSpacing(FontDisplay *display, float character, float line);
-void displayTextFlags(FontDisplay *, int flags);
 }
 int selectDisplayFont(FontDisplay *display, const char *name);
 const char *formatRankOrdinal(int rank);

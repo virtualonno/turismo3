@@ -7,20 +7,6 @@
 #include "core/system/wake_queue.h"
 #include "core/lib/kernel.h"
 
-#if !GT3_SDK_224
-unsigned char threadPatchImage[1856] = {
-#include "content/kernel_patch_80076000_jp.inc"
-};
-#else
-unsigned char threadPatchImage[1856] = {
-#include "content/kernel_patch_80076000.inc"
-};
-#endif
-
-unsigned char threadPatchVector[32] = {
-#include "content/kernel_patch_00082000.inc"
-};
-
 int k_syscall_patch_table[] = {
     0x5a, (int)_kCopyBytes,
     0x5b, (int)0x80076000,

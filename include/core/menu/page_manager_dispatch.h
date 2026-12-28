@@ -11,23 +11,23 @@ struct PageActionEntry {
 };
 
 struct PageNodeInfo {
-    unsigned char pad00[0x104];
+    unsigned char nodeHeader[0x104];
     int count;
 };
 
 struct PageManagerDispatch {
-    unsigned char pad00[0x0c];
+    unsigned char managerHeader[0x0c];
     PageNodeInfo *node;
-    unsigned char pad10[0x1dc - 0x10];
+    unsigned char directoryState[0x1dc - 0x10];
     PageResources *curRes;
-    unsigned char pad1E0[0x1e4 - 0x1e0];
+    unsigned char resourceTail[0x1e4 - 0x1e0];
     char ring[0xa18 - 0x1e4];
-    int arg0;
-    int arg1;
+    int firstArg;
+    int secondArg;
     char defaultName[0xae4 - 0xa20];
     int index;
     void *pages[2];
-    unsigned char padAF0[0xb0c - 0xaf0];
+    unsigned char pagesTail[0xb0c - 0xaf0];
     PageActionEntry *table;
     int tableCount;
     void *ctx;

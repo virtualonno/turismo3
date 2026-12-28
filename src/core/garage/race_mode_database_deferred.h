@@ -6,73 +6,105 @@
 #endif
 
 #include "gt3/compiler.h"
+#include "core/garage/race_mode_database.h"
 
-inline ee_u64 raceModeHeaderCount(unsigned int param_0) {
-    return *(unsigned short *)(*(unsigned char * *)(unsigned char *)(unsigned int)param_0 + 8);
+struct RaceModeTableHeader {
+    unsigned int magic;
+    unsigned short version;
+    unsigned short flags;
+    unsigned short count;
+    unsigned short stride;
+};
+
+struct RaceModeRuleRecord {
+    unsigned long key;
+    unsigned short unsignedRules[8];
+    short signedRules[5];
+};
+
+inline ee_u64 raceModeHeaderCount(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->modes->count;
 }
 
-inline ee_u64 raceModeHeaderVersion(unsigned int param_0) {
-    return *(unsigned short *)(*(unsigned char * *)(unsigned char *)(unsigned int)param_0 + 4);
+inline ee_u64 raceModeHeaderVersion(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeTableHeader *>(db->modes)->version;
 }
 
-inline ee_u64 raceModeEntryByte9(unsigned int param_0) {
-    return *(unsigned char *)(*(unsigned char * *)(unsigned char *)(param_0 + 8) + 9);
+inline ee_u64 raceModeEntryByte9(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->mode->reserved[0];
 }
 
-inline ee_u64 raceModeEntryByte10(unsigned int param_0) {
-    return *(unsigned char *)(*(unsigned char * *)(unsigned char *)(param_0 + 8) + 10);
+inline ee_u64 raceModeEntryByte10(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->mode->reserved[1];
 }
 
-inline ee_u64 raceModeEntryByte11(unsigned int param_0) {
-    return *(unsigned char *)(*(unsigned char * *)(unsigned char *)(param_0 + 8) + 11);
+inline ee_u64 raceModeEntryByte11(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->mode->reserved[2];
 }
 
-inline ee_u64 raceModeEntryByte12(unsigned int param_0) {
-    return *(unsigned char *)(*(unsigned char * *)(unsigned char *)(param_0 + 8) + 12);
+inline ee_u64 raceModeEntryByte12(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->mode->reserved[3];
 }
 
-inline ee_u64 raceModeEntryByte13(unsigned int param_0) {
-    return *(unsigned char *)(*(unsigned char * *)(unsigned char *)(param_0 + 8) + 13);
+inline ee_u64 raceModeEntryByte13(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->mode->reserved[4];
 }
 
-inline ee_u64 raceModeEntryByte14(unsigned int param_0) {
-    return *(unsigned char *)(*(unsigned char * *)(unsigned char *)(param_0 + 8) + 14);
+inline ee_u64 raceModeEntryByte14(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return db->mode->reserved[5];
 }
 
-inline ee_u64 raceModeRuleShort8(unsigned int param_0) {
-    return *(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 8);
+inline ee_u64 raceModeRuleShort8(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->unsignedRules[0];
 }
 
-inline ee_u64 raceModeRuleShort10(unsigned int param_0) {
-    return *(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 10);
+inline ee_u64 raceModeRuleShort10(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->unsignedRules[1];
 }
 
-inline ee_u64 raceModeRuleSigned24(unsigned int param_0) {
-    return (short)*(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 24);
+inline ee_u64 raceModeRuleSigned24(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->signedRules[0];
 }
 
-inline ee_u64 raceModeRuleSigned30(unsigned int param_0) {
-    return (short)*(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 30);
+inline ee_u64 raceModeRuleSigned30(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->signedRules[3];
 }
 
-inline ee_u64 raceModeRuleSigned32(unsigned int param_0) {
-    return (short)*(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 32);
+inline ee_u64 raceModeRuleSigned32(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->signedRules[4];
 }
 
-inline ee_u64 raceModeRuleSigned26(unsigned int param_0) {
-    return (short)*(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 26);
+inline ee_u64 raceModeRuleSigned26(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->signedRules[1];
 }
 
-inline ee_u64 raceModeRuleSigned28(unsigned int param_0) {
-    return (short)*(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 28);
+inline ee_u64 raceModeRuleSigned28(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->signedRules[2];
 }
 
-inline ee_u64 raceModeRuleShort18(unsigned int param_0) {
-    return *(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 18);
+inline ee_u64 raceModeRuleShort18(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->unsignedRules[5];
 }
 
-inline ee_u64 raceModeRuleShort12(unsigned int param_0) {
-    return *(unsigned short *)(*(unsigned char * *)(unsigned char *)(param_0 + 12) + 12);
+inline ee_u64 raceModeRuleShort12(unsigned int database) {
+    const RaceModeDatabase *db = reinterpret_cast<const RaceModeDatabase *>(database);
+    return reinterpret_cast<const RaceModeRuleRecord *>(db->detail)->unsignedRules[2];
 }
 
 #endif

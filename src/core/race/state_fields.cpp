@@ -54,19 +54,19 @@ void initDriverLineState(CarControl *control, unsigned index, int type) {
     d->flags[2] = (bits >> 2) & 1;
     d->flags[3] = (bits >> 3) & 1;
     unsigned int m0 = *(unsigned int *)d->flags;
-    d->active0 = ((m0 & 0xffff) != 0 && d->brakeRate != 0.0f);
-    d->active1 = ((m0 & 0xffff0000) != 0 && d->brakeCutScale != 0.0f);
+    d->oversteerBrakeActive = ((m0 & 0xffff) != 0 && d->brakeRate != 0.0f);
+    d->oversteerCutActive = ((m0 & 0xffff0000) != 0 && d->brakeCutScale != 0.0f);
 
     d->throttleRate = raw->prefix[21] * 0.01f;
     d->throttleThreshold = raw->prefix[22] * 0.01f;
     d->throttleCutScale = raw->prefix[23] * 0.01f;
-    d->flags2[0] = (bits >> 4) & 1;
-    d->flags2[1] = (bits >> 5) & 1;
-    d->flags2[2] = (bits >> 6) & 1;
-    d->flags2[3] = (bits >> 7) & 1;
-    unsigned int m1 = *(unsigned int *)d->flags2;
-    d->active2 = ((m1 & 0xffff) != 0 && d->throttleRate != 0.0f);
-    d->active3 = ((m1 & 0xffff0000) != 0 && d->throttleCutScale != 0.0f);
+    d->understeerFlags[0] = (bits >> 4) & 1;
+    d->understeerFlags[1] = (bits >> 5) & 1;
+    d->understeerFlags[2] = (bits >> 6) & 1;
+    d->understeerFlags[3] = (bits >> 7) & 1;
+    unsigned int m1 = *(unsigned int *)d->understeerFlags;
+    d->understeerBrakeActive = ((m1 & 0xffff) != 0 && d->throttleRate != 0.0f);
+    d->understeerCutActive = ((m1 & 0xffff0000) != 0 && d->throttleCutScale != 0.0f);
 
     d->tractionSlipSlope = raw->prefix[11] * 0.1f;
     d->tractionSlipThreshold = raw->prefix[12] * 0.01f;

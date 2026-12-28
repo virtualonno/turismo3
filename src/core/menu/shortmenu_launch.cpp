@@ -55,42 +55,42 @@ void clearShortmenuRenderTarget(unsigned);
 void releaseShortmenuHeap(unsigned);
 
 struct RaceListNode {
-    unsigned char pad00[0x10];
+    unsigned char linkHeader[0x10];
     RaceListNode *next;
     int key;
 };
 
 struct RaceListData {
     int count;
-    int pad04;
+    int capacity;
     void **entries;
-    int pad0c[2];
+    void *listBounds[2];
     RaceListNode *head;
 };
 
 struct RaceEntryPayload {
-    unsigned char pad00[0x2104];
+    unsigned char entryState[0x2104];
     RaceSnapshotBlock block;
 };
 
 struct RaceEntryMeta {
-    unsigned char pad00[0x137c];
+    unsigned char carState[0x137c];
     RaceSnapshotBlock block;
 };
 
 struct RaceEntryObject {
-    unsigned char pad00[0x18];
+    unsigned char links[0x18];
     RaceEntryMeta *meta;
 };
 
 struct RaceEntryTable {
     int count;
-    int pad04;
+    int capacity;
     RaceEntryObject **items;
 };
 
 struct RaceEntryList {
-    unsigned char pad00[0x18];
+    int settings[6];
     RaceEntryTable *table;
 };
 
@@ -196,22 +196,22 @@ struct LicenseFinish {
 };
 
 struct RaceResultCarInfo {
-    unsigned char pad0000[0x1464];
-    unsigned char flag1464;
-    unsigned char pad1465[0x4f];
+    unsigned char state[0x1464];
+    unsigned char finished;
+    unsigned char lapHeader[0x4f];
     unsigned int bestLap;
 };
 
 struct RaceResultEntry {
-    unsigned char pad0000[0x10];
+    unsigned char links[0x10];
     RaceResultEntry *next;
     int finishState;
     RaceResultCarInfo *carInfo;
-    unsigned char pad001c[0x04];
+    unsigned int reserved;
     unsigned long long key;
-    unsigned char pad0028[0x20b8];
+    unsigned char raceState[0x20b8];
     int gridIndex;
-    unsigned char pad20e4[0x18];
+    unsigned char driverOptions[0x18];
     unsigned int totalTime;
 
     unsigned int bestLap() const { return carBestLapTime(reinterpret_cast<unsigned>(carInfo)); }
@@ -221,14 +221,15 @@ struct RaceResultList {
     int count;
     int capacity;
     RaceResultEntry **entries;
-    unsigned char pad0c[0x08];
+    RaceResultEntry *listHead;
+    RaceResultEntry *listTail;
     RaceResultEntry *at(int i) const { return entries[i]; }
     RaceResultEntry *first;
-    unsigned char pad18[0x04];
+    RaceResultEntry *trailer;
 };
 
 struct RaceResultContext {
-    unsigned char pad00[0x18];
+    int settings[6];
     RaceResultList *list;
 
     int count() const { return list->count; }
@@ -239,11 +240,11 @@ struct RaceResultRow {
     unsigned int totalTime;
     unsigned int bestLap;
     int didNotFinish;
-    int pad14;
+    int tailPadding;
 };
 
 struct RaceResultTable {
-    unsigned char pad00[0x38];
+    unsigned char menuHeader[0x38];
     RaceResultRow rows[1];
 };
 
@@ -525,7 +526,7 @@ void buildRaceResults(RaceResultContext *ctx, RaceResultTable *out, int checkFin
     int i;
     for (i = 0; i < ctx->list->count; i++) {
         row.key = entry->key;
-        if (entry->carInfo->flag1464 != 0) {
+        if (entry->carInfo->finished != 0) {
             row.bestLap = entry->carInfo->bestLap;
         } else {
             row.bestLap = 0x157529ff;
@@ -652,8 +653,9 @@ void selectRaceByCode(const char *code) {
 } // namespace gt2k_race
 
 void RaceTimeState::reset() {
-    field10 = 0;
-    field00 = 0;
-    field08 = 0;
-    maxTimeMs = 359999999;
+    gt2k_race::RaceResultRow *row = reinterpret_cast<gt2k_race::RaceResultRow *>(this);
+    row->didNotFinish = 0;
+    row->key = 0;
+    row->totalTime = 0;
+    row->bestLap = 359999999;
 }

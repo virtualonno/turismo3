@@ -10,7 +10,6 @@
 #include "core/graphics/vram.h"
 #include "core/system/pdistd_print_format.h"
 
-void useStripTexture(PglTexture *texture);
 
 void WheelAsset::fixup() {
     unsigned delta = (unsigned)this - base;
@@ -185,8 +184,8 @@ extern "C" void drawWheelInstance(TireModelBase *instance) {
     layout->resource->draw(axle);
 }
 
-ee_u64 tireModelHasReflectionFlag(unsigned int param_0) {
-    return (ee_u64)(unsigned int)((int)*(unsigned int *)(*(unsigned char * *)(unsigned char *)(param_0 + 132) + 20) >> 1) & 1;
+ee_u64 tireModelHasReflectionFlag(unsigned int model) {
+    return (ee_u64)(unsigned int)(reinterpret_cast<const TireModelBase *>(model)->tire.shape->flags >> 1) & 1;
 }
 
 int TireModelBase::modelOffset() const {
@@ -197,18 +196,18 @@ int TireModelBase::variant() const {
     return tire.layout->variant(defaultVariant, tire.wheel);
 }
 
-void setCoreWordSlot35(unsigned int param_0, unsigned int param_1) {
-    ((unsigned int *)param_0)[35] = param_1;
+void setCoreWordSlot35(unsigned int model, unsigned int variant) {
+    reinterpret_cast<TireModelBase *>(model)->defaultVariant = variant;
 }
 
-void setTireModelHandle(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(unsigned int)param_0 = param_1;
+void setTireModelHandle(unsigned int model, unsigned int wheel) {
+    reinterpret_cast<TireModelBase *>(model)->tire.wheel = wheel;
 }
 
-void setCoreWordField136(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(void *)((unsigned int)param_0 + 136) = param_1;
+void setCoreWordField136(unsigned int model, unsigned int layout) {
+    reinterpret_cast<TireModelBase *>(model)->tire.layout = reinterpret_cast<WheelLayout *>(layout);
 }
 
-void setTireModelResource(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 132) = param_1;
+void setTireModelResource(unsigned int model, unsigned int shape) {
+    reinterpret_cast<TireModelBase *>(model)->tire.shape = reinterpret_cast<TireShape *>(shape);
 }

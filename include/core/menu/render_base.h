@@ -10,7 +10,6 @@ class Surface;
 namespace gt2k_menu {
 
 class RenderBase;
-void initMenuGraphicsRoot(RenderBase *render);
 
 class RenderBase : public GameObject {
 public:

@@ -10,7 +10,7 @@
 // Views of the arcade control used by the routines that build its car page items.
 
 struct ArcadeSpecOwner {
-    unsigned char pad0000[0x04c0];
+    unsigned char controlState[0x04c0];
     void *parent;
     char layout[0xe50 - 0x4c4];
     char firstPreview[0x1538];
@@ -24,28 +24,28 @@ struct ArcadeSpecOwner {
 namespace gt2k_menu {
 
 struct ArcadePreviewOwner {
-    unsigned char pad0000[0x0e50];
-    CarPreviewColorManager preview0;
-    CarPreviewColorManager preview1;
-    unsigned char pad38c0[0x38dc - 0x38c0];
+    unsigned char controlAndPage[0x0e50];
+    CarPreviewColorManager firstPreview;
+    CarPreviewColorManager secondPreview;
+    unsigned char courseSelection[0x38dc - 0x38c0];
     int classIndex0;
-    unsigned char pad38e0[0x38f4 - 0x38e0];
+    unsigned char firstOptions[0x38f4 - 0x38e0];
     int carId0;
-    unsigned char pad38f8[0x3974 - 0x38f8];
+    unsigned char firstCarSelection[0x3974 - 0x38f8];
     int classIndex1;
-    unsigned char pad3978[0x398c - 0x3978];
+    unsigned char secondOptions[0x398c - 0x3978];
     int carId1;
 
     void applyPreviewCar(int player);
 };
 
 struct ArcadeColorChipOwner {
-    unsigned char pad0000[0x04c0];
+    unsigned char controlState[0x04c0];
     void *parent;
-    unsigned char pad04c4[0x0e50 - 0x04c4];
-    CarPreviewColorManager preview1;
-    CarPreviewColorManager preview2;
-    unsigned char pad38c0[0x3914 - 0x38c0];
+    unsigned char pageLayout[0x0e50 - 0x04c4];
+    CarPreviewColorManager firstPreview;
+    CarPreviewColorManager secondPreview;
+    unsigned char selectionState[0x3914 - 0x38c0];
     unsigned char color1[0x39ac - 0x3914];
     unsigned char color2[0x100];
 
@@ -53,9 +53,9 @@ struct ArcadeColorChipOwner {
 };
 
 struct ArcadeDriveLayoutOwner {
-    unsigned char pad000[0x4c0];
+    unsigned char controlState[0x4c0];
     const void *arg;
-    unsigned char pad4c4[0x0e50 - 0x4c4];
+    unsigned char pageLayout[0x0e50 - 0x4c4];
     CarPreviewColorManager car1;
     CarPreviewColorManager car2;
 
@@ -63,7 +63,7 @@ struct ArcadeDriveLayoutOwner {
 };
 
 struct ItemSlotOwner {
-    unsigned char pad000[0x12c];
+    unsigned char cursorState[0x12c];
     Item *itemA;
     Item *itemB;
 
@@ -78,21 +78,21 @@ struct MiniCursor;
 struct CircleGauge;
 
 struct TimeTrialDocOwner {
-    unsigned char pad0000[0x2e4];
+    unsigned char inputState[0x2e4];
     PageManager page;
     unsigned char pageTail[0x38f4 - 0x2e4 - sizeof(PageManager)];
     int selection;
 #if !GT3_DUAL_MPEG_RPC
-    unsigned char pad38f8[0x3a1c - 0x38f8];
+    unsigned char selectionState[0x3a1c - 0x38f8];
 #else
-    unsigned char pad38f8[0x3a3c - 0x38f8];
+    unsigned char selectionState[0x3a3c - 0x38f8];
 #endif
     Item *arrowL;
     Item *arrowR;
     Item *arrow;
-    unsigned char pad3a48[0x3a4c - 0x3a48];
+    unsigned char arrowState[0x3a4c - 0x3a48];
     Item *docItem;
-    unsigned char pad3a50[0x3ad0 - 0x3a50];
+    unsigned char docDetails[0x3ad0 - 0x3a50];
     ScrollTarget *target;
 
     void createTimeTrialDoc();
@@ -101,9 +101,9 @@ struct TimeTrialDocOwner {
 
 struct ArcadeOverlayOwner {
 #if !GT3_DUAL_MPEG_RPC
-    unsigned char pad0000[0x3b1c];
+    unsigned char menuState[0x3b1c];
 #else
-    unsigned char pad0000[0x3b3c];
+    unsigned char menuState[0x3b3c];
 #endif
     void *overlay;
 

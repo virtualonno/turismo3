@@ -90,7 +90,7 @@ extern "C" float evaluateDriverLine(DriverLine *line) {
             if (perSpeed < limit) perSpeed = limit;
             perSpeed *= 1.0f - raceCosine(points[wrapLinePoint(line->point, count)].dirX);
             float distance = shed * perSpeed;
-            float bias = (float)(signed char)points[wrapLinePoint(line->point, count)].pad1[0] * 0.01 + 1.0;
+            float bias = (float)(signed char)points[wrapLinePoint(line->point, count)].adjustments[0] * 0.01 + 1.0;
             if (bias < 0.1f) bias = 0.1f;
             distance *= bias;
             if (tuning->initial < 1.0f) distance *= tuning->initial;

@@ -8,16 +8,16 @@ namespace gt2k_menu {
 struct GtModeLists {
     unsigned char prefix[3528];
     int current;
-    unsigned char pad_0xdcc[8];
+    unsigned char currentTail[8];
     ButtonList *lists[1];
 };
 
 struct RaceEntryRules {
     unsigned char prefix[411];
     unsigned char license;
-    unsigned char pad_0x19c[54];
+    unsigned char licenseTail[54];
     unsigned char tires;
-    unsigned char pad_0x1d3[33];
+    unsigned char tiresTail[33];
     unsigned char tuning;
     unsigned char aspiration;
     unsigned char drivetrain;

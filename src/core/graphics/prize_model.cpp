@@ -139,22 +139,20 @@ int PrizeBase::count() const {
     return model ? model->count : 0;
 }
 
-void setPrizeModelFlagB(unsigned int param_0, unsigned int param_1) {
-    *(unsigned char *)(unsigned char *)(param_0 + 141) = param_1;
-    return;
+void setPrizeModelFlagB(unsigned int prize, unsigned int visible) {
+    reinterpret_cast<PrizeBase *>(prize)->visible = visible;
 }
 
-void setPrizeModelFlagA(unsigned int param_0, unsigned int param_1) {
-    *(unsigned char *)(unsigned char *)(param_0 + 140) = param_1;
-    return;
+void setPrizeModelFlagA(unsigned int prize, unsigned int active) {
+    reinterpret_cast<PrizeBase *>(prize)->active = active;
 }
 
-ee_u64 prizeModelFlagB(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 141);
+ee_u64 prizeModelFlagB(unsigned int prize) {
+    return reinterpret_cast<const PrizeBase *>(prize)->visible;
 }
 
-ee_u64 prizeModelFlagA(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 140);
+ee_u64 prizeModelFlagA(unsigned int prize) {
+    return reinterpret_cast<const PrizeBase *>(prize)->active;
 }
 
 void PrizeBase::applySecond() {

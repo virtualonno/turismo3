@@ -9,11 +9,6 @@
 #include "core/system/rtti_runtime.h"
 
 extern "C" {
-void pglColor(unsigned int color);
-void pglEnable(int mode);
-void pglDisable(int mode);
-void pglAlphaFunc(int func, float ref);
-void pglTexParameter(int parameter, int value);
 }
 
 extern int raceStartupFlags[];

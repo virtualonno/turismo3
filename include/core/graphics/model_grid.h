@@ -45,7 +45,7 @@ struct ModelGridVertex {
 
 struct ModelGridTriangle {
     unsigned short indices[3];
-    unsigned short pad06;
+    unsigned short indexPad;
     union Attribute {
         unsigned short value;
         unsigned char code;

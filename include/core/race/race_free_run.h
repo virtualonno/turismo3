@@ -19,15 +19,15 @@ struct RaceEvents {
 };
 
 struct RaceFreeRun {
-    unsigned char pad00[0x18];
+    unsigned char orgHeader[0x18];
     RaceEntryBase *grid;
-    unsigned char pad1c[0xc];
+    unsigned char gridTail[0xc];
     void *event;
-    unsigned char pad2c[0xc];
+    unsigned char eventTail[0xc];
     RaceCourse *course;
     GhostRace *ghostManager;
     RaceGhostFlags ghostFlags;
-    unsigned char pad50[0x1c];
+    unsigned char ghostTail[0x1c];
     int raceOptionOne;
     int isPlayback;
     int isAutoDrive;

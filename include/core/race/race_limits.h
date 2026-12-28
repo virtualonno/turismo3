@@ -11,19 +11,19 @@ struct RaceLimits {
     unsigned char pitPower[4];
     unsigned char pitBrake[4];
     signed char pitSpeed[4];
-    unsigned char pad1c[4];
+    unsigned char pitSpeedTail[4];
     unsigned char gapScalePercent;
-    unsigned char pad21;
+    unsigned char gapScalePad;
     unsigned char battleFinishFlag;
-    unsigned char pad23;
+    unsigned char battleFinishPad;
     unsigned char penaltyPercent;
     unsigned char penaltyStart;
-    unsigned char penaltyEnd10;
-    unsigned char pad27;
+    unsigned char penaltyEndTens;
+    unsigned char penaltyPad;
     unsigned char boostPercent;
     unsigned char boostStart;
-    unsigned char boostEnd10;
-    unsigned char pad2b;
+    unsigned char boostEndTens;
+    unsigned char boostPad;
     unsigned char maxTireWear;
     unsigned char maxTireLoss;
     unsigned char pitWearThreshold;
@@ -33,7 +33,7 @@ struct RaceLimits {
     unsigned char warmLoss;
     unsigned char wornWear;
     unsigned char wornLoss;
-    unsigned char pad35[3];
+    unsigned char wearStateTail[3];
     int mode() const { return modeValue; }
     unsigned short minutes;
     short startOffset;

@@ -141,10 +141,10 @@ int SettingArchive::applyToCar(CarEquipmentState *car) const {
     if (dst->keys[20] == storage.saved.keys[20]) {
         dst->asmLevel = storage.saved.asmLevel;
         dst->tcsLevel = storage.saved.tcsLevel;
-        dst->susp0 = storage.saved.susp0;
-        dst->susp1 = storage.saved.susp1;
-        dst->susp2 = storage.saved.susp2;
-        dst->susp3 = storage.saved.susp3;
+        dst->assistA = storage.saved.assistA;
+        dst->assistB = storage.saved.assistB;
+        dst->assistC = storage.saved.assistC;
+        dst->assistD = storage.saved.assistD;
     } else {
         ++mismatch;
     }

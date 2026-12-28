@@ -1,3 +1,4 @@
+#include <eetypes.h>
 #include <new>
 #include "ee_hw.h"
 #include "core/camera/shot_bank.h"
@@ -79,7 +80,6 @@ extern "C" int variableCameraDefaultUpdate(void) {
 }
 
 extern "C" int disableInterrupts();
-extern "C" void pglLoadMatrix(const float *matrix);
 
 extern "C" void stepVariableCamera(void *camera, void *race, void *input, void *car, void *extra) {
     VariableCameraBaseState *c = reinterpret_cast<VariableCameraBaseState *>(camera);
@@ -128,23 +128,17 @@ ee_u64 variableCameraDefaultMode(void) {
     return 3;
 }
 
-ee_u64 variableCameraFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 6);
+ee_u64 variableCameraFlags(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
-
-#ifndef EE_UINT128_TYPEDEF
-#define EE_UINT128_TYPEDEF
-typedef unsigned int uint128_t __attribute__((mode(TI)));
-#endif
 
 extern "C" void applyVariableCameraFrustum(void *camera, const float *frustum) {
     setCameraFrustum(frustum[0], frustum[1], frustum[3], frustum[2], frustum[4], frustum[5], frustum[6]);
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), 1.428148f);
 }
 
-void applyVariableCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyVariableCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+    pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
 namespace pdistd { float logf(float x); }
@@ -159,30 +153,28 @@ unsigned long raceCameraBaseStubZeroB ( void ) { return 0 ; }
 
 unsigned long raceCameraBaseStubZeroA ( void ) { return 0 ; }
 
-float variableCameraBlendWeight(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->blendWeight;
+float variableCameraBlendWeight(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->blendWeight;
 }
 
-void setVariableCameraBlendWeight(unsigned int param_0, float param_1) {
-    ((VariableCameraBaseState *)param_0)->blendWeight = param_1;
-    return;
+void setVariableCameraBlendWeight(unsigned int camera, float weight) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->blendWeight = weight;
 }
 
-ee_u64 variableCameraTimerTwo(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->timerTwo;
+ee_u64 variableCameraTimerTwo(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->timerTwo;
 }
 
-void setVariableCameraTimerTwo(unsigned int param_0, unsigned int param_1) {
-    ((VariableCameraBaseState *)param_0)->timerTwo = param_1;
-    return;
+void setVariableCameraTimerTwo(unsigned int camera, unsigned int timer) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->timerTwo = timer;
 }
 
-ee_u64 variableCameraShotCount(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->shotCount;
+ee_u64 variableCameraShotCount(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->shotCount;
 }
 
-ee_u64 variableCameraShotMode(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->shotMode;
+ee_u64 variableCameraShotMode(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->shotMode;
 }
 
 extern "C" void setVariableCameraShotMode(void *camera, int mode, int count) {
@@ -191,98 +183,100 @@ extern "C" void setVariableCameraShotMode(void *camera, int mode, int count) {
     state->shotCount = count;
 }
 
-ee_u64 variableCameraStateFlags(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->stateFlags;
+ee_u64 variableCameraStateFlags(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->stateFlags;
 }
 
-float variableCameraDistanceAt(unsigned int param_0, unsigned int param_1) {
-    return ((const VariableCameraBaseState *)param_0)->distance[param_1];
+float variableCameraDistanceAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->distance[index];
 }
 
-float variableCameraDistance(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->distance[0];
+float variableCameraDistance(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->distance[0];
 }
 
-ee_u64 variableCameraMatrixPtr(unsigned int param_0) {
-    return (int)(param_0 + 64);
+ee_u64 variableCameraMatrixPtr(unsigned int camera) {
+    return (int)reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix;
 }
 
-float variableCameraLookZAt(unsigned int param_0, unsigned int param_1) {
-    return *(float *)(unsigned char *)((param_1 << 4) + param_0 + 184);
+float variableCameraLookZAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(index * sizeof(ShotVector) + camera)->look[0].z;
 }
 
-float variableCameraLookYAt(unsigned int param_0, unsigned int param_1) {
-    return *(float *)(unsigned char *)((param_1 << 4) + param_0 + 180);
+float variableCameraLookYAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(index * sizeof(ShotVector) + camera)->look[0].y;
 }
 
-float variableCameraLookXAt(unsigned int param_0, unsigned int param_1) {
-    return *(float *)(unsigned char *)((param_1 << 4) + param_0 + 176);
+float variableCameraLookXAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(index * sizeof(ShotVector) + camera)->look[0].x;
 }
 
-float variableCameraLookZ(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->look[0].z;
+float variableCameraLookZ(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->look[0].z;
 }
 
-float variableCameraLookY(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->look[0].y;
+float variableCameraLookY(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->look[0].y;
 }
 
-float variableCameraLookX(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->look[0].x;
+float variableCameraLookX(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->look[0].x;
 }
 
-float variableCameraPosZAt(unsigned int param_0, unsigned int param_1) {
-    return *(float *)(unsigned char *)((param_1 << 4) + param_0 + 152);
+float variableCameraPosZAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(index * sizeof(ShotVector) + camera)->position[0].z;
 }
 
-float variableCameraPosYAt(unsigned int param_0, unsigned int param_1) {
-    return *(float *)(unsigned char *)((param_1 << 4) + param_0 + 148);
+float variableCameraPosYAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(index * sizeof(ShotVector) + camera)->position[0].y;
 }
 
-float variableCameraPosXAt(unsigned int param_0, unsigned int param_1) {
-    return *(float *)(unsigned char *)((param_1 << 4) + param_0 + 144);
+float variableCameraPosXAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(index * sizeof(ShotVector) + camera)->position[0].x;
 }
 
-float readVariableCameraPosZ(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->position[0].z;
+float readVariableCameraPosZ(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->position[0].z;
 }
 
-float readVariableCameraPosY(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->position[0].y;
+float readVariableCameraPosY(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->position[0].y;
 }
 
-float readVariableCameraPosX(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->position[0].x;
+float readVariableCameraPosX(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->position[0].x;
 }
 
-float variableCameraFovScaleAt(unsigned int param_0, unsigned int param_1) {
-    return ((const VariableCameraBaseState *)param_0)->scale[param_1];
+float variableCameraFovScaleAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->scale[index];
 }
 
-void setCameraFloatField128 ( unsigned int param_0 , float param_1 ) { ((VariableCameraBaseState *)param_0)->scale[0] = param_1 ; return ; }
-
-ee_u64 variableCameraUpdated(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->updated;
+void setCameraFloatField128(unsigned int camera, float scale) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->scale[0] = scale;
 }
 
-void setCameraWordField216 ( unsigned int param_0 , unsigned int param_1 ) { * ( unsigned int * ) ( unsigned char * ) ( ( unsigned int ) param_0 + 216 ) = param_1 ; return ; }
-
-void setVariableCameraFlags(unsigned int param_0, unsigned int param_1) {
-    ((VariableCameraBaseState *)param_0)->flags = param_1;
-    return;
+ee_u64 variableCameraUpdated(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->updated;
 }
 
-ee_u64 variableCameraSubType(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->subtype;
+void setCameraWordField216(unsigned int camera, unsigned int updated) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->updated = updated;
 }
 
-ee_u64 variableCameraType(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->type;
+void setVariableCameraFlags(unsigned int camera, unsigned int flags) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->flags = flags;
 }
 
-void setVariableCameraSubType(unsigned int param_0, unsigned int param_1) {
-    ((VariableCameraBaseState *)param_0)->subtype = param_1;
-    return;
+ee_u64 variableCameraSubType(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->subtype;
+}
+
+ee_u64 variableCameraType(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->type;
+}
+
+void setVariableCameraSubType(unsigned int camera, unsigned int subtype) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->subtype = subtype;
 }
 
 extern "C" void setVariableCameraTypePair(void *camera, int val) {
@@ -291,68 +285,70 @@ extern "C" void setVariableCameraTypePair(void *camera, int val) {
     state->subtype = val;
 }
 
-void setVariableCameraDistance(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 208) = param_1;
-    return;
+void setVariableCameraDistance(unsigned int camera, float distance) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->distance[0] = distance;
 }
 
-void setCameraFloatField152 ( unsigned int param_0 , float param_1 ) { ((VariableCameraBaseState *)param_0)->position[0].z = param_1 ; return ; }
-
-void setCameraFloatField148 ( unsigned int param_0 , float param_1 ) { ((VariableCameraBaseState *)param_0)->position[0].y = param_1 ; return ; }
-
-void setVariableCameraPosX(unsigned int param_0, float param_1) {
-    ((VariableCameraBaseState *)param_0)->position[0].x = param_1;
-    return;
+void setCameraFloatField152(unsigned int camera, float z) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->position[0].z = z;
 }
 
-void setCameraFloatField184 ( unsigned int param_0 , float param_1 ) { ((VariableCameraBaseState *)param_0)->look[0].z = param_1 ; return ; }
-
-void setCameraFloatField180 ( unsigned int param_0 , float param_1 ) { ((VariableCameraBaseState *)param_0)->look[0].y = param_1 ; return ; }
-
-void setVariableCameraLookX(unsigned int param_0, float param_1) {
-    ((VariableCameraBaseState *)param_0)->look[0].x = param_1;
-    return;
+void setCameraFloatField148(unsigned int camera, float y) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->position[0].y = y;
 }
 
-void setCameraFloatField136 ( unsigned int param_0 , float param_1 ) { ((VariableCameraBaseState *)param_0)->zoom[0] = param_1 ; return ; }
-
-float variableCameraZoomAt(unsigned int param_0, unsigned int param_1) {
-    return ((const VariableCameraBaseState *)param_0)->zoom[param_1];
+void setVariableCameraPosX(unsigned int camera, float x) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->position[0].x = x;
 }
 
-unsigned int incrementVariableCameraFrameCounter(unsigned int param_0) {
-    unsigned int val_1;
-    int val_2;
-
-    val_1 = param_0 + 224;
-    val_2 = *(unsigned int *)(unsigned char *)val_1 + 1;
-    *(unsigned int *)(unsigned char *)val_1 = val_2;
-    return (ee_u64)val_2;
+void setCameraFloatField184(unsigned int camera, float z) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->look[0].z = z;
 }
 
-unsigned int incrementVariableCameraActiveCounter(unsigned int param_0) {
-    unsigned int val_1;
-    int val_2;
-
-    val_1 = param_0 + 220;
-    val_2 = *(unsigned int *)(unsigned char *)val_1 + 1;
-    *(unsigned int *)(unsigned char *)val_1 = val_2;
-    return (ee_u64)val_2;
+void setCameraFloatField180(unsigned int camera, float y) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->look[0].y = y;
 }
 
-ee_u64 variableCameraFrameCounter(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 224);
+void setVariableCameraLookX(unsigned int camera, float x) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->look[0].x = x;
 }
 
-ee_u64 variableCameraActiveCounter(unsigned int param_0) {
-    return ((const VariableCameraBaseState *)param_0)->active;
+void setCameraFloatField136(unsigned int camera, float zoom) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->zoom[0] = zoom;
 }
 
-void setCameraWordField224 ( unsigned int param_0 , unsigned int param_1 ) { * ( unsigned int * ) ( void * ) ( ( unsigned int ) param_0 + 224 ) = param_1 ; return ; }
+float variableCameraZoomAt(unsigned int camera, unsigned int index) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->zoom[index];
+}
 
-void setVariableCameraActiveCounter(unsigned int param_0, unsigned int param_1) {
-    ((VariableCameraBaseState *)param_0)->active = param_1;
-    return;
+unsigned int incrementVariableCameraFrameCounter(unsigned int camera) {
+    VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
+    int next = state->frameCounter + 1;
+    state->frameCounter = next;
+    return (ee_u64)next;
+}
+
+unsigned int incrementVariableCameraActiveCounter(unsigned int camera) {
+    VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
+    int next = state->active + 1;
+    state->active = next;
+    return (ee_u64)next;
+}
+
+ee_u64 variableCameraFrameCounter(unsigned int camera) {
+    return (int)reinterpret_cast<const VariableCameraBaseState *>(camera)->frameCounter;
+}
+
+ee_u64 variableCameraActiveCounter(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->active;
+}
+
+void setCameraWordField224(unsigned int camera, unsigned int frameCounter) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->frameCounter = frameCounter;
+}
+
+void setVariableCameraActiveCounter(unsigned int camera, unsigned int active) {
+    reinterpret_cast<VariableCameraBaseState *>(camera)->active = active;
 }
 
 __asm__(".comm __ti18VariableCameraBase,12,8\n"

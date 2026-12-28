@@ -28,7 +28,7 @@ void stopPlayback();
 
 namespace gt2k_menu {
 
-// Nothing in the program refers to emptyOptionStubA or emptyOptionStubB.
+// Unreferenced no-op hooks emitted ahead of the "commit" and "retrieve" option actions.
 void emptyOptionStubA() {
 }
 
@@ -37,7 +37,7 @@ void emptyOptionStubA() {
 void commitOptions() {
 }
 
-void emptyOptionStubB() {
+void optionRetrieveHook() {
 }
 
 // Does nothing, like commitOptions.

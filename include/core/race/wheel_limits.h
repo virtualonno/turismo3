@@ -7,7 +7,7 @@ struct WheelLimits {
     unsigned char pad[4];
     unsigned char clampValue;
     unsigned char limit;
-    unsigned char pad22[6];
+    unsigned char limitTail[6];
 };
 
 #endif

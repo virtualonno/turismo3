@@ -1,3 +1,4 @@
+#include <eetypes.h>
 #include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/lap_shot.h"
@@ -31,8 +32,8 @@ extern "C" void stepMountSwayTarget(MountOffset *offset, unsigned int *rng) {
     }
 }
 
-float mountOffsetNormalized(unsigned int param_0) {
-    return *(float *)(unsigned char *)(unsigned int)param_0 * 0.0078125f;
+float mountOffsetNormalized(unsigned int offset) {
+    return reinterpret_cast<const MountOffset *>(offset)->position * 0.0078125f;
 }
 
 extern "C" void stepMountSwaySpring(MountOffset *offset, unsigned int *rng, float gain) {
@@ -144,21 +145,16 @@ int LapShot::update(ShotRace *race, void *, ShotState *shot) {
 
 int cameraStubReturnThreeTwo ( void ) { return 3 ; }
 
-ee_u64 automountCameraFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 6);
+ee_u64 automountCameraFlags(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
 
-ee_u64 automountCameraChangeReason(unsigned int param_0) {
-    return *(unsigned char * *)(unsigned char *)(param_0 + 288) == 0 ? 0 : 2;
+ee_u64 automountCameraChangeReason(unsigned int camera) {
+    return reinterpret_cast<const LapShot *>(camera)->inCameraRange == 0 ? 0 : 2;
 }
 
-#ifndef EE_UINT128_TYPEDEF
-#define EE_UINT128_TYPEDEF
-typedef unsigned int uint128_t __attribute__((mode(TI)));
-#endif
-
-extern "C" int automountCameraTargetFlags(void *camera, void *race, void *car) {
-    return *(unsigned short *)((char *)car + 52);
+extern "C" int automountCameraTargetFlags(void *camera, void *race, void *shot) {
+    return reinterpret_cast<const ShotState *>(shot)->changed;
 }
 
 extern "C" void applyAutomountCameraFrustum(void *camera, float *frustum) {
@@ -168,9 +164,8 @@ extern "C" void applyAutomountCameraFrustum(void *camera, float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), state->zoom[0]);
 }
 
-void applyAutomountCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyAutomountCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+    pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
 float automountCameraWeight(void) {

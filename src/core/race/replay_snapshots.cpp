@@ -8,13 +8,13 @@
 
 struct DrivingRecord {
     int flags, start, duration, reserved, value;
-    char pad[6912 - 20];
+    char snapshotData[6912 - 20];
 };
 
 struct DrivingLog {
     char header[252];
     int current;
-    char pad[44];
+    char state[44];
     DrivingRecord *records;
 };
 
@@ -51,7 +51,7 @@ extern "C" {
 void storeReplayViewFrame(CarPhysics *car, int index, float fraction, int flag, float, float) {
     GhostEntry *entry = (GhostEntry *)car->drivingRecord;
     DynamicsConductor *race = car->conductor;
-    ReplaySnapshot *records = (ReplaySnapshot *)entry->field12c;
+    ReplaySnapshot *records = reinterpret_cast<ReplaySnapshot *>(reinterpret_cast<DrivingLog *>(entry)->records);
     ReplaySnapshot *record = &records[index];
     int frame = entry->recordData.buffer.frameCount;
     if (entry->recordData.initialized == 2 && index)
@@ -67,7 +67,7 @@ void storeReplayViewFrame(CarPhysics *car, int index, float fraction, int flag, 
 }
 
 void postDrivingRecord(CarPhysics *car, int index, int value, int save) {
-    RaceEventQueue *queue = (RaceEventQueue *)((char *)car->raceSession + 132);
+    RaceEventQueue *queue = reinterpret_cast<RaceEventQueue *>(&reinterpret_cast<RaceFreeRun *>(car->raceSession)->events);
     queue->post(13, car->state.carIndex, 0);
     if (save) {
         DrivingLog *log = (DrivingLog *)car->drivingRecord;
@@ -80,7 +80,7 @@ void postDrivingRecord(CarPhysics *car, int index, int value, int save) {
 extern "C" {
 
 void loadCarReplayFrame(CarPhysics *car, int index) {
-    unsigned char *records = *(unsigned char **)(car->drivingRecord + 300);
+    unsigned char *records = reinterpret_cast<unsigned char *>(reinterpret_cast<DrivingLog *>(car->drivingRecord)->records);
     applyReplayFrame(car->conductor, car->state.carIndex, records + index * 6912);
 }
 
@@ -91,7 +91,7 @@ void setRaceReplayViewStateArg(void *data, int car, int index) {
     CarPhysics *vehicle = race->carAt(car);
     loadCarReplayFrame(vehicle, index);
     GhostEntry *entry = (GhostEntry *)vehicle->drivingRecord;
-    ReplaySnapshot *records = (ReplaySnapshot *)entry->field12c;
+    ReplaySnapshot *records = reinterpret_cast<ReplaySnapshot *>(reinterpret_cast<DrivingLog *>(entry)->records);
     ReplaySnapshot *record = records + index;
     int frame = record->frame;
     if (entry->recordData.initialized == 2 && !index) frame = 0;

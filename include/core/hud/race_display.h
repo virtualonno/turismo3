@@ -84,8 +84,8 @@ public:
     bool displayOption : 8;
     bool freePractice : 8;
     bool endurance : 8;
-    bool option2 : 8;
-    bool option3 : 8;
+    bool displayReserved : 8;
+    bool hideLap : 8;
     bool lastOption : 8;
 
 public:

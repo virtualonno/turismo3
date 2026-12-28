@@ -66,7 +66,7 @@ struct SifRpcState {
 static int _sceSifInitCheck = 0;
 static unsigned char _packet_buffer[32][64] __attribute__((aligned(64)));
 static unsigned char _free_buffer[32][64] __attribute__((aligned(64)));
-static unsigned char _free_buffer2[32][64] __attribute__((aligned(64)));
+static unsigned char _indexed_response_buffer[32][64] __attribute__((aligned(64)));
 static struct SifRpcState _data_table;
 
 static void _request_end(void *data, void *state);
@@ -95,7 +95,7 @@ void sceSifInitRpc(unsigned int mode)
     state->reserved = 0;
     state->responses = (struct RpcWirePacket *)((unsigned int)_free_buffer | 0x20000000);
     state->responseCount = 32;
-    state->indexedResponses = (struct RpcWirePacket *)((unsigned int)_free_buffer2 | 0x20000000);
+    state->indexedResponses = (struct RpcWirePacket *)((unsigned int)_indexed_response_buffer | 0x20000000);
     state->indexedCount = 32;
     state->responseIndex = 0;
     state->nextId = 1;

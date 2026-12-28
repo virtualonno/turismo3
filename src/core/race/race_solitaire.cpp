@@ -58,7 +58,7 @@ struct SolitaireEntryDispatchBlock {
     char rtti14RaceCameraBase[24];
     char rtti20RaceValueDisplayBase[24];
     char rtti15RaceDisplayBase[24];
-    char rttiUnitArena64[24];
+    char rttiUnitArenaBlock[24];
 };
 extern "C" {
 extern const SolitaireEntryDispatchBlock solitaireEntryDispatch;
@@ -128,13 +128,13 @@ struct SolitaireEntryLayout {
 
 struct SolitaireEntryState {
     int current;
-    int pad0;
+    int capacity;
     int *activePtr;
-    int pad1[5];
+    int entryListLinks[5];
     int slotA;
-    int pad2[6];
+    int primaryLinks[6];
     int slotB;
-    int pad3[6];
+    int alternateLinks[6];
     int savedA;
     int savedB;
 
@@ -240,8 +240,13 @@ struct SolitaireGhostState {
 };
 
 struct ReplayGhostOwner {
-    unsigned char pad00[196];
+    unsigned char controlHeader[196];
     unsigned char ghost[1];
+};
+
+struct SolitaireGhostRecords {
+    unsigned char header[0x12c];
+    int records;
 };
 
 struct ReplaySlotStatus {
@@ -479,16 +484,16 @@ void resetSolitaireGhost(void *obj) {
 }
 
 #if GT3_REPLAY_FULL_CAR_SETTINGS
-ee_u64 solitaireMenuMemoryEu(unsigned int param_0) {
-    return (int)(param_0 + 0x21ba8);
+ee_u64 solitaireMenuMemoryEu(unsigned int race) {
+    return reinterpret_cast<int>(&reinterpret_cast<SolitaireGhostState *>(race)->view);
 }
 #elif GT3_REPLAY_GHOST_TRANSMISSION
-ee_u64 solitaireMenuMemoryUs(unsigned int param_0) {
-    return (int)(param_0 + 0x217ac);
+ee_u64 solitaireMenuMemoryUs(unsigned int race) {
+    return reinterpret_cast<int>(&reinterpret_cast<SolitaireGhostState *>(race)->view);
 }
 #else
-ee_u64 solitaireMenuMemoryJp(unsigned int param_0) {
-    return (int)(param_0 + 0x1b780);
+ee_u64 solitaireMenuMemoryJp(unsigned int race) {
+    return reinterpret_cast<int>(&reinterpret_cast<SolitaireGhostState *>(race)->view);
 }
 #endif
 
@@ -616,10 +621,10 @@ void reportSolitaireGhosts(SolitaireSessionState *race) {
     SolitaireOrganization *organization = race->organization;
     SolitaireReport *report = race->report();
     report->markerCount = secondaryMarkerCount__C16RaceOrganization(organization);
-    static_cast<SolitaireGhost *>(solitaireActiveSlotPtr(race))->field12c = report->liveBest;
+    reinterpret_cast<SolitaireGhostRecords *>(solitaireActiveSlotPtr(race))->records = report->liveBest;
     SolitaireGhost *replay = static_cast<SolitaireGhost *>(solitaireActiveReplayPtr(race));
     setGhostLock(replay->entry(), 1);
-    replay->field12c = report->replayBest;
+    reinterpret_cast<SolitaireGhostRecords *>(replay)->records = report->replayBest;
     reinterpret_cast<RaceBase *>(race)->RaceBase::prepareGhosts();
     SolitaireConductor *conductor = race->conductor;
     if (conductor->finished())
@@ -645,9 +650,9 @@ void startSolitaireSlotA(void *race, void *car) {
     static_cast<SolitaireCar *>(car)->started = 1;
 }
 
-void saveSolitaireGhostReplay(unsigned int param_0, unsigned int param_1) {
-    saveSolitaireReplayBuffer(reinterpret_cast<void *>(param_0 + 0xc984),
-                              reinterpret_cast<void *>(param_1 + 0x191c), 1);
+void saveSolitaireGhostReplay(unsigned int race, unsigned int car) {
+    saveSolitaireReplayBuffer(reinterpret_cast<SolitaireRace *>(race)->slotA.replayBuffer,
+                              reinterpret_cast<SolitaireCar *>(car)->replayData, 1);
 }
 
 void saveTrialReplay(BattleReplayHost *race, BattleReplayFile *file) {

@@ -6,7 +6,7 @@
 struct AutomaticCameraState {
     const VirtualSlot *dispatch;
     signed char mode, previousMode;
-    unsigned char pad06[250];
+    unsigned char cameraBody[250];
     int index;
     unsigned seed;
 };

@@ -82,41 +82,59 @@ RawWindow::~RawWindow() {
     delete m_animation;
 }
 
-struct RawAnimWave4View {
-    unsigned char pad00[0x1c];
+struct RawAnimVtableView {
+    unsigned char objectHeader[0x1c];
     const VirtualSlot *vtbl;
 };
 
-struct RawAnimWave4;
+struct RawAnimTarget;
 
 struct RawWindowTreeView {
-    Object *field00;
+    Object *prevSibling;
     Object *next;
     Object *child;
-    Object *field0c;
+    Object *lastChild;
     Object *parent;
-    unsigned char pad14[0x1c - 0x14];
+    unsigned int objectState;
+    float objectPriority;
     const VirtualSlot *vtbl;
-    unsigned char pad20[364 - 0x20];
+    unsigned char itemFields[0x100 - 0x20];
+    unsigned int *resources;
+    void *pageDirectory;
+    const ItemDef *windowDef;
+    const ItemDef *layoutDef;
+    const char *windowName;
+    int ignoreParentClip;
+    int shown;
+    int clipChildren;
+    float baseColors[4][4];
+    const char *focusImage;
+    int focus;
+    float brightness;
     int focusedChild;
     int propagateFocus;
-    unsigned char pad174[0x180 - 372];
-    RawAnimWave4 *animation;
-    unsigned char pad184[396 - 0x184];
+    int activeState;
+    int keyFilterFlag;
+    int lastKeyFilter;
+    RawAnimTarget *animation;
+    float shiftX;
+    float shiftY;
     RawWindow *lastNotifySender;
 };
 
-class RawWindowWave4 : public RawWindow {
+class RawWindowTree : public RawWindow {
 public:
-    explicit RawWindowWave4(const RawWindowParam *param);
-    virtual ~RawWindowWave4();
-    void onUpdate();
-    int layoutTree();
-    void renderTree();
-    void setFocusTree(int focus);
-    int dispatchNotify(int msg, int arg);
-    int relayNotify(RawWindow *sender, RawWindow *orig, int msg, int arg);
-    void setAnimation(RawAnimWave4 *anim);
+    explicit RawWindowTree(const RawWindowParam *param);
+    virtual ~RawWindowTree();
+    void onUpdate() __asm__("onUpdate__Q29gt2k_menu14RawWindowWave4");
+    int layoutTree() __asm__("layoutTree__Q29gt2k_menu14RawWindowWave4");
+    void renderTree() __asm__("renderTree__Q29gt2k_menu14RawWindowWave4");
+    void setFocusTree(int focus) __asm__("setFocusTree__Q29gt2k_menu14RawWindowWave4i");
+    int dispatchNotify(int msg, int arg) __asm__("dispatchNotify__Q29gt2k_menu14RawWindowWave4ii");
+    int relayNotify(RawWindow *sender, RawWindow *orig, int msg, int arg)
+        __asm__("relayNotify__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu9RawWindowT1ii");
+    void setAnimation(RawAnimTarget *anim)
+        __asm__("setAnimation__Q29gt2k_menu14RawWindowWave4PQ29gt2k_menu12RawAnimWave4");
 };
 
 static inline Object *objNext(void *o) {
@@ -134,14 +152,14 @@ static inline RawWindowTreeView *treeView(RawWindow *w) {
 static inline RawWindow *adjustedWindow(RawWindow *w, short adj) {
     return reinterpret_cast<RawWindow *>(reinterpret_cast<unsigned char *>(w) + adj);
 }
-static inline RawAnimWave4 *adjustedAnim(RawAnimWave4 *a, short adj) {
-    return reinterpret_cast<RawAnimWave4 *>(reinterpret_cast<unsigned char *>(a) + adj);
+static inline RawAnimTarget *adjustedAnim(RawAnimTarget *a, short adj) {
+    return reinterpret_cast<RawAnimTarget *>(reinterpret_cast<unsigned char *>(a) + adj);
 }
 static inline RawWindow *toRawWindow(Object *o) {
     return o ? dynamic_cast<RawWindow *>(o) : 0;
 }
 
-void RawWindowWave4::onUpdate() {
+void RawWindowTree::onUpdate() {
     Item::onUpdate();
     RawAnimation *anim = reinterpret_cast<RawAnimation *>(treeView(this)->animation);
     anim->update();
@@ -153,24 +171,24 @@ void RawWindowWave4::onUpdate() {
     onRawSlot10();
 }
 
-int RawWindowWave4::layoutTree() {
-    RawWindowWave4 *child = static_cast<RawWindowWave4 *>(dynamic_cast<RawWindow *>(objChild(this)));
+int RawWindowTree::layoutTree() {
+    RawWindowTree *child = static_cast<RawWindowTree *>(dynamic_cast<RawWindow *>(objChild(this)));
     while (child) {
         if (!child->layoutTree())
             return 0;
-        child = static_cast<RawWindowWave4 *>(dynamic_cast<RawWindow *>(objNext(child)));
+        child = static_cast<RawWindowTree *>(dynamic_cast<RawWindow *>(objNext(child)));
     }
     typedef int (*Slot16Fn)(RawWindow *);
     const VirtualSlot &slot = treeView(this)->vtbl[16];
     return reinterpret_cast<Slot16Fn>(slot.function)(adjustedWindow(this, slot.adjust));
 }
 
-void RawWindowWave4::renderTree() {
+void RawWindowTree::renderTree() {
     onRawSlot11();
-    RawWindowWave4 *child = static_cast<RawWindowWave4 *>(dynamic_cast<RawWindow *>(objChild(this)));
+    RawWindowTree *child = static_cast<RawWindowTree *>(dynamic_cast<RawWindow *>(objChild(this)));
     while (child) {
         child->renderTree();
-        child = static_cast<RawWindowWave4 *>(dynamic_cast<RawWindow *>(objNext(child)));
+        child = static_cast<RawWindowTree *>(dynamic_cast<RawWindow *>(objNext(child)));
     }
     onRawSlot12();
 }
@@ -189,10 +207,10 @@ extern "C" void rawWindowSlot10Noop(void) {
 namespace gt2k_menu {
 
 class RawWindowClip {
-    unsigned char pad00[0x38];
+    unsigned char m_transformHead[0x38];
     float m_scaleX;
     float m_scaleY;
-    unsigned char pad40[0x1a0 - 0x40];
+    unsigned char m_windowBody[0x1a0 - 0x40];
     int m_clipVisible;
 
 public:
@@ -316,12 +334,12 @@ int RawWindow::onKeyEvent(RawEvent *event) {
 }
 
 struct RawWindowActiveView {
-    Object *field00;
+    Object *prevSibling;
     Object *next;
     Object *child;
-    unsigned char pad0c[0x1c - 0x0c];
+    unsigned char objectLinks[0x1c - 0x0c];
     const VirtualSlot *vtbl;
-    unsigned char pad20[0x170 - 0x20];
+    unsigned char windowBody[0x170 - 0x20];
     int propagateActive;
     int activeFlag;
 };
@@ -354,7 +372,7 @@ void RawWindowActive::setActiveFlag(int active) {
         self->activeFlag != 0);
 }
 
-void RawWindowWave4::setFocusTree(int focus) {
+void RawWindowTree::setFocusTree(int focus) {
     if (focus != m_focus) {
         typedef void (*StateChangeFn)(RawWindow *);
         const VirtualSlot &slot = treeView(this)->vtbl[22];
@@ -367,14 +385,14 @@ void RawWindowWave4::setFocusTree(int focus) {
         treeView(this)->focusedChild = 0;
     }
     if (treeView(this)->propagateFocus) {
-        RawWindowWave4 *child = static_cast<RawWindowWave4 *>(dynamic_cast<RawWindow *>(objChild(this)));
+        RawWindowTree *child = static_cast<RawWindowTree *>(dynamic_cast<RawWindow *>(objChild(this)));
         while (child) {
             typedef void (*SetFocusFn)(RawWindow *, int);
             const VirtualSlot &slot = treeView(child)->vtbl[21];
             short adj = slot.adjust;
             SetFocusFn fn = reinterpret_cast<SetFocusFn>(slot.function);
             fn(adjustedWindow(child, adj), focus);
-            child = static_cast<RawWindowWave4 *>(dynamic_cast<RawWindow *>(objNext(child)));
+            child = static_cast<RawWindowTree *>(dynamic_cast<RawWindow *>(objNext(child)));
         }
     }
 }
@@ -443,7 +461,7 @@ int RawWindow::onNotify(RawWindow *, int, int) {
     return 1;
 }
 
-int RawWindowWave4::relayNotify(RawWindow *sender, RawWindow *orig, int msg, int arg) {
+int RawWindowTree::relayNotify(RawWindow *sender, RawWindow *orig, int msg, int arg) {
     treeView(this)->lastNotifySender = sender;
     RawWindow *parent = objParent(this) ? dynamic_cast<RawWindow *>(objParent(this)) : 0;
     int ret = onNotify(orig, msg, arg);
@@ -458,7 +476,7 @@ int RawWindowWave4::relayNotify(RawWindow *sender, RawWindow *orig, int msg, int
     return reinterpret_cast<PostNotifyFn>(slot.function)(adjustedWindow(parent, slot.adjust), parent, orig, msg, arg);
 }
 
-int RawWindowWave4::dispatchNotify(int msg, int arg) {
+int RawWindowTree::dispatchNotify(int msg, int arg) {
     treeView(this)->lastNotifySender = 0;
     RawWindow *parent = objParent(this) ? dynamic_cast<RawWindow *>(objParent(this)) : 0;
     int ret = onNotify(this, msg, arg);
@@ -475,12 +493,12 @@ int RawWindowWave4::dispatchNotify(int msg, int arg) {
 
 } // namespace gt2k_menu
 
-extern "C" float getHalfWidth__CQ29gt2k_menu9RawWindow(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 56) * 0.5f;
+extern "C" float getHalfWidth__CQ29gt2k_menu9RawWindow(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindow *>(window)->m_scaleX * 0.5f;
 }
 
-extern "C" float getHalfHeight__CQ29gt2k_menu9RawWindow(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 60) * 0.5f;
+extern "C" float getHalfHeight__CQ29gt2k_menu9RawWindow(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindow *>(window)->m_scaleY * 0.5f;
 }
 
 namespace gt2k_menu {
@@ -554,22 +572,22 @@ void RawWindow::setAnchor(RawWindow *anchor) {
     setLocalTop(y);
 }
 
-void RawWindowWave4::setAnimation(RawAnimWave4 *anim) {
-    RawAnimWave4 *old = treeView(this)->animation;
+void RawWindowTree::setAnimation(RawAnimTarget *anim) {
+    RawAnimTarget *old = treeView(this)->animation;
     if (old) {
-        typedef void (*SetOwnerFn)(RawAnimWave4 *, RawWindow *);
-        const VirtualSlot &slot = reinterpret_cast<RawAnimWave4View *>(old)->vtbl[6];
+        typedef void (*SetOwnerFn)(RawAnimTarget *, RawWindow *);
+        const VirtualSlot &slot = reinterpret_cast<RawAnimVtableView *>(old)->vtbl[6];
         reinterpret_cast<SetOwnerFn>(slot.function)(adjustedAnim(old, slot.adjust), 0);
-        RawAnimWave4 *old2 = treeView(this)->animation;
+        RawAnimTarget *old2 = treeView(this)->animation;
         if (old2) {
-            typedef void (*DtorFn)(RawAnimWave4 *, int);
-            const VirtualSlot &dtorSlot = reinterpret_cast<RawAnimWave4View *>(old2)->vtbl[1];
+            typedef void (*DtorFn)(RawAnimTarget *, int);
+            const VirtualSlot &dtorSlot = reinterpret_cast<RawAnimVtableView *>(old2)->vtbl[1];
             reinterpret_cast<DtorFn>(dtorSlot.function)(adjustedAnim(old2, dtorSlot.adjust), 3);
         }
     }
     if (anim) {
-        typedef void (*SetOwnerFn)(RawAnimWave4 *, RawWindow *);
-        const VirtualSlot &slot = reinterpret_cast<RawAnimWave4View *>(anim)->vtbl[6];
+        typedef void (*SetOwnerFn)(RawAnimTarget *, RawWindow *);
+        const VirtualSlot &slot = reinterpret_cast<RawAnimVtableView *>(anim)->vtbl[6];
         reinterpret_cast<SetOwnerFn>(slot.function)(adjustedAnim(anim, slot.adjust), this);
     }
     treeView(this)->animation = anim;
@@ -604,9 +622,9 @@ void RawWindow::propagateShift() {
 }
 
 struct RawWindowParamFull {
-    int field0;
+    int owner;
     const PageResources *res;
-    int field8;
+    int pageContext;
     const ResourceChild *child;
     int a;
     int b;
@@ -781,10 +799,10 @@ void RawWindow::setImage(const char *name, int resize, int reposition) {
 }
 
 struct RawWindowResourceView {
-    unsigned int pad0;
+    Object *prevSibling;
     Object *nextSibling;
     Object *firstChild;
-    unsigned char pad0c[0x100 - 0x0c];
+    unsigned char itemBody[0x100 - 0x0c];
     const PageResources *resources;
 };
 
@@ -798,14 +816,14 @@ void applyRawWindowHiddenColors(RawWindow *window, const char *name) {
 
 } // namespace gt2k_menu
 
-ee_u64 rawWindowShown(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 280);
+ee_u64 rawWindowShown(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->shown;
 }
 
 namespace gt2k_menu {
 
 int RawWindow::isHierarchyVisible() const {
-    if (!*reinterpret_cast<const int *>(reinterpret_cast<const unsigned char *>(this) + 280)) {
+    if (!m_shown) {
         return 0;
     }
     const RawWindow *parent = dynamic_cast<RawWindow *>(m_parent);
@@ -817,8 +835,8 @@ int RawWindow::isHierarchyVisible() const {
 
 } // namespace gt2k_menu
 
-void setRawWindowShown(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 280) = param_1;
+void setRawWindowShown(unsigned int window, unsigned int shown) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->shown = shown;
     return;
 }
 
@@ -913,9 +931,9 @@ RawWindow *createRawWindowWithChild(const char *className, const char *childName
         }
     }
     RawWindowParamFull param;
-    param.field0 = src->field0;
+    param.owner = src->owner;
     param.res = src->res;
-    param.field8 = src->field8;
+    param.pageContext = src->pageContext;
     param.child = ch;
     param.a = a;
     param.b = b;
@@ -926,21 +944,21 @@ RawWindow *createRawWindowWithChild(const char *className, const char *childName
 
 } // namespace gt2k_menu
 
-void setWordField272(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)((unsigned int)param_0 + 272) = param_1;
+void setWordField272(unsigned int window, unsigned int name) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->windowName = reinterpret_cast<const char *>(name);
     return;
 }
 
-ee_u64 rawWindowStateWord(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 272);
+ee_u64 rawWindowStateWord(unsigned int window) {
+    return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->windowName);
 }
 
-ee_u64 rawWindowActiveChild(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 372);
+ee_u64 rawWindowActiveChild(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->activeState;
 }
 
-ee_u64 rawWindowParentPtr(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 396);
+ee_u64 rawWindowParentPtr(unsigned int window) {
+    return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->lastNotifySender);
 }
 
 namespace gt2k_menu {
@@ -959,8 +977,8 @@ RawWindow *RawWindow::parentWindow() const {
 
 } // namespace gt2k_menu
 
-void setRawWindowClipFlags(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 284) = param_1;
+void setRawWindowClipFlags(unsigned int window, unsigned int clipChildren) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->clipChildren = clipChildren;
     return;
 }
 
@@ -972,17 +990,17 @@ void RawWindow::changeImage(const char *name) {
 
 } // namespace gt2k_menu
 
-void setWordField268(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)((unsigned int)param_0 + 268) = param_1;
+void setWordField268(unsigned int window, unsigned int layoutDef) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->layoutDef = reinterpret_cast<const gt2k_menu::ItemDef *>(layoutDef);
     return;
 }
 
-ee_u64 rawWindowEventMask(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 268);
+ee_u64 rawWindowEventMask(unsigned int window) {
+    return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->layoutDef);
 }
 
-ee_u64 rawWindowFocusOrder(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 264);
+ee_u64 rawWindowFocusOrder(unsigned int window) {
+    return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->windowDef);
 }
 
 namespace gt2k_menu {
@@ -997,49 +1015,49 @@ void RawWindow::setX(float x) {
 
 } // namespace gt2k_menu
 
-float rawWindowHeight(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 60);
+float rawWindowHeight(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindow *>(window)->m_scaleY;
 }
 
-float rawWindowWidth(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 56);
+float rawWindowWidth(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindow *>(window)->m_scaleX;
 }
 
-float rawWindowPosY(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 52);
+float rawWindowPosY(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindow *>(window)->m_posY.position;
 }
 
-float rawWindowPosX(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 40);
+float rawWindowPosX(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindow *>(window)->m_posX.position;
 }
 
-void setRawWindowTag(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 368) = param_1;
+void setRawWindowTag(unsigned int window, unsigned int propagateFlag) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->propagateFocus = propagateFlag;
     return;
 }
 
-ee_u64 rawWindowUserFlags(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 352);
+ee_u64 rawWindowUserFlags(unsigned int window) {
+    return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->focusImage);
 }
 
-void setRawWindowUserFlags(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 352) = param_1;
+void setRawWindowUserFlags(unsigned int window, unsigned int focusImage) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->focusImage = reinterpret_cast<const char *>(focusImage);
     return;
 }
 
-ee_u64 rawWindowUserParam(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 356);
+ee_u64 rawWindowUserParam(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->focus;
 }
 
-void setRawWindowDrawPriority(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 380) = param_1;
+void setRawWindowDrawPriority(unsigned int window, unsigned int keyFilter) {
+    reinterpret_cast<gt2k_menu::RawWindowTreeView *>(window)->lastKeyFilter = keyFilter;
     return;
 }
 
-float rawWindowClipHeight(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 392);
+float rawWindowClipHeight(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->shiftY;
 }
 
-float rawWindowClipWidth(unsigned int param_0) {
-    return *(float *)(unsigned char *)(param_0 + 388);
+float rawWindowClipWidth(unsigned int window) {
+    return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->shiftX;
 }

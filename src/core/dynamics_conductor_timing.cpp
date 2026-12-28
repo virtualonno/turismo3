@@ -22,8 +22,13 @@ static inline int leaderFinished(CarPhysics *leader) {
     return finished;
 }
 
-ee_u64 conductorFinishPhase(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 0xe341);
+struct RaceSessionTimingView {
+    unsigned char header[2236];
+    unsigned int bestLapTime;
+};
+
+ee_u64 conductorFinishPhase(unsigned int conductor) {
+    return reinterpret_cast<const DynamicsConductor *>(conductor)->limits.finishOption;
 }
 
 unsigned int DynamicsConductor::lapTime(const CarPhysics *car) const {
@@ -123,12 +128,12 @@ void DynamicsConductor::v14() {
 
 int recordBestGhost(DynamicsConductor *race, int car, unsigned time) {
     if (car) return 0;
-    if (*(int *)((char *)race->race + 108)) return 0;
+    if (race->race->raceOptionOne) return 0;
     if (race->isReplay) return 0;
     RaceFreeRun *session = race->race;
     if (session->isPlayback) return 0;
     if (time == 0x157529ff) return 0;
-    unsigned bestTime = *(unsigned *)((char *)session + 2236);
+    unsigned bestTime = reinterpret_cast<const RaceSessionTimingView *>(session)->bestLapTime;
     if (GT3_STRICT_GHOST_TIEBREAK ? (bestTime <= time) : (bestTime < time)) return 0;
     session->ghostFlags.finished = 1;
     if (session->ghostFlags.position) ((RaceEventQueue *)&session->events)->post(raceRetryDisabledEvent, 0, 0);
@@ -137,7 +142,7 @@ int recordBestGhost(DynamicsConductor *race, int car, unsigned time) {
 
 extern "C" int updateGhostRun(DynamicsConductor *race) {
     RaceFreeRun *session = race->race;
-    if (*(int *)((char *)session + 108)) return 0;
+    if (session->raceOptionOne) return 0;
     if (race->isReplay) return 0;
     if (session->isPlayback) return 0;
     RaceGhostFlags *flags = &session->ghostFlags;

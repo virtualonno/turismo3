@@ -1,3 +1,4 @@
+#include <eetypes.h>
 #include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/variable_camera_base.h"
@@ -14,16 +15,11 @@ extern "C" void *constructVariableCameraBase(void *camera);
 
 extern "C" void *constructLoggerCamera(void *camera) {
     extern const VirtualSlot loggerCameraDispatch[];
-    struct Cam {
-        const VirtualSlot *vtable;
-        signed char f04;
-        signed char f05;
-    };
-    Cam *c = (Cam *)camera;
+    VariableCameraBaseState *c = reinterpret_cast<VariableCameraBaseState *>(camera);
     constructVariableCameraBase(c);
-    c->vtable = loggerCameraDispatch;
-    c->f04 = 0;
-    c->f05 = 0;
+    c->dispatch = loggerCameraDispatch;
+    c->type = 0;
+    c->subtype = 0;
     return c;
 }
 
@@ -37,14 +33,16 @@ extern "C" void destroyLoggerCamera(void *camera, int flags) {
 }
 
 struct FollowCamera {
-    unsigned char pad00[64];
+    unsigned char cameraHeader[64];
     float matrix[16];
-    float aspect, pad84, zoom;
-    unsigned char pad8c[68];
-    float range;
-    int padd4, updated;
-    int frame, pade0, held;
-    unsigned char pade8[24];
+    float aspect, previousAspect, zoom, previousZoom;
+    float position[2][4];
+    float look[2][4];
+    float range, previousRange;
+    int updated;
+    int frame, previousFrame, held;
+    int shotMode, shotCount, timerTwo, stateFlags;
+    unsigned char timingTail[8];
     float height, distance, blend, pitch;
 
     void setup();
@@ -98,14 +96,9 @@ ee_u64 loggerCameraMode(void) {
     return 2;
 }
 
-ee_u64 loggerCameraFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 6);
+ee_u64 loggerCameraFlags(unsigned int camera) {
+    return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
-
-#ifndef EE_UINT128_TYPEDEF
-#define EE_UINT128_TYPEDEF
-typedef unsigned int uint128_t __attribute__((mode(TI)));
-#endif
 
 extern "C" void applyLoggerCameraFrustum(void *camera, float *frustum) {
     VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
@@ -114,9 +107,8 @@ extern "C" void applyLoggerCameraFrustum(void *camera, float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), state->zoom[0]);
 }
 
-void applyLoggerCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyLoggerCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+    pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
 float loggerCameraWeight(void) {

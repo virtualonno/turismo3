@@ -23,10 +23,17 @@ void freeTextureSet(TextureSet *set) {
     pdistd::free(set);
 }
 
+struct TextureChunkHeader {
+    unsigned magic;
+    void *base;
+    char *data;
+    int size;
+};
+
 void *getTextureChunk(const TextureSet *set, int index) {
     char *cur = set->data;
     for (int i = 0; i < index; i++) {
-        cur += *(int *)(cur + 12);
+        cur += reinterpret_cast<const TextureChunkHeader *>(cur)->size;
     }
     return cur;
 }

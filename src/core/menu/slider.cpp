@@ -36,14 +36,14 @@ struct SliderWidgetSpec {
 };
 
 struct SliderPad {
-    unsigned char pad00[0xc8];
+    unsigned char header[0xc8];
     int decide;
     int cancel;
     int left;
     int right;
     int fastLeft;
     int fastRight;
-    unsigned char padE0[0xe8 - 0xe0];
+    unsigned char reserved[0xe8 - 0xe0];
     int menu;
 };
 
@@ -54,7 +54,7 @@ struct SliderWidgetCell {
 };
 
 struct SliderWidgetButton : public Item, public SliderWidgetCell {
-    unsigned char pad10c[0x160 - 0x10c];
+    unsigned char buttonState[0x160 - 0x10c];
     virtual ~SliderWidgetButton();
 };
 
@@ -245,16 +245,16 @@ int SliderLayout::hasRange() const {
 
 } // namespace gt2k_menu
 
-ee_u64 pageButtonListField1164Ptr(unsigned int param_0) {
-    return (int)(param_0 + 1164);
+ee_u64 pageButtonListField1164Ptr(unsigned int slider) {
+    return reinterpret_cast<int>(&reinterpret_cast<gt2k_menu::SliderLayout *>(slider)->index);
 }
 
-ee_u64 pageButtonListField1164(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 1164);
+ee_u64 pageButtonListField1164(unsigned int slider) {
+    return *reinterpret_cast<const int *>(&reinterpret_cast<const gt2k_menu::SliderLayout *>(slider)->index);
 }
 
-void pageButtonListSetField1160(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 1160) = param_1;
+void pageButtonListSetField1160(unsigned int slider, unsigned int visible) {
+    reinterpret_cast<gt2k_menu::SliderLayout *>(slider)->showThumb = visible;
     return;
 }
 

@@ -32,10 +32,10 @@ struct SpecificationItems {
 };
 
 struct PlayerPanels {
-    PlayerInput pad1;
-    char pad1State[68];
-    PlayerInput pad2;
-    char pad2State[68];
+    PlayerInput firstPad;
+    char firstPadState[68];
+    PlayerInput secondPad;
+    char secondPadState[68];
     int panelState, frames, expired;
     char inputState[0x2e4 - 628];
     struct Page {

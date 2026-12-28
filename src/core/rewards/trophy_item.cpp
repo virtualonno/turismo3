@@ -118,17 +118,17 @@ namespace gt2k_menu {
 extern Surface *g_loggerSurface;
 
 // Subpixel positions for each number of accumulated samples.
-float trophySamples4[4][2] = {
+float trophyQuadSampleOffsets[4][2] = {
     {0.375f, 0.25f}, {0.125f, 0.75f}, {0.875f, 0.25f}, {0.625f, 0.75f},
 };
-float trophySamples5[5][2] = {
+float trophyFiveSampleOffsets[5][2] = {
     {0.5f, 0.5f}, {0.3f, 0.1f}, {0.7f, 0.9f}, {0.9f, 0.3f}, {0.1f, 0.7f},
 };
-float trophySamples6[6][2] = {
+float trophySixSampleOffsets[6][2] = {
     {0.464646f, 0.464646f}, {0.131313f, 0.797979f}, {0.535353f, 0.868686f},
     {0.868686f, 0.535353f}, {0.797979f, 0.131313f}, {0.20202f, 0.20202f},
 };
-float trophySamples7[7][2] = {
+float trophySevenSampleOffsets[7][2] = {
     {0.5f, 0.5f}, {0.326795f, 0.6f}, {0.5f, 0.3f}, {0.673205f, 0.6f},
     {0.1f, 0.5f}, {0.7f, 0.15359f}, {0.7f, 0.84641f},
 };
@@ -170,10 +170,10 @@ void drawTrophy(PrizeBase *prize, float weight, float distance, float radius, fl
     else if (samples > 7)
         samples = 7;
     switch (samples) {
-    case 4: offsets = trophySamples4; break;
-    case 5: offsets = trophySamples5; break;
-    case 6: offsets = trophySamples6; break;
-    case 7: offsets = trophySamples7; break;
+    case 4: offsets = trophyQuadSampleOffsets; break;
+    case 5: offsets = trophyFiveSampleOffsets; break;
+    case 6: offsets = trophySixSampleOffsets; break;
+    case 7: offsets = trophySevenSampleOffsets; break;
     }
     // Moving the eye around a circle blurs what lies off the focal distance.
     int orbiting = distance > 1.0f;

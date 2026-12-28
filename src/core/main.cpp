@@ -91,8 +91,6 @@ __asm__("_$_14LinkBattleInfo = destroyLinkBattleInfo__FP14RaceInfoHeaderi");
 namespace gt2k_menu {
 
 struct RaceRecordCode;
-int runRecordDialog(int mode, unsigned long courseKey, unsigned long carKey, RaceRecordCode *code,
-                    void *memory, int capacity, int category, int index, void *selection);
 int launchMcWarning();
 void playMenuMovie(const void *movie);
 void applyLanguageSelection(int language);

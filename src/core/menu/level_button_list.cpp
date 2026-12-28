@@ -24,9 +24,9 @@ namespace gt2k_menu {
 
 struct LevelPanels {
 #if !GT3_DUAL_MPEG_RPC
-    unsigned char pad00[14864];
+    unsigned char menuState[14864];
 #else
-    unsigned char pad00[14896];
+    unsigned char menuState[14896];
 #endif
     int savedLevel;
 };
@@ -34,7 +34,7 @@ struct LevelPanels {
 struct PageResources;
 
 struct LevelItemInput {
-    unsigned char pad000[0xc0];
+    unsigned char inputState[0xc0];
     const VirtualSlot *vtable;
     int readButtons() {
         const VirtualSlot &slot = vtable[5];
@@ -44,16 +44,16 @@ struct LevelItemInput {
 };
 
 struct LevelItemState : ItemState {
-    unsigned char pad100[0x20];
+    unsigned char buttonState[0x20];
     ItemState *child;
 };
 
 struct LevelButtonItem {
-    unsigned char pad000[0xb0];
+    unsigned char drawableState[0xb0];
     pList items;
-    unsigned char padList[0xc4 - 0xb0 - sizeof(pList)];
+    unsigned char layoutFlags[0xc4 - 0xb0 - sizeof(pList)];
     const PageResources *resources;
-    unsigned char padRes[0x12c - 0xc8];
+    unsigned char listState[0x12c - 0xc8];
     int proMode;
 
     void updateLevel(LevelItemInput *input);
@@ -65,12 +65,12 @@ struct ButtonListBase : public Object {
 };
 
 struct ButtonList : public ButtonListBase, public pList {
-    unsigned char padBc[0xc4 - 0xbc];
+    unsigned char layoutFlags[0xc4 - 0xbc];
     const PageResources *resources;
-    unsigned char padC8[0xd0 - 0xc8];
+    unsigned char scrollState[0xd0 - 0xc8];
     unsigned char smartIndex[0xf8 - 0xd0];
     int entryMode;
-    unsigned char padFc[0x128 - 0xfc];
+    unsigned char listTail[0x128 - 0xfc];
 
     ButtonList(int a, int b, int c);
     virtual ~ButtonList();

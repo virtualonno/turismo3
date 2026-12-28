@@ -11,12 +11,12 @@ struct ResponseSamples {
 };
 
 struct SpeedForceSettings {
-    unsigned char driveLow, driveHigh, driveLimit, speedMaximum, speedBase, pad5;
+    unsigned char driveLow, driveHigh, driveLimit, speedMaximum, speedBase, driveTail;
     unsigned char narrow, wide, wheelCoefficient, wheelLow, wheelHigh, wheelStart, wheelEnd, wheelMax;
-    unsigned char axleScale, frontGain, frontLow, frontHigh, frontStart, frontEnd, frontMax, pad21;
+    unsigned char axleScale, frontGain, frontLow, frontHigh, frontStart, frontEnd, frontMax, frontTail;
     unsigned char rearGain, rearLow, rearHigh, rearStart, rearEnd, rearMax;
     unsigned char motionGain, levelGain, levelDecay, motionDecay;
-    unsigned char initial, lowSpeed, lowValue, highSpeed, highValue, pad37, response, pad39;
+    unsigned char initial, lowSpeed, lowValue, highSpeed, highValue, highTail, response, responseTail;
 };
 
 struct WheelForceSettings {

@@ -83,7 +83,6 @@ extern int raceCategoryType(RaceDatabaseView *, unsigned long);
 extern int getPortStatus();
 extern int isPortInPrimaryGroup(unsigned int);
 extern void setGhostLock(GhostEntry *, int);
-extern int initializeShotView(void *, int, int);
 extern int secondaryFrontActive(ShotBank *);
 extern void startLinkWorker();
 extern void requestPortStop();
@@ -232,9 +231,9 @@ struct LinkBattleOverrideId {
 };
 
 struct LinkBattleInfoLayout {
-    unsigned char pad00[0x48];
+    unsigned char header[0x48];
     int type;
-    unsigned char pad4c[0x1080 - 0x4c];
+    unsigned char infoState[0x1080 - 0x4c];
     unsigned long categoryKey;
 };
 
@@ -346,12 +345,12 @@ struct LinkNodeControl {
 
 struct LinkBattleLayout {
     const unsigned int *dispatch;
-    unsigned char pad00004[0x1ac6c - 0x00004];
+    unsigned char baseAndDynamics[0x1ac6c - 0x00004];
     unsigned char localInput[0x1adb8 - 0x1ac6c];
     LinkNodeControl nodes[8];
-    unsigned char pad1b818[0x299f8 - 0x1b818];
+    unsigned char selectedAndIcons[0x299f8 - 0x1b818];
     BattleResults results;
-    unsigned char pad2a318[0x2a34c - 0x2a318];
+    unsigned char resultsTail[0x2a34c - 0x2a318];
     unsigned char pause[0x2a5f8 - 0x2a34c];
     unsigned char replayPause[0x2ab38 - 0x2a5f8];
     unsigned char display[4];
@@ -416,8 +415,8 @@ struct LinkRaceSession : RaceModeControllerView {
 };
 
 struct LinkBattleSessionFlagView {
-    unsigned char pad_0[0x1b818];
-    unsigned int field_1b818;
+    unsigned char header[0x1b818];
+    unsigned int selectedControl;
 };
 
 struct LinkEntry : Control {
@@ -472,12 +471,12 @@ struct LinkBattlePauseView {
 };
 
 struct LinkBattleGridCount {
-    unsigned char _pad_0[4216];
-    unsigned int f_1078;
+    unsigned char header[4216];
+    unsigned int count;
 };
 
 struct LinkBattleGridSlot {
-    unsigned char pad_0[0x1058];
+    unsigned char header[0x1058];
     unsigned int value;
 };
 
@@ -554,16 +553,16 @@ void LinkBattleInfo::prepareGrid(LinkRace *race) {
     for (i = 0; i < grid->count; ++i) race->entries->cars[i]->grid = positions[i];
 }
 
-ee_u64 linkBattleResolvedEventId(unsigned int param_0) {
-    ee_u64 val_1, val_2;
+ee_u64 linkBattleResolvedEventId(unsigned int info) {
+    ee_u64 overrideId, resolved;
 
-    val_1 = ((LinkBattleOverrideId *)param_0)->overrideId;
-    if (val_1 != 0) {
-        val_2 = val_1;
+    overrideId = reinterpret_cast<LinkBattleOverrideId *>(info)->overrideId;
+    if (overrideId != 0) {
+        resolved = overrideId;
     } else {
-        val_2 = resolveRaceInformationId((unsigned int)param_0);
+        resolved = resolveRaceInformationId(info);
     }
-    return val_2;
+    return resolved;
 }
 
 void setLinkBattleCategory(void *info, unsigned long key) {
@@ -723,8 +722,9 @@ void finalizeLinkBattle(void *race) {
 
 void LinkBattleState::setStatus(int value) { status = value; }
 
-Control *linkBattleSessionFlag(unsigned int param_0) {
-    return reinterpret_cast<Control *>(reinterpret_cast<LinkBattleSessionFlagView *>(param_0)->field_1b818);
+Control *linkBattleSessionFlag(unsigned int race) {
+    return reinterpret_cast<Control *>(
+        reinterpret_cast<LinkBattleSessionFlagView *>(race)->selectedControl);
 }
 
 void *findLinkEntry(LinkEntryBank *bank, int id) {
@@ -1058,17 +1058,14 @@ void RaceBattleInformationT<8>::destroySlot(int flags) {
     destroyRaceInformation(info, flags);
 }
 
-unsigned int appendLinkBattleGridSlot(unsigned int param_0, unsigned int param_1) {
-    struct LinkBattleGridCount *val_1;
-    unsigned int val_3;
-    LinkBattleGridSlot *val_4;
-
-    val_1 = (struct LinkBattleGridCount *)param_0;
-    val_3 = val_1->f_1078;
-    val_4 = reinterpret_cast<LinkBattleGridSlot *>(reinterpret_cast<unsigned int *>(val_1) + val_3);
-    val_4->value = param_1;
-    val_1->f_1078 = val_3 + 1;
-    return (ee_u64)(unsigned int)val_4;
+unsigned int appendLinkBattleGridSlot(unsigned int info, unsigned int slotIndex) {
+    LinkBattleGridCount *grid = reinterpret_cast<LinkBattleGridCount *>(info);
+    unsigned int count = grid->count;
+    LinkBattleGridSlot *slot =
+        reinterpret_cast<LinkBattleGridSlot *>(reinterpret_cast<unsigned int *>(grid) + count);
+    slot->value = slotIndex;
+    grid->count = count + 1;
+    return static_cast<ee_u64>(reinterpret_cast<unsigned int>(slot));
 }
 
 LinkBattleBaseCtor::LinkBattleBaseCtor() {

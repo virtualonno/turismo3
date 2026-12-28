@@ -27,13 +27,7 @@ void setDisplayCrt(short reset, short interlace, short mode, short frame);
 void pglInitDma();
 void pglLoadMicrocode(int path, int vuAddr, int size, const void *data);
 void pglDecodeMicrocode(unsigned char *bytes, int size);
-void pglWaitField();
-int pglVblankHandler(int cause);
-int pglVif1Handler(int cause);
-int pglGsHandler(int cause);
 void pglSetCrt(int interlace, int mode, int frame);
-void pglDisplayRect(int x, int y, int width, int height);
-void pglDisplayOffset(int x, int y);
 void pglResetPaths();
 
 /* The GS cannot read its interrupt mask back, so the display keeps a copy. */

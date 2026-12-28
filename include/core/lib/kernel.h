@@ -6,6 +6,8 @@
 /* Symbols supplied by the EE startup objects and libkernl. */
 extern void *_gp;
 extern char __ps2_klibinfo__[16];
+extern unsigned char kernelPatchImage[1856];
+extern unsigned char kernelPatchVector[32];
 void _Exit(int status);
 void kprintf(const char *fmt, ...);
 

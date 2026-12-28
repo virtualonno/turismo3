@@ -26,7 +26,6 @@
 
 void allocShortmenuHeap(void *memory, int size);
 void freeShortmenuHeap();
-void formatCreditsString(char *out, long long credits);
 const char *formatRankOrdinal(int rank);
 
 namespace gameAudio {

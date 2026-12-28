@@ -14,10 +14,10 @@ The full technical book and matching reference are published at [virtualonno.git
 | --- | --- |
 | Executables reproduced byte-exactly | `6/6`: 3 boot ELF32 images (`SCPS_150.09`, `PBPX_955.03`, `SCES_502.94`) and 3 loaded `CORE.GT3` flat images (`CORE_JP`, `CORE_US`, `CORE_EU`) |
 | Exact routines across all 6 programs | `36,944 / 36,944` (`100%`; `0` archive members, `0` differing bytes) |
-| Compiled C/C++ source units | `986 / 1,041` (`94.7%`: `237` `.c`, `24` `.cc`, `725` `.cpp`) |
-| Retained game `.s`/`.S` units | `11 / 1,041` (`0` numeric GPR operands; every unit classified with binary witness in [Assembly](docs/assembly.md)) |
-| Sony SDK, newlib, and runtime `.s` units | `44 / 1,041` (listed separately in [Assembly](docs/assembly.md)) |
-| Data-only assembly / synthetic `src/data/` | `0` data-only assembly files; `0` synthetic `src/data/` splits (VU0/VU1 microcode, reflection model, startup images, and kernel patches are extracted retail inputs declared in [Build identities](docs/build-identities.md)) |
+| Compiled C/C++ source units | `986 / 1,042` (`94.6%`: `237` `.c`, `24` `.cc`, `725` `.cpp`) |
+| Retained game `.s`/`.S` units | `11 / 1,042` (`0` numeric GPR operands; every unit classified with binary witness in [Assembly](docs/assembly.md)) |
+| Sony SDK, newlib, and runtime `.s`/`.S` units | `45 / 1,042` (listed separately in [Assembly](docs/assembly.md), including the reviewed R5900 `libkernl` Timer 3 alarm kernel patch in `src/core/lib/libkernl/kpatch_alarm.S`) |
+| Data-only assembly / synthetic `src/data/` | `0` data-only microcode assembly splits; `0` synthetic `src/data/` splits (VU0/VU1 microcode, reflection model, and startup images are extracted retail inputs declared in [Build identities](docs/build-identities.md); the `libkernl` Timer 3 alarm kernel patch is assembled from source in [Assembly](docs/assembly.md)) |
 | Relocation shift check | Passes 256-byte shift across all 6 executables with all relocations resolved |
 | Runtime parity scope | `6/6` executables agree in lockstep emulation: 180 frames each across all 3 boot loaders (`boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00`) and 60 frames each across all 3 flat `CORE.GT3` main game engines (`boot_core_usa_v1_10`, `boot_core_japan_v1_01`, `boot_core_europe_v2_00`) through full 16-module IOP initialization (`2,017 / 36,944` live routines exercised); gameplay beyond startup remains unverified |
 
@@ -36,7 +36,7 @@ All six executables relink **100% byte-exactly** from compiled source objects an
 
 Each boot loader enters at `0x01000008`, shows its startup sequence on GS page `0x50000`, selects and RSA/SHA-512-verifies `CORE.GT3`, inflates and copies its flat load records into lower Emotion Engine RAM starting at `0x00100000`, shuts down its devices, and hands control to CORE at `0x00100008` through `_ExecPS2` with `"hot"` in `argv`. CORE mounts `gt3.vol` and drives race physics, AI, vehicle and course sound, PGL/GS/VU graphics, menus, garage and progression state, movie playback, controllers, i.LINK, memory cards, and the linked Sony runtime libraries. Conditional source blocks express only evidenced regional differences; an `#else` arm does not denote a fixed default region.
 
-Disc archives (`GT3.VOL`), IOP modules (`IOPRP222.IMG`/`IOPRP224.IMG` and `.IRX` drivers), courses, cars, movies, and extracted retail binary payloads remain on the reader's own media and are excluded from this repository. See [Build and verification](docs/building.md) and [Build identities](docs/build-identities.md) for required inputs, SHA-256 digests, per-unit compiler recipes (`ee-gcc 2.9-ee-991111-01` / Tool Chain 2.0), and linker layout rules. `.github/workflows/verify.yml` publishes the committed objdiff match reports from verified local builds without compiling in CI.
+Disc archives (`GT3.VOL`), IOP modules (`IOPRP222.IMG`/`IOPRP224.IMG` and `.IRX` drivers), courses, cars, movies, and extracted retail binary payloads remain on the reader's own media and are excluded from this repository. Run `sh build.sh --help` (using `config/gt3/assets.tsv`, `config/gt3/builds.tsv`, and the per-unit tables under `config/gt3/`) and see [Build and verification](docs/building.md) and [Build identities](docs/build-identities.md) for standalone reproduction with the required inputs, SHA-256 digests, period compiler recipes (`ee-gcc 2.9-ee-991111-01` / Tool Chain 2.0), and linker layout rules. `.github/workflows/verify.yml` publishes the committed objdiff match reports from verified local builds without compiling in CI.
 
 ## Technical Book & Documentation
 

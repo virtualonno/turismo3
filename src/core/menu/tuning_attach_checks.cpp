@@ -98,12 +98,12 @@ extern const char *firstSettingName(const EntryCarSpec *car);
 extern const char *secondSettingName(const EntryCarSpec *car);
 
 struct RaceDbRecord {
-    unsigned char pad000[0x1d2];
+    unsigned char header[0x1d2];
     unsigned char raceType;
 };
 
 struct TuningSettingTarget {
-    unsigned char pad000[0xe50];
+    unsigned char controlBase[0xe50];
     EntryCarSpec spec;
 };
 
@@ -113,9 +113,9 @@ struct GarageCarEntry;
 extern void carEntryPower(GarageCarEntry *entry, int *power, int *rpm);
 
 struct RaceDbScope {
-    unsigned char pad00[0x18];
+    unsigned char header[0x18];
     RaceDbRecord *record;
-    unsigned char pad1c[0x14];
+    unsigned char tail[0x14];
 
     RaceDbScope() __asm__("__12RaceDataBase");
     ~RaceDbScope() __asm__("_$_12RaceDataBase");
@@ -126,7 +126,7 @@ namespace gt2k_menu {
 
 // The button list of each page level the control has open, inside its PageManager.
 struct SettingPageLists {
-    unsigned char pad000[0xdc8];
+    unsigned char controlBase[0xdc8];
     int depth;
     Object *roots[2];
     ButtonList *pages[2];
@@ -629,13 +629,13 @@ void partsOthWeightR(char *context, char *out) {
 }
 
 void formatFirstSettingName(TuningSettingTarget *target, char *out) {
-    TuningSelection *sel = reinterpret_cast<TuningSelection *>(
+    TuningSelection *selection = reinterpret_cast<TuningSelection *>(
         reinterpret_cast<unsigned char *>(gt2k_game::getGameStatus()) + 0x307c8);
-    if (sel->car) {
+    if (selection->car) {
         {
-            TuningSelection *sel2 = reinterpret_cast<TuningSelection *>(
+            TuningSelection *raceSelection = reinterpret_cast<TuningSelection *>(
                 reinterpret_cast<unsigned char *>(gt2k_game::getGameStatus()) + 0x307c8);
-            const char *code = sel2->raceCode;
+            const char *code = raceSelection->raceCode;
             RaceDbScope db;
             if (db.select(carDatabaseKey(code)) && db.record->raceType == 9) {
                 if (reinterpret_cast<const CarInformationFlags *>(&target->spec)->test(66)) {
@@ -653,13 +653,13 @@ void formatFirstSettingName(TuningSettingTarget *target, char *out) {
 }
 
 void formatSecondSettingName(TuningSettingTarget *target, char *out) {
-    TuningSelection *sel = reinterpret_cast<TuningSelection *>(
+    TuningSelection *selection = reinterpret_cast<TuningSelection *>(
         reinterpret_cast<unsigned char *>(gt2k_game::getGameStatus()) + 0x307c8);
-    if (sel->car) {
+    if (selection->car) {
         {
-            TuningSelection *sel2 = reinterpret_cast<TuningSelection *>(
+            TuningSelection *raceSelection = reinterpret_cast<TuningSelection *>(
                 reinterpret_cast<unsigned char *>(gt2k_game::getGameStatus()) + 0x307c8);
-            const char *code = sel2->raceCode;
+            const char *code = raceSelection->raceCode;
             RaceDbScope db;
             if (db.select(carDatabaseKey(code)) && db.record->raceType == 9) {
                 if (reinterpret_cast<const CarInformationFlags *>(&target->spec)->test(66)) {
@@ -1121,8 +1121,8 @@ Item *collectGearSliders(SettingControl *control) {
     // The original counts these eight steps and does nothing in them.
     for (int i = 0; i < 8; i++) {
     }
-    control->field1094 = 0;
-    control->field10b8 = 0;
+    control->gearScrollState = 0;
+    control->gearAutoEnabled = 0;
     return 0;
 }
 

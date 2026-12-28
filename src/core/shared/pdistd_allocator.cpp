@@ -78,6 +78,7 @@ inline void PaletteBlendGroup::update() {
 }
 
 void updateModelPaletteBlends(unsigned int objectAddress) {
-    if (((struct TexSlot *)objectAddress)->channels)
-        (*(PaletteBlendGroup **)(objectAddress + 36))->update();
+    TexSlot *slot = reinterpret_cast<TexSlot *>(objectAddress);
+    if (slot->channels)
+        reinterpret_cast<PaletteBlendGroup *>(slot->channels)->update();
 }

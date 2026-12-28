@@ -7,7 +7,7 @@ struct ShotRace;
 
 /* Resting view of the camera on the starting grid; angles are in radians. */
 struct StartCameraPose {
-    char pad00[64];
+    char poseHeader[64];
     float position[3];
     float yaw, pitch, roll;
 };
@@ -15,16 +15,16 @@ struct StartCameraPose {
 struct StartingShot {
     char prefix[6];
     unsigned short flags;
-    char pad08[56];
+    char shotHeader[56];
     float matrix[16];
-    float scale, pad84, zoom;
-    char pad8c[68];
+    float scale, projectionPad, zoom;
+    char projectionTail[68];
     float range;
-    char padd4[8];
+    char rangeTail[8];
     int active;
-    char pade0[32];
+    char activeTail[32];
     CameraPath *path;
-    int pad104;
+    int pathTail;
     float progress;
 };
 

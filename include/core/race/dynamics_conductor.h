@@ -15,9 +15,9 @@ struct GhostEntry {
     GhostRecordSlot recordData;
     GhostRecordSlot *bestRecord;
     GhostRecordSlot *activeRecord;
-    int field12c;
+    int recordState;
     int locked;
-    unsigned char pad1[8];
+    unsigned char lockTail[8];
     int enabled;
     int activeFlag;
 
@@ -63,7 +63,7 @@ public:
 struct GhostRace : GhostManager {
     void *organization;
     DynamicsConductor *conductor;
-    unsigned char pad0c[0x9784 - 0xc];
+    unsigned char raceState[0x9784 - 0xc];
     int replaying;
     virtual void v01();
 };
@@ -80,9 +80,9 @@ struct PitManager {
 };
 
 struct PitPoint {
-    unsigned char pad[0x14];
+    unsigned char positionPrefix[0x14];
     float distance;
-    unsigned char pad2[12];
+    unsigned char directionPrefix[12];
     float value;
 };
 
@@ -92,12 +92,12 @@ struct PitPoints {
 };
 
 struct PitLayout {
-    unsigned char pad[0x18];
+    unsigned char layoutHeader[0x18];
     PitPoints *points;
 };
 
 struct PitLane {
-    unsigned int field0;
+    RaceCourse *course;
     PitLayout *layout;
     int enabled;
 
@@ -122,9 +122,9 @@ struct FreshTireState {
 class DynamicsConductor {
 public:
     RaceFreeRun *race;
-    unsigned char pad04[0x84 - 4];
+    unsigned char sessionHeader[0x84 - 4];
     FreshTireState freshTire;
-    unsigned char padac[0xc8 - 0xac];
+    unsigned char freshTireTail[0xc8 - 0xac];
     CarPhysics cars[8];
     RaceCourse *course;
     unsigned char isReplay;

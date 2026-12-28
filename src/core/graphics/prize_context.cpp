@@ -5,7 +5,6 @@
 #include "core/hud/hud_texture.h"
 #include "core/system/video_mode.h"
 
-extern "C" void pglLightParameter(int light, int property, const float *value);
 extern "C" void pglSetAmbient(int parameter, const float *value);
 
 PrizeMatrix &PrizeMatrix::operator=(const PrizeMatrix &source) {

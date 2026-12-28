@@ -13,7 +13,7 @@
 void postRaceEvent(RaceEvents *, int type, int value, int lifetime) __asm__("post__14RaceEventQueueiii");
 struct CourseLineAccessor;
 void initializeCourseLines(CourseLineAccessor *accessor, RaceCourse *course);
-void bindTimingHistoryConductor(unsigned int param_0, unsigned int param_1);
+void bindTimingHistoryConductor(unsigned int history, unsigned int conductor);
 float courseStartSlotOppositeHeading(unsigned int course, unsigned int slot);
 int transmissionPartType(const void *parts);
 void savePreviousPose(CarPhysics *car);
@@ -128,8 +128,9 @@ CarPhysics *DynamicsConductor::carAt(int index) { return &cars[index]; }
 
 int DynamicsConductor::unlimitedLaps() { RaceLimits *p = &limits; return p->laps == 0; }
 
-ee_u64 conductorCountdownFrames(unsigned int param_0) {
-    return (int)*(unsigned int *)(*(unsigned char **)(unsigned char *)(unsigned int)param_0 + 92);
+ee_u64 conductorCountdownFrames(unsigned int conductor) {
+    return reinterpret_cast<const RaceOrganization *>(
+        reinterpret_cast<const DynamicsConductor *>(conductor)->race)->framesToStart();
 }
 
 float DynamicsConductor::courseLength() { return course->length(); }
@@ -208,18 +209,14 @@ int DynamicsConductor::getCourseIndex() {
     return courseIndex;
 }
 
-ee_u64 conductorIsLinkedCourse(unsigned int param_0) {
-    ee_u64 val_1;
-
-    val_1 = ((DynamicsConductor *)param_0)->getCourseIndex();
-    return val_1 == 2;
+ee_u64 conductorIsLinkedCourse(unsigned int conductor) {
+    ee_u64 courseIndex = reinterpret_cast<DynamicsConductor *>(conductor)->getCourseIndex();
+    return courseIndex == 2;
 }
 
-ee_u64 conductorIsCourseIndexOne(unsigned int param_0) {
-    ee_u64 val_1;
-
-    val_1 = ((DynamicsConductor *)param_0)->getCourseIndex();
-    return val_1 == 1;
+ee_u64 conductorIsCourseIndexOne(unsigned int conductor) {
+    ee_u64 courseIndex = reinterpret_cast<DynamicsConductor *>(conductor)->getCourseIndex();
+    return courseIndex == 1;
 }
 
 void DynamicsConductor::setup(int context) {
@@ -247,7 +244,7 @@ void DynamicsConductor::start(int playback) {
     clearConductorGapMetrics((unsigned int)this);
     clearConductorGaps((unsigned int)this);
     resetConductorState(this);
-    resetPairHistory((RacePairHistory *)((char *)this + 0xba34));
+    resetPairHistory(reinterpret_cast<RacePairHistory *>(pairHistory));
     preparePitSlots(this);
     initPitManager(&pitManager, this, course);
     ((RaceFinishState *)&race->ghostFlags)->reset();
@@ -285,17 +282,14 @@ extern "C" void applyTestOptions(DynamicsConductor *race, int index, int *a, int
     if (index == 1) *second = index;
 }
 
-unsigned int conductorResolveCarReplayTrack(unsigned int param_0, unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
-    int val_1;
-    unsigned int val_2;
-
-    val_1 = *(unsigned int *)(unsigned char *)((param_1 << 2) + *(unsigned int *)(*(unsigned char **)(*(unsigned char **)(unsigned char *)(unsigned int)param_0 + 24) + 8));
-    val_2 = *(unsigned int *)(unsigned char *)((unsigned int)val_1 + 0x20e8);
-    *(unsigned int *)(unsigned char *)(unsigned int)param_2 = val_2;
-    *(unsigned int *)(unsigned char *)(unsigned int)param_3 = 0;
-    *(unsigned int *)(unsigned char *)(unsigned int)param_4 = 2;
-    *(unsigned int *)(unsigned char *)(unsigned int)param_5 = 1;
-    return (ee_u64)val_1;
+unsigned int conductorResolveCarReplayTrack(unsigned int conductor, unsigned int index, unsigned int outPrimary,
+                                            unsigned int outSecondary, unsigned int outMode, unsigned int outEntry) {
+    GridCarOptions *car = gridOptions(reinterpret_cast<DynamicsConductor *>(conductor), index);
+    *reinterpret_cast<int *>(outPrimary) = car->primary;
+    *reinterpret_cast<int *>(outSecondary) = 0;
+    *reinterpret_cast<int *>(outMode) = 2;
+    *reinterpret_cast<int *>(outEntry) = 1;
+    return reinterpret_cast<unsigned int>(car);
 }
 
 int DynamicsConductor::limit3a() { RaceLimits *p = &limits; return p->startOffset; }
@@ -396,7 +390,7 @@ void DynamicsConductor::initialize(int replayMode) {
     isReplay = replayMode;
     updateRaceCategory(this);
     replayCountdown = 0;
-    bindTimingHistoryConductor((unsigned int)this + 0xba34, (unsigned int)this);
+    bindTimingHistoryConductor(reinterpret_cast<unsigned int>(pairHistory), reinterpret_cast<unsigned int>(this));
     initializeCourseLines((CourseLineAccessor *)&pitLane, course);
     setup(1);
 

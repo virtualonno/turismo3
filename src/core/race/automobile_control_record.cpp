@@ -76,15 +76,23 @@ void GhostBuffer::rewind() {
         invalid = 1;
 }
 
+struct GhostInputFrame {
+    unsigned char buttons[2];
+    signed char gear;
+    unsigned char reserved;
+    short steering;
+    short axes[5];
+};
+
 void predictGhostSteering(GhostBuffer *buffer) {
-    int value = *(short *)(buffer->previous.data + 4);
+    int value = reinterpret_cast<GhostInputFrame *>(buffer->previous.data)->steering;
     int last = buffer->position;
     buffer->position = value;
     if ((value < 0 ? -value : value) >= 16) {
         value = value * 2 - last;
         if (value > 4096) value = 4096;
         else if (value < -4096) value = -4096;
-        *(short *)(buffer->previous.data + 4) = value;
+        reinterpret_cast<GhostInputFrame *>(buffer->previous.data)->steering = value;
     }
 }
 
@@ -307,7 +315,7 @@ void freeReplaySlot(void *slot, unsigned) {
 }
 
 AutomobileControlRecord::Manager::Manager() {
-    field0 = 0;
+    locked = 0;
     initialized = 0;
     recordHeader = 0;
     recordIndex = 0;
@@ -342,7 +350,7 @@ void resetReplaySlot(GhostRecordSlot *slot, int index) {
 void advanceReplaySlot(GhostRecordSlot *slot) {
     if (slot->initialized != 1) return;
     slot->buffer.finish();
-    if (!slot->field0) {
+    if (!slot->locked) {
         int count = slot->recordCount;
         if (++count == 4) {
             for (int i = 0; i < 3; ++i) {
@@ -376,8 +384,8 @@ void copyGhostFrames(GhostRecordSlot *out, GhostRecordSlot *in) {
         *(GhostFrameBank *)out->recordHeader = *(GhostFrameBank *)in->recordHeader;
 }
 
-void resetGhostRecordSlot(unsigned int param_0) {
-    GhostRecordSlot *slot = (GhostRecordSlot *)param_0;
+void resetGhostRecordSlot(unsigned int slotPtr) {
+    GhostRecordSlot *slot = (GhostRecordSlot *)slotPtr;
     if (slot->initialized == 1) {
         slot->recordIndex = 0;
         slot->recordCount = 0;
@@ -472,8 +480,8 @@ int resetSolitaireReplayBuffer(void *buffer, int) {
     return size;
 }
 
-ee_u64 hasGhostRecordData(unsigned int param_0) {
-    return *(unsigned char * *)(unsigned char *)(unsigned int)param_0 != 0;
+ee_u64 hasGhostRecordData(unsigned int streamPtr) {
+    return *reinterpret_cast<unsigned char * const *>(streamPtr) != 0;
 }
 
 extern "C" {
@@ -537,20 +545,18 @@ void GhostRecordSlot::read(void *input) {
     buffer.read(input);
 }
 
-ee_u64 controlRecordCursor(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 4);
+ee_u64 controlRecordCursor(unsigned int slotPtr) {
+    return reinterpret_cast<const GhostRecordSlot *>(slotPtr)->initialized;
 }
 
-void setControlRecordCursor(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 4) = param_1;
-    return;
+void setControlRecordCursor(unsigned int slotPtr, unsigned int mode) {
+    reinterpret_cast<GhostRecordSlot *>(slotPtr)->initialized = mode;
 }
 
 int derefIntWordTwo(const int *w) {
     return *w;
 }
 
-void setControlRecordHead(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(unsigned int)param_0 = param_1;
-    return;
+void setControlRecordHead(unsigned int slotPtr, unsigned int value) {
+    reinterpret_cast<GhostRecordSlot *>(slotPtr)->locked = value;
 }

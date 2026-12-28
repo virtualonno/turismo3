@@ -35,17 +35,15 @@ struct ReplayCameraArg;
 struct DrivingInput;
 
 void initReplayCamera(ReplayCameraInit *cam, ReplayCameraArg *arg);
-float shotSpringGain(unsigned int param_0);
+float shotSpringGain(unsigned int spring);
 
 extern const VirtualSlot dualCameraDispatch[];
 
 extern "C" {
 void releaseOnBoardCamera(void *camera, int flags);
 void destroyRotationDamper(void *, int);
-void pglLoadMatrix(const float *matrix);
 float resetRotationDamper(RotationDamperState *damper, float angle, float target, float gain, int mode, float scale);
 float stepRotationDamper(RotationDamperState *damper, float angle, float limit, float gain, int snap);
-void setCameraFrustum(float left, float right, float bottom, float top, float nearPlane, float farPlane, float scale);
 void *callOnBoardCameraTypeInfo(void) __asm__("__tf13OnBoardCamera");
 extern int __ti13OnBoardCamera[3];
 }
@@ -60,25 +58,25 @@ struct ShotClampState {
     unsigned int clamped;
 };
 
-float normalizeShotTimeRange(unsigned int param_0, unsigned int param_1, float param_2) {
-    struct ShotTimeRange *val_1;
-    float val_2, val_3;
-    struct ShotClampState *val_4;
+float normalizeShotTimeRange(unsigned int rangePtr, unsigned int clampStatePtr, float distance) {
+    struct ShotTimeRange *range;
+    float start, ratio;
+    struct ShotClampState *clampState;
 
-    val_1 = (struct ShotTimeRange *)param_0;
-    val_2 = val_1->startTime;
-    val_3 = (param_2 - val_2) / (val_1->endTime - val_2);
-    val_4 = (struct ShotClampState *)param_1;
-    val_4->clamped = 0;
-    if (val_3 < 0.0f) {
-        val_4->clamped = 1;
-        val_3 = 0.0f;
+    range = (struct ShotTimeRange *)rangePtr;
+    start = range->startTime;
+    ratio = (distance - start) / (range->endTime - start);
+    clampState = (struct ShotClampState *)clampStatePtr;
+    clampState->clamped = 0;
+    if (ratio < 0.0f) {
+        clampState->clamped = 1;
+        ratio = 0.0f;
     }
-    if (1.0f < val_3) {
-        val_4->clamped = 1;
-        val_3 = 1.0f;
+    if (1.0f < ratio) {
+        clampState->clamped = 1;
+        ratio = 1.0f;
     }
-    return val_3;
+    return ratio;
 }
 
 struct DesignerCameraBase {
@@ -126,31 +124,27 @@ void releaseDualCamera(const int **camera, int flags) {
 
 struct DesignerShot {
     unsigned flags;
-    int pad04[5];
+    int timingHeader[5];
     int index;
-    int pad1c[9];
+    int lensAndCurveHeader[9];
     CameraCurve *eye[3];
-};
-
-struct DesignerSample {
-    float position, velocity, target, rate, scale;
 };
 
 struct DesignerView {
     char prefix[128];
-    float aspect, pad84, zoom;
-    char pad8c[80];
-    int frame, previous, pade4, mode, timer, holdFrames;
+    float aspect, previousAspect, zoom;
+    char viewVectors[80];
+    int frame, previous, rollStorage, mode, timer, holdFrames;
     RaceCourse *course;
-    char padf8[18];
+    char onboardHeader[18];
     unsigned char mirrored;
-    char pad10b[384 - 267];
+    char onboardState[384 - 267];
     DesignerShot *shot;
-    char pad184[1440 - 388];
+    char yawDamperPrefix[1440 - 388];
     float yaw;
-    char pad5a4[2544 - 1444];
+    char pitchDamperPrefix[2544 - 1444];
     float pitch;
-    char pad9f4[2644 - 2548];
+    char springPrefix[2644 - 2548];
     short index, unused, start, end;
     float scale, speed, offset;
     ReturnSpring spring;
@@ -220,16 +214,16 @@ void startDesignerCamera(DesignerCameraState *camera, ReplayCameraArg *arg) {
 }
 
 struct CameraSegment {
-    char pad00[244];
+    char cameraPrefix[244];
     RaceCourse *course;
-    char padf8[2672 - 248];
+    char damperAndSpringState[2672 - 248];
     int index, lap;
 };
 
 struct CameraTravel {
-    char pad00[56];
+    char shotHeader[56];
     float distance, progress;
-    char pad40[48];
+    char positionHistory[48];
     int lap;
 };
 
@@ -268,22 +262,22 @@ struct DesignerMotion {
     enum { Path, OnBoardPath, OnBoard, Replay };
     enum { SampleCount = 128 };
 
-    int pad00;
-    short pad04, depthFlags;
-    char pad08[56];
+    int dispatchPtr;
+    short cameraMode, depthFlags;
+    char baseHeader[56];
     float transform[16];
-    float lens, pad84, zoom;
-    char pad8c[68];
+    float lens, previousLens, zoom;
+    char viewVectors[68];
     float distance;
-    int padd4, tracking, active, frame;
+    int previousDistance, tracking, active, frame;
     float roll;
-    char pade8[152];
+    char onboardState[152];
     CameraPath *path;
-    int pad184;
+    int pathHeader;
     RotationDamperState yaw, pitch;
     ShotSpring shake;
     ZoomSpring zoomSpring;
-    char pada48[16];
+    char damperTail[16];
     short zooming, leaning;
     float zoomScale, pitchLean, yawLean;
     ReturnSpring rollSpring;
@@ -569,8 +563,8 @@ int ShotSelection::resolvedMode() {
     return result;
 }
 
-ee_u64 designerCameraFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 6);
+ee_u64 designerCameraFlags(unsigned int camera) {
+    return reinterpret_cast<const DesignerMotion *>(camera)->depthFlags;
 }
 
 float ShotSelection::weight() {
@@ -590,12 +584,12 @@ int ShotSelection::selectedIndex() {
     return result;
 }
 
-ee_u64 designerCameraIsStandardShot(unsigned int param_0) {
-    return *(unsigned int *)(unsigned char *)(param_0 + 2680) != 3;
+ee_u64 designerCameraIsStandardShot(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->shotMode != 3;
 }
 
-ee_u64 designerCameraHasNoShot(unsigned int param_0) {
-    return *(unsigned char **)(unsigned char *)(param_0 + 2680) == 0;
+ee_u64 designerCameraHasNoShot(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->shotMode == 0;
 }
 
 int shotChangeReason(int active, int forced, float ratio, int kind, int reversed, int locked) {
@@ -653,8 +647,8 @@ int designerShotChange(DesignerView *view, void *target, int kind) {
     return reason;
 }
 
-ee_u64 designerCameraTimerExpired(unsigned int param_0) {
-    return (ee_s64)(int)*(unsigned int *)(unsigned char *)(param_0 + 240) < 1;
+ee_u64 designerCameraTimerExpired(unsigned int camera) {
+    return (ee_s64)reinterpret_cast<const DesignerView *>(camera)->holdFrames < 1;
 }
 
 int ShotSelection::outside(int car, ShotSample *sample) {
@@ -670,8 +664,8 @@ int ShotSelection::outside(int car, ShotSample *sample) {
     return result;
 }
 
-ee_u64 designerCameraCutFlag(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 2699);
+ee_u64 designerCameraCutFlag(unsigned int camera) {
+    return reinterpret_cast<const DesignerMotion *>(camera)->restarted;
 }
 
 struct DesignerTarget {
@@ -706,9 +700,8 @@ void applyOnBoardFrustum(ZoomProjection *camera, const float *p) {
     applyCameraMipmapLod(camera, camera->zoom);
 }
 
-void applyDesignerCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyDesignerCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+    pglMultiplyMatrix(reinterpret_cast<const DesignerMotion *>(camera)->transform);
 }
 
 struct DesignerCameraSprings {
@@ -733,36 +726,36 @@ void ShotSelection::setOverride(float value) {
     overrideValue = value;
 }
 
-ee_u64 designerCameraShotKind(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 2680);
+ee_u64 designerCameraShotKind(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->shotMode;
 }
 
-ee_u64 designerCameraShotFlags(unsigned int param_0) {
-    return (short)*(unsigned short *)(unsigned char *)(param_0 + 2644);
+ee_u64 designerCameraShotFlags(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->index;
 }
 
-ee_u64 designerCameraCoursePtr(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 384);
+ee_u64 designerCameraCoursePtr(unsigned int camera) {
+    return (int)reinterpret_cast<const DesignerView *>(camera)->shot;
 }
 
-ee_u64 designerCameraSubFlag(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 2698);
+ee_u64 designerCameraSubFlag(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->locked;
 }
 
 ee_u64 designerCameraCanCut(void) {
     return 0;
 }
 
-ee_u64 designerCameraTransitionFlag(unsigned int param_0) {
-    return *(unsigned char *)(unsigned char *)(param_0 + 2696);
+ee_u64 designerCameraTransitionFlag(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->forced;
 }
 
 int ShotSelection::inTransition() const {
     return transition != 0;
 }
 
-ee_u64 designerCameraShotIndex(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 2672);
+ee_u64 designerCameraShotIndex(unsigned int camera) {
+    return reinterpret_cast<const DesignerView *>(camera)->target;
 }
 
 __asm__(".comm __ti14DesignerCamera,12,8");

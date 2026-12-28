@@ -64,22 +64,13 @@ namespace mpeg {
 
 void *allocDmaBuffer(unsigned int size);
 void freeDmaBuffer(void *data);
-int startSequence(Decoder *decoder, const int *size);
-int addFrame(Decoder *decoder, void *source);
 void runDecoder(Decoder *decoder);
 InputBuffer *createInput(int priority);
 FrameQueue *createFrames(int size, int capacity, int priority, int mode);
-int startInput(InputBuffer *input);
-int refillInput(InputBuffer *input);
-int suspendInput(InputBuffer *input);
-int restartInput(InputBuffer *input);
-void inputSpans(InputBuffer *input, char **first, int *n1, char **second, int *n2);
 int decodeStream();
 int nextPicture();
 void decodePicture(int enabled);
 void endPictures();
-void allocatePictureBuffers(int size);
-void releasePictureBuffers();
 void resetPictures();
 
 /* The decoder, its input ring and the thread's stack all live in scratchpad. */
@@ -706,7 +697,7 @@ int decodeStream() {
 }
 
 int preparePictures() {
-    if (!mpeg2) return 1;
+    if (!isMpeg2Stream) return 1;
     macroblockWidth = (horizontalSize + 15) / 16;
     macroblockHeight = progressiveSequence ? (verticalSize + 15) / 16 : (verticalSize + 31) / 32;
     int dimensions[2];

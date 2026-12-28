@@ -33,7 +33,6 @@
 int savedGarageCarCount(unsigned int garage);
 pdi1394 *currentPortMap();
 void playMenuSe(int soundId);
-extern "C" int setPageMode(int);
 extern "C" void playPageMovie(MpegSurface *, const void *);
 extern unsigned long beginLinkPacket(unsigned, unsigned);
 
@@ -117,9 +116,6 @@ Item *ArcadeDisabledItemOwner::createClassLogoItem(int player) {
     return new Item(buf, a);
 }
 
-static char kClassDocFmtStorage[8] __asm__("kClassDocFmtStorage.class_mini") __attribute__((aligned(8), section(".sdata"))) = "%s_doc";
-extern const char kClassDocFmt[] __asm__("kClassDocFmtStorage.class_mini");
-
 Item *ClassPage::createDoc(int player) {
     ArcadeControl *arcade = reinterpret_cast<ArcadeControl *>(this);
     SmartIndexT<int> &index = player != 2 ? first : second;
@@ -127,7 +123,7 @@ Item *ClassPage::createDoc(int player) {
     char name[64];
     if (!arcade->classRestricted(index.rawValue(), 0)) {
         const char *resource = arcade->classResource(index.rawValue());
-        pdistd::sprintf(name, kClassDocFmt, resource);
+        pdistd::sprintf(name, "%s_doc", resource);
     } else {
         switch (index.rawValue()) {
         case 0: case 1: case 2: case 3:

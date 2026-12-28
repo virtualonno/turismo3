@@ -3,11 +3,11 @@
 
 // Car geometry used to position a course camera relative to the axles.
 struct MapCar {
-    char pad00[16];
+    char carHeader[16];
     float frontExtent, rearExtent, width;
-    char pad1c[72];
+    char bodyState[72];
     float centerOffset;
-    char pad68[5048 - 104];
+    char simulationState[5048 - 104];
     short lap;
 
     float positionX(float) const;
@@ -31,7 +31,7 @@ struct ShotLink {
 
 struct ShotList {
     int count;
-    char pad04[16];
+    char listStorage[16];
     ShotLink *first, *last;
 };
 

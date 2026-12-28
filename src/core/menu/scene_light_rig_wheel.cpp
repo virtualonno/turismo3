@@ -18,7 +18,6 @@
 
 extern "C" {
 void pglSetAmbient(int parameter, const float *value);
-void pglLightParameter(int light, int property, const float *value);
 int showroomCameraFlagAt(ShowroomFbi *arr, int bit, int idx);
 }
 
@@ -37,18 +36,18 @@ static inline void applySingleLight(int state, int lightId, int index, int field
 extern "C" void projectModelDirection(float x, float y, float z);
 
 struct SceneLightEntry {
-    unsigned char pad00[0x8c];
+    unsigned char tireModelState[0x8c];
     int value;
-    unsigned char pad90[200 - 0x90];
+    unsigned char tireRenderTail[200 - 0x90];
 };
 
 struct SceneLightState {
-    unsigned char pad00[0x28];
+    unsigned char modelHeader[0x28];
     int value;
 };
 
 SceneSurfaceView::SceneSurfaceView(int a, int b)
-    : setup(a), camera(b), depth(0), field0c(1), field10(1) {
+    : setup(a), camera(b), depth(0), firstSurfaceEnabled(1), secondSurfaceEnabled(1) {
     setLight(0.5f, 0.5f, 0.5f);
     ambient = 0.5f;
     centerX = 320.0f;
@@ -201,7 +200,7 @@ namespace gt2k_menu {
 extern Surface *g_loggerSurface;
 
 struct LoggerSurfacePair {
-    unsigned char pad00[20];
+    unsigned char sceneHeader[20];
     Surface primary;
     Surface secondary;
 
@@ -226,7 +225,6 @@ void releaseSceneSurfaces(unsigned int address) {
     view->surfaceA.release();
 }
 
-extern "C" void setHudBlend(int func);
 // The preview and environment map pass packed RGBA as unsigned, unlike the signed PGL declaration.
 extern "C" void clearPreviewColor(unsigned int) __asm__("pglClearColor");
 namespace ModelSet {
@@ -235,7 +233,7 @@ void setSecondBinding(unsigned int binding);
 
 struct PreviewView : SceneLightRig {
     TexTable *textures;
-    int field0c, field10;
+    int drawEnabled, readEnabled;
     Surface draw, read;
     float lightX, lightY, lightZ, ambient;
     float centerX, centerY, width, height;

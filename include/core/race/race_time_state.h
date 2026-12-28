@@ -3,26 +3,26 @@
 
 /* One row of a result list: the car, its total time and its best lap. */
 struct RaceTimeState {
-    long long field00;
-    int field08;
+    long long carKey;
+    int totalTimeMs;
     int maxTimeMs;
-    int field10;
+    int didNotFinish;
 
     RaceTimeState() { reset(); }
     void reset();
     void clear() {
-        field00 = 0;
-        field08 = 0;
+        carKey = 0;
+        totalTimeMs = 0;
         maxTimeMs = 359999999;
-        field10 = 0;
+        didNotFinish = 0;
     }
 };
 
 struct LapTimeState {
     int maxTimeMs;
-    int field04;
-    int field08;
-    int field0c;
+    int carCode;
+    int entryFlags;
+    int topSpeedBits;
 
     LapTimeState() { reset(); }
     void reset();

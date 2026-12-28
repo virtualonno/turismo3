@@ -29,7 +29,6 @@ void setCarModelResource(CarModelState *state, ModelResource *model, int relocat
 
 struct PdiAllocHeap;
 PdiAllocHeap *currentMenuHeapAddress();
-extern "C" int disableInterrupts();
 
 struct AsyncLoadQueue {
     typedef void (*Callback)(void *, void *);
@@ -277,7 +276,7 @@ void GarageWheelModel::setWheelName(const char *wheelName) {
         wheelPath__FPcPCci(path, name, 1);
     }
     ready = 0;
-    flag624 = 0;
+    loadedFlag = 0;
     if (prev != 0) {
         EI();
     }

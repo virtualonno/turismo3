@@ -6,7 +6,6 @@ extern "C" {
 /* Writes a 24-bit palette that stretches the levels between low and high and
    bends each channel by its tint. */
 void uploadTintClut(int base, float red, float green, float blue, float low, float high);
-void pglLoadPaletteIndices(int base);
 void drawColorMatrix(unsigned int texture, unsigned int frame, int stride, unsigned int work,
                      unsigned int clut, unsigned int indices, unsigned long scissor,
                      unsigned int red, unsigned int green, unsigned int blue);

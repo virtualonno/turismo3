@@ -20,21 +20,11 @@ extern "C" {
 float *allocateHudVertices(int count);
 void appendModelStrip(float *vertices, void *normals, void *colors, void *texCoords, int count,
                       const unsigned char *lengths);
-void readDisplayStrip(ReadbackStrip *strip, void *pixels);
-void pglPushMatrix();
-void pglPopMatrix();
 void pglLoadIdentity();
-void beginHudStrips();
-void endHudStrips();
 void slot___tf10FlareClass() __asm__("__tf10FlareClass");
 void slot_destroyFlare__FP10FlareClassi() __asm__("destroyFlare__FP10FlareClassi");
 }
 
-void useStripTexture(PglTexture *texture);
-void finishFlareProjection(FlareClass *flare, const SceneVector *position, float r, float g,
-                           float b, float alpha, float radius);
-int projectFlarePoint(FlareClass *flare, const SceneVector *point, float intensity, float size);
-int projectFlareSource(FlareSource *source, SceneVector *position, float intensity, float size);
 
 // The EE passes aspect in f12, independently of the integer argument slots.
 void setupFlareStrip(ReadbackStrip *, float, int, int, int, int, int, int, int, int, int, int)
@@ -228,8 +218,6 @@ extern "C" int projectFlareElement(FlareView *view, SceneVector *eye, SceneVecto
                                    const SceneVector *point, float size, float range);
 extern "C" float flareModelFacing(FlareClass *, const SceneVector *point,
                                   const SceneVector *direction, float exponent);
-void setFlareProfile(FlareProfile *profile, float x, float y, float z, float size,
-                     float u, float v, float r, float g, float b, float a, float intensity);
 
 void setFlareReadbackMode(unsigned int param_0, unsigned int param_1) {
     *(unsigned int *)(unsigned char *)(param_0 + 2600) = param_1;

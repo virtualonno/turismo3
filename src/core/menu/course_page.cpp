@@ -40,7 +40,6 @@ extern int raceCategoryType(RaceDatabaseView *db, unsigned long key);
 extern void playMenuSe(int soundId);
 extern void formatTextBuffer(char *, const char *, ...);
 extern unsigned long beginLinkPacket(unsigned, unsigned);
-extern "C" int setPageMode(int);
 extern "C" void playPageMovie(MpegSurface *, const void *);
 namespace ilink { int requestPoll(); }
 
@@ -59,7 +58,6 @@ void hideArcadeModeHeader(ArcadeHeaderOwner *);
 
 typedef void (SelectionCursorHost::*MiniFormatter)(char *, int, int) const;
 extern const MiniFormatter courseMiniFormatters[];
-MiniCursor *createTrialMiniCursor(SelectionCursorHost *, const char *, SmartIndexT<int> &, MiniFormatter, int);
 void jumpScrollTarget(ScrollTarget *, int);
 void animateScroll(TransitiveObj *);
 void shiftScrollTarget(ScrollTarget *, int);

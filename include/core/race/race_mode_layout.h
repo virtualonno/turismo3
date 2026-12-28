@@ -29,7 +29,7 @@ struct ModeDispatchHeader {
 };
 
 struct ResultBaseDispatchHeader {
-    unsigned char pad00[8];
+    unsigned char header[8];
     const int *dispatch;
 };
 

@@ -5,7 +5,7 @@
 
 /* The HUD texture environment points at the GS register block at +0x18. */
 struct HudTexEnv {
-    unsigned char pad0[0x18];
+    unsigned char envHeader[0x18];
     PglTexture *tex;
 };
 

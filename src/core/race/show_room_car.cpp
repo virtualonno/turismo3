@@ -82,12 +82,12 @@ int ShowRoomCar::peakPower(int *rpm, int mode, int rated) {
 #if GT3_CONVERTED_UNITS
     int value = spec.ratedPower;
     if (rated && value) {
-        *rpm = spec.powerRpm100 * 100;
+        *rpm = spec.powerRpmHundreds * 100;
         return (int)(raceUnits.power(value) + 0.1f);
     }
 #else
     if (rated && spec.ratedPower) {
-        *rpm = spec.powerRpm100 * 100;
+        *rpm = spec.powerRpmHundreds * 100;
         return spec.ratedPower;
     }
 #endif
@@ -103,12 +103,12 @@ int ShowRoomCar::peakTorque(int *rpm, int mode, int rated) {
 #if GT3_CONVERTED_UNITS
     int value = spec.ratedTorque;
     if (rated && value) {
-        *rpm = spec.torqueRpm100 * 100;
+        *rpm = spec.torqueRpmHundreds * 100;
         return (int)(raceUnits.torque(value) + 0.1f);
     }
 #else
     if (rated && spec.ratedTorque) {
-        *rpm = spec.torqueRpm100 * 100;
+        *rpm = spec.torqueRpmHundreds * 100;
         return spec.ratedTorque;
     }
 #endif

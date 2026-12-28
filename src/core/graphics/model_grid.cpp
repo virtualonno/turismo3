@@ -187,7 +187,7 @@ int projectSection(CourseInfo *course, CourseQuery *query, int section) {
         float start = a.normalX * x + a.normalZ * z + a.offset;
         if (start > 0.0f) continue;
         if (++index == course->gateCount) {
-            if (!course->field20) continue;
+            if (!course->isClosedLoop) continue;
             index = 0;
         }
         CourseGate &b = gates[index];

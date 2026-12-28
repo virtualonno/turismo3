@@ -64,7 +64,7 @@ struct GhostBuffer {
 };
 
 struct GhostRecordSlot {
-    unsigned int field0;
+    unsigned int locked;
     int initialized;
     GhostBuffer buffer;
     unsigned char *recordBase;
@@ -115,7 +115,7 @@ inline int Recorder::frameCount(unsigned int buffer) {
 }
 
 struct Manager {
-    unsigned int field0;
+    unsigned int locked;
     int initialized;
     Recorder buffer;
     unsigned char *recordBase;

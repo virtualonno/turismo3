@@ -16,7 +16,7 @@ struct ItemDef;
 struct ItemTextureArg;
 
 struct GearChartCarSpec {
-    unsigned char pad00[16];
+    unsigned char carHeader[16];
     unsigned char specData[256 - 16];
     int gearRatios[8];
     int finalDrive;

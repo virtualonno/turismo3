@@ -69,7 +69,7 @@ void RaceCourse::freeCameras() {
 
 DEFINE_RACE_ALLOCATION(RaceCourse)
 
-RaceCourse::RaceCourse() : data(0), field04(0), placementManager(0), effects(0) {}
+RaceCourse::RaceCourse() : data(0), particles(0), placementManager(0), effects(0) {}
 
 RaceCourse::~RaceCourse() {
     unload();

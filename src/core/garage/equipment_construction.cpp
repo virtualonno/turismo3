@@ -472,12 +472,12 @@ extern "C" void resetAeroDownforceSettings(EntryCarSpec *car) {
 extern "C" void loadTurbineDefaultSettings(EntryCarSpec *car) {
     const TurbineRecord *part = (const TurbineRecord *)findCarDatabaseRecord(
         car->database, PART_TABLE_TURBINE, car->keys[PART_KEY_TURBINE]);
-    car->settings[SETTING_BOOST_0] = part->boost0;
-    car->settings[SETTING_BOOST_RPM_0] = part->boostRpm0;
-    car->settings[SETTING_BOOST_RESPONSE_0] = part->response0;
-    car->settings[SETTING_BOOST_1] = part->boost1;
-    car->settings[SETTING_BOOST_RPM_1] = part->boostRpm1;
-    car->settings[SETTING_BOOST_RESPONSE_1] = part->response1;
+    car->settings[SETTING_BOOST_0] = part->stages[0].boost;
+    car->settings[SETTING_BOOST_RPM_0] = part->stages[0].rpm;
+    car->settings[SETTING_BOOST_RESPONSE_0] = part->stages[0].response;
+    car->settings[SETTING_BOOST_1] = part->stages[1].boost;
+    car->settings[SETTING_BOOST_RPM_1] = part->stages[1].rpm;
+    car->settings[SETTING_BOOST_RESPONSE_1] = part->stages[1].response;
 }
 
 extern "C" void loadSuspensionDefaultSettings(EntryCarSpec *car) {
@@ -559,10 +559,10 @@ extern "C" void loadLsdDefaultSettings(EntryCarSpec *car) {
 extern "C" void loadStabilityControlDefaultSettings(EntryCarSpec *car) {
     const StabilityControlRecord *part = (const StabilityControlRecord *)findCarDatabaseRecord(
         car->database, PART_TABLE_STABILITY_CONTROL, car->keys[PART_KEY_STABILITY_CONTROL]);
-    car->settings[SETTING_STABILITY_0] = clampEntrySetting(car, 1, part->default0, part->levels0);
-    car->settings[SETTING_STABILITY_1] = clampEntrySetting(car, 1, part->default1, part->levels1);
-    car->settings[SETTING_STABILITY_2] = clampEntrySetting(car, 1, part->default2, part->levels2);
-    car->settings[SETTING_STABILITY_3] = clampEntrySetting(car, 1, part->default3, part->levels3);
+    car->settings[SETTING_STABILITY_0] = clampEntrySetting(car, 1, part->brakeRateDefault, part->brakeRateLevels);
+    car->settings[SETTING_STABILITY_1] = clampEntrySetting(car, 1, part->brakeCutDefault, part->brakeCutLevels);
+    car->settings[SETTING_STABILITY_2] = clampEntrySetting(car, 1, part->throttleRateDefault, part->throttleRateLevels);
+    car->settings[SETTING_STABILITY_3] = clampEntrySetting(car, 1, part->throttleCutDefault, part->throttleCutLevels);
 }
 
 extern "C" void loadTractionControlDefaultSettings(EntryCarSpec *car) {
@@ -576,7 +576,7 @@ extern "C" void buildEntryCarEngineSpec(EntryCarSpec *car, CarEngineSpec *spec) 
     typedef void (*ApplyFn)(EntryCarSpec *, CarEngineSpec *, void *);
     void *db = car->database;
     spec->startScaleRaw = 100;
-    spec->boostLimit10 = 0;
+    spec->boostLimitTenths = 0;
     spec->endScaleRaw = 1000;
     applyBrake(car, spec, (const BrakeRecord *)findCarDatabaseRecord(db, PART_TABLE_BRAKE, car->keys[PART_KEY_BRAKE]));
     applyBrakeController(car, spec, (const BrakeControllerRecord *)findCarDatabaseRecord(db, PART_TABLE_BRAKE_CONTROLLER, car->keys[PART_KEY_BRAKE_CONTROLLER]));
@@ -638,8 +638,8 @@ extern "C" void buildEntryCarEngineSpec(EntryCarSpec *car, CarEngineSpec *spec) 
     if (car->keys[PART_KEY_WHEEL] != 0) {
         ((ApplyFn)raceSubunitHook)(car, spec, findCarDatabaseRecord(db, PART_TABLE_WHEEL, car->keys[PART_KEY_WHEEL]));
     }
-    spec->rollInertia100 = spec->yawInertia100 / 2;
-    spec->pitchInertia100 = spec->yawInertia100;
+    spec->rollInertiaHundreds = spec->yawInertiaHundreds / 2;
+    spec->pitchInertiaHundreds = spec->yawInertiaHundreds;
     for (int gear = spec->gearCount + 1; gear < 8; ++gear) {
         spec->ratios[gear] = -1;
     }
@@ -650,7 +650,7 @@ extern "C" void buildEntryCarEngineSpec(EntryCarSpec *car, CarEngineSpec *spec) 
     if (car->settings[SETTING_TORQUE_SCALE] != 0) {
         spec->baseScaleRaw = car->settings[SETTING_TORQUE_SCALE];
     }
-    spec->padA[5] = 9;
+    spec->reservedHeader[5] = 9;
 }
 
 extern "C" void applyBrake(EntryCarSpec *, CarEngineSpec *spec, const BrakeRecord *part) {
@@ -717,7 +717,7 @@ extern "C" void applyChassis(EntryCarSpec *, CarEngineSpec *spec, const ChassisR
     spec->tireGripRaw[1] = part->rearGripRaw + 124;
     spec->axleBaseMm = part->wheelBaseMm;
     spec->massKg = part->massKg;
-    spec->yawInertia100 = part->yawInertia100;
+    spec->yawInertiaHundreds = part->yawInertiaHundreds;
     spec->gravityHeightRaw = part->gravityHeightRaw;
     spec->wheelbaseMm = part->lengthMm;
 }
@@ -739,11 +739,11 @@ extern "C" void applyEngine(EntryCarSpec *, CarEngineSpec *spec, const EngineRec
     spec->torqueRaw[13] = part->torqueRaw[13];
     spec->torqueRaw[14] = part->torqueRaw[14];
     spec->torqueRaw[15] = part->torqueRaw[15];
-    spec->baseScaleRaw = part->baseScale10 * 10;
-    spec->shiftMargin10 = part->shiftMargin10;
-    spec->idleRpm10 = part->idleRpm10;
-    spec->redline100 = part->redline100;
-    spec->shiftRpm100 = part->shiftRpm100;
+    spec->baseScaleRaw = part->baseScaleTenths * 10;
+    spec->shiftMarginTens = part->shiftMarginTens;
+    spec->idleRpmTens = part->idleRpmTens;
+    spec->redlineHundreds = part->redlineHundreds;
+    spec->shiftRpmHundreds = part->shiftRpmHundreds;
     spec->rpmPoints[0] = part->rpmPoints[0];
     spec->rpmPoints[1] = part->rpmPoints[1];
     spec->rpmPoints[2] = part->rpmPoints[2];
@@ -780,7 +780,7 @@ extern "C" void applyTransmission(EntryCarSpec *car, CarEngineSpec *spec, const 
         spec->ratios[i] = car->settings[SETTING_GEAR_RATIOS + i];
     }
     spec->finalDrive = car->settings[SETTING_FINAL_DRIVE];
-    spec->topSpeed10 = car->settings[SETTING_TOP_SPEED];
+    spec->topSpeedTens = car->settings[SETTING_TOP_SPEED];
     spec->gearCount = part->gearCount;
     spec->autoGearing = 0;
 }
@@ -788,10 +788,10 @@ extern "C" void applyTransmission(EntryCarSpec *car, CarEngineSpec *spec, const 
 extern "C" void applySuspension(EntryCarSpec *car, CarEngineSpec *spec, const SuspensionRecord *part) {
     spec->height[0] = part->height[0];
     spec->height[1] = part->height[1];
-    spec->pad66[0] = part->bumpHeight[0];
-    spec->pad66[1] = part->bumpHeight[1];
-    spec->dampers[0][2] = part->damperRaw02[0];
-    spec->dampers[1][2] = part->damperRaw02[1];
+    spec->bumpHeightMm[0] = part->bumpHeight[0];
+    spec->bumpHeightMm[1] = part->bumpHeight[1];
+    spec->dampers[0][2] = part->bumpRate[0];
+    spec->dampers[1][2] = part->bumpRate[1];
     spec->aeroAngle[0][0] = part->aeroAngleFront[0];
     spec->aeroAngle[0][1] = part->aeroAngleFront[1];
     spec->aeroAngle[0][2] = part->aeroAngleFront[2];
@@ -810,8 +810,8 @@ extern "C" void applySuspension(EntryCarSpec *car, CarEngineSpec *spec, const Su
     spec->aeroForce[1][3] = part->aeroForceRear[3];
     spec->toe[0] = part->toeAngle[0];
     spec->toe[1] = part->toeAngle[1];
-    spec->dampers[0][3] = part->damperRaw03[0];
-    spec->dampers[1][3] = part->damperRaw03[1];
+    spec->dampers[0][3] = part->unsprungMass[0];
+    spec->dampers[1][3] = part->unsprungMass[1];
     spec->dampers[0][4] = part->damperRateFront[0];
     spec->dampers[0][6] = part->damperRateFront[1];
     spec->dampers[0][8] = part->damperRateFront[2];
@@ -820,10 +820,10 @@ extern "C" void applySuspension(EntryCarSpec *car, CarEngineSpec *spec, const Su
     spec->dampers[1][6] = part->damperRateRear[1];
     spec->dampers[1][8] = part->damperRateRear[2];
     spec->dampers[1][10] = part->damperRateRear[3];
-    spec->dampers[0][12] = part->damperRaw12[0];
-    spec->dampers[1][12] = part->damperRaw12[1];
-    spec->dampers[0][13] = part->damperRaw13[0];
-    spec->dampers[1][13] = part->damperRaw13[1];
+    spec->dampers[0][12] = part->droopMm[0];
+    spec->dampers[1][12] = part->droopMm[1];
+    spec->dampers[0][13] = part->bumpDamping[0];
+    spec->dampers[1][13] = part->bumpDamping[1];
     spec->camberRaw[0] = car->settings[SETTING_CAMBER_FRONT];
     spec->camberRaw[1] = car->settings[SETTING_CAMBER_REAR];
     spec->heightLimit[0] = car->settings[SETTING_HEIGHT_FRONT];
@@ -897,8 +897,8 @@ extern "C" void applyFrontTires(EntryCarSpec *car, CarEngineSpec *spec, const Ti
     const TireSizeRecord *size = (const TireSizeRecord *)findCarDatabaseRecord(
         car->database, PART_TABLE_TIRE_SIZE, part->sizeKey);
     spec->rimInches[0] = size->rimInches;
-    spec->tireWidth5[0] = size->width5;
-    spec->aspect5[0] = size->aspect5;
+    spec->tireWidthStep[0] = size->widthStep;
+    spec->tireAspectStep[0] = size->aspectStep;
     spec->aeroCount[0] = 4;
     spec->aeroCount[1] = 4;
 }
@@ -918,8 +918,8 @@ extern "C" void applyRearTires(EntryCarSpec *car, CarEngineSpec *spec, const Tir
     const TireSizeRecord *size = (const TireSizeRecord *)findCarDatabaseRecord(
         car->database, PART_TABLE_TIRE_SIZE, part->sizeKey);
     spec->rimInches[1] = size->rimInches;
-    spec->tireWidth5[1] = size->width5;
-    spec->aspect5[1] = size->aspect5;
+    spec->tireWidthStep[1] = size->widthStep;
+    spec->tireAspectStep[1] = size->aspectStep;
 }
 
 extern "C" void applyTireSurface(EntryCarSpec *, TireSurfaceTables *tire, const TireCompoundRecord *compound,
@@ -1024,12 +1024,12 @@ extern "C" void applyTireSurface(EntryCarSpec *, TireSurfaceTables *tire, const 
 
 extern "C" void applyLightWeight(EntryCarSpec *, CarEngineSpec *spec, const LightWeightRecord *part) {
     spec->massKg = spec->massKg * part->massPermille / 1000;
-    spec->yawInertia100 = spec->yawInertia100 * part->inertiaPercent / 100;
+    spec->yawInertiaHundreds = spec->yawInertiaHundreds * part->inertiaPercent / 100;
 }
 
 extern "C" void applyAero(EntryCarSpec *car, CarEngineSpec *spec, const AeroRecord *part) {
     spec->massKg = spec->massKg * part->massPermille / 1000;
-    spec->yawInertia100 = spec->yawInertia100 * part->inertiaPercent / 100;
+    spec->yawInertiaHundreds = spec->yawInertiaHundreds * part->inertiaPercent / 100;
     spec->dragPercent = part->dragPercent;
     spec->trackMm[0] = part->trackMm[0];
     spec->trackMm[1] = part->trackMm[1];
@@ -1052,23 +1052,23 @@ extern "C" void applyPortPolish(EntryCarSpec *, CarEngineSpec *spec, const Torqu
 }
 
 extern "C" void applyEngineBalance(EntryCarSpec *, CarEngineSpec *spec, const EngineTuneRecord *part) {
-    spec->rpmPoints[0] += part->curveRpm100;
-    spec->rpmPoints[1] += part->curveRpm100;
-    spec->rpmPoints[2] += part->curveRpm100;
-    spec->rpmPoints[3] += part->curveRpm100;
-    spec->rpmPoints[4] += part->curveRpm100;
-    spec->rpmPoints[5] += part->curveRpm100;
-    spec->rpmPoints[6] += part->curveRpm100;
-    spec->rpmPoints[7] += part->curveRpm100;
-    spec->rpmPoints[8] += part->curveRpm100;
-    spec->rpmPoints[9] += part->curveRpm100;
-    spec->rpmPoints[10] += part->curveRpm100;
-    spec->rpmPoints[11] += part->curveRpm100;
-    spec->rpmPoints[12] += part->curveRpm100;
-    spec->rpmPoints[13] += part->curveRpm100;
-    spec->rpmPoints[14] += part->curveRpm100;
-    spec->rpmPoints[15] += part->curveRpm100;
-    spec->redline100 += part->redline100;
+    spec->rpmPoints[0] += part->curveRpmHundreds;
+    spec->rpmPoints[1] += part->curveRpmHundreds;
+    spec->rpmPoints[2] += part->curveRpmHundreds;
+    spec->rpmPoints[3] += part->curveRpmHundreds;
+    spec->rpmPoints[4] += part->curveRpmHundreds;
+    spec->rpmPoints[5] += part->curveRpmHundreds;
+    spec->rpmPoints[6] += part->curveRpmHundreds;
+    spec->rpmPoints[7] += part->curveRpmHundreds;
+    spec->rpmPoints[8] += part->curveRpmHundreds;
+    spec->rpmPoints[9] += part->curveRpmHundreds;
+    spec->rpmPoints[10] += part->curveRpmHundreds;
+    spec->rpmPoints[11] += part->curveRpmHundreds;
+    spec->rpmPoints[12] += part->curveRpmHundreds;
+    spec->rpmPoints[13] += part->curveRpmHundreds;
+    spec->rpmPoints[14] += part->curveRpmHundreds;
+    spec->rpmPoints[15] += part->curveRpmHundreds;
+    spec->redlineHundreds += part->redlineHundreds;
     spec->endScaleRaw = spec->endScaleRaw * part->endPercent / 100;
     spec->startScaleRaw = spec->startScaleRaw * part->startPercent / 100;
 }
@@ -1084,23 +1084,23 @@ extern "C" void applyComputer(EntryCarSpec *, CarEngineSpec *spec, const TorqueS
 }
 
 extern "C" void applyNaTune(EntryCarSpec *, CarEngineSpec *spec, const EngineTuneRecord *part) {
-    spec->rpmPoints[0] += part->curveRpm100;
-    spec->rpmPoints[1] += part->curveRpm100;
-    spec->rpmPoints[2] += part->curveRpm100;
-    spec->rpmPoints[3] += part->curveRpm100;
-    spec->rpmPoints[4] += part->curveRpm100;
-    spec->rpmPoints[5] += part->curveRpm100;
-    spec->rpmPoints[6] += part->curveRpm100;
-    spec->rpmPoints[7] += part->curveRpm100;
-    spec->rpmPoints[8] += part->curveRpm100;
-    spec->rpmPoints[9] += part->curveRpm100;
-    spec->rpmPoints[10] += part->curveRpm100;
-    spec->rpmPoints[11] += part->curveRpm100;
-    spec->rpmPoints[12] += part->curveRpm100;
-    spec->rpmPoints[13] += part->curveRpm100;
-    spec->rpmPoints[14] += part->curveRpm100;
-    spec->rpmPoints[15] += part->curveRpm100;
-    spec->redline100 += part->redline100;
+    spec->rpmPoints[0] += part->curveRpmHundreds;
+    spec->rpmPoints[1] += part->curveRpmHundreds;
+    spec->rpmPoints[2] += part->curveRpmHundreds;
+    spec->rpmPoints[3] += part->curveRpmHundreds;
+    spec->rpmPoints[4] += part->curveRpmHundreds;
+    spec->rpmPoints[5] += part->curveRpmHundreds;
+    spec->rpmPoints[6] += part->curveRpmHundreds;
+    spec->rpmPoints[7] += part->curveRpmHundreds;
+    spec->rpmPoints[8] += part->curveRpmHundreds;
+    spec->rpmPoints[9] += part->curveRpmHundreds;
+    spec->rpmPoints[10] += part->curveRpmHundreds;
+    spec->rpmPoints[11] += part->curveRpmHundreds;
+    spec->rpmPoints[12] += part->curveRpmHundreds;
+    spec->rpmPoints[13] += part->curveRpmHundreds;
+    spec->rpmPoints[14] += part->curveRpmHundreds;
+    spec->rpmPoints[15] += part->curveRpmHundreds;
+    spec->redlineHundreds += part->redlineHundreds;
     spec->endScaleRaw = spec->endScaleRaw * part->endPercent / 100;
     spec->startScaleRaw = spec->startScaleRaw * part->startPercent / 100;
 }
@@ -1108,15 +1108,15 @@ extern "C" void applyNaTune(EntryCarSpec *, CarEngineSpec *spec, const EngineTun
 extern "C" void applyTurbine(EntryCarSpec *car, CarEngineSpec *spec, const TurbineRecord *part) {
     spec->endScaleRaw = spec->endScaleRaw * part->endPercent / 100;
     spec->startScaleRaw = spec->startScaleRaw * part->startPercent / 100;
-    spec->boostLimit10 = part->boostLimit10;
-    spec->redline100 += part->redline100;
-    spec->shiftRpm100 += part->shiftRpm100;
-    spec->boost10[0] = car->settings[SETTING_BOOST_0];
-    spec->boostRpm100[0] = car->settings[SETTING_BOOST_RPM_0];
-    spec->response10[0] = car->settings[SETTING_BOOST_RESPONSE_0];
-    spec->boost10[1] = car->settings[SETTING_BOOST_1];
-    spec->boostRpm100[1] = car->settings[SETTING_BOOST_RPM_1];
-    spec->response10[1] = car->settings[SETTING_BOOST_RESPONSE_1];
+    spec->boostLimitTenths = part->boostLimitTenths;
+    spec->redlineHundreds += part->redlineHundreds;
+    spec->shiftRpmHundreds += part->shiftRpmHundreds;
+    spec->boostTenths[0] = car->settings[SETTING_BOOST_0];
+    spec->boostRpmHundreds[0] = car->settings[SETTING_BOOST_RPM_0];
+    spec->responseTenths[0] = car->settings[SETTING_BOOST_RESPONSE_0];
+    spec->boostTenths[1] = car->settings[SETTING_BOOST_1];
+    spec->boostRpmHundreds[1] = car->settings[SETTING_BOOST_RPM_1];
+    spec->responseTenths[1] = car->settings[SETTING_BOOST_RESPONSE_1];
 }
 
 extern "C" void applyFlywheel(EntryCarSpec *, CarEngineSpec *spec, const FlywheelRecord *part) {
@@ -1131,7 +1131,7 @@ extern "C" void applyClutch(EntryCarSpec *, CarEngineSpec *spec, const ClutchRec
     spec->flywheelInertiaRaw = spec->flywheelInertiaRaw * part->flywheelInertiaPercent / 100;
     spec->wheelInertiaRaw[0] = spec->wheelInertiaRaw[0] * part->wheelInertiaPercent[0] / 100;
     spec->wheelInertiaRaw[1] = spec->wheelInertiaRaw[1] * part->wheelInertiaPercent[1] / 100;
-    spec->padCC = part->raw15;
+    spec->engagementByte = part->engagementByte;
 }
 
 extern "C" void applyPropellerShaft(EntryCarSpec *, CarEngineSpec *spec, const PropellerShaftRecord *part) {
@@ -1153,27 +1153,27 @@ extern "C" void applyIntercooler(EntryCarSpec *, CarEngineSpec *spec, const Torq
 }
 
 extern "C" void applyStabilityControl(EntryCarSpec *car, CarEngineSpec *spec, const StabilityControlRecord *part) {
-    spec->driveRaw00 = interpolateSettingLevel(car, part->min0, part->max0, part->levels0,
+    spec->brakeRateRaw = interpolateSettingLevel(car, part->brakeRateMin, part->brakeRateMax, part->brakeRateLevels,
                                                 car->settings[SETTING_STABILITY_0]);
-    spec->driveRaw04 = part->raw04;
-    spec->driveRaw08 = interpolateSettingLevel(car, part->min1, part->max1, part->levels1,
+    spec->brakeThresholdRaw = part->brakeThreshold;
+    spec->brakeCutScaleRaw = interpolateSettingLevel(car, part->brakeCutMin, part->brakeCutMax, part->brakeCutLevels,
                                                 car->settings[SETTING_STABILITY_1]);
-    spec->driveRaw10 = interpolateSettingLevel(car, part->min2, part->max2, part->levels2,
+    spec->throttleRateRaw = interpolateSettingLevel(car, part->throttleRateMin, part->throttleRateMax, part->throttleRateLevels,
                                                 car->settings[SETTING_STABILITY_2]);
-    spec->driveRaw14 = part->raw14;
-    spec->driveRaw18 = interpolateSettingLevel(car, part->min3, part->max3, part->levels3,
+    spec->throttleThresholdRaw = part->throttleThreshold;
+    spec->throttleCutScaleRaw = interpolateSettingLevel(car, part->throttleCutMin, part->throttleCutMax, part->throttleCutLevels,
                                                 car->settings[SETTING_STABILITY_3]);
-    unsigned char flags = (part->enable0 & 3) | ((part->enable1 & 3) << 2);
-    flags |= (part->enable2 & 3) << 4;
-    flags |= (part->enable3 & 3) << 6;
+    unsigned char flags = (part->brakeRateEnable & 3) | ((part->brakeCutEnable & 3) << 2);
+    flags |= (part->throttleRateEnable & 3) << 4;
+    flags |= (part->throttleCutEnable & 3) << 6;
     spec->driveFlags = flags;
 }
 
 extern "C" void applyTractionControl(EntryCarSpec *car, CarEngineSpec *spec, const TractionControlRecord *part) {
-    spec->driveRaw20 = part->raw20;
-    spec->driveRaw24 = part->raw24;
-    spec->driveRaw28 = part->raw28;
-    spec->driveRaw2c = interpolateSettingLevel(car, part->minimum, part->maximum, part->levels,
+    spec->tractionGainRaw = part->gain;
+    spec->tractionSlipSlopeRaw = part->slipSlope;
+    spec->tractionSlipThresholdRaw = part->slipThreshold;
+    spec->tractionGripScaleRaw = interpolateSettingLevel(car, part->minimum, part->maximum, part->levels,
                                    car->settings[SETTING_TRACTION_CONTROL]);
 }
 
@@ -1213,7 +1213,7 @@ int hasTurbine(EntryParts *car) {
         return 0;
     const TurbineRecord *turbine = static_cast<TurbineRecord *>(findCarDatabaseRecord(
         car->database, PART_TABLE_TURBINE, key));
-    return turbine->boostLimit10 != 0;
+    return turbine->boostLimitTenths != 0;
 }
 
 int hasStockTurbine(const void *parts) {
@@ -1223,7 +1223,7 @@ int hasStockTurbine(const void *parts) {
     EntryParts *car = (EntryParts *)parts;
     const TurbineRecord *turbine = static_cast<TurbineRecord *>(findCarDatabaseRecord(
         car->database, PART_TABLE_TURBINE, key));
-    return turbine->boostLimit10 != 0;
+    return turbine->boostLimitTenths != 0;
 }
 
 int entryEngineValue(EntryParts *car) {
@@ -2129,11 +2129,11 @@ void installCarPart(void *equipment, int part) {
 }
 
 int partRecord6Scaled69(const void *parts) {
-    return partRecord6(parts)->redline100 * 100;
+    return partRecord6(parts)->redlineHundreds * 100;
 }
 
 int partRecord6Scaled70(const void *parts) {
-    return partRecord6(parts)->shiftRpm100 * 100;
+    return partRecord6(parts)->shiftRpmHundreds * 100;
 }
 
 extern "C" int clampEntrySetting(EntryCarSpec *, int lowest, int value, int highest) {

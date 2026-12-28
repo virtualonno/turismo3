@@ -3,8 +3,8 @@
 
 struct WideRecord {
     int key, value;
-    short field8, field10;
-    int field12;
+    short enabled, groupLevel;
+    int detailValue;
 
     WideRecord *fixup();
 };
@@ -18,9 +18,9 @@ struct WideGroup {
 
 struct CompactRecord {
     int key;
-    signed char field4, field5;
-    short field6;
-    int field8;
+    signed char enabled, subCategory;
+    short groupIndex;
+    int entryValue;
 
     CompactRecord *fixup();
 };

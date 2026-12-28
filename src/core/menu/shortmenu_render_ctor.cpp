@@ -17,14 +17,14 @@ extern int g_loggerRenderFlagA;
 extern int g_loggerRenderFlagB;
 
 struct ShortmenuRenderFlags {
-    unsigned char pad0[0x5c];
+    unsigned char renderBase[0x5c];
     int enabled;
 
     void enable();
 };
 
 struct RenderCallback {
-    virtual void pad0();
+    virtual void reservedSlot();
     virtual void onStep();
 };
 
@@ -59,24 +59,19 @@ void ShortmenuRender::draw(RenderContext *context) {
 
 } // namespace gt2k_menu
 
-struct EntryPair88 {
-    unsigned char base[88];
-    unsigned int field88;
-    unsigned int field92;
-};
-
-void setShortmenuRenderTarget(unsigned int param_0, unsigned int param_1) {
-    ((EntryPair88 *)param_0)->field88 = param_1;
+void setShortmenuRenderTarget(unsigned int render, unsigned int target) {
+    reinterpret_cast<gt2k_menu::ShortmenuRender *>(render)->m_target =
+        reinterpret_cast<gt2k_menu::ShortmenuRenderTarget *>(target);
     return;
 }
 
-void clearShortmenuRenderTarget(unsigned int param_0) {
-    ((EntryPair88 *)param_0)->field88 = 0;
+void clearShortmenuRenderTarget(unsigned int render) {
+    reinterpret_cast<gt2k_menu::ShortmenuRender *>(render)->m_target = 0;
     return;
 }
 
-void clearShortmenuRenderPaused(unsigned int param_0) {
-    ((EntryPair88 *)param_0)->field92 = 0;
+void clearShortmenuRenderPaused(unsigned int render) {
+    reinterpret_cast<gt2k_menu::ShortmenuRender *>(render)->m_renderPaused = 0;
     return;
 }
 

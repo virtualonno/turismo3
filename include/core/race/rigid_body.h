@@ -65,19 +65,19 @@ struct CarPose {
 };
 
 struct SceneCar {
-    unsigned char pad000[0x450];
+    unsigned char carState[0x450];
     CarPhysics *physics;
     CarPose pose;
     int section;
-    unsigned char pad478[4];
+    unsigned char sectionTail[4];
     float front, rear, halfWidth;
-    unsigned char pad488[0x4f0 - 0x488];
+    unsigned char carTail[0x4f0 - 0x488];
 };
 
 struct BodyScene {
-    unsigned char pad00[4];
+    unsigned char sceneHeader[4];
     int carCount;
-    unsigned char pad08[4];
+    unsigned char countTail[4];
     SceneCar cars[1];
 };
 

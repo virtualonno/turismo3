@@ -131,9 +131,10 @@ struct ResultPanelEntry {
     void *car;
     unsigned int reserved;
     EntryCarSpec spec;
-    unsigned char pad208[528 - 32 - sizeof(EntryCarSpec)];
+    int driverMode;
+    int specReserved;
     RaceLapTime lapTime;
-    unsigned char padAfterLap[4596 - 528 - sizeof(RaceLapTime)];
+    unsigned char sectorState[4596 - 528 - sizeof(RaceLapTime)];
     int recordTime;
 };
 
@@ -163,39 +164,19 @@ struct FrameLock {
     int locked;
 };
 
-struct FinishEventOrg {
-    unsigned char pad00[0x84];
-    RaceEventQueue eventQueue;
-};
-
-struct FinishEventRace {
-    unsigned char pad00[0x04];
-    FinishEventOrg *org;
-};
-
 struct RaceFrameState {
     unsigned char reserved[0x9798];
     volatile int signal;
 };
 
-struct EntryLeafFlag {
-    unsigned char base[409];
+struct RaceConditionsFlagView {
+    unsigned char conditionsPrefix[409];
     unsigned char flag;
 };
 
-struct EntryNode24 {
-    unsigned char base[24];
-    EntryLeafFlag *leaf;
-};
-
-struct EntryNode40 {
-    unsigned char base[40];
-    EntryNode24 *node;
-};
-
-struct EntryHandle4 {
-    unsigned char base[4];
-    EntryNode40 *node;
+struct RaceOrgEventView {
+    unsigned char header[40];
+    RaceEventData *event;
 };
 
 struct RaceModeState {
@@ -212,21 +193,21 @@ struct RaceModeState {
 
 struct RacePs2CourseSlotView {
     unsigned int header;
-    unsigned char pad_4[124];
+    unsigned char courseHeader[124];
     unsigned int lights;
 };
 
 struct RacePs2OrgCourseView {
-    unsigned char pad_0[56];
+    unsigned char orgHeader[56];
     RacePs2CourseSlotView **courseSlot;
 };
 
 struct RacePs2BaseFieldView {
-    unsigned char pad_0[4];
+    unsigned char objectHeader[4];
     RacePs2OrgCourseView *org;
     unsigned int dynamics;
     unsigned int bgm;
-    unsigned char pad_10[0x9774];
+    unsigned char cameraState[0x9774];
     unsigned int mode;
     unsigned int audioMode;
     unsigned int active;
@@ -594,7 +575,8 @@ void RaceBase::handlePause() {}
 void RaceBase::endFrame() {}
 
 void postRaceFinishEvents(void *race) {
-    RaceEventQueue *queue = &static_cast<FinishEventRace *>(race)->org->eventQueue;
+    RaceEventQueue *queue =
+        static_cast<RaceOrganization *>(static_cast<RaceBase *>(race)->organization)->events();
     queue->post(3, 0, 0);
     queue->post(raceMusicEvent, 20, 0);
 }
@@ -686,8 +668,11 @@ void RaceBase::fitTires() {
     }
 }
 
-ee_u64 racePlayerEntryLeafFlag(unsigned int param_0) {
-    return ((EntryHandle4 *)param_0)->node->node->leaf->flag;
+ee_u64 racePlayerEntryLeafFlag(unsigned int raceAddr) {
+    const RaceConditions *conditions =
+        static_cast<RaceOrgEventView *>(reinterpret_cast<RaceBase *>(raceAddr)->organization)
+            ->event->conditions;
+    return reinterpret_cast<const RaceConditionsFlagView *>(conditions)->flag;
 }
 
 __asm__(".comm __ti8RaceBase,12,8");

@@ -3,7 +3,7 @@
 
 // An owned child, destroyed through the table after its first 28 bytes.
 struct VirtualDtorObj {
-    unsigned char pad00[0x1c];
+    unsigned char objectHeader[0x1c];
     virtual ~VirtualDtorObj();
 };
 

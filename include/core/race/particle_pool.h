@@ -9,15 +9,15 @@ struct ParticleKind {
     float spin;
     float turn;
     float shrink;
-    float pad24[2];
+    float shrinkTail[2];
     float gravity;
     float fade;
-    float pad34[3];
+    float fadeTail[3];
     unsigned int interval;
 };
 
 struct ParticleSettings {
-    unsigned char pad0[0x4d0];
+    unsigned char scenePrefix[0x4d0];
     ParticleKind kinds[16];
     float tint;
 };

@@ -315,19 +315,19 @@ inline int assistSettingsBValue18(const void *parts) {
 }
 
 inline int assistSettingsAValue17(const void *parts) {
-    return assistSettingsA(parts)->levels0;
+    return assistSettingsA(parts)->brakeRateLevels;
 }
 
 inline int assistSettingsAValue24(const void *parts) {
-    return assistSettingsA(parts)->levels1;
+    return assistSettingsA(parts)->brakeCutLevels;
 }
 
 inline int assistSettingsAValue30(const void *parts) {
-    return assistSettingsA(parts)->levels2;
+    return assistSettingsA(parts)->throttleRateLevels;
 }
 
 inline int assistSettingsAValue35(const void *parts) {
-    return assistSettingsA(parts)->levels3;
+    return assistSettingsA(parts)->throttleCutLevels;
 }
 
 inline void setEquipmentGearRatioAt(unsigned int param_0, unsigned int param_1, unsigned int param_2) {

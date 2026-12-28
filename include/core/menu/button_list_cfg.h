@@ -5,7 +5,7 @@ namespace gt2k_menu {
 
 // The page item whose two arguments choose what a button list holds.
 struct ButtonListCfg {
-    unsigned char pad00[0x104];
+    unsigned char itemHeader[0x104];
     int argB;
     int argA;
 };

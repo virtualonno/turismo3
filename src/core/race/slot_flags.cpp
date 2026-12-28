@@ -5,10 +5,10 @@ void SlotFlags::reset() {
     enabled[1] = 0;
     enabled[2] = 0;
     enabled[3] = 0;
-    slot0 = -1;
-    slot1 = -1;
-    slot2 = -1;
-    slot3 = -1;
+    primarySlot = -1;
+    secondarySlot = -1;
+    tertiarySlot = -1;
+    quaternarySlot = -1;
 }
 
 void SlotFlags::clearFlags() {
@@ -20,21 +20,21 @@ void SlotFlags::clearFlags() {
 
 void SlotFlags::setSlot0(int a, int b) {
     enabled[0] = 1;
-    slot0 = a;
-    slot1 = b;
+    primarySlot = a;
+    secondarySlot = b;
 }
 
 void SlotFlags::setSlot1(int v) {
     enabled[1] = 1;
-    slot1 = v;
+    secondarySlot = v;
 }
 
 void SlotFlags::setSlot2(int v) {
     enabled[2] = 1;
-    slot2 = v;
+    tertiarySlot = v;
 }
 
 void SlotFlags::setSlot3(int v) {
     enabled[3] = 1;
-    slot3 = v;
+    quaternarySlot = v;
 }

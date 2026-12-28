@@ -9,17 +9,17 @@
 
 SteerCurve raceSteerCurve0 __attribute__((section(".bss"))) = { 0 };
 SteerCurve raceSteerCurve1 __attribute__((section(".bss"))) = { 0 };
-float raceSteerRange0[3] __attribute__((section(".bss"))) = { 0 };
-float raceSteerRange1[3] __attribute__((section(".bss"))) = { 0 };
-float raceSteerRange2[3] __attribute__((section(".bss"))) = { 0 };
-float raceControlThreshold0 __attribute__((section(".sdata"))) = 100.0f;
-float raceControlThreshold1 __attribute__((section(".sdata"))) = 5.0f;
-float raceControlThreshold2 __attribute__((section(".sdata"))) = 50.0f;
-float raceSteerLimit0 __attribute__((section(".sdata"))) = 1.5707964f;
-float raceSteerLimit1 __attribute__((section(".sdata"))) = 0.13962634f;
-float raceSteerLimit2 __attribute__((section(".sdata"))) = 0.2617994f;
-float raceSteerLimit3 __attribute__((section(".sdata"))) = 0.20943952f;
-float raceSteerLimit4 __attribute__((section(".sdata"))) = 0.34906584f;
+float raceSteerTurnSpeedBySurface[3] __attribute__((section(".bss"))) = { 0 };
+float raceSteerReturnSpeedBySurface[3] __attribute__((section(".bss"))) = { 0 };
+float raceAnalogSteerSpeedBySurface[3] __attribute__((section(".bss"))) = { 0 };
+float raceSteerSpringGain __attribute__((section(".sdata"))) = 100.0f;
+float raceSteerDampingGain __attribute__((section(".sdata"))) = 5.0f;
+float raceSteerReturnGain __attribute__((section(".sdata"))) = 50.0f;
+float raceSteerBoundSlewRate __attribute__((section(".sdata"))) = 1.5707964f;
+float raceWheelFloorTarmacAssist __attribute__((section(".sdata"))) = 0.13962634f;
+float raceWheelFloorDirtAssist __attribute__((section(".sdata"))) = 0.2617994f;
+float raceWheelFloorTarmacWideAssist __attribute__((section(".sdata"))) = 0.20943952f;
+float raceWheelFloorDirtWideAssist __attribute__((section(".sdata"))) = 0.34906584f;
 float raceRampDeadzone __attribute__((section(".sdata"))) = 0.1f;
 float raceRampRates[6] = {1.0f / 6.0f, 1.0f / 6.0f, 1.0f / 6.0f, 1.0f / 6.0f, 1.0f, 1.0f};
 unsigned char raceSurfaceSteerClass[16] = {
@@ -35,9 +35,9 @@ void updateDriverLine(DriverLine *line);
 void applyDriverLine(DriverLine *driver);
 struct SteerInputPacket {
     unsigned char flags;
-    unsigned char pad1[3];
+    unsigned char modeAndShift[3];
     short steer;
-    short pad6;
+    short reserved;
     short button;
 };
 
@@ -56,21 +56,21 @@ void initRaceContext(int) {
     if (raceRampRates[4] > 1.0f) raceRampRates[4] = 1.0f;
     if (raceRampRates[5] > 1.0f) raceRampRates[5] = 1.0f;
     raceRampDeadzone = (float)cfg->rampDeadzoneRaw * 0.01f;
-    raceControlThreshold0 = (float)cfg->threshold0Raw;
-    raceControlThreshold1 = (float)cfg->threshold1Raw * 0.1f;
-    raceControlThreshold2 = (float)cfg->threshold2Raw;
-    raceSteerRange0[0] = (float)(cfg->rangeMinRaw[0] * 10) * 0.017453292f;
-    raceSteerRange0[1] = (float)(cfg->rangeMidRaw * 10) * 0.017453292f;
-    raceSteerRange0[2] = raceSteerRange0[0];
-    raceSteerRange1[0] = (float)(cfg->rangeMinRaw[1] * 10) * 0.017453292f;
-    raceSteerRange1[1] = (float)(cfg->rangeMidRaw * 10) * 0.017453292f;
-    raceSteerRange1[2] = raceSteerRange1[0];
-    raceSteerRange2[0] = (float)(cfg->rangeMaxRaw * 10) * 0.017453292f;
-    raceSteerRange2[1] = raceSteerRange2[0];
-    raceSteerRange2[2] = raceSteerRange2[0];
-    raceSteerLimit0 = (float)(cfg->steerLimitRaw[0] * 10) * 0.017453292f;
-    raceSteerLimit1 = (float)cfg->steerLimitRaw[1] * 0.017453292f;
-    raceSteerLimit2 = (float)cfg->steerLimitRaw[2] * 0.017453292f;
+    raceSteerSpringGain = (float)cfg->threshold0Raw;
+    raceSteerDampingGain = (float)cfg->threshold1Raw * 0.1f;
+    raceSteerReturnGain = (float)cfg->threshold2Raw;
+    raceSteerTurnSpeedBySurface[0] = (float)(cfg->rangeMinRaw[0] * 10) * 0.017453292f;
+    raceSteerTurnSpeedBySurface[1] = (float)(cfg->rangeMidRaw * 10) * 0.017453292f;
+    raceSteerTurnSpeedBySurface[2] = raceSteerTurnSpeedBySurface[0];
+    raceSteerReturnSpeedBySurface[0] = (float)(cfg->rangeMinRaw[1] * 10) * 0.017453292f;
+    raceSteerReturnSpeedBySurface[1] = (float)(cfg->rangeMidRaw * 10) * 0.017453292f;
+    raceSteerReturnSpeedBySurface[2] = raceSteerReturnSpeedBySurface[0];
+    raceAnalogSteerSpeedBySurface[0] = (float)(cfg->rangeMaxRaw * 10) * 0.017453292f;
+    raceAnalogSteerSpeedBySurface[1] = raceAnalogSteerSpeedBySurface[0];
+    raceAnalogSteerSpeedBySurface[2] = raceAnalogSteerSpeedBySurface[0];
+    raceSteerBoundSlewRate = (float)(cfg->steerLimitRaw[0] * 10) * 0.017453292f;
+    raceWheelFloorTarmacAssist = (float)cfg->steerLimitRaw[1] * 0.017453292f;
+    raceWheelFloorDirtAssist = (float)cfg->steerLimitRaw[2] * 0.017453292f;
 
     initSteerCurve(&raceSteerCurve0, cfg->steerCurve0Mode, cfg->steerCurve0Param);
     initSteerCurve(&raceSteerCurve1, cfg->steerCurve1Mode, cfg->steerCurve1Param);
@@ -94,7 +94,8 @@ void updateLaunchControl(CarPhysics *car, const signed char *input, unsigned cha
         }
         return;
     }
-    if (mode == 6 && (input[2] != 0 || *(const short *)(input + 12) != 0)) {
+    const ControllerSample *sample = reinterpret_cast<const ControllerSample *>(input);
+    if (mode == 6 && (sample->shift != 0 || sample->pedals[2] != 0)) {
         state->clutchEngagement = 0.0f;
         return;
     }
@@ -156,9 +157,9 @@ void dampSteering(CarPhysics *car, float target, float limit, float returnLimit)
     float dt = car->distanceScale;
     float speed = state->steerVelocity;
     float angle = state->steerAngle;
-    float accel = (target - state->steerAngle) * raceControlThreshold0 - speed * raceControlThreshold1;
+    float accel = (target - state->steerAngle) * raceSteerSpringGain - speed * raceSteerDampingGain;
     if ((angle > 0.0f && angle > target) || (angle < 0.0f && angle < target)) {
-        accel -= state->steerAngle * raceControlThreshold2;
+        accel -= state->steerAngle * raceSteerReturnGain;
         limit = returnLimit;
     }
     speed += accel * dt;
@@ -174,13 +175,17 @@ void dampSteering(CarPhysics *car, float target, float limit, float returnLimit)
     }
 }
 
-void setCarDriverControlMode(unsigned int param_0, unsigned int param_1) {
-    *(unsigned char *)(unsigned char *)(param_0 + 0x136f) = param_1;
-    return;
+struct CarDriverControlModeView {
+    unsigned char header[0x136f];
+    signed char controlMode;
+};
+
+void setCarDriverControlMode(unsigned int car, unsigned int mode) {
+    reinterpret_cast<CarDriverControlModeView *>(car)->controlMode = mode;
 }
 
-int carDriverControlMode(unsigned int param_0) {
-    return (signed char)*(unsigned char *)(unsigned char *)(param_0 + 0x136f);
+int carDriverControlMode(unsigned int car) {
+    return reinterpret_cast<const CarDriverControlModeView *>(car)->controlMode;
 }
 
 extern "C" {
@@ -224,11 +229,11 @@ void evaluateCarControls(CarPhysics *car, const ControllerSample *input, unsigne
         case 3:
             slipLimited = 0;
         case 1:
-            floor = surface == 1 ? raceSteerLimit2 : raceSteerLimit1;
+            floor = surface == 1 ? raceWheelFloorDirtAssist : raceWheelFloorTarmacAssist;
             if (maxSteer < floor) maxSteer = floor;
             break;
         case 2:
-            floor = surface == 1 ? raceSteerLimit4 : raceSteerLimit3;
+            floor = surface == 1 ? raceWheelFloorDirtWideAssist : raceWheelFloorTarmacWideAssist;
             if (maxSteer < floor) maxSteer = floor;
             break;
         case 4:
@@ -259,7 +264,7 @@ void evaluateCarControls(CarPhysics *car, const ControllerSample *input, unsigne
         if (input->steering > 0) target = maxSteer;
         else if (input->steering < 0) target = minSteer;
         else target = 0.0f;
-        dampSteering(car, target, raceSteerRange0[surface], raceSteerRange1[surface]);
+        dampSteering(car, target, raceSteerTurnSpeedBySurface[surface], raceSteerReturnSpeedBySurface[surface]);
     } else if (input->mode == 4) {
         output[3] = 0;
         int steering = input->steering;
@@ -273,8 +278,8 @@ void evaluateCarControls(CarPhysics *car, const ControllerSample *input, unsigne
         case 1:
         case 2:
         case 3:
-            approachControl(&state->maxSteerAngle, maxSteer, raceSteerLimit0 * step);
-            approachControl(&state->minSteerAngle, minSteer, raceSteerLimit0 * step);
+            approachControl(&state->maxSteerAngle, maxSteer, raceSteerBoundSlewRate * step);
+            approachControl(&state->minSteerAngle, minSteer, raceSteerBoundSlewRate * step);
             if (amount >= 0.0f) angle = state->maxSteerAngle * amount;
             else angle = -state->minSteerAngle * amount;
             break;
@@ -298,8 +303,8 @@ void evaluateCarControls(CarPhysics *car, const ControllerSample *input, unsigne
             if (input->mode == 3) output[3] = 1;
             else output[3] = 2;
         }
-        if (output[3] == 1) dampSteering(car, target, raceSteerRange0[surface], raceSteerRange1[surface]);
-        else dampSteering(car, target, raceSteerRange2[surface], raceSteerRange2[surface]);
+        if (output[3] == 1) dampSteering(car, target, raceSteerTurnSpeedBySurface[surface], raceSteerReturnSpeedBySurface[surface]);
+        else dampSteering(car, target, raceAnalogSteerSpeedBySurface[surface], raceAnalogSteerSpeedBySurface[surface]);
     }
     if (state->steerSlipRatio != 0.0f) {
         state->steerSlipRatio = state->steerAngle / state->steerSlipRatio;

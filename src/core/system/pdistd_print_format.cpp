@@ -62,7 +62,8 @@ template <class T>
 static inline T nextArgument(char *&args)
 {
     args += 8;
-    return *(T *)(args - 8);
+    const T *slot = reinterpret_cast<const T *>(args - 8);
+    return *slot;
 }
 
 /* Format an EE argument list through pdistd::PrintFormatTargetBase. */

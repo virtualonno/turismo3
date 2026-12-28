@@ -2,7 +2,6 @@
 #include "core/movie/ipu.h"
 #include <string.h>
 
-extern void skipToMpegStartCode();
 
 namespace mpeg {
 
@@ -11,7 +10,7 @@ int motionCodes[2][2] = { 0 };
 
 int horizontalSize = 0;
 int verticalSize = 0;
-int mpeg2 = 0;
+int isMpeg2Stream = 0;
 int progressiveSequence = 0;
 int pictureType = 0;
 int pictureStructure = 0;
@@ -30,8 +29,6 @@ unsigned char *blockBuffer = (unsigned char *)(ScratchpadBase + BlockOffset);
 void outputFrame(int enabled);
 void loadIntraMatrix();
 void loadNonIntraMatrix();
-int readMotionCode();
-int readDifferential();
 void updateMotionVector(int *predictor, int rSize, int code, int residual);
 void rotatePictures();
 void readSliceHeader();
@@ -198,8 +195,6 @@ int nextPicture() {
 }
 
 void alignInputByte();
-unsigned peekStartCode();
-void skipByte();
 
 } // namespace mpeg
 
@@ -279,7 +274,7 @@ void readExtensions() {
 }
 
 void readSequenceExtension() {
-    mpeg2 = 1;
+    isMpeg2Stream = 1;
     readBits(8); // profile and level
     progressiveSequence = readBits(1);
     readBits(2); // chroma format

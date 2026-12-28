@@ -2,7 +2,6 @@
 #include "core/graphics/pgl_packet.h"
 
 extern "C" {
-void pglDrawStripBody(float *vertices, void *normals, void *colors, void *texCoords, int count);
 /* Strips reach VU1, so path 3 cannot carry them. */
 void submitHudStrip(float *vertices, void *normals, void *colors, void *texCoords, int count) {
     PglState *pgl = pglContext();

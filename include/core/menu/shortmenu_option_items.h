@@ -25,7 +25,7 @@ struct OptionSliderSpec {
 };
 
 struct ShortmenuOptionState {
-    unsigned char pad0[0xe5c];
+    unsigned char menuPrefix[0xe5c];
     int menuBgmOff;
     int menuSeOff;
     int raceBgmOff;
@@ -44,7 +44,7 @@ struct ShortmenuOptionState {
     int steeringForce1pOff;
     int steeringAssist2p;
     int steeringForce2pOff;
-    unsigned char pad1[0xeac - 0xea4];
+    unsigned char steeringTail[0xeac - 0xea4];
     int replayBgmOff;
     int replaySeOff;
     int assistAsmOff;

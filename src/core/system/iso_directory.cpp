@@ -27,6 +27,13 @@ const char *componentEnd(const char *path) {
     return path;
 }
 
+struct PrimaryVolumeDescriptor {
+    unsigned char type;
+    char identifier[5];
+    unsigned char headerFields[150];
+    DirectoryEntry rootDirectory;
+} __attribute__((packed));
+
 int readVolume() {
     for (unsigned sector = 16; ; ++sector) {
         unsigned char *descriptor = readSector(sector, 0);
@@ -43,7 +50,7 @@ int readVolume() {
                 pdistd::printf("expiration  ");
                 pdistd::printf("effective   ");
             }
-            rootEntry = *(DirectoryEntry *)(descriptor + 156);
+            rootEntry = reinterpret_cast<const PrimaryVolumeDescriptor *>(descriptor)->rootDirectory;
             volumeStamp.sector = sector;
             volumeStamp.checksum = sectorChecksum(descriptor);
             // The CDVD clock RPC carries both words of the volume stamp.

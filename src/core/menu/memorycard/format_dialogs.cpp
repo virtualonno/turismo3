@@ -57,7 +57,6 @@ extern const VirtualSlot formatWorkingMenuTable[] __asm__("_vt$Q29gt2k_menu17For
 void destroyCell(void *, int)
     __asm__("_$_Q29gt2k_menu5pCell");
 
-void initMcMenuB__9gt2k_menuPv(void *);
 
 char *constructMenuItem(void *, int, int, int)
     __asm__("__Q29gt2k_menu22MemorycardMenuItemItemPQ29gt2k_menu13PageResourcesPQ29gt2k_menu6ObjectPCc");

@@ -9,7 +9,6 @@
 #include "core/menu/operator_list.h"
 #include "core/menu/menu_vtable_slots.h"
 
-void useStripTexture(PglTexture *texture);
 void *currentMenuHeapAddress();
 extern "C" void constructMenuTransitive(void *) __asm__("__Q29gt2k_menu10Transitive");
 extern "C" void destroyMenuTransitive(void *, int) __asm__("_$_Q29gt2k_menu10Transitive");
@@ -19,7 +18,6 @@ extern "C" void packDrawableColors(void *, void *);
 extern "C" void onDraw__Q29gt2k_menu8Drawable(void *);
 void *relocateTexture(void *);
 extern "C" void submitHudStrip(void *, void *, void *, void *, int);
-extern "C" void setHudBlendAmount(int func, float reference);
 extern "C" void pglPushMatrix();
 extern "C" void pglPopMatrix();
 extern "C" void *allocateHudVertices(int);
@@ -27,9 +25,9 @@ extern "C" void translateModel(float, float, float);
 extern "C" void pglRotateZ(float);
 
 struct TransitiveBase {
-    char pad0[28];
+    char objectHeader[28];
     const void *vtable;
-    char pad20[164];
+    char transitiveState[164];
     TransitiveBase() {
         constructMenuTransitive(this);
     }
@@ -56,7 +54,7 @@ struct ImageGZCtor : ImageBase {
 };
 
 struct TextureHolder {
-    unsigned char pad00[0xcc];
+    unsigned char rectangleBase[0xcc];
     TexTable *table;
     int drawMode;
     int index;
@@ -257,27 +255,27 @@ extern "C" void *menuImageGzTypeInfoFn(void)
     return menuImageGzTypeInfo;
 }
 
-void setWidgetTexCoordHeight(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 212) = param_1;
+void setWidgetTexCoordHeight(unsigned int image, unsigned int texIndex) {
+    reinterpret_cast<MenuImage *>(image)->texIndex = texIndex;
     return;
 }
 
-void setWidgetTexCoordWidth(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 208) = param_1;
+void setWidgetTexCoordWidth(unsigned int image, unsigned int drawMode) {
+    reinterpret_cast<MenuImage *>(image)->drawMode = drawMode;
     return;
 }
 
-void setWidgetColorIndex(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 204) = param_1;
+void setWidgetColorIndex(unsigned int image, unsigned int textures) {
+    reinterpret_cast<MenuImage *>(image)->textures = reinterpret_cast<TexTable *>(textures);
     return;
 }
 
-ee_u64 widgetColorIndex(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 204);
+ee_u64 widgetColorIndex(unsigned int image) {
+    return reinterpret_cast<int>(reinterpret_cast<const MenuImage *>(image)->textures);
 }
 
-void setWidgetPaletteIndex(unsigned int param_0, unsigned int param_1) {
-    *(unsigned int *)(unsigned char *)(param_0 + 204) = param_1;
+void setWidgetPaletteIndex(unsigned int image, unsigned int textures) {
+    reinterpret_cast<MenuImage *>(image)->textures = reinterpret_cast<TexTable *>(textures);
     return;
 }
 

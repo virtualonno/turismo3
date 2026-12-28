@@ -27,12 +27,10 @@
 #include "gt3/edition.h"
 
 void playMenuSe(int soundId);
-void setCarBodyColor(void *body, int color);
 int savedGarageCarCount(unsigned int garage);
 void createAsyncLoadBuffer(int size);
 void releaseAsyncLoadBuffer();
 void clearCarSlotFlags();
-extern "C" int setPageMode(int);
 extern "C" void playPageMovie(MpegSurface *, const void *);
 
 struct TransitiveObj;
@@ -250,10 +248,10 @@ int PlayerPanels::classInput(int *result, int player) {
     PlayerSelection *selection = reinterpret_cast<PlayerSelection *>(this);
     int done;
     if (player != 2)
-        done = handleInputNoRecolor(selection, player, result, &pad1, &first.category,
+        done = handleInputNoRecolor(selection, player, result, &firstPad, &first.category,
                                     classBadgeUpdates[0], classRestrictions[0], 0, NullUpdate());
     else
-        done = handleInputNoRecolor(selection, 2, result, &pad2, &second.category,
+        done = handleInputNoRecolor(selection, 2, result, &secondPad, &second.category,
                                     classBadgeUpdates[0], classRestrictions[0], 0, NullUpdate());
     return done;
 }
@@ -500,10 +498,10 @@ int PlayerPanels::carInput(int *result, int player) {
     PlayerSelection *selection = reinterpret_cast<PlayerSelection *>(this);
     int done;
     if (player != 2)
-        done = selection->handleInput(player, result, &pad1, &first.car,
+        done = selection->handleInput(player, result, &firstPad, &first.car,
                                       carUpdates[0], carRestrictions[0], &first.color, colorUpdates[0]);
     else
-        done = selection->handleInput(2, result, &pad2, &second.car,
+        done = selection->handleInput(2, result, &secondPad, &second.car,
                                       carUpdates[0], carRestrictions[0], &second.color, colorUpdates[0]);
     return done;
 }
@@ -564,10 +562,10 @@ int PlayerPanels::transmissionInput(int *result, int player) {
     PlayerSelection *selection = reinterpret_cast<PlayerSelection *>(this);
     int done;
     if (player != 2)
-        done = handleInputNoRecolor(selection, player, result, &pad1, &first.transmission,
+        done = handleInputNoRecolor(selection, player, result, &firstPad, &first.transmission,
                                     transmissionUpdates[0], noRestrictions[0], 0, NullUpdate());
     else
-        done = handleInputNoRecolor(selection, 2, result, &pad2, &second.transmission,
+        done = handleInputNoRecolor(selection, 2, result, &secondPad, &second.transmission,
                                     transmissionUpdates[0], noRestrictions[0], 0, NullUpdate());
     return done;
 }
@@ -638,10 +636,10 @@ int PlayerPanels::handlingInput(int *result, int player) {
     PlayerSelection *selection = reinterpret_cast<PlayerSelection *>(this);
     int done;
     if (player != 2)
-        done = handleInputNoRecolor(selection, player, result, &pad1, &first.handling,
+        done = handleInputNoRecolor(selection, player, result, &firstPad, &first.handling,
                                     handlingUpdates[0], noRestrictions[0], 0, NullUpdate());
     else
-        done = handleInputNoRecolor(selection, 2, result, &pad2, &second.handling,
+        done = handleInputNoRecolor(selection, 2, result, &secondPad, &second.handling,
                                     handlingUpdates[0], noRestrictions[0], 0, NullUpdate());
     return done;
 }
@@ -713,7 +711,7 @@ int PlayerPanels::advance(int *step, int other, int *result, int player) {
         }
         break;
     case Ready:
-        if ((player != 2 ? &pad1 : &pad2)->cancel) {
+        if ((player != 2 ? &firstPad : &secondPad)->cancel) {
             if (arcade->isCategoryTwo()) *step = OpenTransmission;
             else *step = OpenHandling;
             playMenuSe(1);

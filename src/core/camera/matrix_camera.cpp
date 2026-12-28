@@ -24,7 +24,7 @@ typedef unsigned int uint128_t __attribute__((mode(TI)));
 struct MatrixCameraState {
     const VirtualSlot *dispatch;
     signed char mode, previousMode;
-    unsigned char pad06[250];
+    unsigned char viewHeader[250];
     unsigned seed;
 };
 
@@ -114,39 +114,33 @@ void MatrixShot::start(ShotState *, float seconds) {
     stopped = 0;
 }
 
-ee_u64 advanceMatrixShotTrigger(unsigned int param_0) {
-    struct MatrixShotTriggerState *val_1;
-    unsigned int val_2;
-    bool val_3;
-    unsigned char val_4;
-
-    val_1 = (struct MatrixShotTriggerState *)param_0;
-    val_2 = (unsigned int)val_1 + 322;
-    val_3 = (ee_s64)(signed char)*(unsigned char *)(unsigned char *)val_2 < 1;
-    val_4 = *(unsigned char *)(unsigned char *)val_2;
-    if (!val_3) {
+ee_u64 advanceMatrixShotTrigger(unsigned int cameraPtr) {
+    MatrixShotTriggerState *trigger = reinterpret_cast<MatrixShotTriggerState *>(cameraPtr);
+    bool active = (ee_s64)(signed char)trigger->stage < 1;
+    unsigned char stage = trigger->stage;
+    if (!active) {
         return 0;
     }
-    if (val_1->ready != 0 && val_1->armed != 0) {
-        *(unsigned char *)(unsigned char *)val_2 = (unsigned int)val_4 + 1;
+    if (trigger->ready != 0 && trigger->armed != 0) {
+        trigger->stage = (unsigned int)stage + 1;
         return 1;
     }
     return 0;
 }
 
-float easeMatrixCameraAngle(float param_0) {
-    float val_1, val_2, val_3;
+float easeMatrixCameraAngle(float angle) {
+    float normalized, cubicTerm, quadTerm;
 
-    val_1 = param_0 / 90.0f;
-    if (val_1 < 0.0f) {
-        val_1 = 0.0f;
+    normalized = angle / 90.0f;
+    if (normalized < 0.0f) {
+        normalized = 0.0f;
     }
-    if (1.0f < val_1) {
-        val_1 = 1.0f;
+    if (1.0f < normalized) {
+        normalized = 1.0f;
     }
-    val_2 = val_1 * 0.12857151f;
-    val_3 = (val_2 + -0.557143f) * val_1;
-    return (val_3 + 1.4285715f) * val_1 * 90.0f;
+    cubicTerm = normalized * 0.12857151f;
+    quadTerm = (cubicTerm + -0.557143f) * normalized;
+    return (quadTerm + 1.4285715f) * normalized * 90.0f;
 }
 
 /* Circles the car while easing between two offsets, lifted clear of the ground. */
@@ -273,18 +267,16 @@ extern "C" void applyMatrixFrustum(ZoomProjection *camera, const float *frustum)
     applyZoom(camera, frustum);
 }
 
-void applyMatrixCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
-    pglMultiplyMatrix((const float *)(param_0 + 64));
-    return;
+void applyMatrixCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+    pglMultiplyMatrix(reinterpret_cast<const MatrixShot *>(camera)->matrix);
 }
 
-ee_u64 matrixCameraTriggerState(unsigned int param_0) {
-    return (signed char)*(unsigned char *)(unsigned char *)(param_0 + 322);
+ee_u64 matrixCameraTriggerState(unsigned int camera) {
+    return reinterpret_cast<const MatrixShot *>(camera)->stopped;
 }
 
-void setMatrixCameraScale(unsigned int param_0, float param_1) {
-    *(float *)(unsigned char *)(param_0 + 316) = param_1;
-    return;
+void setMatrixCameraScale(unsigned int camera, float remaining) {
+    reinterpret_cast<MatrixShot *>(camera)->remaining = remaining;
 }
 
 float matrixCameraWeight(void) {

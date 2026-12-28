@@ -47,7 +47,6 @@ struct CarGetMessageItem : Item {
 
 extern "C" {
 void adjustModelProjection(float offset);
-void resetReplayOwner(void *navigation, int flag);
 void projectModelDirection(float x, float y, float z);
 void pglClearDepth(float depth);
 void pglSetAmbient(int parameter, const float *value);

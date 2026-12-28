@@ -1,30 +1,8 @@
 #include "core/system/pdi_client_rpc.h"
-#include "core/rtti/type_info_storage.h"
-#include "gt3/edition_manifest.h"
-#include "core/system/rtti_runtime.h"
 
 extern "C" char *strcpy(char *dst, const char *src);
 
-// RPC sat in the unnamed namespace of pdipipe.cxx, whose generated name
-// ends in characters drawn at random on each compile. Its type information is
-// spelled out under the class's linkage name so the vtable resolves to it.
-namespace pdipipe { class RPC; }
-typedef TypeInfoStorage<pdipipe::RPC> RpcTypeInfo;
-
-extern "C" {
-static const char rpcTypeName[] = GT3_PIPE_RPC_TYPE_NAME;
-extern int __ti12PDIClientRpc[2];
-
-inline void *__tfQ27pdipipe3RPC() {
-    if (!RpcTypeInfo::words[0]) {
-        __tf12PDIClientRpc();
-        __rtti_si(RpcTypeInfo::words, rpcTypeName, __ti12PDIClientRpc);
-    }
-    return RpcTypeInfo::words;
-}
-}
-
-namespace pdipipe {
+namespace {
 
 class RPC : public PDIClientRpc {
 public:
@@ -92,8 +70,6 @@ public:
     }
 };
 
-static RPC s_pipeRpc;
-
 RPC::RPC() {
     m_sendBuf = m_buf.raw;
     m_sendSize = sizeof(m_buf);
@@ -126,6 +102,12 @@ void RPC::transferCmd(int cmd, int handle, void *buf, int size) {
     call(cmd, 0, 0, 0);
     SyncDCache(buf, (char *)buf + size);
 }
+
+} /* anonymous namespace */
+
+namespace pdipipe {
+
+static RPC s_pipeRpc;
 
 void init() {
     s_pipeRpc.bind(0x50444950U);

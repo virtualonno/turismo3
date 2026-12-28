@@ -38,7 +38,7 @@ void applyWheelAssists(CarStateSub *state, CarParamsSub *params, DriveForceParam
     }
     int outside = 1 - inside;
     if (state->f_42c == 0.0f) {
-        if (assist->active0) {
+        if (assist->oversteerBrakeActive) {
             float amt = (rearVal - assist->brakeThreshold) * assist->brakeRate;
             if (amt > 0.0f) {
                 active = 1;
@@ -50,19 +50,19 @@ void applyWheelAssists(CarStateSub *state, CarParamsSub *params, DriveForceParam
                 }
             }
         }
-        if (state->f_428 == 0.0f && assist->active2) {
+        if (state->f_428 == 0.0f && assist->understeerBrakeActive) {
             float amt = (frontVal - assist->throttleThreshold) * assist->throttleRate;
             if (amt > 0.0f) {
-                if (assist->flags2[0]) {
+                if (assist->understeerFlags[0]) {
                     state->wheels[inside].addLevel(amt);
                 }
-                if (assist->flags2[1]) {
+                if (assist->understeerFlags[1]) {
                     state->wheels[inside + 2].addLevel(amt);
                 }
             }
         }
     } else {
-        if (assist->active1) {
+        if (assist->oversteerCutActive) {
             float scale = 1.0f - (rearVal - 0.1f) * assist->brakeCutScale;
             if (scale < 0.0f) {
                 scale = 0.0f;
@@ -79,17 +79,17 @@ void applyWheelAssists(CarStateSub *state, CarParamsSub *params, DriveForceParam
                 }
             }
         }
-        if (assist->active3) {
+        if (assist->understeerCutActive) {
             float scale = 1.0f - (frontVal - 0.1f) * assist->throttleCutScale;
             if (scale < 0.0f) {
                 scale = 0.0f;
             }
             if (scale < 1.0f) {
-                if (assist->flags2[2]) {
+                if (assist->understeerFlags[2]) {
                     wheelTorque[outside] *= scale;
                     state->wheels[outside].brakeLevel *= scale;
                 }
-                if (assist->flags2[3]) {
+                if (assist->understeerFlags[3]) {
                     wheelTorque[outside + 2] *= scale;
                     state->wheels[outside + 2].brakeLevel *= scale;
                 }

@@ -67,35 +67,36 @@ struct CourseHolder {
 };
 
 struct RaceEntryLabelView {
-    unsigned char pad00[60];
+    unsigned char orgHeader[60];
     char **entry;
 };
 }
 
 struct RaceOrgRaceTarget {
-    unsigned char pad[0xc];
+    unsigned char header[0xc];
     const char *name;
 };
 
 struct RaceOrgRaw {
-    unsigned char pad0[0x18];
+    int header[2];
+    int parameters[4];
     RaceEntryBase *entry;
-    unsigned char pad1[0x20 - 0x1c];
+    int entryReserved;
     unsigned long eventId;
     RaceDatabaseView *eventDb;
-    unsigned char pad2[0x30 - 0x2c];
+    int eventReserved;
     unsigned long courseId;
-    unsigned char pad3[0x3c - 0x38];
+    RaceCourse *course;
     RaceOrgRaceTarget *race;
-    unsigned char pad4[0x60 - 0x40];
+    unsigned char finishState[0x60 - 0x40];
     int startPending;
-    unsigned char pad5[0x70 - 0x64];
+    unsigned char timingState[0x70 - 0x64];
     int result;
-    int flag74;
-    int paused;
-    unsigned char pad6[0x84 - 0x7c];
+    int resultOptionFirst;
+    int resultOptionSecond;
+    unsigned char eventPrefix[0x84 - 0x7c];
     RaceEventQueue queue;
-    unsigned char pad7[0x8ac - (0x84 + sizeof(RaceEventQueue))];
+    unsigned char lapTimes[0x8ac - (0x84 + sizeof(RaceEventQueue))];
     SectorTimes bestSectors;
 };
 
@@ -105,18 +106,18 @@ struct CountdownRace {
 };
 
 struct GhostSlot {
-    unsigned char pad00[196];
+    unsigned char controlState[196];
     unsigned char record[312 - 196];
     int owner;
     int active;
 };
 
 struct GhostGridCar {
-    unsigned char pad00[520];
+    unsigned char entrySpec[520];
     int ghostId;
-    unsigned char pad20c[8412 - 524];
+    unsigned char raceAndSoundState[8412 - 524];
     GhostSlot *ghost;
-    unsigned char pad20e0[8440 - 8416];
+    unsigned char driverSettings[8440 - 8416];
     int ghostOwner;
 };
 
@@ -137,13 +138,14 @@ struct GhostSourceBase {
 };
 
 struct GhostSource : GhostSourceBase {
-    unsigned char pad04[0x9784 - 4];
+    unsigned char raceState[0x9784 - 4];
     int replaying;
     virtual ~GhostSource();
 };
 
 struct GhostOrganization {
-    unsigned char pad00[24];
+    int header[2];
+    int parameters[4];
     GhostGrid *grid;
 
     void attachGhosts(GhostSource *source);
@@ -170,17 +172,17 @@ struct GridRange {
 };
 
 struct RaceOrgEntryAutoView {
-    unsigned char pad_0[0x20f8];
+    unsigned char entryData[0x20f8];
     unsigned int automatic;
 };
 
 struct RaceOrgEntryListView {
-    unsigned char pad_0[8];
+    unsigned char gridHeader[8];
     RaceOrgEntryAutoView **entries;
 };
 
 struct RaceOrgAutoSetterView {
-    unsigned char pad_0[24];
+    unsigned char orgHeader[24];
     RaceOrgEntryListView *list;
 };
 
@@ -224,7 +226,7 @@ void RaceOrganization::destroy(int flags) {
 }
 
 struct RaceEntryPageView {
-    unsigned char pad00[28];
+    unsigned char entryHeader[28];
     virtual ~RaceEntryPageView();
     virtual void v2();
     virtual void v3();
@@ -528,10 +530,10 @@ void raceOrgSelectCourse(RaceOrganization *org, unsigned long courseId) {
 }
 
 // Its callers declare a result, so the entry table it walks stays its return value.
-unsigned int raceOrgSetEntryAutomatic(unsigned int param_0, unsigned int param_1, unsigned int param_2) {
-    RaceOrgEntryAutoView **val_1 = reinterpret_cast<RaceOrgAutoSetterView *>(param_0)->list->entries;
-    val_1[param_2]->automatic = param_1;
-    return reinterpret_cast<unsigned int>(val_1);
+unsigned int raceOrgSetEntryAutomatic(unsigned int organization, unsigned int automatic, unsigned int index) {
+    RaceOrgEntryAutoView **entries = reinterpret_cast<RaceOrgAutoSetterView *>(organization)->list->entries;
+    entries[index]->automatic = automatic;
+    return reinterpret_cast<unsigned int>(entries);
 }
 
 void setDriverAutomatic(unsigned int organization, unsigned int automatic, unsigned int index) {

@@ -97,7 +97,7 @@ extern const VirtualSlot raceBgmPs2Dispatch[] __asm__("_vt$10RaceBGMPS2");
 extern const VirtualSlot raceEntryPs2Dispatch[] __asm__("_vt$12RaceEntryPS2");
 
 struct RaceBgmLayout {
-    unsigned char pad00[4];
+    unsigned char organizationSlot[4];
     const VirtualSlot *dispatch;
 };
 
@@ -191,14 +191,6 @@ struct RacePlayback : RaceBGMBase {
     void updateCues();
 };
 
-struct RacePs2StatsArrayView {
-    unsigned char pad_0[144];
-    float field_90[32];
-    unsigned int field_110[32];
-    unsigned char pad_190[0x9630];
-    unsigned int field_97c0;
-};
-
 struct RaceMusicModeState {
     unsigned char prefix[0x9784];
     int mode;
@@ -216,9 +208,9 @@ struct RaceMusicChannel {
 };
 
 struct RaceAudioOptions {
-    int pad00[3];
+    int soundOptions[3];
     int raceBgmEnabled;
-    int pad10[17];
+    int mixerOptions[17];
     int replayBgmEnabled;
 };
 
@@ -235,7 +227,7 @@ struct RaceMusicSelection {
 };
 
 struct RaceViewState {
-    unsigned char pad0[0xbcc8];
+    unsigned char raceState[0xbcc8];
     float scale;
     unsigned char viewData[0xc6f4 - 0xbccc];
     ViewBounds bounds;
@@ -385,7 +377,7 @@ void ConsoleRace::prepareScene(int playback) {
     reinterpret_cast<CourseResource *>(courseData())->prepareAndSample();
 
     RaceCourse *target = course();
-    target->field04 = &particles;
+    target->particles = &particles;
     target->effects = reinterpret_cast<CourseEffectManager *>(&sparks);
     target->placementManager = reinterpret_cast<CoursePlacementManager *>(bodies);
     particles.reset();
@@ -549,7 +541,8 @@ RaceBGMPS2::~RaceBGMPS2() {
 }
 
 int RacePlayback::useSpecialTrack() const {
-#if GT3_HAS_SPECIAL_BGM_TRACK // Europe never plays the special track.
+    // Europe never plays the special track.
+#if GT3_HAS_SPECIAL_BGM_TRACK
     if (owner()->race->mode == 2 && owner()->resultOption == 0) return 1;
 #endif
     return 0;
@@ -602,12 +595,12 @@ void RacePlayback::updateCues() {
     cycle = loop;
 }
 
-float raceStatsFloatAt(unsigned int param_0, unsigned int param_1) {
-    return reinterpret_cast<RacePs2StatsArrayView *>(param_0)->field_90[param_1];
+float raceStatsFloatAt(unsigned int music, unsigned int cue) {
+    return reinterpret_cast<const RacePlayback *>(music)->delays[cue];
 }
 
-ee_u64 raceStatsWordAt(unsigned int param_0, unsigned int param_1) {
-    return (int)reinterpret_cast<RacePs2StatsArrayView *>(param_0)->field_110[param_1];
+ee_u64 raceStatsWordAt(unsigned int music, unsigned int cue) {
+    return reinterpret_cast<const RacePlayback *>(music)->triggered[cue];
 }
 
 extern "C" float raceMusicChannelVolume(RaceMusicChannel *channel) {
@@ -687,24 +680,24 @@ void stopRaceMusicIfNeeded(void *music) {
     reinterpret_cast<RaceMusic *>(music)->reset(1.0f);
 }
 
-ee_u64 racePs2StatsWord97c0(unsigned int param_0) {
-    return (int)reinterpret_cast<RacePs2StatsArrayView *>(param_0)->field_97c0;
+ee_u64 racePs2StatsWord97c0(unsigned int race) {
+    return reinterpret_cast<const ConsoleRace *>(race)->stopRequested;
 }
 
-ee_u64 racePs2ParticlePoolPtr(unsigned int param_0) {
-    return (int)(param_0 + 0x9830);
+ee_u64 racePs2ParticlePoolPtr(unsigned int race) {
+    return (int)reinterpret_cast<ConsoleRace *>(race)->flare;
 }
 
-ee_u64 racePs2InputOffsetBca4(unsigned int param_0) {
-    return (int)(param_0 + 0xbca4);
+ee_u64 racePs2InputOffsetBca4(unsigned int race) {
+    return (int)reinterpret_cast<ConsoleRace *>(race)->bodies;
 }
 
-ee_u64 racePs2InputOffsetBc90(unsigned int param_0) {
-    return (int)(param_0 + 0xbc90);
+ee_u64 racePs2InputOffsetBc90(unsigned int race) {
+    return (int)&reinterpret_cast<ConsoleRace *>(race)->sparks;
 }
 
-ee_u64 racePs2InputOffsetBc30(unsigned int param_0) {
-    return (int)(param_0 + 0xbc30);
+ee_u64 racePs2InputOffsetBc30(unsigned int race) {
+    return (int)&reinterpret_cast<ConsoleRace *>(race)->particles;
 }
 
 void RaceViewState::setScale(float value) { scale = value; }

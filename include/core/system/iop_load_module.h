@@ -22,7 +22,7 @@ public:
     };
 
     int m_cdMedia;
-    int pad04;
+    int m_cdReserved;
     const char *m_prefix;
     int m_toUpper;
     const char *m_suffix;

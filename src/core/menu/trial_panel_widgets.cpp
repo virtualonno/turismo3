@@ -31,11 +31,9 @@
 #include "gt3/edition.h"
 
 extern void formatResultTime(char *out, int time);
-extern void selectCarPreviewCode(void *mgr, const char *code);
 extern void playMenuSe(int soundId);
 extern void createAsyncLoadBuffer(int size);
 extern void releaseAsyncLoadBuffer();
-extern "C" int setPageMode(int);
 extern "C" void playArcadeCarPanelExit(void *menu);
 extern "C" void playArcadeCarPanelEnter(void *menu);
 

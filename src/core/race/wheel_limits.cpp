@@ -5,18 +5,18 @@ struct WheelLimitFlags {
     unsigned char lowA;
     unsigned char highA;
     unsigned char enabled;
-    unsigned char pad03[6];
+    unsigned char rangeATail[6];
     unsigned char lowB;
     unsigned char highB;
-    unsigned char pad0b[5];
+    unsigned char rangeBTail[5];
     unsigned char lowC;
     unsigned char highC;
-    unsigned char pad12[5];
+    unsigned char rangeCTail[5];
     unsigned char lowD;
     unsigned char highD;
-    unsigned char pad19[8];
+    unsigned char rangeDTail[8];
     unsigned char lowE;
-    unsigned char pad22;
+    unsigned char rangeEPad;
     unsigned char highE;
 };
 

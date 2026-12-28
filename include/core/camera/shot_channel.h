@@ -7,7 +7,7 @@
 // The part of a channel that precedes its shot selection.
 struct ShotChannelHeader {
     SlotFlags flags;
-    char pad14[12];
+    char flagsTail[12];
     CameraBattleWatcher watcher;
 };
 

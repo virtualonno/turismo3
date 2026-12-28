@@ -12,58 +12,58 @@
 #include <string.h>
 
 GarageSessionState::GarageSessionState()
-    : field040(0),
+    : modeIndex(0),
       nextMode(0),
       raceMode(0),
-      field0cc(8),
-      field0d0(3),
-      field0d4(3),
+      arcadeMode(8),
+      firstCarSource(3),
+      secondCarSource(3),
       currentCar(&carA),
       currentCarBody(0),
-      field540(0),
-      field544(0),
+      primaryBattleCar(0),
+      secondaryBattleCar(0),
       buyColor(0),
       focusedGarageCar(0),
       focusedWheel(0),
       focusedPart(88),
-      field5dc(0),
-      field5e0(0),
-      field5e4(0),
-      field5e8(0),
-      field5ec(0),
-      field5f0(0),
-      field5f4(1),
-      field5f8(1) {
+      arcadeChoiceMode(0),
+      arcadeChoiceLevel(0),
+      arcadeChoiceCourse(0),
+      arcadeChoiceClass(0),
+      arcadeChoiceCar(0),
+      gameCardPort(0),
+      replayCardPort(1),
+      ghostCardPort(1) {
     modeName[0] = 0;
-    text044[0] = 0;
+    raceName[0] = 0;
     focusedWheelCode[0] = 0;
 }
 
 void GarageSessionState::reset() {
     modeName[0] = 0;
-    field040 = 0;
-    text044[0] = 0;
+    modeIndex = 0;
+    raceName[0] = 0;
     nextMode = 0;
     raceMode = 0;
-    field0cc = 8;
-    field0d0 = 3;
-    field0d4 = 3;
+    arcadeMode = 8;
+    firstCarSource = 3;
+    secondCarSource = 3;
     currentCar = &carA;
     currentCarBody = 0;
-    field540 = 0;
-    field544 = 0;
+    primaryBattleCar = 0;
+    secondaryBattleCar = 0;
     focusedWheelCode[0] = 0;
     buyColor = 0;
     focusedGarageCar = 0;
     focusedWheel = 0;
     focusedPart = 88;
-    field4a40 = -1;
-    field4a44 = 0;
-    field5dc = 0;
-    field5e0 = 0;
-    field5e4 = 0;
-    field5e8 = 0;
-    field5ec = 0;
+    demoLastCategory = -1;
+    demoRepeats = 0;
+    arcadeChoiceMode = 0;
+    arcadeChoiceLevel = 0;
+    arcadeChoiceCourse = 0;
+    arcadeChoiceClass = 0;
+    arcadeChoiceCar = 0;
 }
 
 void SessionProfile::set(const char *text, int slot) {
@@ -114,8 +114,8 @@ void StatusSlots::setName(const char *text) {
         name[0] = 0;
 }
 
-void setStatusSlotsSecondaryName(unsigned int param_0, const char *text) {
-    StatusSlots *slots = reinterpret_cast<StatusSlots *>(param_0);
+void setStatusSlotsSecondaryName(unsigned int slotsAddr, const char *text) {
+    StatusSlots *slots = reinterpret_cast<StatusSlots *>(slotsAddr);
     if (text != 0) {
         strcpy(slots->secondaryName, text);
     } else {
@@ -123,9 +123,9 @@ void setStatusSlotsSecondaryName(unsigned int param_0, const char *text) {
     }
 }
 
-void setActiveStatusSlot(unsigned int param_0, unsigned int param_1) {
-    reinterpret_cast<StatusSlots *>(param_0)->active = reinterpret_cast<StatusSlot *>(param_1);
-    getCarPreviewManager()->setEquipment((const CarEquipmentState *)(param_1 + 16));
+void setActiveStatusSlot(unsigned int slotsAddr, unsigned int slotAddr) {
+    reinterpret_cast<StatusSlots *>(slotsAddr)->active = reinterpret_cast<StatusSlot *>(slotAddr);
+    getCarPreviewManager()->setEquipment((const CarEquipmentState *)(slotAddr + 16));
 }
 
 void setSessionCarCode(GarageSession *session, const char *name) {

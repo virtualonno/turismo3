@@ -4,7 +4,6 @@
 
 void drawTextString(const char *);
 void beginTextDrawing();
-extern "C" void endTextDrawing();
 void drawBoundedText(TextState *state, const char *format, va_list args);
 
 extern "C" void drawFormattedText(const char *format, va_list args) {

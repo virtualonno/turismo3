@@ -78,7 +78,7 @@ struct USBSteeringPort : PortBase {
     int reportStatus, previousSteering;
     signed char count;
     unsigned char values[4];
-    unsigned char pad105[11];
+    unsigned char stateTail[11];
 
     void calibrate(const wheel::InputReport *report);
     void update();

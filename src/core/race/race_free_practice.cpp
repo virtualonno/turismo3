@@ -59,6 +59,11 @@ void race_free_practice_dtor(void *racePtr, int flags) {
         RaceFreePractice::operator delete(r, practiceModeSize);
 }
 
+struct FreePracticeHeader {
+    const VirtualSlot *dispatch;
+    RaceOrganization *organization;
+};
+
 void race_free_practice_init(void *racePtr, int mode) {
     unsigned char *r = (unsigned char *)racePtr;
     race_single_player_init(r, mode);
@@ -66,7 +71,7 @@ void race_free_practice_init(void *racePtr, int mode) {
         race_basic_set_pause_obj(r, r + practicePauseOffset);
     } else {
         unsigned char *p2 = r + practiceReplayOffset;
-        reinterpret_cast<ReplayPause *>(p2)->attach(*reinterpret_cast<RaceOrganization **>(r + 4));
+        reinterpret_cast<ReplayPause *>(p2)->attach(reinterpret_cast<FreePracticeHeader *>(r)->organization);
         race_basic_set_pause_obj(r, p2);
     }
 }
@@ -78,7 +83,7 @@ static inline void attachFreePracticeOverlay(unsigned char *display, void *overl
 void race_free_practice_setup_entries(void *racePtr) {
     unsigned char *r = (unsigned char *)racePtr;
     unsigned char *e = r + sizeof(RaceSinglePlayer);
-    updateRecordOverlay(e, *(void **)(r + 4));
+    updateRecordOverlay(e, reinterpret_cast<FreePracticeHeader *>(r)->organization);
     attachFreePracticeOverlay(r + sizeof(RaceBasic), e);
 }
 

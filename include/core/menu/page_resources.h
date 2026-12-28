@@ -32,7 +32,7 @@ public:
     char path[64];
     void *group;
     void *selection;
-    int field84;
+    int pushedCommand;
     int pageArg;
     int transitionMode;
     PageTable<PageRecord> records;

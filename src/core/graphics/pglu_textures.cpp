@@ -19,13 +19,13 @@ extern "C" TexTable *pgluRemapTextures(TexTable *file, unsigned int address) {
         table->entries[i].image.CBP = (int)table->entries[i].image.CBP + delta;
         int levels = table->entries[i].filter.MXL;
         if (levels > 0) {
-            table->entries[i].levels123.base0 = (int)table->entries[i].levels123.base0 + delta;
-            table->entries[i].levels123.base1 = (int)table->entries[i].levels123.base1 + delta;
-            table->entries[i].levels123.base2 = (int)table->entries[i].levels123.base2 + delta;
+            table->entries[i].lowLevels.firstBase = (int)table->entries[i].lowLevels.firstBase + delta;
+            table->entries[i].lowLevels.secondBase = (int)table->entries[i].lowLevels.secondBase + delta;
+            table->entries[i].lowLevels.thirdBase = (int)table->entries[i].lowLevels.thirdBase + delta;
             if (levels >= 4) {
-                table->entries[i].levels456.base0 = (int)table->entries[i].levels456.base0 + delta;
-                table->entries[i].levels456.base1 = (int)table->entries[i].levels456.base1 + delta;
-                table->entries[i].levels456.base2 = (int)table->entries[i].levels456.base2 + delta;
+                table->entries[i].highLevels.firstBase = (int)table->entries[i].highLevels.firstBase + delta;
+                table->entries[i].highLevels.secondBase = (int)table->entries[i].highLevels.secondBase + delta;
+                table->entries[i].highLevels.thirdBase = (int)table->entries[i].highLevels.thirdBase + delta;
             }
         }
     }

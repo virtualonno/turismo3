@@ -13,13 +13,13 @@ void selectAlternateMaterial(int index);
 void selectAlternateTexture(int index);
 
 extern "C" {
-void pgluSyncMatrix(void);
-void pgluLoadProjectionMatrix(void);
-void pgluLoadViewport(void);
-void pgluLoadClipMatrix(void);
+void pgluSyncMatrix();
+void pgluLoadProjectionMatrix();
+void pgluLoadViewport();
+void pgluLoadClipMatrix();
 void pgluSetStripMode(int callback);
-int pglGetRGB(void);
-void pglFogColor(int color);
+int pglGetRGB();
+unsigned int pglFogColor(unsigned int color);
 void pglProjectionScale(float scale);
 void pglLoadMatrix(const float *matrix);
 void pglRotate(float degrees, float x, float y, float z);

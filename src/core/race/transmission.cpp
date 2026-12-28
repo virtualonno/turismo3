@@ -26,14 +26,14 @@ void CarEngineSpec::encodeDiffTypes() {
 }
 
 int CarEngineSpec::applyAutoGearing(void *) {
-    if (!autoGearing || !topSpeed10) {
+    if (!autoGearing || !topSpeedTens) {
         return 0;
     }
     int speed;
-    if (topSpeed10 == 255) {
+    if (topSpeedTens == 255) {
         speed = 255;
     } else {
-        speed = topSpeed10 * 10;
+        speed = topSpeedTens * 10;
     }
     for (int i = 0; i < 8; ++i) {
         ratios[i] = -1;
@@ -159,9 +159,9 @@ void CarEngineSpec::configureTransmission(TransmissionParams *params, EnginePara
     }
     params->invTotalWheelMass = 1.0f / (params->wheelMass[0] + params->wheelMass[1]);
 
-    params->shiftMarginRpm = shiftMargin10 * 10;
-    params->shiftRpm = shiftRpm100 * 100;
-    params->field9c = weightKg * 9.8f;
+    params->shiftMarginRpm = shiftMarginTens * 10;
+    params->shiftRpm = shiftRpmHundreds * 100;
+    params->weightForce = weightKg * 9.8f;
     for (i = 0; i <= params->gearCount; ++i) {
         params->ratios[i] = params->gearRatios[i] / params->tireRadius[params->drivenAxle];
     }

@@ -74,33 +74,33 @@ extern "C" void pglTexImage(int level, unsigned int base, int format, int stride
         pgl->dirty |= DIRTY_TEX0;
         break;
     case 1:
-        pgl->levels123.base0 = base >> 6;
-        pgl->levels123.width0 = stride >> 6;
+        pgl->lowLevels.firstBase = base >> 6;
+        pgl->lowLevels.firstWidth = stride >> 6;
         pgl->dirty |= DIRTY_MIPTBP1;
         break;
     case 2:
-        pgl->levels123.base1 = base >> 6;
-        pgl->levels123.width1 = stride >> 6;
+        pgl->lowLevels.secondBase = base >> 6;
+        pgl->lowLevels.secondWidth = stride >> 6;
         pgl->dirty |= DIRTY_MIPTBP1;
         break;
     case 3:
-        pgl->levels123.base2 = base >> 6;
-        pgl->levels123.width2 = stride >> 6;
+        pgl->lowLevels.thirdBase = base >> 6;
+        pgl->lowLevels.thirdWidth = stride >> 6;
         pgl->dirty |= DIRTY_MIPTBP1;
         break;
     case 4:
-        pgl->levels456.base0 = base >> 6;
-        pgl->levels456.width0 = stride >> 6;
+        pgl->highLevels.firstBase = base >> 6;
+        pgl->highLevels.firstWidth = stride >> 6;
         pgl->dirty |= DIRTY_MIPTBP2;
         break;
     case 5:
-        pgl->levels456.base1 = base >> 6;
-        pgl->levels456.width1 = stride >> 6;
+        pgl->highLevels.secondBase = base >> 6;
+        pgl->highLevels.secondWidth = stride >> 6;
         pgl->dirty |= DIRTY_MIPTBP2;
         break;
     case 6:
-        pgl->levels456.base2 = base >> 6;
-        pgl->levels456.width2 = stride >> 6;
+        pgl->highLevels.thirdBase = base >> 6;
+        pgl->highLevels.thirdWidth = stride >> 6;
         pgl->dirty |= DIRTY_MIPTBP2;
         break;
     }

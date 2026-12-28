@@ -13,14 +13,14 @@ struct GearGraph {
 
 struct TransmissionParams {
     unsigned char centerDiffType;
-    unsigned char field1;
+    unsigned char centerDiffPad;
     unsigned char gearCount;
     unsigned char drivenAxle;
     float split;
     float lockingTorque;
     float flywheelInertia;
     unsigned char diffType[2];
-    unsigned char pad12[2];
+    unsigned char diffTypePad[2];
     float diffInitial[2];
     float diffAccel[2];
     float diffDecel[2];
@@ -33,7 +33,7 @@ struct TransmissionParams {
     float inverseRadius[2];
     float tireWidth[2];
     float tireSidewall[2];
-    float field9c;
+    float weightForce;
     float wheelInertia[2];
     float wheelMass[2];
     float invTotalWheelMass;

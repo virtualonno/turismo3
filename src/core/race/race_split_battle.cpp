@@ -62,7 +62,6 @@ extern void processBasicRaceCourse(RaceBasic *, void *);
 extern void updateRecordOverlay(void *overlay, void *org);
 extern void setResultArcadeIcons(unsigned int result, unsigned int icons);
 extern void setGhostLock(GhostEntry *entry, int locked);
-extern int initializeShotView(void *data, int car, int frames);
 extern void *saveSolitaireReplayBuffer(void *buffer, void *source, int all);
 extern void loadSolitaireReplayBuffer(void *buffer, const void *dest, int);
 extern int resetSolitaireReplayBuffer(void *buffer, int);
@@ -186,12 +185,12 @@ struct BattleInput {
 
 struct SplitBattleLayout {
     const unsigned int *dispatch;
-    unsigned char pad00004[0x1ac6c - 0x00004];
+    unsigned char baseAndDynamics[0x1ac6c - 0x00004];
     unsigned char localInput[0x1adb4 - 0x1ac6c];
     BattleInput inputs[2];
-    unsigned char pad1b044[0x29220 - 0x1b044];
+    unsigned char carIcons[0x29220 - 0x1b044];
     BattleResults results;
-    unsigned char pad29b40[0x29b6c - 0x29b40];
+    unsigned char resultsTail[0x29b6c - 0x29b40];
     unsigned char pause[0x29e18 - 0x29b6c];
     unsigned char replayPause[0x2a358 - 0x29e18];
     unsigned char display[4];
@@ -199,20 +198,20 @@ struct SplitBattleLayout {
 
 struct SplitBattleSetupLayout : SolitaireDispatch {
     ModeOrganization *organization;
-    unsigned char pad08[10176 - 8];
+    unsigned char cameraState[10176 - 8];
     struct {
         GhostEntry *entry;
-        unsigned char pad04[9408 - 4];
+        unsigned char channelState[9408 - 4];
     } channels[2];
 };
 
 struct ShotBankCurrentLayout {
-    unsigned char pad00[0x96d8];
+    unsigned char channelsState[0x96d8];
     int current;
 };
 
 struct SplitBattleRaceLayout {
-    unsigned char pad00000[0x1adb4];
+    unsigned char baseState[0x1adb4];
     unsigned char entrySlots[2][328];
 };
 
@@ -452,8 +451,8 @@ void updateSplitBattleOverlay(void *race) {
     setResultArcadeIcons(reinterpret_cast<unsigned int>(r + 0x29220), reinterpret_cast<unsigned int>(overlay));
 }
 
-ee_u64 splitBattleModeSlotPtr(unsigned int param_0) {
-    return (int)(param_0 + 0x1adb4);
+ee_u64 splitBattleModeSlotPtr(unsigned int race) {
+    return reinterpret_cast<int>(reinterpret_cast<SplitBattleRaceLayout *>(race)->entrySlots[0]);
 }
 
 void *splitBattleEntrySlot(void *race, int id) {
@@ -570,9 +569,10 @@ void SplitBattle::draw(Surface *target) {
     drawMessages(target);
 }
 
-void drawSplitBattleActiveDisplay(unsigned int param_0, ee_u64 param_1, ee_u64 param_2) {
-    drawSplitDisplayActive((unsigned int)(ee_u64)(int)(param_0 + 0x2a358), param_1, param_2);
-    return;
+void drawSplitBattleActiveDisplay(unsigned int race, ee_u64 surface, ee_u64 flags) {
+    drawSplitDisplayActive(
+        reinterpret_cast<unsigned int>(&reinterpret_cast<SplitScene *>(race)->display),
+        surface, flags);
 }
 
 void processSplitBattleCourse(RaceSplitBattle *race, void *context) {

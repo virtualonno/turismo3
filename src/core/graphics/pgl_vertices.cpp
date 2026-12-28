@@ -75,22 +75,34 @@ void *pglShadeStrip(PglState *state, const float *vertices, const float *normals
 #define VIF_UNPACK_ROW(count) \
     (VIF_UNPACK_QUADWORDS | VIF_UNPACK_MASKED | 128 | (count) << 16)
 
+struct PglColorPacket {
+    unsigned int dmaTag;
+    unsigned int dmaAddr;
+    unsigned int stcycl;
+    unsigned int strow;
+    u_long128 rowColor;
+    unsigned int stmask;
+    unsigned int maskValue;
+    unsigned int unpack;
+    unsigned int restoreStcycl;
+};
+
 void pglUploadColor(PglState *state, int count, int scaled) {
-    unsigned int *packet = state->packet;
+    PglColorPacket *packet = reinterpret_cast<PglColorPacket *>(state->packet);
     unsigned int color = scaled ? state->scaledColor : state->color;
-    packet[0] = DMA_CNT | 2;
-    packet[1] = 0;
-    packet[2] = VIF_STCYCL | 0x400;
-    packet[3] = VIF_STROW;
+    packet->dmaTag = DMA_CNT | 2;
+    packet->dmaAddr = 0;
+    packet->stcycl = VIF_STCYCL | 0x400;
+    packet->strow = VIF_STROW;
     u_long128 rgba;
     EE_PEXTLB_ZERO(rgba, color);
     EE_PEXTLH_ZERO(rgba, rgba);
-    *(u_long128 *)(packet + 4) = rgba;
-    packet[8] = VIF_STMASK;
-    packet[9] = STMASK_ROW;
-    packet[10] = VIF_UNPACK_ROW(count);
-    packet[11] = VIF_STCYCL | 0x404;
-    state->packet = packet + 12;
+    packet->rowColor = rgba;
+    packet->stmask = VIF_STMASK;
+    packet->maskValue = STMASK_ROW;
+    packet->unpack = VIF_UNPACK_ROW(count);
+    packet->restoreStcycl = VIF_STCYCL | 0x404;
+    state->packet = reinterpret_cast<unsigned int *>(packet + 1);
     state->stripTag = STMASK_ROW;
 }
 

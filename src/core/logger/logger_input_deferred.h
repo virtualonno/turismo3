@@ -8,15 +8,15 @@
 namespace gt2k_menu {
 
 inline void LoggerControlFields::setFieldE44(int value) {
-    fieldE44 = value;
+    pageIndex = value;
 }
 
 inline int LoggerControlFields::getFieldE44() const {
-    return fieldE44;
+    return pageIndex;
 }
 
 inline void LoggerControlFields::setField2E4(int value) {
-    field2E4 = value;
+    replayView = value;
 }
 
 } // namespace gt2k_menu

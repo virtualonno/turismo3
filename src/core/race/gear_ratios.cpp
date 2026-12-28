@@ -34,7 +34,7 @@ void CarEngineSpec::calculateRatios(int speed, short *out, int manual) {
     low = 200.0f / spread->top[1];
     high = 200.0f / spread->top[0];
     float topScale = low + t * (high - low);
-    float ratio = redline100 * 100 * 0.10471976f * radius / top;
+    float ratio = redlineHundreds * 100 * 0.10471976f * radius / top;
     ratio /= final;
     for (i = count; i > 0; --i) {
         if (i == 1) ratio *= topScale;

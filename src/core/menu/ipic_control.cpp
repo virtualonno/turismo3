@@ -47,9 +47,7 @@ void copyRiddenEntry(TuningGarage *garage, const GarageCarEntry *entry);
 
 extern "C" {
 void copyFirstStatusSlot(void *, const StatusSlot *) __asm__("copyFirst__15StatusSlotOwnerPC10StatusSlot");
-void pdistdAllocatorFree(void *heap, void *ptr);
 void updateControl(void *ptr);
-int setPageMode(int);
 int selectCar__Q29gt2k_menu13ArcadeControli(void *self, int initial);
 void *rtti_tf_ControlBase() __asm__("__tfQ29gt2k_menu11ControlBase");
 extern int rtti_ti_ControlBase[2] __asm__("__tiQ29gt2k_menu11ControlBase");
@@ -150,7 +148,7 @@ IpicControl::IpicControl(ArcadeArgs *args)
     m_firstIndicators.racingOn = 0;
     m_overlay = 0;
 
-    m_field3b40 = 0;
+    m_secondPanel = 0;
     m_secondHost = 0;
     m_secondModel = 0;
     m_secondCursor = 0;
@@ -195,25 +193,14 @@ IpicControl::IpicControl(ArcadeArgs *args)
 IpicControl::~IpicControl() {}
 
 struct ArcadeUpdate {
-    unsigned char pad0[624];
-    bool m_idleExpired;
-    unsigned char padBase[sizeof(ControlBase) - 624 - sizeof(bool)];
-    char render[0x58];
-#if !GT3_DUAL_MPEG_RPC
-    char page[0x3a0c - 0x2e4];
-#else
-    char page[0x3a2c - 0x2e4];
-#endif
-    int mode;
-
     void updatePage();
 };
 
 void ArcadeUpdate::updatePage() {
-    if (mode == 6 && portPendingCount)
-        m_idleExpired = 1;
-    ControlBase *control = reinterpret_cast<ControlBase *>(this);
-    control->handlePauseCombo(reinterpret_cast<RenderBase *>(render));
+    IpicControl *control = reinterpret_cast<IpicControl *>(this);
+    if (control->m_mode == LinkMode && portPendingCount)
+        control->markIdleExpired();
+    control->handlePauseCombo(&control->m_render);
     control->ControlBase::onUpdate();
 }
 
@@ -242,58 +229,15 @@ void ArcadeControl::releaseResources() {
     *texA = 0;
 }
 
-struct ArcadeRenderClear {
-    unsigned char pad00[0x3c];
-    bool clearMode;
-    bool clearArg;
-    inline void setClear() {
-        clearArg = false;
-        clearMode = true;
-    }
-};
-
-struct ArcadePageFlag {
-    unsigned char pad000[0xafc];
-    int flag;
-};
-
-struct ArcadeIndicesLayout {
-    unsigned char pad0000[0x38c0];
-    SmartIndexT<int> idx0;
-    int idx0Owner;
-    SmartIndexT<int> idx1;
-    SmartIndexT<int> idx2;
-    int idx2Owner;
-    int idx2Player;
-    SmartIndexT<int> idx3;
-    SmartIndexT<int> idx4;
-    SmartIndexT<int> idx5;
-    SmartIndexT<int> idx6;
-    SmartIndexT<int> idx7;
-    SmartIndexT<int> idx8;
-    int idx8Owner;
-    int idx8Player;
-    SmartIndexT<int> idx9;
-    SmartIndexT<int> idx10;
-    SmartIndexT<int> idx11;
-    SmartIndexT<int> idx12;
-};
-
-struct ArcadeSessionView {
-    unsigned char pad000[1500];
-    int lastMode;
-};
-
-static inline ArcadeSessionView *arcadeSession() {
-    return reinterpret_cast<ArcadeSessionView *>(
-        reinterpret_cast<unsigned char *>(gt2k_game::getGameStatus()) + 0x307c8);
+static inline StatusSlots *arcadeSlots() {
+    return reinterpret_cast<StatusSlots *>(reinterpret_cast<char *>(gt2k_game::getGameStatus()) + 0x307c8);
 }
 
 void ArcadeControl::prepareMenu() {
     reinterpret_cast<ControlBase *>(this)->registerControllers();
     g_mpegSurface.open(640, VideoHeight);
     g_mpegSurface.preload(modeMovie[CarPageMovie].name);
-    int lastMode = arcadeSession()->lastMode;
+    int lastMode = arcadeSlots()->arcadeMode;
     if (lastMode >= 0) {
         mode = lastMode;
     } else {
@@ -303,7 +247,7 @@ void ArcadeControl::prepareMenu() {
     RenderBase *render = reinterpret_cast<RenderBase *>(prefix + 0x28c);
     RootObject *root = render->getRoot();
     pages->reset(root, 0);
-    reinterpret_cast<ArcadePageFlag *>(pages)->flag = 1;
+    pages->keepMusic = 1;
     pages->setRecordsInline(arcadePageRecords, arcadePageRecordCount, reinterpret_cast<int>(this));
     pages->setEventsInline(arcadePageEvents, arcadePageEventCount, this);
     pages->setCallbacksInline(arcadeButtonFactories, arcadePageCallbackCount, this);
@@ -311,46 +255,47 @@ void ArcadeControl::prepareMenu() {
     pages->setBindingsInline(reinterpret_cast<PageBinding *>(g_endingTestTables), arcadePageBindingCount, this);
     pages->setActionsInline(reinterpret_cast<PageAction *>(g_endingMessages), arcadePageActionCount, this);
     render->initRoot();
-    reinterpret_cast<ArcadeRenderClear *>(render)->setClear();
+    render->m_clearArg = false;
+    render->m_clearMode = true;
 
-    ArcadeIndicesLayout *ind = reinterpret_cast<ArcadeIndicesLayout *>(this);
-    ind->idx0.setRange(0, 1);
-    ind->idx0.setValue(0);
-    ind->idx0.setClamp(ClampIndex);
-    ind->idx1.setRange(0, 1);
-    ind->idx1.setValue(0);
-    ind->idx1.setClamp(ClampIndex);
-    ind->idx2.setRange(0, 1);
-    ind->idx2.setValue(0);
-    ind->idx3.setRange(0, 1);
-    ind->idx3.setValue(0);
-    ind->idx3.setClamp(ClampIndex);
-    ind->idx4.setRange(0, 2);
-    ind->idx4.setValue(0);
-    ind->idx4.setClamp(ClampIndex);
-    ind->idx5.setRange(0, 2);
-    ind->idx5.setValue(0);
-    ind->idx5.setClamp(ClampIndex);
-    ind->idx6.setRange(0, 2);
-    ind->idx6.setValue(0);
-    ind->idx6.setClamp(ClampIndex);
-    ind->idx7.setRange(0, 1);
-    ind->idx7.setValue(0);
-    ind->idx7.setClamp(ClampIndex);
-    ind->idx8.setRange(0, 1);
-    ind->idx8.setValue(0);
-    ind->idx9.setRange(0, 1);
-    ind->idx9.setValue(0);
-    ind->idx9.setClamp(ClampIndex);
-    ind->idx10.setRange(0, 2);
-    ind->idx10.setValue(0);
-    ind->idx10.setClamp(ClampIndex);
-    ind->idx11.setRange(0, 2);
-    ind->idx11.setValue(0);
-    ind->idx11.setClamp(ClampIndex);
-    ind->idx12.setRange(0, 2);
-    ind->idx12.setValue(0);
-    ind->idx12.setClamp(ClampIndex);
+    IpicControl *ipic = reinterpret_cast<IpicControl *>(this);
+    ipic->m_course.setRange(0, 1);
+    ipic->m_course.setValue(0);
+    ipic->m_course.setClamp(ClampIndex);
+    ipic->m_firstClass.setRange(0, 1);
+    ipic->m_firstClass.setValue(0);
+    ipic->m_firstClass.setClamp(ClampIndex);
+    ipic->m_firstCar.setRange(0, 1);
+    ipic->m_firstCar.setValue(0);
+    ipic->m_firstColor.setRange(0, 1);
+    ipic->m_firstColor.setValue(0);
+    ipic->m_firstColor.setClamp(ClampIndex);
+    ipic->m_firstHandling.setRange(0, 2);
+    ipic->m_firstHandling.setValue(0);
+    ipic->m_firstHandling.setClamp(ClampIndex);
+    ipic->m_firstTransmission.setRange(0, 2);
+    ipic->m_firstTransmission.setValue(0);
+    ipic->m_firstTransmission.setClamp(ClampIndex);
+    ipic->m_firstTires.setRange(0, 2);
+    ipic->m_firstTires.setValue(0);
+    ipic->m_firstTires.setClamp(ClampIndex);
+    ipic->m_secondClass.setRange(0, 1);
+    ipic->m_secondClass.setValue(0);
+    ipic->m_secondClass.setClamp(ClampIndex);
+    ipic->m_secondCar.setRange(0, 1);
+    ipic->m_secondCar.setValue(0);
+    ipic->m_secondColor.setRange(0, 1);
+    ipic->m_secondColor.setValue(0);
+    ipic->m_secondColor.setClamp(ClampIndex);
+    ipic->m_secondHandling.setRange(0, 2);
+    ipic->m_secondHandling.setValue(0);
+    ipic->m_secondHandling.setClamp(ClampIndex);
+    ipic->m_secondTransmission.setRange(0, 2);
+    ipic->m_secondTransmission.setValue(0);
+    ipic->m_secondTransmission.setClamp(ClampIndex);
+    ipic->m_secondTires.setRange(0, 2);
+    ipic->m_secondTires.setValue(0);
+    ipic->m_secondTires.setClamp(ClampIndex);
 
     *reinterpret_cast<Rectangle **>(menuState) = new Rectangle;
     Rectangle *target = *reinterpret_cast<Rectangle **>(menuState);
@@ -395,10 +340,6 @@ struct ArcadeSelection {
     const StatusSlot *secondCar;
     int secondColor, secondHandling, secondTransmission, secondTires;
 };
-
-static inline StatusSlots *arcadeSlots() {
-    return reinterpret_cast<StatusSlots *>(reinterpret_cast<char *>(gt2k_game::getGameStatus()) + 0x307c8);
-}
 
 static inline GroupedRecords *arcadeRecords() {
     return reinterpret_cast<GroupedRecords *>(getCourseDatabase());
@@ -531,49 +472,33 @@ const char *ArcadeControl::playerClassName(int player) const {
     return className(player != 2 ? firstClass : secondClass);
 }
 
-#if !GT3_DUAL_MPEG_RPC
-#define ARCADE_LOOP_OFF_A 0x3a0c
-#define ARCADE_LOOP_OFF_B 0x3a10
-#else
-#define ARCADE_LOOP_OFF_A 0x3a2c
-#define ARCADE_LOOP_OFF_B 0x3a30
-#endif
-
-struct ArcadeLoopView {
-    unsigned char pad000[0x26c];
-    int flag26c;
-    int flag270;
-    unsigned char pad274[ARCADE_LOOP_OFF_A - 0x274];
-    int loopA;
-    int loopB;
+struct ArcadeIdleState {
+    char input[620];
+    int frames, expired;
 };
 
 int runArcadeLoop(unsigned char *control) {
-    ArcadeLoopView *view = reinterpret_cast<ArcadeLoopView *>(control);
+    IpicControl *ipic = reinterpret_cast<IpicControl *>(control);
+    ArcadeIdleState *idle = reinterpret_cast<ArcadeIdleState *>(control);
     int done = 0;
     int result = 1;
-    view->loopA = 0;
-    view->loopB = 0;
+    ipic->m_mode = SingleRaceMode;
+    ipic->m_level = EasyLevel;
     int state = 5;
     do {
         if (state == 5) {
             result = selectCar__Q29gt2k_menu13ArcadeControli(control, result);
             done = 1;
         }
-        if (view->flag270 != 0) {
-            view->flag26c = 0;
+        if (idle->expired != 0) {
+            idle->frames = 0;
             result = 0;
-            view->flag270 = 0;
+            idle->expired = 0;
             done = 1;
         }
     } while (!done);
     return result;
 }
-
-struct ArcadeIdleState {
-    char input[620];
-    int frames, expired;
-};
 
 static bool connectOnEntry = true;
 
@@ -831,20 +756,20 @@ struct AttractLoopHost {
     bool idleExpired;
     int idleLimit;
     unsigned char controlTail[0x2e4 - 0x278];
-    struct Page { char state[2580]; AttractLoopInput *input; } page;
+    struct AttractPage { char state[2580]; AttractLoopInput *input; } page;
 
-    void begin(Page *page) {
+    void begin(AttractPage *page) {
         page->input->stickLimit = 80;
         idleExpired = 0;
         idleLimit = AttractLoopFrames;
         idleFrames = 0;
     }
-    static void end(Page *page) { page->input->stickLimit = 64; }
+    static void end(AttractPage *page) { page->input->stickLimit = 64; }
 };
 
 int ArcadeControl::runAttract() {
     AttractLoopHost *control = reinterpret_cast<AttractLoopHost *>(this);
-    AttractLoopHost::Page *page = &control->page;
+    AttractLoopHost::AttractPage *page = &control->page;
     int result = 0;
     loadResources();
     prepareMenu();
@@ -891,72 +816,53 @@ int ArcadeControl::runPreview() {
 
 } // namespace gt2k_menu
 
-struct ArcadeSelectStateB {
-    unsigned char base[0x3a2c];
-    int field3a2c;
-    int field3a30;
-    unsigned char gap3a34[0x3ac4 - 0x3a34];
-    unsigned int field3ac4;
-};
-
-struct ArcadeSelectStateA {
-    unsigned char base[0x3a0c];
-    int field3a0c;
-    int field3a10;
-};
-
-struct ArcadeField3aa4 {
-    unsigned char base[0x3aa4];
-    unsigned int value;
-};
-
-struct ArcadeField3a84 {
-    unsigned char base[0x3a84];
-    unsigned int value;
-};
-
 #if GT3_DUAL_MPEG_RPC
-void setArcadeSelectStateB3a30(unsigned int param_0, unsigned int param_1) {
-    ((ArcadeSelectStateB *)param_0)->field3a30 = param_1;
-    return;
+void setArcadeSelectStateB3a30(unsigned int control, unsigned int level) {
+    reinterpret_cast<gt2k_menu::IpicControl *>(control)->setLevel(
+        static_cast<gt2k_menu::ArcadeLevel>(level));
 }
 
-ee_u64 getArcadeSelectStateB3a30(unsigned int param_0) {
-    return ((ArcadeSelectStateB *)param_0)->field3a30;
+ee_u64 getArcadeSelectStateB3a30(unsigned int control) {
+    return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->level());
 }
 
-ee_u64 getArcadeSelectStateB3a2c(unsigned int param_0) {
-    return ((ArcadeSelectStateB *)param_0)->field3a2c;
+ee_u64 getArcadeSelectStateB3a2c(unsigned int control) {
+    return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->mode());
 }
 
-void setArcadeSelectStateB3ac4(unsigned int param_0, unsigned int param_1) {
-    ((ArcadeSelectStateB *)param_0)->field3ac4 = param_1;
-    return;
+void setArcadeSelectStateB3ac4(unsigned int control, unsigned int movie) {
+    reinterpret_cast<gt2k_menu::IpicControl *>(control)->setClassMovie(
+        reinterpret_cast<gt2k_menu::Item *>(movie));
 }
 #else
-void setArcadeSelectField3a10Jp(unsigned int param_0, unsigned int param_1) {
-    ((ArcadeSelectStateA *)param_0)->field3a10 = param_1;
-    return;
+void setArcadeSelectField3a10Jp(unsigned int control, unsigned int level) {
+    reinterpret_cast<gt2k_menu::IpicControl *>(control)->setLevel(
+        static_cast<gt2k_menu::ArcadeLevel>(level));
 }
 
-ee_u64 arcadeSelectField3a10Jp(unsigned int param_0) {
-    return ((ArcadeSelectStateA *)param_0)->field3a10;
+ee_u64 arcadeSelectField3a10Jp(unsigned int control) {
+    return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->level());
 }
 
-ee_u64 arcadeSelectField3a0cJp(unsigned int param_0) {
-    return ((ArcadeSelectStateA *)param_0)->field3a0c;
+ee_u64 arcadeSelectField3a0cJp(unsigned int control) {
+    return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->mode());
 }
 #endif
 
-void setArcadeSelectFlag3aa4(unsigned int param_0, unsigned int param_1) {
-    ((ArcadeField3aa4 *)param_0)->value = param_1;
-    return;
+void setArcadeSelectFlag3aa4(unsigned int control, unsigned int movie) {
+#if GT3_DUAL_MPEG_RPC
+    reinterpret_cast<gt2k_menu::IpicControl *>(control)->setCourseMovie(
+        reinterpret_cast<gt2k_menu::Item *>(movie));
+#else
+    reinterpret_cast<gt2k_menu::IpicControl *>(control)->setClassMovie(
+        reinterpret_cast<gt2k_menu::Item *>(movie));
+#endif
 }
 
 #if !GT3_DUAL_MPEG_RPC
-void setArcadeSelectFlag3a84Jp(unsigned int param_0, unsigned int param_1) {
-    ((ArcadeField3a84 *)param_0)->value = param_1;
-    return;
+void setArcadeSelectFlag3a84Jp(unsigned int control, unsigned int movie) {
+    reinterpret_cast<gt2k_menu::IpicControl *>(control)->setCourseMovie(
+        reinterpret_cast<gt2k_menu::Item *>(movie));
 }
 #endif
 

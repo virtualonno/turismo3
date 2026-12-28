@@ -40,7 +40,7 @@ extern "C" void initRaceSurfaceBase(int) {
     const unsigned char *flags = reinterpret_cast<const unsigned char *>(&surface->flags) + 32;
     for (i = 0; i < 16; ++i) {
         airDensity[i] = surface->density[i] * 0.01f;
-        bumpAmplitude[i] = surface->param0[i] * 0.001f;
+        bumpAmplitude[i] = surface->bumpAmplitudeRaw[i] * 0.001f;
         bumpFrequency[i] = 6.2831855f / (flags[i - 32] * 0.1f);
         scaleBumps[i] = flags[i - 16];
         bumpShape[i] = flags[i];

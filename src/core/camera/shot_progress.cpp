@@ -18,7 +18,7 @@ struct ShotPosition {
 };
 
 struct ShotPairRace {
-    char pad00[24];
+    char raceHeader[24];
     void *grid;
 };
 
@@ -26,36 +26,31 @@ struct ShotPairState {
     short flags, phase;
     ShotPairRace *race;
     short first, second;
-    char pad0c[10];
+    char selectionState[10];
     short mode;
     void *targets[2];
-    char pad20[208 - 32];
+    char transitionState[208 - 32];
     short remaining;
 
     ShotGrid *grid() const { return static_cast<ShotGrid *>(race->grid); }
 };
 
-struct ShotSession {
-    char pad00[56];
-    RaceCourse *course;
-};
-
 struct ShotFrame {
     char header[4];
-    ShotSession *race;
-    char pad08[14];
+    ShotRace *race;
+    char targetSelection[14];
     short mode;
     CameraTarget *targets[2];
-    char pad20[20];
+    char blendState[20];
     short changed, elapsed;
     float distance, progress, position[3];
     float heading, pitch, roll, weight;
     float previousDistance, previousProgress, previous[3];
     int lap;
-    char pad74[44];
+    char trackingState[44];
     int previousMode;
     CameraTarget *previousTargets[2];
-    char padac[20];
+    char curveState[20];
     ShotCurve curve;
     short remaining, duration;
 };

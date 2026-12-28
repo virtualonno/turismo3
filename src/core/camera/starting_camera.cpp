@@ -9,7 +9,6 @@
 #include "core/system/unit_arena_64.h"
 #include "core/system/rtti_runtime.h"
 
-extern "C" void pglLoadMatrix(const float *matrix);
 extern "C" void *constructPasslineCamera(void *camera);
 extern "C" void destroyPasslineCamera(void *camera, int flags);
 extern "C" void startPasslineCameraSpline(void *camera, void *course, int splineId);

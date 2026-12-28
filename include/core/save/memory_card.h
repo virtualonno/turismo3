@@ -22,10 +22,10 @@ struct McDirEntry {
     } modify;
     unsigned int fileSizeByte;
     unsigned short attrFile;
-    unsigned short pad16;
+    unsigned short attrPad;
     unsigned int reserve;
     char entryName[32];
-    int pad3c;
+    int entryTail;
 };
 
 struct McIconFile {
@@ -128,7 +128,7 @@ struct McContext {
     int busy;
     int lastResult;
     McWaiter *waiters;
-    int pad1854[11];
+    int contextTail[11];
 
     inline McSlot *getSlot(int port, int slot) {
         return &poller.ports[port].slots[slot];

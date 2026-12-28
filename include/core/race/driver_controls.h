@@ -8,14 +8,14 @@ struct DriverControls {
     CarPhysics *car;
     char pad[123];
     unsigned char mode;
-    char pad84[8];
+    char modeTail[8];
     float limit, target;
-    char pad94[8];
+    char targetTail[8];
     float steer, throttle, brake;
     unsigned char command, reserved;
     short hold;
     signed char gear, forceGear;
-    short padAE;
+    short gearTail;
     float caution;
 };
 

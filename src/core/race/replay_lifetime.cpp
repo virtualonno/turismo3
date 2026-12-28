@@ -94,7 +94,7 @@ RaceInputHeader::~RaceInputHeader() {
 
 void setGhostLock(GhostEntry *entry, int locked) {
     entry->locked = locked;
-    entry->recordData.field0 = locked != 0;
+    entry->recordData.locked = locked != 0;
 }
 
 void resetActiveGhost(GhostEntry *entry) {
@@ -206,8 +206,8 @@ void MappedDrivingInput::mapButtons() {
     int type = mode & 31;
     int group = (mode >> 5) & 7;
     int menu = paused;
-    if (pad134 != paused) {
-        pad134 = paused;
+    if (previousPaused != paused) {
+        previousPaused = paused;
         current.mask = 0;
     }
     switch (type) {

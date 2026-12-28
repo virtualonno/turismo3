@@ -31,10 +31,10 @@ enum TireStripState {
    pointer after the data members, at +0x2c. */
 class TirePacket {
 public:
-    float param00;       // start of the strip along the axle
+    float stripStart;    // start of the strip along the axle
     float random;        /* rand() scaled to [0, 1) by the constructor */
     int segments;        /* divisions of the unit ring */
-    int param0c;         // bevel the shoulder between tread and sidewall
+    int bevelShoulder;   // bevel the shoulder between tread and sidewall
     int hasTread;        /* emit the tread strip (virtual slot 6) */
     int hasInnerWall;    /* emit the second side wall (virtual slot 5) */
     TireOwner *owner;
@@ -49,7 +49,7 @@ public:
     virtual void buildInnerStrips(TStripBuilder *builder, const TirePoint *ring);
     virtual void buildTreadOverlayStrip(TStripBuilder *builder, const TirePoint *ring);
 
-    void setupPacket(float param00, TireOwner *owner, int segments, int param0c, int hasInnerWall, int hasTread);
+    void setupPacket(float stripStart, TireOwner *owner, int segments, int bevelShoulder, int hasInnerWall, int hasTread);
     void drawPacket();
     void drawTreadOverlay();
     void bindStripCallback();

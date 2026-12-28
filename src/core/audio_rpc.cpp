@@ -1,31 +1,9 @@
 #include "ee_hw.h"
 #include "core/system/audio_rpc.h"
-#include "core/rtti/type_info_storage.h"
-#include "gt3/edition_manifest.h"
-#include "core/system/rtti_runtime.h"
 
-long long spuStatusBuffer[8] __attribute__((aligned(64), section(".data"))) = {0};
+static long long spuStatusBuffer[8] __attribute__((aligned(64), section(".data"))) = {0};
 
-// RPC sat in the unnamed namespace of pdispu2.cxx, whose generated name
-// ends in characters drawn at random on each compile. Its type information is
-// spelled out under the class's linkage name so the vtable resolves to it.
-namespace pdispu2 { class RPC; }
-typedef TypeInfoStorage<pdispu2::RPC> RpcTypeInfo;
-
-extern "C" {
-static const char rpcTypeName[] = GT3_AUDIO_RPC_TYPE_NAME;
-extern int __ti12PDIClientRpc[2];
-
-inline void *__tfQ27pdispu23RPC() {
-    if (!RpcTypeInfo::words[0]) {
-        __tf12PDIClientRpc();
-        __rtti_si(RpcTypeInfo::words, rpcTypeName, __ti12PDIClientRpc);
-    }
-    return RpcTypeInfo::words;
-}
-}
-
-namespace pdispu2 {
+namespace {
 
 class RPC : public PDIClientRpc {
 public:
@@ -82,9 +60,6 @@ public:
     }
 };
 
-static RPC s_spuRpc;
-static RPC s_spuDmaRpc;
-
 RPC::RPC() {
     m_sendBuf = m_buf.raw;
     m_sendSize = sizeof(m_buf);
@@ -101,6 +76,13 @@ void RPC::transfer(int cmd, void *eeAddr, unsigned int spuAddr, unsigned int siz
     call(cmd, 0, 0, 0);
     SyncDCache(eeAddr, (char *)eeAddr + size);
 }
+
+} /* anonymous namespace */
+
+namespace pdispu2 {
+
+static RPC s_spuRpc;
+static RPC s_spuDmaRpc;
 
 void init() {
     s_spuRpc.bind(0x53505550U);

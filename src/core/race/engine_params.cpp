@@ -81,11 +81,11 @@ float EngineParams::limitedBoost(short rpmA, short rpmB, float *out) {
 }
 
 void CarEngineSpec::configureBoost(EngineParams *engine, void *ctx) {
-    if (boostLimit10 == 0) {
+    if (boostLimitTenths == 0) {
         engine->boostLimit = 0.0f;
     } else {
-        engine->boostLimit = boostLimit10 * 0.1f;
-        if (!boostRpm100[0] || !boost10[0] || !response10[0]) {
+        engine->boostLimit = boostLimitTenths * 0.1f;
+        if (!boostRpmHundreds[0] || !boostTenths[0] || !responseTenths[0]) {
             engine->boostLimit = 0.0f;
         }
     }
@@ -106,9 +106,9 @@ void CarEngineSpec::configureBoost(EngineParams *engine, void *ctx) {
     if (engine->boostType[0] >= 3) {
         engine->boostType[0] = 0;
     }
-    engine->boost[0] = boost10[0] * 0.1f;
-    engine->response[0] = response10[0] * 0.1f;
-    engine->boostRpm[0] = boostRpm100[0] * 100;
+    engine->boost[0] = boostTenths[0] * 0.1f;
+    engine->response[0] = responseTenths[0] * 0.1f;
+    engine->boostRpm[0] = boostRpmHundreds[0] * 100;
     float first = engine->boostRpm[0];
     engine->boostFactor[0] = engine->boost[0] / (first * first);
 
@@ -117,19 +117,19 @@ void CarEngineSpec::configureBoost(EngineParams *engine, void *ctx) {
     engine->response[1] = 0.0f;
     engine->boostRpm[1] = 0;
     engine->boostFactor[1] = 0.0f;
-    if (boost10[1] + response10[1] + boostRpm100[1] == 0) {
+    if (boostTenths[1] + responseTenths[1] + boostRpmHundreds[1] == 0) {
         return;
     }
-    if (!boost10[1] || !boostRpm100[1] || !response10[1]) {
+    if (!boostTenths[1] || !boostRpmHundreds[1] || !responseTenths[1]) {
         return;
     }
     engine->boostType[1] = boostType[1];
     if (engine->boostType[1] >= 3) {
         engine->boostType[1] = 0;
     }
-    engine->boost[1] = boost10[1] * 0.1f;
-    engine->response[1] = response10[1] * 0.1f;
-    engine->boostRpm[1] = boostRpm100[1] * 100;
+    engine->boost[1] = boostTenths[1] * 0.1f;
+    engine->response[1] = responseTenths[1] * 0.1f;
+    engine->boostRpm[1] = boostRpmHundreds[1] * 100;
     float second = engine->boostRpm[1];
     engine->boostFactor[1] = engine->boost[1] / (second * second);
 }
@@ -138,14 +138,14 @@ void EngineParams::buildTorqueCurve(CarEngineSpec *spec, int powerBonus, void *c
     int i;
     float channelValues[2];
 
-    this->idleRpm = spec->idleRpm10 * 10;
-    if (spec->redline100 != 0) {
-        this->revLimit = spec->redline100 * 100;
+    this->idleRpm = spec->idleRpmTens * 10;
+    if (spec->redlineHundreds != 0) {
+        this->revLimit = spec->redlineHundreds * 100;
     } else {
         this->revLimit = spec->rpmPoints[spec->numPoints - 1] * 100;
     }
 
-    int minLimit = spec->shiftRpm100 * 100 + 200;
+    int minLimit = spec->shiftRpmHundreds * 100 + 200;
     if (this->revLimit < minLimit) {
         this->revLimit = minLimit;
     }

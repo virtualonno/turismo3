@@ -23,13 +23,13 @@ struct SoundConfig {
 };
 
 struct GameStatusRecordsView {
-    unsigned char pad0[0x1f550];
+    unsigned char inventoryState[0x1f550];
     LicenseRecords licenseRecords;
-    unsigned char pad1[0x246f8 - 0x1f550 - sizeof(LicenseRecords)];
+    unsigned char courseEventRecords[0x246f8 - 0x1f550 - sizeof(LicenseRecords)];
     TrialRecordSet compulsoryRecords;
     TimeAttackRecordSet freeTTRecords;
     MachineTestRecordSet machineTestRecords;
-    unsigned char pad4[0x2ff38 - 0x2e560 - sizeof(MachineTestRecordSet)];
+    unsigned char championshipStorage[0x2ff38 - 0x2e560 - sizeof(MachineTestRecordSet)];
     SoundConfig soundConfig;
 };
 

@@ -50,9 +50,6 @@ void *__tf14CarInformation();
 void destroyList(void *list, int flags) __asm__("_$_Q29gt2k_menu5pList");
 void clearEntries__FPUc(void *entries);
 void resetEntryList__FUi(void *entries);
-void constructCarEquipments(void *entry);
-void destroyCarEquipments(void *equipments, int flags);
-void *memcpy(void *dst, const void *src, unsigned int n);
 int packedSize__C11CourseRanks();
 // The record readers are called here with an extra, zero mode argument.
 const void *loadRanks(void *, const void *, int) __asm__("readCourseRanks__FP10CourseRankUi");
@@ -76,7 +73,6 @@ extern const GarageCarBaseInfo inventoryCarBases[2];
 extern const char inventoryCellName[];
 }
 
-extern int languageInfo;
 extern Serialize::ClassInfo gameStatusClassInfo;
 extern const char gameStatusClassName[];
 extern const Serialize::ClassOps gameStatusOps;
@@ -87,8 +83,6 @@ void resetWheelEntry(WheelEntry *wheel);
 const char *wheelEntryName(const WheelEntry *wheel);
 int garageNamesMatch(const char *a, const char *b);
 void resetCarEntry(GarageCarEntry *entry);
-GarageCarEntry *copyCarEntry(GarageCarEntry *dest, const GarageCarEntry *src);
-void populateCarEntry(GarageCarEntry *entry, const char *name);
 const unsigned char *readCarEntry(GarageCarEntry *entry, const unsigned char *src);
 const unsigned char *readWheelEntry(WheelEntry *wheel, const unsigned char *src);
 unsigned char *writeCarEntry(const GarageCarEntry *entry, unsigned char *dest);
@@ -129,9 +123,9 @@ struct GarageCarInventoryLayout {
     long long money;
     int reserved[3];
     int nextId, selected, focused, count;
-    char pad[196 - 60];
+    char careerTail[196 - 60];
     int awards;
-    char pad2[312 - 200];
+    char preInventory[312 - 200];
     GarageCarInventoryEntry cars[200];
     gt2k_menu::pList list;
 };
@@ -195,20 +189,20 @@ void GameStatusObj::init() {
 #endif
     totalPrize = 0;
     wins = 0;
-    fieldB8 = 0;
-    fieldBC = 0;
-    fieldC0 = 0;
-    fieldC4 = 0;
-    fieldC8 = 0;
-    fieldCC = 0;
+    trophies = 0;
+    playedShortEnding = 0;
+    playedLongEnding = 0;
+    prizeCars = 0;
+    firstFlags = 0;
+    secondFlags = 0;
     podiums = 0;
-    field38 = 0;
-    field3c = 0;
+    carCount = 0;
+    wheelCount = 0;
 #if GT3_LOCALIZED_TEXT
     languageFlag = 0;
 #endif
-    field40 = 0;
-    field44 = 0;
+    inventoryReserved = 0;
+    arcadeCourseLevel = 0;
     for (int i = 11; i >= 0; --i)
         slots[i] = 0;
     carList.clear();
@@ -220,7 +214,7 @@ void GameStatusObj::init() {
     for (int i = 0; i < 200; ++i)
         resetWheelEntry(reinterpret_cast<WheelEntry *>(&wheels[i]));
     addGarageWheel(reinterpret_cast<TuningGarage *>(this), 0);
-    flag78 = 0;
+    playerName[0] = 0;
 #if !GT3_LOCALIZED_TEXT
     for (int i = 25; i >= 0; --i)
         flags[i] = 0;
@@ -563,10 +557,8 @@ int StatusChoices::available(int index) const {
 }
 
 ee_u64 savedGarageHasSuperLicense(unsigned int garage) {
-    ee_u64 val_1;
-
-    val_1 = ((SavedGarage *)garage)->licenses.complete(4, 0);
-    return val_1 != 0;
+    ee_u64 complete = ((SavedGarage *)garage)->licenses.complete(4, 0);
+    return complete != 0;
 }
 
 namespace gt2k_game {
@@ -974,8 +966,8 @@ void destroyCarListBase(void *obj, int flags) {
     destroyList(obj, flags);
 }
 
-ee_u64 savedGarageStatusSlotsPtr(unsigned int param_0) {
-    return (int)(param_0 + 0x307c8);
+ee_u64 savedGarageStatusSlotsPtr(unsigned int garage) {
+    return reinterpret_cast<int>(&reinterpret_cast<StatusSlotOwner *>(garage)->records);
 }
 
 GarageRecordBlock *savedGarageRecordsPtr(unsigned int garage) {
@@ -1019,8 +1011,8 @@ LicenseRecords *savedGarageLicensesPtr(unsigned int garage) {
 }
 
 #if GT3_SAVED_GAME_RESUME
-ee_u64 savedGarageExtraWord208(unsigned int param_0) {
-    return (int)*(unsigned int *)(unsigned char *)(param_0 + 208);
+ee_u64 savedGarageExtraWord208(unsigned int garage) {
+    return reinterpret_cast<const SavedGarage *>(garage)->status.language;
 }
 #endif
 
@@ -1146,8 +1138,9 @@ unsigned int addSavedGarageDays(unsigned int garage, unsigned int count) {
     return *days += count;
 }
 
-void copySavedGarageStatusSlotZero(unsigned int param_0, unsigned int param_1) {
-    ((StatusSlots *)(param_0 + 0x307c8))->copyEntry((const GarageCarEntry *)param_1, 0);
+void copySavedGarageStatusSlotZero(unsigned int garage, unsigned int entry) {
+    reinterpret_cast<StatusSlotOwner *>(garage)->records.copyEntry(
+        reinterpret_cast<const GarageCarEntry *>(entry), 0);
 }
 
 void StatusSlotOwner::attachSecond(StatusSlot *slot) {

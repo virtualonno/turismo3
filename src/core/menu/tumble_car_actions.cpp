@@ -43,9 +43,9 @@ void sellGarageCar(TuningGarage *garage, unsigned int carId);
 void buyGarageWheel(TuningGarage *garageArg, const char *code);
 unsigned int lookupPartIdByName(const char *partCode);
 int lookupServicePrice(CourseDatabase *db, const char *name);
-extern void setActiveStatusSlot(unsigned int param_0, unsigned int param_1);
+extern void setActiveStatusSlot(unsigned int slots, unsigned int slot);
 extern unsigned int savedGarageCarAt(unsigned int status, int id);
-extern void setStatusSlotsSecondaryName(unsigned int param_0, const char *text);
+extern void setStatusSlotsSecondaryName(unsigned int slots, const char *text);
 extern GarageCarRecord *savedGarageSelectedCar(unsigned int status);
 extern unsigned int garageCarCellName(unsigned int car);
 extern void buyGarageCarColor(void *status, unsigned int carKey, int colorIndex);
@@ -60,7 +60,7 @@ static const int TUMBLE_DELAY_FRAMES = VideoFrameRate / 2;
 static const int IDLE_DELAY_FRAMES = 3 * VideoFrameRate;
 
 struct TumbleCarData {
-    unsigned char pad00[0xf8];
+    unsigned char equipmentPrefix[0xf8];
     unsigned long long wheelKey;
 };
 
@@ -77,9 +77,9 @@ struct TumbleCarListItem : public Transitive {
 };
 
 struct WheelSelectSession {
-    unsigned char pad000[0x53c];
+    unsigned char sessionSlots[0x53c];
     GarageWheelModel *model;
-    unsigned char pad540[0x548 - 0x540];
+    unsigned char modelState[0x548 - 0x540];
     char selectedWheel[1];
 };
 
@@ -92,24 +92,9 @@ static inline void setWheelKey(unsigned char *status, long long key) {
     *reinterpret_cast<long long *>(status + 0xf8) = key;
 }
 
-struct CarWashInstallControl {
-    unsigned char pad000[0xe50];
-    int power;
-};
-
 struct CarWashModel {
-    unsigned char pad000[0x174];
+    unsigned char modelState[0x174];
     float angle;
-};
-
-struct CarWashOwner {
-    unsigned char pad000[0xae0];
-    Object *parent;
-};
-
-struct CarWashControl {
-    unsigned char pad000[740];
-    CarWashOwner owner;
 };
 
 inline void TumbleCar::onUpdate() {
@@ -172,12 +157,12 @@ struct TumbleCarActions {
 };
 
 struct TumbleCarHelpers {
-    unsigned char pad00[0x290];
+    unsigned char controlPrefix[0x290];
     unsigned char notifier[0xdc8 - 0x290];
     int selectedIndex;
-    unsigned char padcc[0xdd4 - 0xdcc];
+    Object *pageRoots[2];
     TumbleCarListItem *items[0x1e];
-    int pad_e4c;
+    int enterMapFlag;
     int fittedPartId;
 
     void selectGarageCar();
@@ -447,7 +432,7 @@ void installSelectedCarPart(unsigned char *control) {
     int power;
     int rpm;
     carEntryPower(reinterpret_cast<GarageCarEntry *>(entry), &power, &rpm);
-    reinterpret_cast<CarWashInstallControl *>(control)->power = power;
+    reinterpret_cast<GtmodeControl *>(control)->m_powerBefore = power;
 
     int partId = getSession()->focusedPart;
     installCarPart(garage, partId);
@@ -533,10 +518,10 @@ void TumbleCarModes::setSortAspiration() {
 }
 
 void startCarWash(unsigned char *control) {
-    CarWashOwner *owner = &reinterpret_cast<CarWashControl *>(control)->owner;
+    PageManager *owner = &reinterpret_cast<GtmodeControl *>(control)->m_pages;
     GarageSession *session = getSession();
     CarWashModel *model = static_cast<CarWashModel *>(session->currentCarBody);
-    Object *parent = owner->parent;
+    Object *parent = owner->owner;
     float *angle = &model->angle;
     TumbleCar *wash = new TumbleCar(model, owner, angle);
     wash->attachTo(parent);

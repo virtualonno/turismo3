@@ -21,7 +21,7 @@ struct DisplayWaitNode {
 
 struct DisplayPath {
     volatile unsigned char busy, pending;
-    unsigned short pad02;
+    unsigned short alignPad;
     DisplayWaitNode *volatile waiters;
     int semaphore;
 };
@@ -34,7 +34,7 @@ struct DisplayState {
     /* Signals between the VIF1 and GIF chains: a path that takes one before it
        is given goes negative and stays stalled until the other side signals. */
     volatile signed char vif1Count, gifCount, drawCount, drawPending;
-    unsigned char pad25[3];
+    unsigned char countPad[3];
     DisplayPath paths[3];
     DisplayWaitNode *volatile vblankWaiters;
     void *volatile pathTag;
@@ -45,7 +45,7 @@ struct DisplayState {
     unsigned short width, height, screenWidth, screenHeight;
     volatile unsigned char revision;
     unsigned char interlace, mode, frame;
-    int pad9c, vblankHandler, dmaHandlers[3], handlers[4];
+    int handlerPad, vblankHandler, dmaHandlers[3], handlers[4];
 };
 extern DisplayState pglDisplay;
 /* The VIF0, VIF1 and GIF channels, which are paths 0 to 2. */
@@ -63,9 +63,9 @@ void pglSendChain(int path, const void *tag);
 void sendPathPacket(int path, const void *data, int qwc);
 void pglAcquirePath(int path);
 void pglReleasePath(int path);
-void flushTexturePath(void);
-void pglWaitVblank(void);
-void pglWaitField(void);
+void flushTexturePath();
+void pglWaitVblank();
+void pglWaitField();
 /* The size of the screen area that the display shows. */
 void pglDisplayOffset(int width, int height);
 /* Interrupt handlers for the DMA channels, the vertical blank, VIF1 and the GS. */

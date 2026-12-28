@@ -38,7 +38,6 @@ struct PresetCatalog;
 struct RaceSolitaire;
 char *copyLowercase(char *dst, const char *src);
 int equipmentHiddenByRegion(const void *car);
-void parseRaceCode(const char *name, RaceCategory *category, int *index);
 void setupMachineTest(void *context, int mode);
 void finalizeMachineTestRace(void *race) __asm__("finalizeMachineTestRace__FP15RaceMachineTest");
 void resumeChampionship(ChampionshipProgress *progress);
@@ -282,9 +281,9 @@ int runMachineTest() {
                 if (test == gt2k_game::MACHINE_TEST_MAX_SPEED) {
                     text.setTopSpeed(records->getMaxSpeed(gt2k_game::MACHINE_TEST_MAX_SPEED, 0));
                     for (int i = 0; i < 3; ++i) {
-                        reinterpret_cast<float &>(record.field0c) =
+                        reinterpret_cast<float &>(record.topSpeedBits) =
                             records->getMaxSpeed(gt2k_game::MACHINE_TEST_MAX_SPEED, i);
-                        record.field04 = reinterpret_cast<int>(
+                        record.carCode = reinterpret_cast<int>(
                             records->getCarCode(gt2k_game::MACHINE_TEST_MAX_SPEED, i));
                         text.setLap(i, record);
                     }
@@ -292,7 +291,7 @@ int runMachineTest() {
                     text.setTotalTime(records->getTime(test, 0));
                     for (int i = 0; i < 3; ++i) {
                         record.maxTimeMs = records->getTime(test, i);
-                        record.field04 = reinterpret_cast<int>(records->getCarCode(test, i));
+                        record.carCode = reinterpret_cast<int>(records->getCarCode(test, i));
                         text.setLap(i, record);
                     }
                 }
