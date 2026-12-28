@@ -61,6 +61,6 @@ subtracts velocity to form the 3D tangent vector alongside `PitSlot::velocityZ`.
 2. **North America and Europe:** test zero squared normal length (yielding scale `0`) and zero
    squared tangent length, writing `(0, 0, 0)` directly without calling reciprocal square root.
 3. **Japan:** omits the zero guard and passes `0.0f` to `eeRsqrtf()` (see
-   [collinear pit friction](../findings.md#collinear-motion-bypasses-reciprocal-normalization-outside-japan)).
+   [collinear pit friction](../findings/regional-revisions.md#collinear-motion-bypasses-reciprocal-normalization-outside-japan)).
 
 Proof: `src/core/race/suspension.cpp`, `CarPhysics::sampleRoad()`, `roadBump()`, `bumpAmplitude`, `bumpFrequency`, `bumpShape`, `scaleBumps`; `include/core/race/course_wall.h`, `CourseWallPoint::next()`, `CourseWallPoint::previous()`; `src/core/race/pit_solver.cpp`, `computePitFriction()`, `PitVec2`, `PitSlot::velocityZ`.

@@ -79,6 +79,6 @@ For multi-console link battles, `initializeLinkLayer()`
 already shifted value by 0, 8, 16 and 24 bits, the four transmitted bytes are `01 00 00 00`,
 `02 00 00 00` and `03 00 00 00` — discarding the upper version byte `0x01` or `0x02` before
 `sendId()` transmits them. `checkIds()` compares all four bytes only for packets tagged 64 (see
-[link ID truncation](../findings.md#a-link-identifier-loses-the-upper-version-byte-before-transmission)).
+[link ID truncation](../findings/regional-revisions.md#a-link-identifier-loses-the-upper-version-byte-before-transmission)).
 
 Proof: `src/core/system/pad_poll.cpp`, `padDmaBuffers`, `PadWorkerSlot::requestMode()`, `PadWorkerSlot::awaitRequest()`, `PadWorkerSlot::queryPressure()`, `PadWorkerSlot::stepMotors()`, `PadWorkerSlot::updateActuators()`; `src/core/system/wheel_update.cpp`; `src/core/system/port_startup.cpp`, `initializeLinkLayer()`; `include/core/system/link_protocol.h`, `pdi1394::id`; `src/core/system/pdi1394.cpp`, `pdi1394::pdi1394()`, `sendId()`, `checkIds()`.

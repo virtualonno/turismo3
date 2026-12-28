@@ -85,6 +85,6 @@ In Japan, `CardDates::setCurrentTime()` polls `sceCdReadClock` up to four times,
 mode 20 on each failed read. Even when `sceCdReadClock` succeeds on an attempt, a nonzero clock
 status byte still falls into the failure branch, zeroing every creation field, copying the zeroed
 struct to the modification timestamp and returning 0 (see
-[Japan timestamp zeroing](../findings.md#japan-can-zero-both-save-timestamps-after-a-successful-clock-call)).
+[Japan timestamp zeroing](../findings/regional-revisions.md#japan-can-zero-both-save-timestamps-after-a-successful-clock-call)).
 
 Proof: `src/core/save/memory_card.cpp`, `McBlocking::sceMcWrite()`, `commandSema`; `src/core/garage/game_status_obj.cpp`, `SavedGarage::save()`; `src/core/garage/license_record.cpp`, `LicenseRecords::save()`; `src/core/menu/memorycard/file.cpp`, `CardDates::setCurrentTime()`, `decodeBcd()`.

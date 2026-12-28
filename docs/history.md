@@ -77,7 +77,7 @@ and `256 / 25 = 10.24` are average wrap intervals rather than fractional frame e
 `PrizeCounter::update()`, the per-frame speed ceiling `142345.13f` is clamped before multiplying
 by the scale factor (1–3), so scaled increments reach up to `427,035.39` per frame at scale 3;
 running at 50 Hz rather than 60 Hz still makes Europe five-sixths as fast per second at equal
-scale (see [prize counter speed ceiling](findings.md#the-prize-counters-speed-ceiling-is-applied-before-its-scale)).
+scale (see [prize counter speed ceiling](findings/rng-and-prize-cars.md#the-prize-counters-speed-ceiling-is-applied-before-its-scale)).
 
 For nonzero animation rates, `PrizeModel::fixup()` in
 [prize context](../src/core/graphics/prize_context.cpp) converts the rate into a per-frame step by
@@ -126,7 +126,7 @@ the extension in North America and Europe.
 The file `text/realtime.dat` stores sorted keys and one translation block per language. The
 [message catalog](../src/core/menu/message_catalog.cpp) replaces an active pointer only when a
 key is present with nonzero length, keeping whatever text was previously loaded otherwise (see
-[empty translation retention](findings.md#an-empty-translation-can-preserve-the-previous-language)).
+[empty translation retention](findings/regional-revisions.md#an-empty-translation-can-preserve-the-previous-language)).
 In [race display messages](../src/core/menu/race_display_messages.cpp), the 18 base keys
 (`RACE_NOTICES`) are compiled in Japan as well as North America and Europe, while the 38
 additional `RACE_LABELS` and `DISPLAY_MESSAGES` keys are added outside Japan and translation
@@ -160,7 +160,7 @@ computes integer output `int(30 * 10 * 0.98619) = 295` (formatted as 29.5 ft.lb)
 input of 300 passes through `torque()` as `int(300 * 7.2329 + 0.1) = 2170` (217.0 ft.lb). In
 British English (kgf.m), the same 30.0 peak produces 295 (29.5 kgf.m); in Japanese and German the
 power factor is 1.0, so 300 displays as 30.0. See
-[showroom measured torque](findings.md#showroom-measured-torque-takes-the-power-conversion-path).
+[showroom measured torque](findings/regional-revisions.md#showroom-measured-torque-takes-the-power-conversion-path).
 
 ## Cars by language and random prizes
 
@@ -172,7 +172,7 @@ in languages 2 through 6. Japan applies no substitutions. Outside Japan, when a 
 replaced, `playRaceEndingTrigger()` and `loadAwardCar()` in
 [award car control](../src/core/rewards/car_get_control.cpp) leave its paint index at `~0U` and
 draw a random paint slot instead (see
-[prize paint discard](findings.md#replacing-a-prize-car-can-discard-its-specified-paint)).
+[prize paint discard](findings/rng-and-prize-cars.md#replacing-a-prize-car-can-discard-its-specified-paint)).
 
 North America and Europe also evaluate per-car regional visibility flags in
 [regulation database](../src/core/garage/regulation_database.cpp) (`isCarHiddenByRegion()`): odd
@@ -184,7 +184,7 @@ exceeds the number of visible entries in a preset pool, the three releases diver
 - Japan hides no entries and re-draws from the whole pool once exhausted.
 - North America marks hidden entries used without decrementing its remaining-free counter, so a
   pool with no remaining visible entries has no free slot left to match
-  ([US grid exhaustion](findings.md#a-hidden-preset-can-exhaust-the-us-grid-search-before-its-counter-reaches-zero)).
+  ([US grid exhaustion](findings/regional-revisions.md#a-hidden-preset-can-exhaust-the-us-grid-search-before-its-counter-reaches-zero)).
 - Europe decrements its remaining counter for hidden entries as well; once that counter reaches 0,
   the raw draw bypasses the used mask and can select hidden entries.
 
@@ -262,7 +262,7 @@ entry (`<=`); in Europe it inserts strictly after (`<`). This holds across
 [replay events](../src/core/race/replay_events.cpp). In a full six-slot table
 `[1:00.000, 1:01.000, 1:02.000, ...]` where the last slot is tied, Japan and North America evict
 the old final entry while Europe returns −1 and keeps the table unchanged (see
-[Europe license tie rejection](findings.md#a-full-license-table-can-reject-a-tie-in-europe-alone)).
+[Europe license tie rejection](findings/regional-revisions.md#a-full-license-table-can-reject-a-tie-in-europe-alone)).
 Other record structures carry their own sentinels and bounds.
 
 Machine-test top speeds are stored as integers in units of `0.00001` m/s. Europe compares those
@@ -430,7 +430,7 @@ North America's boot loader uses `PBPX-95503` ([loader filename](../include/load
 matching its boot ELF rather than CORE's `BASCUS-97102` save directory. Japan retries the drive
 clock up to four times and zeroes both timestamps either after four failed reads or after a
 successful read with a nonzero clock status byte (see
-[Japan clock zeroing](findings.md#japan-can-zero-both-save-timestamps-after-a-successful-clock-call)).
+[Japan clock zeroing](findings/regional-revisions.md#japan-can-zero-both-save-timestamps-after-a-successful-clock-call)).
 When no card is inserted in either slot, Japan displays
 [`Please Insert Memory Card (8MB)`](../src/core/menu/memorycard/operation.cpp) while
 North America and Europe leave the line blank.
@@ -474,7 +474,7 @@ buffers once and reuses them. North America and Europe synchronize audio over a 
 initial `m_frame == -1` and subtracting the left margin only when `start >= margin` (so zero-based
 frame 0 sends `0–60,000` µs in Europe and `0–50,055` µs in North America, while zero-based frame 9
 in Europe sends `340,000–420,000` µs; see
-[asymmetric movie audio window](findings.md#movie-audio-starts-with-an-asymmetric-time-window)).
+[asymmetric movie audio window](findings/regional-revisions.md#movie-audio-starts-with-an-asymmetric-time-window)).
 
 ## Music and audio scaling
 
@@ -490,7 +490,7 @@ Consoles on an i.LINK (`pdi1394`) session announce a four-byte identifier initia
 [port startup](../src/core/system/port_startup.cpp). Because the constructor shifts an already
 shifted value, the four wire bytes are `01 00 00 00`, `02 00 00 00` and `03 00 00 00`, which
 `checkIds()` compares on tag-64 packets ([link protocol](../src/core/system/pdi1394.cpp);
-see [link ID upper byte loss](findings.md#a-link-identifier-loses-the-upper-version-byte-before-transmission)).
+see [link ID upper byte loss](findings/regional-revisions.md#a-link-identifier-loses-the-upper-version-byte-before-transmission)).
 In [arcade ports](../src/core/menu/arcade_ports.cpp), Japan sends a bare start packet while North
 America and Europe append a status byte (0 indicating the partner exited the menu). Japan runs
 [link battle](../src/core/race/race_link_battle.cpp) under split-screen rules with a lap-end
@@ -509,7 +509,7 @@ gameplay thresholds differ across releases:
   [low-speed contacts](../src/core/race/low_speed_contacts.cpp), mode-1 stopping tests pass when
   all four marked wheel contacts are active and speed is **at or below** `1.5 / 3.6` m/s (1.5 km/h)
   in Europe or `1.0 / 3.6` m/s (1 km/h) elsewhere (see
-  [stopping test boundary](findings.md#the-stopping-test-accepts-its-speed-limit-and-uses-it-to-time-the-finish)).
+  [stopping test boundary](findings/regional-revisions.md#the-stopping-test-accepts-its-speed-limit-and-uses-it-to-time-the-finish)).
   A separate stopped check in [car status](../src/core/race/driver_target.cpp) tests angular speed as
   well.
 - During AI control or pit driving, Europe disables the steering correction in

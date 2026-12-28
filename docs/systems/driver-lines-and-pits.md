@@ -71,6 +71,6 @@ four wheel contact bytes and speed **at or below** `contactSpeedLimit` (`1.5 / 3
 `DynamicsConductor::onLicenseCarFinish()` ([license_finish.cpp](../../src/core/race/license_finish.cpp))
 adds `3000 / 50 = 60` ticks in Europe or `3000 / 60 = 50` ticks elsewhere to the base clock before
 dividing by 3 (`3060 / 3 = 1020` vs `3050 / 3 = 1016` from base `3,000`; see
-[stopping test limit](../findings.md#the-stopping-test-accepts-its-speed-limit-and-uses-it-to-time-the-finish)).
+[stopping test limit](../findings/regional-revisions.md#the-stopping-test-accepts-its-speed-limit-and-uses-it-to-time-the-finish)).
 
 Proof: `src/core/ai/course_line_range.cpp`, `isInMainRunLineRange()`; `src/core/race/contact_notifications.cpp`, `updateTrackLimits()`; `src/core/race/driver_line_speed.cpp`, `driverCurveSpeed()`, `cornerRoot()`, `withOffsets()`; `src/core/race/pit_events.cpp`, `CarPhysics::updatePitState()`, `CarPhysics::inPitLane()`; `src/core/race/low_speed_contacts.cpp`, `checkLowSpeedContacts()`; `src/core/race/license_finish.cpp`, `updateLicenseCar()`, `DynamicsConductor::onLicenseCarFinish()`.

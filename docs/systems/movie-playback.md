@@ -75,6 +75,6 @@ nonnegative frames:
   `floor(2000000000 / 59933) + 16685 = 50,055` µs, sending `[0, 50,055]` µs.
 
 These bounds trace the EE RPC arguments rather than IOP playback latency (see
-[asymmetric movie audio window](../findings.md#movie-audio-starts-with-an-asymmetric-time-window)).
+[asymmetric movie audio window](../findings/regional-revisions.md#movie-audio-starts-with-an-asymmetric-time-window)).
 
 Proof: `src/core/movie/decoder_buffers.cpp`, `mpeg::createDecoder()`, `mpeg::createInput()`, `mpeg::createFrames()`, `mpeg::FrameQueue::commit()`, `mpeg::runDecoder()`, `mpegInitEu()`; `include/core/movie/frame_queue.h`, `FrameCapacity`; `src/core/movie/write_block.s`, `writeBlock__4mpegPUcPvi`; `src/core/menu/menu_movie_play.cpp`, `MovieRender::draw()`; `src/core/menu/mpeg_surface.cpp`, `MpegSurface::open()`, `loadGtmodeRenderAssets()`; `src/core/system/pdi_mpeg_rpc.cpp`, `pdimpeg::sendAudio()`.

@@ -357,9 +357,10 @@ while IFS="$TAB" read -r _pc _pevar _pslot _pfbase _pflat _pstrip _pcyc _psmall 
     case "$_pc" in ''|'#'*|component) continue ;; esac
     [ -n "$ONLY" ] && [ "$ONLY" != "$_pc" ] && continue
     _lead_q=$(resolve_link_inputs "$_plead"); _arch_q=$(resolve_link_inputs "$_parch"); _trail_q=$(resolve_link_inputs "$_ptrail")
+    _objs_eff=; [ "$_pobjs" != "-" ] && _objs_eff=$_pobjs
     _ld_raw=$(slot_tool "$_pslot" LD); [ -n "$_ld_raw" ] || _ld_raw=${EE_LD:-}
     [ -n "$_ld_raw" ] || { exec 3<&-; echo "error: ${_pslot}_LD or EE_LD is required" >&2; exit 1; }
-    _ld_bin=$(resolve_tool "$_ld_raw"); _objs_eff=; [ "$_pobjs" != "-" ] && _objs_eff=$_pobjs
+    _ld_bin=$(resolve_tool "$_ld_raw")
     if [ "$_pcom" != "-" ]; then
         eval "set -- $_pcom"; _cm_m=$1 _cm_c=$2 _cm_s=$3; _cm_asm="$BUILD_DIR/tmp/commons_${_pc}.s"
         (cd "$BUILD_DIR" && eval "set -- $_objs_eff $_arch_q" && "$HOST_TOOL" emit-commons-asm "$_cm_m" "$(tool_path "$LINK_DIR/${_pc}.commons.list")" "$_cm_c" "$_cm_s" "$(tool_path "$_cm_asm")" "$@")

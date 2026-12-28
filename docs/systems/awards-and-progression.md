@@ -57,7 +57,7 @@ award car is substituted (change flag 1), `playRaceEndingTrigger()` leaves its p
 `~0U`, causing `loadAwardCar()` to draw a random paint slot via `int(count * draw + 0.5)` and
 wrap any result `>= count` to `0`. With `4` paint slots and draw `0.875`, `int(4 * 0.875 + 0.5) = 4`,
 wrapping to slot `0` rather than `3` (see
-[prize paint discard](../findings.md#replacing-a-prize-car-can-discard-its-specified-paint)).
+[prize paint discard](../findings/rng-and-prize-cars.md#replacing-a-prize-car-can-discard-its-specified-paint)).
 
 ### Championship trophy weights and prize counter ceiling
 
@@ -66,11 +66,11 @@ wrapping to slot `0` rather than `3` (see
    `TrophyWeight::weightAt()` adds `165.333 * completion^3` uniformly to every row (at `0.5`
    completion, `+20.666625` per row, raising `champ_06` from `1 / 2,258` to
    `21.666625 / 2,464.66625`), breaking cumulative ties with `>=` in favor of the earlier row (see
-   [cubic trophy weight](../findings.md#championship-completion-adds-the-same-cubic-weight-to-every-random-trophy)).
+   [cubic trophy weight](../findings/rng-and-prize-cars.md#championship-completion-adds-the-same-cubic-weight-to-every-random-trophy)).
 2. **Credit roll-up (`PrizeCounter::update()`):** `setScale(4)` clamps scale to `3`. After
    `START_FRAMES` (`90` NTSC / `75` PAL; entering `Running` on call `92` / `77` if target is not
    already met), `TOP_SPEED = 142345.13f` clamps speed **before** multiplying by scale, giving up
    to `427,035.39` per frame at scale `3` (see
-   [prize counter speed ceiling](../findings.md#the-prize-counters-speed-ceiling-is-applied-before-its-scale)).
+   [prize counter speed ceiling](../findings/rng-and-prize-cars.md#the-prize-counters-speed-ceiling-is-applied-before-its-scale)).
 
 Proof: `src/core/rewards/car_get_control.cpp`, `playRaceEndingTrigger()`, `loadAwardCar()`, `GARAGE_CAPACITY`, `CAR_BLOCK_SIZE`, `PRIZE_IMAGE_SIZE`, `PAGE_HEAP_SIZE`; `src/core/rewards/car_get_control.h`, `MAX_AWARD_CARS`; `src/core/garage/car_database_open.cpp`, `RegionalCarName::match()`, `regionalCarCode()`; `src/core/rewards/trophy_item.cpp`, `TrophySelection::selectRandom()`, `sumTrophyWeights()`, `TrophyWeight::weightAt()`, `trophyWeightTable`; `src/core/rewards/prize_counter.cpp`, `PrizeCounter::PrizeCounter()`, `PrizeCounter::update()`, `PrizeCounter::setScale()`, `START_FRAMES`, `TOP_SPEED`.

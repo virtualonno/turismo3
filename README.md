@@ -40,7 +40,7 @@ Disc archives (`GT3.VOL`), IOP modules (`IOPRP222.IMG`/`IOPRP224.IMG` and `.IRX`
 
 ## Technical Book & Documentation
 
-Read the full 29-chapter technical book online at [virtualonno.github.io/turismo3](https://virtualonno.github.io/turismo3/) ([start at the Program Map](https://virtualonno.github.io/turismo3/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/turismo3/book/complete.html)), or browse the Markdown chapters directly in [`docs/`](docs/program-map.md). The book traces control from the boot ELF handoff through every CORE subsystem alongside 34 source-verified preservation findings and full cross-edition behavior tables.
+Read the full 31-chapter technical book online at [virtualonno.github.io/turismo3](https://virtualonno.github.io/turismo3/) ([start at the Program Map](https://virtualonno.github.io/turismo3/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/turismo3/book/complete.html)), or browse the Markdown chapters directly in [`docs/`](docs/program-map.md). The book traces control from the boot ELF handoff through every CORE subsystem alongside 38 source-verified and emulator-backed preservation findings, dedicated RNG/prize-car and regional revision dossiers, and full cross-edition behavior tables.
 
 - [Program map](docs/program-map.md)
 - [Build and verification](docs/building.md)
@@ -48,6 +48,8 @@ Read the full 29-chapter technical book online at [virtualonno.github.io/turismo
 - [Formats](docs/formats.md)
 - [Regional behavior](docs/history.md)
 - [Preservation findings](docs/findings.md)
+  - [RNG, prize-car roulette, and reward draws](docs/findings/rng-and-prize-cars.md)
+  - [Regional revision deltas (Japan v1.01, North America v1.10, Europe v2.00)](docs/findings/regional-revisions.md)
 - [Names](docs/names.md)
 - [Assembly](docs/assembly.md)
 - [Compiler constructs](docs/kept-constructs.md)

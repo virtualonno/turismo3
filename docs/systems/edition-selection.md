@@ -35,7 +35,7 @@ search in `findRealTimeTextEntry()`. An active translation pointer is replaced *
 key is found and its entry length is nonzero; built-in English strings are not restored between
 switches. Consequently, switching from a language with a nonempty translation to a block whose
 entry has length 0 preserves the previous language's string (see
-[empty translation retention](../findings.md#an-empty-translation-can-preserve-the-previous-language)).
+[empty translation retention](../findings/regional-revisions.md#an-empty-translation-can-preserve-the-previous-language)).
 
 ## Directory and unit mapping
 
@@ -72,7 +72,7 @@ routes the language index to both `selectCourseDirectoryForIndex()` and
 
 For the separate showroom defect where measured torque calls `RaceUnits::power()` while printing
 `RaceUnits::torqueLabel()`, see
-[showroom measured torque](../findings.md#showroom-measured-torque-takes-the-power-conversion-path);
+[showroom measured torque](../findings/regional-revisions.md#showroom-measured-torque-takes-the-power-conversion-path);
 for release-by-release text and catalog differences, see [regional behavior](../history.md#languages-units-and-files).
 
 Proof: `include/core/system/video_mode.h`, `VideoFrameRate`, `VideoHeight`; `src/core/system/language_info.cpp`, `LanguageInfo::LanguageInfo()`, `LanguageInfo::getCode()`, `setLanguage()`; `src/core/menu/message_catalog.cpp`, `updateLanguagePaths()`, `findRealTimeTextEntry()`; `src/core/menu/race_units_dispatch.cpp`, `applyLanguageSelection()`, `selectCourseDirectoryForIndex()`, `setRaceUnitsRegionForIndex()`; `src/core/race/race_units.cpp`, `RaceUnits::setRegion()`, `RaceUnits::power()`, `RaceUnits::speedLabel()`, `RaceUnits::powerLabel()`, `RaceUnits::torqueLabel()`.

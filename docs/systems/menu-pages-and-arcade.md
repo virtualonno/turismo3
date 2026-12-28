@@ -74,6 +74,6 @@ Both `GtmodeControl::onUpdate()` and `ArcadeUpdate::updatePage()` call
    counter before testing strict `>`, so expiry sets on update `3,001` in Europe and `3,601` in
    Japan and North America; any button press resets the counter to `0` before that same update
    increments it to `1` (see
-   [arcade idle expiry](../findings.md#arcade-idle-expiry-is-one-update-later-than-the-nominal-minute)).
+   [arcade idle expiry](../findings/regional-revisions.md#arcade-idle-expiry-is-one-update-later-than-the-nominal-minute)).
 
 Proof: `src/core/menu/arcade_sessions.cpp`, `runArcadeSession()`, `IpicControl`; `src/core/menu/ipic_control.cpp`, `runArcadeMenu()`, `ArcadeUpdate::updatePage()`; `src/core/menu/arcade_attract.cpp`, `AttractFrames`, `AttractControl::begin()`, `ArcadeControl::pushStart()`, `ArcadeControl::runAttract()`; `src/core/menu/garage_panel_factories.cpp`, `gtmodePageCallbacks`, `gtmodePageCallbackCount`; `src/core/menu/gtmode_event_conditions.cpp`, `GtmodeControl::onUpdate()`; `src/core/menu/control_base.cpp`, `ControlBase::handlePauseCombo()`, `ControlBase::onUpdate()`; `src/core/menu/page_manager.cpp`, `gt2k_menu::loadControlPage()`; `src/core/menu/logger_render.cpp`, `setDebugText()`, `endMenuOrthoSetup()`, `g_debugText`.
