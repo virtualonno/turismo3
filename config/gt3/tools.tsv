@@ -32,6 +32,11 @@ core_us	server:compile	cc1	2.9-ee-991111-01	-	-	held server (judge)
 core_us	server:compile-cxx	cc1plus	2.9-ee-991111-01	-	-	held server (judge)
 core_us	server:preprocess	ee-cpp	2.9-ee-991111-01	-	-	held server (judge)
 core_us	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
+iop	iop-cc	iop-gcc	2.8.1	134916	dc6d434b0683035cd5b1f8df6ed0746bfba57b59fd44a04dc8044c83112e8686	IOP C compiler driver
+iop	iop-cpp	cpp	2.8.1	223875	cb83c67b058851afe9ad3b15aa41bdbe7e3ce4445783e8277949d822982bbd22	IOP C preprocessor
+iop	iop-cc1	cc1	2.8.1	4212645	0f64ca93e7139af918539eb2d2220c0f37846c90592fa1af2345fdc983dee595	IOP C compiler
+iop	iop-as	iop-as	2.8.1	1951863	1886a69827cd1f6aaef4b2514def6ee8e1c7a0725dd076851d519e8028531243	IOP MIPS I assembler
+iop	irx-link	owned-irx-linker	-	-	-	in-process IOP IRX linker
 loader	cc	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C compiler
 loader	cxx	ee-gcc	ee-gcc 2.9-ee-991111-01 (Sony DTL-S13010, C++)	201	56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd	C++ compiler
 loader	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler

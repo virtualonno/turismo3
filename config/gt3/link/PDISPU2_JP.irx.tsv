@@ -1,0 +1,138 @@
+layout	sony_iopfixup
+module_name	PDI_SPU2_Manager
+module_version	0x0109
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+post_import_objects	1
+export_table	pdispu2	0x0109	0x0000
+export_fn	0	_retonly
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+export_fn	4	pdiSpuVolumeInit
+export_fn	5	pdiSpuVolumeGetLeft
+export_fn	6	pdiSpuVolumeGetRight
+export_fn	7	_retonly
+export_fn	8	_retonly
+export_fn	9	pdiSpuVolCtrlApply
+export_fn	10	pdiSpuVolCtrlSetMaster
+export_fn	11	pdiSpuVolCtrlSetLeft
+export_fn	12	pdiSpuVolCtrlSetRight
+export_fn	13	pdiSpuVolCtrlSetScale
+export_fn	14	pdiSpuVolCtrlSetGate
+export_fn	15	pdiSpuWaitSamples
+export_fn	16	pdiSpuGetAddrSafe
+export_fn	17	pdiSpuEnableIrq
+export_fn	18	pdiSpuDisableIrq
+export_fn	19	pdiSpuKeyOnCore
+export_fn	20	pdiSpuKeyOffCore
+export_fn	21	pdiSpuKeyOn
+export_fn	22	pdiSpuKeyOff
+export_fn	23	pdiSpuKeyDelay
+export_fn	24	pdiSpuAllocDmaChannel
+export_fn	25	pdiSpuFreeDmaChannel
+export_fn	26	pdiSpuAllocIrqCore
+export_fn	27	pdiSpuFreeIrqCore
+export_fn	28	pdiSpuSetIrqHandler
+export_fn	29	pdiSpuDmaReqInit
+export_fn	30	pdiSpuDmaEnqueue
+export_fn	31	_retonly
+export_fn	32	pdiSpuDmaSync
+export_fn	33	_retonly
+export_fn	34	_retonly
+export_fn	35	pdiSpuRingStreamRun
+export_fn	36	_retonly
+export_fn	37	_retonly
+export_fn	38	pdiSpuRingStreamThread
+export_fn	39	_retonly
+export_fn	40	_retonly
+export_fn	41	pdiSpuClockInit
+export_fn	42	pdiSpuClockSetStep
+export_fn	43	pdiSpuClockSetLoop
+export_fn	44	pdiSpuClockSetRange
+export_fn	45	pdiSpuClockTick
+export_fn	46	pdiSpuClockWaitStart
+export_fn	47	pdiSpuClockPause
+export_fn	48	pdiSpuClockResume
+export_fn	49	pdiSpuClockCheckPause
+export_fn	50	pdiSpuClockStop
+export_fn	51	pdiSpuClockDestroy
+export_fn	52	pdiSpuAdpcmStreamInit
+export_fn	53	pdiSpuAdpcmStreamRun
+export_fn	54	_retonly
+export_fn	55	pdiSpuAdpcmStreamThread
+export_fn	56	_retonly
+export_fn	57	_retonly
+export_fn	58	pdiSpuPcmStreamInit
+export_fn	59	pdiSpuPcmStreamRun
+export_fn	60	_retonly
+export_fn	61	pdiSpuPcmStreamThread
+export_fn	62	_retonly
+export_fn	63	_retonly
+import_table	libpdi	0x010a	0x0000
+import_fn	4	pdiMemcpy
+import_fn	11	pdiAllocMemory
+import_fn	14	pdiFreeMemory
+import_fn	21	pdiSleepThread
+import_fn	22	pdiWakeupThread
+import_fn	26	pdiCreateAndStartThreadSimple
+import_fn	27	pdiStartJoinThread
+import_fn	28	pdiJoinThread
+import_fn	29	pdiExitJoinThread
+import_fn	30	pdiCreateSema
+import_fn	32	pdiDeleteSema
+import_fn	33	pdiWaitSema
+import_fn	35	pdiSignalSema
+import_fn	39	pdiSifReadToRingBuf
+import_fn	40	pdiSifWriteFromRingBuf
+import_fn	56	pdiDoubleBufInit
+import_fn	57	pdiDoubleBufWakeAll
+import_fn	58	pdiDoubleBufConsume
+import_fn	59	pdiDoubleBufProduce
+import_fn	62	pdiDoubleBufFlush
+import_fn	63	pdiDoubleBufTakeEmptyFlag
+import_fn	64	pdiDoubleBufTakeFullFlag
+import_fn	65	pdiRingBufInit
+import_fn	70	pdiRingBufDestroy
+import_fn	73	pdiRingBufWaitWrite
+import_fn	74	pdiRingBufWaitRead
+import_fn	75	pdiRingBufGetWritePtr
+import_fn	76	pdiRingBufGetReadPtr
+import_fn	79	pdiRingBufGetWritableLinear
+import_fn	80	pdiRingBufGetReadableLinear
+import_fn	81	pdiRingBufCommitWrite
+import_fn	82	pdiRingBufCommitRead
+import_fn	84	pdiRingBufRead
+import_fn	92	pdiRingBufIsEof
+import_table	libsd	0x0104	0x0000
+import_fn	4	sceSdInit
+import_fn	5	sceSdSetParam
+import_fn	6	sceSdGetParam
+import_fn	7	sceSdSetSwitch
+import_fn	8	sceSdGetSwitch
+import_fn	9	sceSdSetAddr
+import_fn	10	sceSdGetAddr
+import_fn	11	sceSdSetCoreAttr
+import_fn	17	sceSdVoiceTrans
+import_fn	18	sceSdBlockTrans
+import_fn	23	sceSdSetEffectAttr
+import_fn	25	sceSdClearEffectWorkArea
+import_fn	26	sceSdSetTransIntrHandler
+import_fn	27	sceSdSetSpu2IntrHandler
+import_table	intrman	0x0102	0x0000
+import_fn	6	EnableIntr
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	sifcmd	0x0101	0x0000
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	sysclib	0x0101	0x0000
+import_fn	4	setjmp
+import_fn	14	memset
+import_table	thbase	0x0101	0x0000
+import_fn	20	GetThreadId
+import_fn	33	DelayThread

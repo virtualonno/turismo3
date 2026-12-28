@@ -11,7 +11,7 @@ order: 20
 
 # Regional revision deltas (Japan v1.01, North America v1.10, Europe v2.00)
 
-> **Takeaway.** Across its three retail masters, Gran Turismo 3: A-Spec evolves linearly from Japan v1.01 (`CORE_JP`) to North America v1.10 (`CORE_US`) to Europe v2.00 (`CORE_EU`). North America fixes Japan's save-clock timestamp zeroing, collinear pit-friction `eeRsqrtf(0)` call, and `"All manufactures"` boot typo while introducing localized unit conversion (with a showroom measured-torque bug), regional hidden-car filtering, and hardware-seeded garage RNG; Europe then adapts timing and display bounds to 50 Hz / 512-line PAL, fixes the hidden-preset exhaustion counter, adds the sixth `SETTING_UNIT_LAPS` translation key, and changes full license-table tie insertion from `<=` to strict `<`.
+> **Abstract.** Across its three retail masters, Gran Turismo 3: A-Spec evolves linearly from Japan v1.01 (`CORE_JP`) to North America v1.10 (`CORE_US`) to Europe v2.00 (`CORE_EU`). North America fixes Japan's save-clock timestamp zeroing, collinear pit-friction `eeRsqrtf(0)` call, and `"All manufactures"` boot typo while introducing localized unit conversion (with a showroom measured-torque bug), regional hidden-car filtering, and hardware-seeded garage RNG; Europe then adapts timing and display bounds to 50 Hz / 512-line PAL, fixes the hidden-preset exhaustion counter, adds the sixth `SETTING_UNIT_LAPS` translation key, and changes full license-table tie insertion from `<=` to strict `<`.
 
 Compile-time capability flags live in `include/gt3/edition.h`; reward-RNG and regional prize-car substitution deltas live in the companion [RNG, prize-car roulette, and reward draws](rng-and-prize-cars.md) dossier.
 

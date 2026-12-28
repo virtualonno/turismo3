@@ -1,0 +1,48 @@
+layout	sony_iopfixup
+module_name	multitap_manager
+module_version	0x0301
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+export_table	mtapman	0x0204	0x0000
+export_fn	0	start
+export_fn	1	_retonly
+export_fn	2	mtap_shutdown
+export_fn	3	_retonly
+export_fn	4	mtapPortOpen
+export_fn	5	mtapPortClose
+export_fn	6	mtapGetConnection
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	6	StartThread
+import_fn	8	ExitThread
+import_fn	14	ChangeThreadPriority
+import_fn	20	GetThreadId
+import_table	thevent	0x0101	0x0000
+import_fn	4	CreateEventFlag
+import_fn	6	SetEventFlag
+import_fn	10	WaitEventFlag
+import_table	sifman	0x0101	0x0000
+import_fn	5	sceSifInit
+import_fn	29	sceSifCheckInit
+import_table	sysclib	0x0101	0x0000
+import_fn	8	look_ctype_table
+import_fn	29	strncmp
+import_fn	36	strtol
+import_table	sifcmd	0x0101	0x0000
+import_fn	14	sceSifInitRpc
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	sio2man	0x0203	0x0000
+import_fn	48	sio2_mtap_transfer_init
+import_fn	51	sio2_transfer
+import_fn	52	sio2_transfer_reset
+import_fn	53	sio2_mtap_change_slot_set
+import_fn	54	sio2_mtap_get_slot_max_set
+import_fn	55	sio2_mtap_get_slot_max2_set
+import_fn	56	sio2_mtap_update_slots_set

@@ -1,6 +1,6 @@
 # Assembly provenance
 
-GT3 retains 56 `.s`/`.S` source units: 11 game units and 45 Sony Tool Chain 2.0, newlib, and EE runtime units. The source tree has 1,042 code units in total: 986 C or C++, 11 game assembly, and 45 library or runtime assembly. No retained assembly unit is a data-only microcode split. Both shared vector microprograms are assembled directly from reviewed, semantically labeled `.vsm` sources (`0` `.raw` instructions) in [`src/shared/vu0_microcode.vsm`](../src/shared/vu0_microcode.vsm) (920 bytes, 115 pairs) and [`src/shared/vu1_microcode.vsm`](../src/shared/vu1_microcode.vsm) (15,784 bytes, 1,973 pairs, LCG-scrambled at build time for `Display::decodeMicrocode()` / `pglDecodeMicrocode()`); the `libkernl` Timer 3 alarm kernel patch (`0x80076000` resident image and `0x00082000` user-mode callback trampoline) is assembled directly from reviewed R5900 assembly source in [`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S).
+GT3 retains 58 `.s`/`.S` source units across EE and IOP: 11 EE game units, 2 IOP Polyphony Digital driver units, and 45 Sony Tool Chain 2.0, newlib, and EE runtime units. The source tree has 1,145 compiled/assembled code units in total: 1,087 C or C++ (`986` EE — `237` `.c`, `24` `.cc`, `725` `.cpp` — and `101` IOP `.c`), 11 EE game assembly, 2 IOP driver assembly, and 45 EE library or runtime assembly (plus 2 `.vsm` vector microcode units). No retained assembly unit is a data-only microcode split. Both shared vector microprograms are assembled directly from reviewed, semantically labeled `.vsm` sources (`0` `.raw` instructions) in [`src/shared/vu0_microcode.vsm`](../src/shared/vu0_microcode.vsm) (920 bytes, 115 pairs) and [`src/shared/vu1_microcode.vsm`](../src/shared/vu1_microcode.vsm) (15,784 bytes, 1,973 pairs, LCG-scrambled at build time for `Display::decodeMicrocode()` / `pglDecodeMicrocode()`); the `libkernl` Timer 3 alarm kernel patch (`0x80076000` resident image and `0x00082000` user-mode callback trampoline) is assembled directly from reviewed R5900 assembly source in [`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S).
 
 A byte match proves the emitted bytes. It does not by itself prove that the original source was assembly. The category column therefore separates machine-contract evidence from an unverified claim about original authoring.
 
@@ -13,7 +13,7 @@ A byte match proves the emitted bytes. It does not by itself prove that the orig
 | `handwritten_asm_proven` | The binary contains a witness that ordinary target C/C++ cannot reproduce under the pinned compiler. | Give a cross-entry edge, mid-function entry, persistent callee-saved or coprocessor state, or an equivalent non-compiler contract. |
 | `compiler_unresolved` | Exact C/C++ matching remains open and the origin is not proved. | Disclose the failed boundary or remaining comparison without relabeling the unit as handwritten. |
 
-## Game assembly ledger
+## EE game assembly ledger
 
 | Unit | Broad class | Provenance category | Exact binary witness and status |
 | --- | --- | --- | --- |
@@ -33,25 +33,34 @@ A byte match proves the emitted bytes. It does not by itself prove that the orig
 
 `spin_delay.s` is a C/inline-asm lift candidate: its short busy-wait loop is mechanically reproduced by the loader's `spinDelay()` and its current bytes do not prove standalone game assembly authorship. The four MMI/VU0 units (`copy_matrix.s`, `text_measure_glyph.s`, `write_block.s`, and `display_identity.s`) have hard hardware instruction contracts and should only be lifted through narrow target intrinsics, not rewritten as ordinary scalar C. `pdi_math.s` and `pdi_trig.s` also remain compiler-unresolved because their evidence proves exact scheduling, not original assembly authorship. No candidate lift is claimed to be byte-exact.
 
-All eleven audited game assembly units use ABI register names rather than raw numeric GPR or FPR operands.
+All eleven audited EE game assembly units use ABI register names rather than raw numeric GPR or FPR operands.
+
+## IOP assembly
+
+Across all 16 on-disc IOP `.IRX` modules (`103` source units total: `101` C and `2` MIPS I R3000A `.s`), only two Polyphony Digital driver routines are retained as standalone assembly units:
+
+| Unit | Broad class | Provenance category | Exact binary witness and status |
+| --- | --- | --- | --- |
+| [`src/iop/pdi/libpdi/memcpy.s`](../src/iop/pdi/libpdi/memcpy.s) | Unaligned MIPS I memory copy hot loop | `handwritten_asm_proven` | 608-byte `pdiMemcpy` (`LIBPDI.IRX`) uses explicit unaligned load/store pairs (`lwr`/`lwl`/`swr`/`swl`), 16-byte unrolled aligned and misaligned word loops, direct use of `$at` under `.set noat`/`.set noreorder`, and a computed `jr` jump into the 3-instruction short-tail store ladder ahead of `.Ldone`. `iop-gcc 2.8.1` cannot emit this jump-table tail or unaligned `lwr`/`lwl`/`swr`/`swl` pipeline from plain C. |
+| [`src/iop/pdi/pdispu2/wait.s`](../src/iop/pdi/pdispu2/wait.s) | Cycle-counted hardware busy-wait | `handwritten_asm_proven` | 36-byte `pdiSpuWaitSamples` (`PDISPU2.IRX` US/EU and JP) computes `samples * 384 - 2` into `$at` under `.set noat`/`.set noreorder` and executes a tight two-instruction `bgez` / `addiu` delay-slot countdown matching the IOP/SPU2 sample clock ratio. Ordinary C under `iop-gcc 2.8.1` does not pin the counter in `$at` or guarantee the exact cycle-counted two-instruction loop. |
 
 ## Sony SDK, newlib, and runtime assembly
 
-The 45 library/runtime units are retained as vendor or runtime assembly, separate from the 11 game units above. Their provenance is Tool Chain 2.0 and Sony/newlib machine support, not a claim about Polyphony Digital game source.
+The 45 EE library/runtime units are retained as vendor or runtime assembly, separate from the 11 EE game units and 2 IOP driver units above. Their provenance is Tool Chain 2.0 and Sony/newlib machine support, not a claim about Polyphony Digital game source.
 
 | Group | Exact units | Class and witness |
 | --- | --- | --- |
 | Shared newlib / TC20 machine support, 12 units | [`src/lib/c-tc20/machine/memchr.s`](../src/lib/c-tc20/machine/memchr.s), `memcmp.s`, `memcpy.s`, `memmove.s`, `memset.s`, `strcat.s`, `strchr.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncmp.s`, `strncpy.s` | Standard-library machine routines. The implementations use the Sony R5900 MMI and quadword memory contract where applicable and are tracked as library provenance, not game-unit handwriting. |
 | CORE newlib / TC20 machine support, 12 units | [`src/core/lib/c-tc20/machine/memchr.s`](../src/core/lib/c-tc20/machine/memchr.s), `memcmp.s`, `memcpy.s`, `memmove.s`, `memset.s`, `strcat.s`, `strchr.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncmp.s`, `strncpy.s` | The same Sony TC20 machine-library set linked into CORE. |
 | Loader newlib / TC20 machine support, 9 units | [`src/loader/lib/c-tc20/machine/memcmp.s`](../src/loader/lib/c-tc20/machine/memcmp.s), `memcpy.s`, `memmove.s`, `memset.s`, `strcat.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncpy.s` | Loader subset of the Sony TC20 machine-library set. `memchr.s`, `strchr.s`, and `strncmp.s` are not linked by the loader. |
-| CORE and shared `libkernl` runtime, 5 units | [`src/core/lib/crt0.s`](../src/core/lib/crt0.s), [`src/core/lib/thread_exit.s`](../src/core/lib/thread_exit.s), [`src/core/lib/libkernl/crtend.s`](../src/core/lib/libkernl/crtend.s), [`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S), [`src/core/lib/libkernl/sif_cache.s`](../src/core/lib/libkernl/sif_cache.s) | Startup, non-returning thread termination, end padding, the Timer 3 alarm kernel patch copied from `.data` to `0x80076000` and `0x00082000` via `_kCopy` (COP0 EPC/Status `eret` kernel-to-user bridge, `syscall -8` return trampoline, and kseg0 absolute entry table; linked into all six executables), and SIF cache writeback/invalidation. These are ABI/runtime contracts, not game algorithms. |
+| CORE and shared `libkernl` runtime, 5 units | [`src/core/lib/crt0.s`](../src/core/lib/crt0.s), [`src/core/lib/thread_exit.s`](../src/core/lib/thread_exit.s), [`src/core/lib/libkernl/crtend.s`](../src/core/lib/libkernl/crtend.s), [`src/core/lib/libkernl/kpatch_alarm.S`](../src/core/lib/libkernl/kpatch_alarm.S), [`src/core/lib/libkernl/sif_cache.s`](../src/core/lib/libkernl/sif_cache.s) | Startup, non-returning thread termination, end padding, the Timer 3 alarm kernel patch copied from `.data` to `0x80076000` and `0x00082000` via `_kCopy` (COP0 EPC/Status `eret` kernel-to-user bridge, `syscall -8` return trampoline, and kseg0 absolute entry table; linked into all six EE executables), and SIF cache writeback/invalidation. These are ABI/runtime contracts, not game algorithms. |
 | Loader runtime, 7 units | [`src/loader/lib/libkernl/crt0.s`](../src/loader/lib/libkernl/crt0.s), [`src/loader/lib/libkernl/crtend.s`](../src/loader/lib/libkernl/crtend.s), [`src/loader/lib/libkernl/get_syscall.s`](../src/loader/lib/libkernl/get_syscall.s), [`src/loader/lib/libkernl/init_syscall.s`](../src/loader/lib/libkernl/init_syscall.s), [`src/loader/lib/libkernl/patch_syscalls.s`](../src/loader/lib/libkernl/patch_syscalls.s), [`src/loader/lib/libkernl/sif_cache.s`](../src/loader/lib/libkernl/sif_cache.s), [`src/loader/lib/libkernl/thread_exit.s`](../src/loader/lib/libkernl/thread_exit.s) | Loader startup, syscall installation and patching, SIF cache maintenance, and thread termination. `syscall`, `cache`, and entry/exit delay-slot contracts are the machine witnesses. |
 
 The 33 TC20/newlib machine units and 12 runtime units are not microcode or raw data. Their source notices and library identity remain separate from the game ledger.
 
 ## Owner-reviewed inline assembly in C and C++
 
-The following seven named routines retain owner-reviewed inline assembly in otherwise compiled C or C++ units. The snippets are narrow hardware or schedule boundaries, not assembly translation units.
+The following seven named EE routines retain owner-reviewed inline assembly in otherwise compiled C or C++ units. The snippets are narrow hardware or schedule boundaries, not assembly translation units.
 
 | Routine | Hardware instruction class |
 | --- | --- |
@@ -63,4 +72,11 @@ The following seven named routines retain owner-reviewed inline assembly in othe
 | `PrintFormatTargetBase::format()` | The loader copy of the `%F` GPR bit-manipulation sequence. |
 | `spinDelay()` | A scheduled R5900 busy-wait loop with `$at`, six `nop` instructions, and a branch-delay decrement. |
 
-Other inline-assembly declarations used for ABI names, RTTI slots, or shared hardware macros are not counted as additional owner-reviewed routine boundaries in this table. The narrow hardware headers are [`include/ee_hw.h`](../include/ee_hw.h), [`include/vu0_inline.h`](../include/vu0_inline.h), [`include/core/graphics/pgl_project.h`](../include/core/graphics/pgl_project.h), and [`include/core/graphics/pgl_vu.h`](../include/core/graphics/pgl_vu.h).
+Other inline-assembly declarations used for ABI names, RTTI slots, or shared hardware macros are not counted as additional owner-reviewed routine boundaries in this table. The narrow EE hardware headers are [`include/ee_hw.h`](../include/ee_hw.h), [`include/vu0_inline.h`](../include/vu0_inline.h), [`include/core/graphics/pgl_project.h`](../include/core/graphics/pgl_project.h), and [`include/core/graphics/pgl_vu.h`](../include/core/graphics/pgl_vu.h).
+
+### Narrow IOP inline assembly sites
+
+In the 101 compiled IOP C units, inline assembly is confined to two narrow machine/ABI boundaries (zero empty compiler barriers):
+
+- **64-bit multiplication (`divdi3.c`):** [`src/iop/pdi/pdispu2/divdi3.c`](../src/iop/pdi/pdispu2/divdi3.c) retains GCC 2.8.1's `libgcc2.c` `umul_ppmm` macro (`multu %2,%3` reading `hi`/`lo`) inside `__divdi3`.
+- **IOP `$gp` switching and bus flush (`LinkLk.c` and SDK peers):** [`src/iop/sdk/ilink/LinkLk.c`](../src/iop/sdk/ilink/LinkLk.c) captures `$gp` in `link_intr_connect()` (`move %0, $gp`) to register the i.LINK interrupt trampoline; companion Sony IOP SDK `$gp` save/restore helpers appear in [`src/iop/sdk/ilink/LinkCsr.c`](../src/iop/sdk/ilink/LinkCsr.c) (`GetGP`/`SetGP`), [`src/iop/sdk/ilink/vxcompat.c`](../src/iop/sdk/ilink/vxcompat.c) (`intr_trampoline`), and [`src/iop/sdk/usbd/usbd_internal.h`](../src/iop/sdk/usbd/usbd_internal.h) (`GetGp`/`SetGp`/`LoadOwnGp`/`ChangeGp`), alongside the OHCI uncached bus-flush load (`lw $0, 0xbfc00000`) in [`src/iop/sdk/usbd/hcd.c`](../src/iop/sdk/usbd/hcd.c).

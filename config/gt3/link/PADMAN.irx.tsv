@@ -1,0 +1,75 @@
+layout	sony_iopfixup
+module_name	padman
+module_version	0x0402
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+export_table	padman	0x0203	0x0000
+export_fn	0	start
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+export_fn	4	padInit
+export_fn	5	padEnd
+export_fn	6	padPortOpen
+export_fn	7	padPortClose
+export_fn	8	padReadData
+export_fn	9	padGetModeConfig
+export_fn	10	padInfoAct
+export_fn	11	padInfoComb
+export_fn	12	padInfoMode
+export_fn	13	padSetMainMode
+export_fn	14	padSetActDirect
+export_fn	15	padSetActAlign
+export_fn	16	padInfoPressMode
+export_fn	17	padSetButtonInfo
+import_table	sysmem	0x0101	0x0000
+import_fn	14	Kprintf
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	intrman	0x0102	0x0000
+import_fn	9	CpuEnableIntr
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	sio2man	0x0203	0x0000
+import_fn	11	sio2_stat70_get
+import_fn	23	sio2_pad_transfer_init
+import_fn	25	sio2_transfer
+import_fn	52	sio2_transfer_reset
+import_fn	57	sio2_mtap_change_slot
+import_fn	58	sio2_mtap_get_slot_max
+import_fn	60	sio2_mtap_update_slots
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	5	DeleteThread
+import_fn	6	StartThread
+import_fn	8	ExitThread
+import_fn	20	GetThreadId
+import_fn	22	ReferThreadStatus
+import_fn	23	iReferThreadStatus
+import_table	thevent	0x0101	0x0000
+import_fn	4	CreateEventFlag
+import_fn	5	DeleteEventFlag
+import_fn	6	SetEventFlag
+import_fn	7	iSetEventFlag
+import_fn	8	ClearEventFlag
+import_fn	10	WaitEventFlag
+import_table	sifman	0x0101	0x0000
+import_fn	5	sceSifInit
+import_fn	7	sceSifSetDma
+import_fn	8	sceSifDmaStat
+import_fn	29	sceSifCheckInit
+import_table	sifcmd	0x0101	0x0000
+import_fn	14	sceSifInitRpc
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	vblank	0x0101	0x0000
+import_fn	8	RegisterVblankHandler
+import_fn	9	ReleaseVblankHandler
+import_table	sysclib	0x0101	0x0000
+import_fn	8	look_ctype_table
+import_fn	29	strncmp
+import_fn	36	strtol

@@ -1,9 +1,32 @@
 # The Emotion Engine executables this tree builds or inspects, with each executable's release label,
 # optional linker script, source directory, header root, explicit defines, format, and target SHA-256.
-program	executable	build	command file	objects in	headers in	define	logical program	toolchain	format	sha256
-CORE_US	CORE.GT3.bin	usa-v1.10	-	src/core	include	-	gt3_core	core_us	raw	e7a00af1e924711e2441c9c0c00ad3a1f4b3f8b251cafac644a94d059abf3645
-CORE_JP	CORE.GT3.bin	japan-v1.01	-	src/core	include	-	gt3_core	core_jp	raw	c6751d29f32ba9f87372fd75b54573c1f9686727e423375ea01ed1de6dd98536
-CORE_EU	CORE.GT3.bin	europe-v2.00	-	src/core	include	-	gt3_core	core_eu	raw	5c685f61acc0033003ca70ea3d5bcf87e86d0b61a4ebbb99c1376596a0649ade
-PBPX	PBPX_955.03	usa-v1.10	-	src/loader	include	-	gt3_loader	loader	-	00a9bec4b54ff2557c3f362de935d4416456f6a979bcd15db94ca500720c7d3b
-SCPS	SCPS_150.09	japan-v1.01	-	src/loader	include	-	gt3_loader	loader	-	1e062b6f1a304f3920c259216841bd59de59187ff999b2ab2cdee89e7651eca2
-SCES	SCES_502.94	europe-v2.00	-	src/loader	include	-	gt3_loader	loader	-	1d3a9010cda8f7b483b376ae6cfe08192f966246bfe2447024c1112f4219d8ee
+program	executable	build	command file	objects in	headers in	define	logical program	toolchain	recipe	format	sha256
+CORE_US	CORE.GT3.bin	usa-v1.10	-	src/core	include	-	gt3_core	core_us	-	raw	e7a00af1e924711e2441c9c0c00ad3a1f4b3f8b251cafac644a94d059abf3645
+CORE_JP	CORE.GT3.bin	japan-v1.01	-	src/core	include	-	gt3_core	core_jp	-	raw	c6751d29f32ba9f87372fd75b54573c1f9686727e423375ea01ed1de6dd98536
+CORE_EU	CORE.GT3.bin	europe-v2.00	-	src/core	include	-	gt3_core	core_eu	-	raw	5c685f61acc0033003ca70ea3d5bcf87e86d0b61a4ebbb99c1376596a0649ade
+PBPX	PBPX_955.03	usa-v1.10	-	src/loader	include	-	gt3_loader	loader	-	-	00a9bec4b54ff2557c3f362de935d4416456f6a979bcd15db94ca500720c7d3b
+SCPS	SCPS_150.09	japan-v1.01	-	src/loader	include	-	gt3_loader	loader	-	-	1e062b6f1a304f3920c259216841bd59de59187ff999b2ab2cdee89e7651eca2
+SCES	SCES_502.94	europe-v2.00	-	src/loader	include	-	gt3_loader	loader	-	-	1d3a9010cda8f7b483b376ae6cfe08192f966246bfe2447024c1112f4219d8ee
+ILINK	ILINK.IRX	usa-v1.10,europe-v2.00	-	src/iop/sdk/ilink	include	-	gt3_ilink	iop	iop_o2_hard_ilink	irx	d4e054ecfc8c5ea0b6647f2674455ec0592b65456a3b70d25baef4db084d5cd4
+ILINK_JP	ILINK.IRX	japan-v1.01	-	src/iop/sdk/ilink	include	-	gt3_ilink	iop	iop_o2_hard_ilink	irx	deb1d1e14c2d942d2a3d970cb97c950a87ee15c1a8dc9dcf79fa627128e07da1
+MCMAN	MCMAN.IRX	usa-v1.10,europe-v2.00	-	src/iop/sdk/mcman	include	-	gt3_mcman	iop	iop_o2_g_hard	irx	0974d5f7a319b68ef6aff3db71b6f0fe0fa9fa41e35270ffa69782601be0b63f
+MCMAN_JP	MCMAN.IRX	japan-v1.01	-	src/iop/sdk/mcman	include	-	gt3_mcman	iop	iop_o2_g_hard	irx	dc42c122fc4a6afea7f7405717dd8b3b2b01654e259a38c3abc1f461c7b34749
+PADMAN	PADMAN.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/sdk/padman	include	-	gt3_padman	iop	iop_o2_g_hard	irx	10120230a66017c200c5ce8e4b9f11c42ffb240bc2df9d194e5d2624625df5d7
+USBD	USBD.IRX	usa-v1.10,europe-v2.00	-	src/iop/sdk/usbd	include	-	gt3_usbd	iop	iop_o2_g_hard	irx	f3efe8154f3b785bb974f4993a3dc9c9242441ed6d2eed30a64143a9b6830265
+USBD_JP	USBD.IRX	japan-v1.01	-	src/iop/sdk/usbd	include	-	gt3_usbd	iop	iop_o2_g_hard	irx	b369c4383e58167c15dd6fd80d90f36de4aa293e4b4fb18ca4c6ca9d2ec5a1da
+LIBSD	LIBSD.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/sdk/libsd	include	-	gt3_libsd	iop	iop_o2_hard	irx	17b208de116e4cf13dc95d624ab6d0b3aac7440b5f863c1a2bf73e1a3924d721
+PDISPU2	PDISPU2.IRX	usa-v1.10,europe-v2.00	-	src/iop/pdi/pdispu2	include	-	gt3_pdispu2	iop	iop_o2_soft	irx	64dbe3eccc32f18bdcd53a7c621bf5d0c962659a85d0141d82c2ddeb502139f1
+PDISPU2_JP	PDISPU2.IRX	japan-v1.01	-	src/iop/pdi/pdispu2	include	-	gt3_pdispu2	iop	iop_o2_soft	irx	fc00e40ce09e85359b5cf31c85bab3e0f8dfb58a64558c23751e4a2478d8f92b
+PDIUSB	PDIUSB.IRX	usa-v1.10,europe-v2.00	-	src/iop/pdi/pdiusb	include	-	gt3_pdiusb	iop	iop_o2_soft	irx	19cd22589d3794f3597f3605d2d86c7eaf486ae8cb20ac4ed0943d21363ae6d6
+PDIUSB_JP	PDIUSB.IRX	japan-v1.01	-	src/iop/pdi/pdiusb	include	-	gt3_pdiusb	iop	iop_o2_soft	irx	7e0f9ffd5b6ead2fd320acbf79e729a8530d8d469170e59b013a8cec6d96f38c
+PDISTR	PDISTR.IRX	usa-v1.10,europe-v2.00	-	src/iop/pdi/pdistr	include	-	gt3_pdistr	iop	iop_o2_hard	irx	5fbc910a9a5e266ac348182c4583207b8c2c771d04fbf87cb0abffee3ef2d191
+PDISTR_JP	PDISTR.IRX	japan-v1.01	-	src/iop/pdi/pdistr	include	-	gt3_pdistr	iop	iop_o2_hard	irx	34245c35aada59b4f99a1072a6e4d85881242d17bd8de7beb0ce5710c9de0ed9
+PDI1394	PDI1394.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/pdi/pdi1394	include	-	gt3_pdi1394	iop	iop_o2_hard	irx	72036438c02856ee2d3a6d01fbc4149b9be2fc3a52abb435717792193c421f3f
+LIBPDI	LIBPDI.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/pdi/libpdi	include	-	gt3_libpdi	iop	iop_o2_soft	irx	6797023b2dc5d59562254d764e1f1b86391518ff9c8f5c999110a06262b3ad6c
+MTAPMAN	MTAPMAN.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/sdk/mtapman	include	-	gt3_mtapman	iop	iop_o2_g_hard	irx	38cf336a18766d6fe2300939c720a2351871a42d756832ca1c8662b864ea47c4
+PDICDVD	PDICDVD.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/pdi/pdicdvd	include	-	gt3_pdicdvd	iop	iop_o2_soft	irx	612fd3462759da91814d007c5fb802ccac018fe9697c131da94fa98727543fbf
+MCSERV	MCSERV.IRX	usa-v1.10,europe-v2.00	-	src/iop/sdk/mcserv	include	-	gt3_mcserv	iop	iop_o2_hard	irx	6957f60bd5aa8500bcfa1a7cffb30bcf1b1d8daf03f86f7826e8f8a340834356
+MCSERV_JP	MCSERV.IRX	japan-v1.01	-	src/iop/sdk/mcserv	include	-	gt3_mcserv	iop	iop_o2_hard	irx	ebe311d2dcb8593676121000eea4d918673ea5802444655a049aee201dfdc47b
+SIO2MAN	SIO2MAN.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/sdk/sio2man	include	-	gt3_sio2man	iop	iop_o2_g_hard	irx	4e12becc4fe5c6e9cf082417ed70eb7b9b521ed9ee122f73ef2b1478f06494d6
+MEM2MB	MEM2MB.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/sdk/mem2mb	include	-	gt3_mem2mb	iop	iop_o0_soft	irx	9090ccf7032300e06536bbc664fa07af69a14019041a4c1bb942ef1f70e80d6e
+MEMCLEAR	MEMCLEAR.IRX	usa-v1.10,japan-v1.01,europe-v2.00	-	src/iop/pdi/memclear	include	-	gt3_memclear	iop	iop_o2_soft	irx	cf927defb09ae37fc9c603b2f0f58d156317c471930f80a37460cf7828786d65

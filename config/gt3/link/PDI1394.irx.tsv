@@ -1,0 +1,62 @@
+layout	sony_iopfixup
+module_name	PDI1394
+module_version	0x0101
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+export_table	pdi1394	0x0101	0x0000
+export_fn	0	start
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+import_table	ilink	0x0202	0x0000
+import_fn	4	sce1394Initialize
+import_fn	7	sce1394ConfGet
+import_fn	8	sce1394ConfSet
+import_fn	12	sce1394UnitAdd
+import_fn	24	sce1394SbEnable
+import_fn	26	sce1394SbReset
+import_fn	27	sce1394SbEui64
+import_fn	28	sce1394SbNodeId
+import_fn	29	sce1394SbNodeCount
+import_fn	31	sce1394SbGenNumber
+import_fn	36	sce1394EvAlloc
+import_fn	39	sce1394EvPoll
+import_fn	45	sce1394PbGet
+import_fn	50	sce1394TrDataInd
+import_fn	55	sce1394TrAlloc
+import_fn	56	sce1394TrFree
+import_fn	57	sce1394TrGet
+import_fn	58	sce1394TrSet
+import_fn	59	sce1394TrWrite
+import_fn	67	sce1394CrEui64
+import_fn	68	sce1394CrGenNumber
+import_fn	74	sce1394CrFindUnit
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	sifcmd	0x0101	0x0000
+import_fn	15	sceSifBindRpc
+import_fn	16	sceSifCallRpc
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	sysclib	0x0101	0x0000
+import_fn	12	memcpy
+import_fn	14	memset
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	6	StartThread
+import_fn	14	ChangeThreadPriority
+import_fn	20	GetThreadId
+import_fn	24	SleepThread
+import_fn	25	WakeupThread
+import_fn	33	DelayThread
+import_table	thsemap	0x0101	0x0000
+import_fn	4	CreateSema
+import_fn	5	DeleteSema
+import_fn	6	SignalSema
+import_fn	8	WaitSema
+import_table	vblank	0x0101	0x0000
+import_fn	6	WaitVblank

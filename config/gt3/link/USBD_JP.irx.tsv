@@ -1,0 +1,58 @@
+layout	sony_iopfixup
+module_name	USB_driver
+module_version	0x0204
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+exports_before_text	1
+export_table	usbd	0x0101	0x0000
+export_fn	0	start
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+export_fn	4	sceUsbdRegisterLdd
+export_fn	5	sceUsbdUnregisterLdd
+export_fn	6	sceUsbdScanStaticDescriptor
+export_fn	7	sceUsbdSetPrivateData
+export_fn	8	sceUsbdGetPrivateData
+export_fn	9	sceUsbdOpenPipe
+export_fn	10	sceUsbdClosePipe
+export_fn	11	sceUsbdTransferPipe
+export_fn	12	sceUsbdOpenPipeAligned
+export_fn	13	sceUsbdGetDeviceLocation
+export_fn	14	sceUsbdRegisterAutoloader
+export_fn	15	sceUsbdUnregisterAutoloader
+export_fn	16	sceUsbdChangeThreadPriority
+import_table	sysmem	0x0101	0x0000
+import_fn	4	AllocSysMemory
+import_fn	5	FreeSysMemory
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	intrman	0x0102	0x0000
+import_fn	4	RegisterIntrHandler
+import_fn	5	ReleaseIntrHandler
+import_fn	6	EnableIntr
+import_fn	7	DisableIntr
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	5	DeleteThread
+import_fn	6	StartThread
+import_fn	14	ChangeThreadPriority
+import_table	thevent	0x0101	0x0000
+import_fn	4	CreateEventFlag
+import_fn	5	DeleteEventFlag
+import_fn	6	SetEventFlag
+import_fn	7	iSetEventFlag
+import_fn	10	WaitEventFlag
+import_table	thsemap	0x0101	0x0000
+import_fn	4	CreateSema
+import_fn	5	DeleteSema
+import_fn	6	SignalSema
+import_fn	8	WaitSema
+import_table	sysclib	0x0101	0x0000
+import_fn	16	bcopy
+import_fn	17	bzero

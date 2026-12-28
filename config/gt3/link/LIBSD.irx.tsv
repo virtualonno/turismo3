@@ -1,0 +1,61 @@
+layout	sony_iopfixup
+module_name	Sound_Device_Library
+module_version	0x0104
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+exports_before_text	1
+export_table	libsd	0x0104	0x0000
+export_fn	0	start
+export_fn	1	_retonly
+export_fn	2	sceSdQuit
+export_fn	3	_retonly
+export_fn	4	sceSdInit
+export_fn	5	sceSdSetParam
+export_fn	6	sceSdGetParam
+export_fn	7	sceSdSetSwitch
+export_fn	8	sceSdGetSwitch
+export_fn	9	sceSdSetAddr
+export_fn	10	sceSdGetAddr
+export_fn	11	sceSdSetCoreAttr
+export_fn	12	sceSdGetCoreAttr
+export_fn	13	sceSdNote2Pitch
+export_fn	14	sceSdPitch2Note
+export_fn	15	sceSdProcBatch
+export_fn	16	sceSdProcBatchEx
+export_fn	17	sceSdVoiceTrans
+export_fn	18	sceSdBlockTrans
+export_fn	19	sceSdVoiceTransStatus
+export_fn	20	sceSdBlockTransStatus
+export_fn	21	sceSdSetTransCallback
+export_fn	22	sceSdSetIRQCallback
+export_fn	23	sceSdSetEffectAttr
+export_fn	24	sceSdGetEffectAttr
+export_fn	25	sceSdClearEffectWorkArea
+export_fn	26	sceSdSetTransIntrHandler
+export_fn	27	sceSdSetSpu2IntrHandler
+import_table	intrman	0x0102	0x0000
+import_fn	4	RegisterIntrHandler
+import_fn	5	ReleaseIntrHandler
+import_fn	6	EnableIntr
+import_fn	7	DisableIntr
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_fn	23	QueryIntrContext
+import_table	loadcore	0x0101	0x0000
+import_fn	5	FlushDcache
+import_fn	6	RegisterLibraryEntries
+import_table	sifman	0x0101	0x0000
+import_fn	7	sceSifSetDma
+import_fn	8	sceSifDmaStat
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	thbase	0x0101	0x0000
+import_fn	33	DelayThread
+import_table	thevent	0x0101	0x0000
+import_fn	4	CreateEventFlag
+import_fn	5	DeleteEventFlag
+import_fn	7	iSetEventFlag
+import_fn	8	ClearEventFlag
+import_fn	9	iClearEventFlag
+import_fn	10	WaitEventFlag

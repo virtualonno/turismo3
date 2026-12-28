@@ -1,0 +1,47 @@
+layout	sony_iopfixup
+module_name	PDIUSB
+module_version	0x0101
+entry	start
+module_info_symbol	Module
+import_table	libpdi	0x010a	0x0000
+import_fn	4	pdiMemcpy
+import_fn	11	pdiAllocMemory
+import_fn	14	pdiFreeMemory
+import_table	usbd	0x0101	0x0000
+import_fn	4	sceUsbdRegisterLdd
+import_fn	6	sceUsbdScanStaticDescriptor
+import_fn	7	sceUsbdSetPrivateData
+import_fn	8	sceUsbdGetPrivateData
+import_fn	9	sceUsbdOpenPipe
+import_fn	11	sceUsbdTransferPipe
+import_fn	13	sceUsbdGetDeviceLocation
+import_table	intrman	0x0102	0x0000
+import_fn	9	CpuEnableIntr
+import_table	sifcmd	0x0101	0x0000
+import_fn	14	sceSifInitRpc
+import_fn	15	sceSifBindRpc
+import_fn	16	sceSifCallRpc
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	sifman	0x0101	0x0000
+import_fn	5	sceSifInit
+import_fn	29	sceSifCheckInit
+import_table	sysclib	0x0101	0x0000
+import_fn	14	memset
+import_fn	19	sprintf
+import_fn	22	strcmp
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	5	DeleteThread
+import_fn	6	StartThread
+import_fn	20	GetThreadId
+import_fn	22	ReferThreadStatus
+import_fn	24	SleepThread
+import_fn	25	WakeupThread
+import_fn	33	DelayThread
+import_table	thsemap	0x0101	0x0000
+import_fn	4	CreateSema
+import_fn	5	DeleteSema
+import_fn	6	SignalSema
+import_fn	8	WaitSema

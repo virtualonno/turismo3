@@ -1,0 +1,160 @@
+layout	sony_iopfixup
+module_name	PDI_Library
+module_version	0x010a
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+preserve_empty_sbss	1
+export_table	libpdi	0x010a	0x0000
+export_fn	0	_retonly
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+export_fn	4	pdiMemcpy
+export_fn	5	pdiFileOpen
+export_fn	6	pdiFileClose
+export_fn	7	pdiFileRead
+export_fn	8	pdiFileWrite
+export_fn	9	pdiFileSeek
+export_fn	10	pdiFileTell
+export_fn	11	pdiAllocMemory
+export_fn	12	pdiAllocMemoryLast
+export_fn	13	pdiAllocMemoryRange
+export_fn	14	pdiFreeMemory
+export_fn	15	pdiSetMemoryDebug
+export_fn	16	pdiCreateThread
+export_fn	17	pdiCreateThreadSimple
+export_fn	18	pdiStartThread
+export_fn	19	_retonly
+export_fn	20	pdiDeleteThread
+export_fn	21	pdiSleepThread
+export_fn	22	pdiWakeupThread
+export_fn	23	pdiChangeThreadPriority
+export_fn	24	pdiRotateThreadReadyQueue
+export_fn	25	pdiCreateAndStartThread
+export_fn	26	pdiCreateAndStartThreadSimple
+export_fn	27	pdiStartJoinThread
+export_fn	28	pdiJoinThread
+export_fn	29	pdiExitJoinThread
+export_fn	30	pdiCreateSema
+export_fn	31	pdiCreateSemaEx
+export_fn	32	pdiDeleteSema
+export_fn	33	pdiWaitSema
+export_fn	34	pdiPollSema
+export_fn	35	pdiSignalSema
+export_fn	36	pdiSifReadEE
+export_fn	37	pdiSifWriteEE
+export_fn	38	_retonly
+export_fn	39	pdiSifReadToRingBuf
+export_fn	40	pdiSifWriteFromRingBuf
+export_fn	41	_retonly
+export_fn	42	pdiSifReadThread
+export_fn	43	_retonly
+export_fn	44	pdiSifWriteThread
+export_fn	45	_retonly
+export_fn	46	_retonly
+export_fn	47	_retonly
+export_fn	48	pdiFileReadToRingBuf
+export_fn	49	pdiFileWriteFromRingBuf
+export_fn	50	_retonly
+export_fn	51	pdiFileReadThread
+export_fn	52	_retonly
+export_fn	53	pdiFileWriteThread
+export_fn	54	_retonly
+export_fn	55	_retonly
+export_fn	56	pdiDoubleBufInit
+export_fn	57	pdiDoubleBufWakeAll
+export_fn	58	pdiDoubleBufConsume
+export_fn	59	pdiDoubleBufProduce
+export_fn	60	_retonly
+export_fn	61	_retonly
+export_fn	62	pdiDoubleBufFlush
+export_fn	63	pdiDoubleBufTakeEmptyFlag
+export_fn	64	pdiDoubleBufTakeFullFlag
+export_fn	65	pdiRingBufInit
+export_fn	66	pdiRingBufReset
+export_fn	67	pdiRingBufAbort
+export_fn	68	pdiRingBufSetEof
+export_fn	69	pdiRingBufWaitEof
+export_fn	70	pdiRingBufDestroy
+export_fn	71	pdiRingBufAbortWrite
+export_fn	72	pdiRingBufAbortRead
+export_fn	73	pdiRingBufWaitWrite
+export_fn	74	pdiRingBufWaitRead
+export_fn	75	pdiRingBufGetWritePtr
+export_fn	76	pdiRingBufGetReadPtr
+export_fn	77	_retonly
+export_fn	78	_retonly
+export_fn	79	pdiRingBufGetWritableLinear
+export_fn	80	pdiRingBufGetReadableLinear
+export_fn	81	pdiRingBufCommitWrite
+export_fn	82	pdiRingBufCommitRead
+export_fn	83	pdiRingBufWrite
+export_fn	84	pdiRingBufRead
+export_fn	85	pdiRingBufGetU8Raw
+export_fn	86	pdiRingBufGetU8
+export_fn	87	pdiRingBufGetU16
+export_fn	88	pdiRingBufGetU32
+export_fn	89	pdiRingBufGetU64
+export_fn	90	pdiRingBufPutU8
+export_fn	91	pdiRingBufCopy
+export_fn	92	pdiRingBufIsEof
+export_fn	93	_retonly
+export_fn	94	_retonly
+export_fn	95	pdiGetSystemTime
+export_fn	96	pdiGetSystemTimeSec
+export_fn	97	_retonly
+export_fn	98	pdiDateToDays
+export_fn	99	pdiGetDebugName
+export_fn	100	pdiDebugNoop
+export_fn	101	pdiDebugNoop
+import_table	sysmem	0x0101	0x0000
+import_fn	4	AllocSysMemory
+import_fn	5	FreeSysMemory
+import_fn	7	QueryMaxFreeMemSize
+import_fn	8	QueryTotalFreeMemSize
+import_table	intrman	0x0102	0x0000
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_table	ioman	0x0104	0x0000
+import_fn	4	open
+import_fn	5	close
+import_fn	6	read
+import_fn	7	write
+import_fn	8	lseek
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	sifcmd	0x0101	0x0000
+import_fn	18	sceSifCheckStatRpc
+import_fn	23	sceSifGetOtherData
+import_table	sifman	0x0101	0x0000
+import_fn	32	sceSifSetDmaIntr
+import_table	sysclib	0x0101	0x0000
+import_fn	4	setjmp
+import_fn	5	longjmp
+import_fn	14	memset
+import_fn	23	strcpy
+import_fn	27	strlen
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	5	DeleteThread
+import_fn	6	StartThread
+import_fn	8	ExitThread
+import_fn	14	ChangeThreadPriority
+import_fn	15	iChangeThreadPriority
+import_fn	16	RotateThreadReadyQueue
+import_fn	17	iRotateThreadReadyQueue
+import_fn	20	GetThreadId
+import_fn	24	SleepThread
+import_fn	25	WakeupThread
+import_fn	26	iWakeupThread
+import_fn	33	DelayThread
+import_fn	34	GetSystemTime
+import_fn	40	SysClock2USec
+import_table	thsemap	0x0101	0x0000
+import_fn	4	CreateSema
+import_fn	5	DeleteSema
+import_fn	6	SignalSema
+import_fn	7	iSignalSema
+import_fn	8	WaitSema
+import_fn	9	PollSema

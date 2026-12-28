@@ -11,7 +11,7 @@ order: 10
 
 # RNG, prize-car roulette, and reward draws
 
-> **Takeaway.** Button timing has zero effect on Gran Turismo 3's prize-car roulette in any retail release (Japan v1.01, North America v1.10, or Europe v2.00). `CarsItem::CarsItem()` draws the winning slot once before frame 0, `CarGetControl::init()` registers zero controller handlers, and `PrizeSpinner` is pure presentation that always brakes onto the pre-selected `targetSlot`.
+> **Abstract.** Button timing has zero effect on Gran Turismo 3's prize-car roulette in any retail release (Japan v1.01, North America v1.10, or Europe v2.00). `CarsItem::CarsItem()` draws the winning slot once before frame 0, `CarGetControl::init()` registers zero controller handlers, and `PrizeSpinner` is pure presentation that always brakes onto the pre-selected `targetSlot`.
 >
 > The real regional split is seed persistence and hardware entropy, not interactivity. Japan v1.01 draws every prize car, random paint, and championship trophy from the unsaved global stream `pdistd::s_defaultSeed` (boot-initialized to `0x87654321` with no hardware entropy). North America v1.10 and Europe v2.00 persist a separate `garageRandom.seed` in the save file (`7.1`/`7.2`) and scramble it on entry to each award sequence using the Emotion Engine COP0 `$1` (`Random`) register (`1–12` steps), so reloading a championship save still re-rolls across the next 12 states of that saved seed.
 

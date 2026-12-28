@@ -1,0 +1,145 @@
+layout	sony_iopfixup
+module_name	iLINK_Driver
+module_version	0x020d
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+export_table	ilink	0x0202	0x0000
+export_fn	0	_start_ilink
+export_fn	1	_retonly
+export_fn	2	_stop_ilink
+export_fn	3	_retonly
+export_fn	4	sce1394Initialize
+export_fn	5	sce1394Destroy
+export_fn	6	sce1394Reset
+export_fn	7	sce1394ConfGet
+export_fn	8	sce1394ConfSet
+export_fn	9	sce1394Version
+export_fn	10	_retonly
+export_fn	11	_retonly
+export_fn	12	sce1394UnitAdd
+export_fn	13	sce1394UnitDelete
+export_fn	14	_retonly
+export_fn	15	_retonly
+export_fn	16	_retonly
+export_fn	17	sce1394Crc32
+export_fn	18	sce1394RomAddDir
+export_fn	19	sce1394RomAddLeaf
+export_fn	20	_retonly
+export_fn	21	_retonly
+export_fn	22	_retonly
+export_fn	23	sce1394ErrorMessage
+export_fn	24	sce1394SbEnable
+export_fn	25	sce1394SbDisable
+export_fn	26	sce1394SbReset
+export_fn	27	sce1394SbEui64
+export_fn	28	sce1394SbNodeId
+export_fn	29	sce1394SbNodeCount
+export_fn	30	sce1394SbSelfId
+export_fn	31	sce1394SbGenNumber
+export_fn	32	sce1394SbCycleTime
+export_fn	33	sce1394SbSpeed
+export_fn	34	_retonly
+export_fn	35	_retonly
+export_fn	36	sce1394EvAlloc
+export_fn	37	sce1394EvFree
+export_fn	38	sce1394EvWait
+export_fn	39	sce1394EvPoll
+export_fn	40	_retonly
+export_fn	41	_retonly
+export_fn	42	_retonly
+export_fn	43	sce1394PbAlloc
+export_fn	44	sce1394PbFree
+export_fn	45	sce1394PbGet
+export_fn	46	sce1394PbSet
+export_fn	47	_retonly
+export_fn	48	_retonly
+export_fn	49	_retonly
+export_fn	50	sce1394TrDataInd
+export_fn	51	sce1394TrDataIndUnreg
+export_fn	52	_retonly
+export_fn	53	_retonly
+export_fn	54	_retonly
+export_fn	55	sce1394TrAlloc
+export_fn	56	sce1394TrFree
+export_fn	57	sce1394TrGet
+export_fn	58	sce1394TrSet
+export_fn	59	sce1394TrWrite
+export_fn	60	sce1394TrWriteV
+export_fn	61	sce1394TrRead
+export_fn	62	sce1394TrReadV
+export_fn	63	sce1394TrLock
+export_fn	64	_retonly
+export_fn	65	_retonly
+export_fn	66	_retonly
+export_fn	67	sce1394CrEui64
+export_fn	68	sce1394CrGenNumber
+export_fn	69	sce1394CrMaxRec
+export_fn	70	sce1394CrMaxSpeed
+export_fn	71	sce1394CrUnitDirectory
+export_fn	72	sce1394CrUnit
+export_fn	73	sce1394CrFindNode
+export_fn	74	sce1394CrFindUnit
+export_fn	75	sce1394CrRead
+export_fn	76	_retonly
+export_fn	77	_retonly
+import_table	cdvdman	0x0101	0x0000
+import_fn	22	sceCdRI
+import_fn	64	sceCdRM
+import_table	sysmem	0x0101	0x0000
+import_fn	4	AllocSysMemory
+import_fn	5	FreeSysMemory
+import_fn	14	Kprintf
+import_table	intrman	0x0102	0x0000
+import_fn	4	RegisterIntrHandler
+import_fn	5	ReleaseIntrHandler
+import_fn	6	EnableIntr
+import_fn	7	DisableIntr
+import_fn	9	CpuEnableIntr
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_fn	23	QueryIntrContext
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_fn	12	QueryBootMode
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_fn	7	putchar
+import_table	sysclib	0x0101	0x0000
+import_fn	8	look_ctype_table
+import_fn	12	memcpy
+import_fn	13	memmove
+import_fn	16	bcopy
+import_fn	17	bzero
+import_fn	22	strcmp
+import_fn	27	strlen
+import_fn	29	strncmp
+import_fn	30	strncpy
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	5	DeleteThread
+import_fn	6	StartThread
+import_fn	10	TerminateThread
+import_fn	14	ChangeThreadPriority
+import_fn	16	RotateThreadReadyQueue
+import_fn	33	DelayThread
+import_fn	34	GetSystemTime
+import_fn	35	SetAlarm
+import_fn	36	iSetAlarm
+import_fn	37	CancelAlarm
+import_fn	38	iCancelAlarm
+import_fn	40	SysClock2USec
+import_table	thevent	0x0101	0x0000
+import_fn	4	CreateEventFlag
+import_fn	5	DeleteEventFlag
+import_fn	6	SetEventFlag
+import_fn	7	iSetEventFlag
+import_fn	8	ClearEventFlag
+import_fn	9	iClearEventFlag
+import_fn	10	WaitEventFlag
+import_fn	11	PollEventFlag
+import_fn	14	iReferEventFlagStatus
+import_table	timrman	0x0102	0x0000
+import_fn	5	ReferHardTimer
+import_fn	6	FreeHardTimer
+import_fn	10	GetTimerCounter

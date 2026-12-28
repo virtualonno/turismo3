@@ -1660,6 +1660,1747 @@ static int cmd_vu_obj_s(int argc, char **argv) {
     return 0;
 }
 
+typedef struct {
+    uint8_t *data;
+    size_t len;
+    size_t cap;
+} IrxBuf;
+
+static void ib_init(IrxBuf *b) {
+    b->data = NULL;
+    b->len = 0;
+    b->cap = 0;
+}
+
+static void ib_reserve(IrxBuf *b, size_t add) {
+    if (b->len + add <= b->cap) return;
+    size_t ncap = b->cap ? b->cap : 256u;
+    while (ncap < b->len + add) ncap *= 2u;
+    b->data = (uint8_t *)xrealloc(b->data, ncap);
+    b->cap = ncap;
+}
+
+static void ib_push(IrxBuf *b, const void *src, size_t n) {
+    if (n == 0u) return;
+    ib_reserve(b, n);
+    memcpy(b->data + b->len, src, n);
+    b->len += n;
+}
+
+static void ib_push_u8(IrxBuf *b, uint8_t v) {
+    ib_reserve(b, 1u);
+    b->data[b->len++] = v;
+}
+
+static void ib_push_u16le(IrxBuf *b, uint16_t v) {
+    uint8_t tmp[2];
+    wr_u16le(tmp, v);
+    ib_push(b, tmp, 2u);
+}
+
+static void ib_push_u32le(IrxBuf *b, uint32_t v) {
+    uint8_t tmp[4];
+    wr_u32le(tmp, v);
+    ib_push(b, tmp, 4u);
+}
+
+static void ib_resize_zero(IrxBuf *b, size_t nlen) {
+    if (nlen > b->len) {
+        ib_reserve(b, nlen - b->len);
+        memset(b->data + b->len, 0, nlen - b->len);
+    }
+    b->len = nlen;
+}
+
+static void ib_free(IrxBuf *b) {
+    free(b->data);
+    b->data = NULL;
+    b->len = 0;
+    b->cap = 0;
+}
+
+static size_t irx_align_sz(size_t v, size_t a) {
+    return (a <= 1u) ? v : ((v + (a - 1u)) & ~(a - 1u));
+}
+
+static uint32_t irx_align_u32(uint32_t v, uint32_t a) {
+    return (a <= 1u) ? v : ((v + (a - 1u)) & ~(a - 1u));
+}
+
+static int32_t irx_sext16(uint32_t v) {
+    uint32_t x = v & 0xffffu;
+    return (x & 0x8000u) ? (int32_t)(x | 0xffff0000u) : (int32_t)x;
+}
+
+enum {
+    IRX_B_NONE = -1,
+    IRX_B_TEXT = 0,
+    IRX_B_RODATA = 1,
+    IRX_B_DATA = 2,
+    IRX_B_SDATA = 3,
+    IRX_B_SBSS = 4,
+    IRX_B_BSS = 5
+};
+
+typedef struct {
+    uint16_t ordinal;
+    char *symbol;
+} IrxStubFn;
+
+typedef struct {
+    char library[9];
+    uint16_t version;
+    uint16_t flags;
+    IrxStubFn *fns;
+    size_t fn_n;
+    size_t fn_cap;
+} IrxStubTable;
+
+typedef struct {
+    int sony_elf_layout;
+    uint32_t sec_align;
+    int separate_rodata;
+    int exports_in_text;
+    int sony_gp_convention;
+    int preserve_empty_sbss;
+    int exports_before_text;
+    size_t post_import_objects;
+    char *module_name;
+    uint16_t module_version;
+    char *entry_symbol;
+    uint32_t load_base;
+    int has_module_info_symbol;
+    char *module_info_symbol;
+    int has_retonly_symbol;
+    char *retonly_symbol;
+    IrxStubTable *exports;
+    size_t exp_n;
+    size_t exp_cap;
+    IrxStubTable *imports;
+    size_t imp_n;
+    size_t imp_cap;
+} IrxSpec;
+
+static void irx_stub_add_fn(IrxStubTable *t, uint16_t ord, const char *sym) {
+    if (t->fn_n == t->fn_cap) {
+        t->fn_cap = t->fn_cap ? (t->fn_cap * 2u) : 16u;
+        t->fns = (IrxStubFn *)xrealloc(t->fns, t->fn_cap * sizeof(IrxStubFn));
+    }
+    t->fns[t->fn_n].ordinal = ord;
+    t->fns[t->fn_n].symbol = xstrdup(sym);
+    t->fn_n++;
+}
+
+static void irx_parse_spec(const char *path, IrxSpec *sp) {
+    memset(sp, 0, sizeof(*sp));
+    sp->sony_elf_layout = 1;
+    sp->sec_align = 16u;
+    sp->separate_rodata = 1;
+    sp->exports_in_text = 1;
+    sp->sony_gp_convention = 1;
+    sp->module_name = xstrdup("");
+    sp->entry_symbol = xstrdup("start");
+    sp->has_module_info_symbol = 1;
+    sp->module_info_symbol = xstrdup("Module");
+    sp->has_retonly_symbol = 1;
+    sp->retonly_symbol = xstrdup("_retonly");
+
+    size_t len = 0;
+    uint8_t *raw = read_file_all(path, &len);
+    const char *buf = (const char *)raw;
+    size_t p = 0;
+    while (p < len) {
+        size_t ls = p;
+        while (p < len && buf[p] != '\n') p++;
+        size_t le = p;
+        if (le > ls && buf[le - 1] == '\r') le--;
+        if (p < len) p++;
+        if (le == ls || buf[ls] == '#') continue;
+
+        char *line = xstrndup(buf + ls, le - ls);
+        char *tab1 = strchr(line, '\t');
+        if (!tab1) {
+            free(line);
+            free(raw);
+            die("link-irx: malformed spec line (missing tab)");
+        }
+        *tab1 = '\0';
+        const char *key = line;
+        char *val = tab1 + 1;
+
+        if (strcmp(key, "layout") == 0) {
+            if (strcmp(val, "compact") == 0) {
+                sp->sony_elf_layout = 0;
+                sp->sec_align = 4u;
+                sp->separate_rodata = 0;
+                sp->exports_in_text = 0;
+                sp->sony_gp_convention = 0;
+                sp->has_module_info_symbol = 0;
+                sp->has_retonly_symbol = 0;
+            } else if (strcmp(val, "sony_iopfixup") == 0) {
+                sp->sony_elf_layout = 1;
+                sp->sec_align = 16u;
+                sp->separate_rodata = 1;
+                sp->exports_in_text = 1;
+                sp->sony_gp_convention = 1;
+                sp->has_module_info_symbol = 1;
+                sp->has_retonly_symbol = 1;
+            } else {
+                die("link-irx: unknown layout in spec");
+            }
+        } else if (strcmp(key, "module_name") == 0) {
+            free(sp->module_name);
+            sp->module_name = xstrdup(val);
+        } else if (strcmp(key, "module_version") == 0) {
+            sp->module_version = (uint16_t)parse_u64(val);
+        } else if (strcmp(key, "entry") == 0) {
+            free(sp->entry_symbol);
+            sp->entry_symbol = xstrdup(val);
+        } else if (strcmp(key, "load_base") == 0) {
+            sp->load_base = (uint32_t)parse_u64(val);
+        } else if (strcmp(key, "module_info_symbol") == 0) {
+            free(sp->module_info_symbol);
+            if (val[0] == '\0') {
+                sp->has_module_info_symbol = 0;
+                sp->module_info_symbol = xstrdup("");
+            } else {
+                sp->has_module_info_symbol = 1;
+                sp->module_info_symbol = xstrdup(val);
+            }
+        } else if (strcmp(key, "retonly_symbol") == 0) {
+            free(sp->retonly_symbol);
+            if (val[0] == '\0') {
+                sp->has_retonly_symbol = 0;
+                sp->retonly_symbol = xstrdup("");
+            } else {
+                sp->has_retonly_symbol = 1;
+                sp->retonly_symbol = xstrdup(val);
+            }
+        } else if (strcmp(key, "preserve_empty_sbss") == 0) {
+            sp->preserve_empty_sbss = (parse_u64(val) != 0u) ? 1 : 0;
+        } else if (strcmp(key, "exports_before_text") == 0) {
+            sp->exports_before_text = (parse_u64(val) != 0u) ? 1 : 0;
+        } else if (strcmp(key, "post_import_objects") == 0) {
+            sp->post_import_objects = (size_t)parse_u64(val);
+        } else if (strcmp(key, "export_table") == 0 || strcmp(key, "import_table") == 0) {
+            char *t2 = strchr(val, '\t');
+            char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
+            if (!t2 || !t3) die("link-irx: malformed stub table row");
+            *t2 = '\0';
+            *t3 = '\0';
+            size_t nlen = strlen(val);
+            if (nlen == 0u || nlen > 8u) die("link-irx: stub library name must be 1..8 bytes");
+            int is_exp = (key[0] == 'e');
+            IrxStubTable **arr = is_exp ? &sp->exports : &sp->imports;
+            size_t *cnt = is_exp ? &sp->exp_n : &sp->imp_n;
+            size_t *cap = is_exp ? &sp->exp_cap : &sp->imp_cap;
+            if (*cnt == *cap) {
+                *cap = *cap ? (*cap * 2u) : 8u;
+                *arr = (IrxStubTable *)xrealloc(*arr, *cap * sizeof(IrxStubTable));
+            }
+            IrxStubTable *st = &(*arr)[(*cnt)++];
+            memset(st, 0, sizeof(*st));
+            memcpy(st->library, val, nlen);
+            st->library[nlen] = '\0';
+            st->version = (uint16_t)parse_u64(t2 + 1);
+            st->flags = (uint16_t)parse_u64(t3 + 1);
+        } else if (strcmp(key, "export_fn") == 0) {
+            if (sp->exp_n == 0u) die("link-irx: export_fn before export_table");
+            char *t2 = strchr(val, '\t');
+            if (!t2) die("link-irx: malformed export_fn row");
+            *t2 = '\0';
+            irx_stub_add_fn(&sp->exports[sp->exp_n - 1u], (uint16_t)parse_u64(val), t2 + 1);
+        } else if (strcmp(key, "import_fn") == 0) {
+            if (sp->imp_n == 0u) die("link-irx: import_fn before import_table");
+            char *t2 = strchr(val, '\t');
+            if (!t2) die("link-irx: malformed import_fn row");
+            *t2 = '\0';
+            irx_stub_add_fn(&sp->imports[sp->imp_n - 1u], (uint16_t)parse_u64(val), t2 + 1);
+        } else {
+            fprintf(stderr, "error: link-irx: unknown spec key %s\n", key);
+            exit(1);
+        }
+        free(line);
+    }
+    free(raw);
+}
+
+static void irx_free_spec(IrxSpec *sp) {
+    free(sp->module_name);
+    free(sp->entry_symbol);
+    free(sp->module_info_symbol);
+    free(sp->retonly_symbol);
+    for (size_t i = 0; i < sp->exp_n; i++) {
+        for (size_t j = 0; j < sp->exports[i].fn_n; j++) free(sp->exports[i].fns[j].symbol);
+        free(sp->exports[i].fns);
+    }
+    free(sp->exports);
+    for (size_t i = 0; i < sp->imp_n; i++) {
+        for (size_t j = 0; j < sp->imports[i].fn_n; j++) free(sp->imports[i].fns[j].symbol);
+        free(sp->imports[i].fns);
+    }
+    free(sp->imports);
+}
+
+typedef struct {
+    int placed;
+    int bucket;
+    uint32_t off;
+    uint32_t size;
+} IrxPlacedSec;
+
+typedef struct {
+    uint8_t *buf;
+    size_t len;
+    uint32_t shoff;
+    uint16_t shnum;
+    uint16_t shstrndx;
+    const uint8_t *shstr;
+    uint32_t shstr_sz;
+    int sym_shndx;
+    const uint8_t *symtab;
+    size_t sym_count;
+    const uint8_t *strtab;
+    uint32_t str_sz;
+    IrxPlacedSec *secs;
+} IrxObj;
+
+static void irx_parse_obj(uint8_t *buf, size_t len, IrxObj *o) {
+    memset(o, 0, sizeof(*o));
+    o->buf = buf;
+    o->len = len;
+    o->sym_shndx = -1;
+    if (len < 52u || memcmp(buf, "\x7f" "ELF", 4) != 0 || buf[4] != 1u || buf[5] != 1u) {
+        die("link-irx: input is not a little-endian ELF32 object");
+    }
+    if (rd_u16le(buf + 16) != 1u || rd_u16le(buf + 18) != 8u || rd_u16le(buf + 44) != 0u) {
+        die("link-irx: expected relocatable MIPS ELF32 object with no phdrs");
+    }
+    o->shoff = rd_u32le(buf + 32);
+    uint16_t shent = rd_u16le(buf + 46);
+    o->shnum = rd_u16le(buf + 48);
+    o->shstrndx = rd_u16le(buf + 50);
+    if (shent != 40u || o->shstrndx >= o->shnum
+        || (uint64_t)o->shoff + (uint64_t)o->shnum * 40u > (uint64_t)len) {
+        die("link-irx: invalid ELF32 section header table");
+    }
+    size_t shstr_ho = (size_t)o->shoff + (size_t)o->shstrndx * 40u;
+    uint32_t shstr_off = rd_u32le(buf + shstr_ho + 16);
+    o->shstr_sz = rd_u32le(buf + shstr_ho + 20);
+    if ((uint64_t)shstr_off + (uint64_t)o->shstr_sz > (uint64_t)len) {
+        die("link-irx: invalid .shstrtab");
+    }
+    o->shstr = buf + shstr_off;
+    o->secs = (IrxPlacedSec *)xmalloc((o->shnum ? o->shnum : 1u) * sizeof(IrxPlacedSec));
+    memset(o->secs, 0, (o->shnum ? o->shnum : 1u) * sizeof(IrxPlacedSec));
+
+    for (uint16_t i = 0; i < o->shnum; i++) {
+        size_t ho = (size_t)o->shoff + (size_t)i * 40u;
+        if (rd_u32le(buf + ho + 4) == 2u) {
+            uint32_t sym_off = rd_u32le(buf + ho + 16);
+            uint32_t sym_sz = rd_u32le(buf + ho + 20);
+            uint32_t str_idx = rd_u32le(buf + ho + 24);
+            if (str_idx >= o->shnum || (sym_sz % 16u) != 0u
+                || (uint64_t)sym_off + (uint64_t)sym_sz > (uint64_t)len) {
+                die("link-irx: malformed .symtab");
+            }
+            size_t str_ho = (size_t)o->shoff + (size_t)str_idx * 40u;
+            uint32_t str_off = rd_u32le(buf + str_ho + 16);
+            uint32_t str_sz = rd_u32le(buf + str_ho + 20);
+            if ((uint64_t)str_off + (uint64_t)str_sz > (uint64_t)len) {
+                die("link-irx: malformed .strtab");
+            }
+            o->sym_shndx = (int)i;
+            o->symtab = buf + sym_off;
+            o->sym_count = (size_t)(sym_sz / 16u);
+            o->strtab = buf + str_off;
+            o->str_sz = str_sz;
+            break;
+        }
+    }
+}
+
+static int irx_classify_sec(const char *nm, uint32_t sh_type, uint32_t sh_flags, int sep_ro) {
+    if (!nm) return IRX_B_NONE;
+    if (strcmp(nm, ".text") == 0 || strncmp(nm, ".text.", 6) == 0) {
+        return (sh_type == 1u && (sh_flags & 4u) != 0u) ? IRX_B_TEXT : IRX_B_NONE;
+    }
+    if (strcmp(nm, ".rodata") == 0 || strcmp(nm, ".rdata") == 0 || strncmp(nm, ".rodata.", 8) == 0) {
+        return (sh_type == 1u) ? (sep_ro ? IRX_B_RODATA : IRX_B_DATA) : IRX_B_NONE;
+    }
+    if (strcmp(nm, ".sdata") == 0 || strncmp(nm, ".sdata.", 7) == 0) {
+        return (sh_type == 1u) ? (sep_ro ? IRX_B_SDATA : IRX_B_DATA) : IRX_B_NONE;
+    }
+    if (strcmp(nm, ".data") == 0 || strncmp(nm, ".data.", 6) == 0) {
+        return (sh_type == 1u) ? IRX_B_DATA : IRX_B_NONE;
+    }
+    if (strcmp(nm, ".sbss") == 0 || strncmp(nm, ".sbss.", 6) == 0) {
+        return (sh_type == 8u) ? (sep_ro ? IRX_B_SBSS : IRX_B_BSS) : IRX_B_NONE;
+    }
+    if (strcmp(nm, ".bss") == 0 || strncmp(nm, ".bss.", 5) == 0) {
+        return (sh_type == 8u) ? IRX_B_BSS : IRX_B_NONE;
+    }
+    return IRX_B_NONE;
+}
+
+typedef struct {
+    char *name;
+    int bucket;
+    uint32_t vaddr;
+    uint32_t size;
+    uint8_t kind;
+    uint8_t bind;
+} IrxGSym;
+
+typedef struct {
+    IrxGSym *slots;
+    size_t cap;
+    size_t count;
+} IrxGMap;
+
+static void gm_init(IrxGMap *m, size_t cap) {
+    m->cap = cap;
+    m->count = 0;
+    m->slots = (IrxGSym *)xmalloc(cap * sizeof(IrxGSym));
+    memset(m->slots, 0, cap * sizeof(IrxGSym));
+}
+
+static void gm_grow(IrxGMap *m) {
+    size_t ncap = m->cap * 2u;
+    IrxGSym *ns = (IrxGSym *)xmalloc(ncap * sizeof(IrxGSym));
+    memset(ns, 0, ncap * sizeof(IrxGSym));
+    for (size_t i = 0; i < m->cap; i++) {
+        if (!m->slots[i].name) continue;
+        size_t idx = (size_t)(fnv1a_str(m->slots[i].name) & (uint32_t)(ncap - 1u));
+        while (ns[idx].name) idx = (idx + 1u) & (ncap - 1u);
+        ns[idx] = m->slots[i];
+    }
+    free(m->slots);
+    m->slots = ns;
+    m->cap = ncap;
+}
+
+static IrxGSym *gm_find(const IrxGMap *m, const char *name) {
+    size_t idx = (size_t)(fnv1a_str(name) & (uint32_t)(m->cap - 1u));
+    while (m->slots[idx].name) {
+        if (strcmp(m->slots[idx].name, name) == 0) return &m->slots[idx];
+        idx = (idx + 1u) & (m->cap - 1u);
+    }
+    return NULL;
+}
+
+static void gm_insert(IrxGMap *m, const char *name, int bucket, uint32_t vaddr,
+                      uint32_t size, uint8_t kind, uint8_t bind) {
+    if (m->count * 10u >= m->cap * 6u) gm_grow(m);
+    size_t idx = (size_t)(fnv1a_str(name) & (uint32_t)(m->cap - 1u));
+    while (m->slots[idx].name) {
+        if (strcmp(m->slots[idx].name, name) == 0) {
+            if (m->slots[idx].bind == 1u && bind == 1u) {
+                fprintf(stderr, "error: link-irx: duplicate global symbol `%s`\n", name);
+                exit(1);
+            }
+            if (m->slots[idx].bind == 2u && bind == 1u) {
+                m->slots[idx].bucket = bucket;
+                m->slots[idx].vaddr = vaddr;
+                m->slots[idx].size = size;
+                m->slots[idx].kind = kind;
+                m->slots[idx].bind = bind;
+            }
+            return;
+        }
+        idx = (idx + 1u) & (m->cap - 1u);
+    }
+    m->slots[idx].name = xstrdup(name);
+    m->slots[idx].bucket = bucket;
+    m->slots[idx].vaddr = vaddr;
+    m->slots[idx].size = size;
+    m->slots[idx].kind = kind;
+    m->slots[idx].bind = bind;
+    m->count++;
+}
+
+static void gm_free(IrxGMap *m) {
+    for (size_t i = 0; i < m->cap; i++) free(m->slots[i].name);
+    free(m->slots);
+}
+
+typedef struct {
+    uint32_t offset;
+    uint8_t kind;
+} IrxRelRec;
+
+typedef struct {
+    IrxRelRec *items;
+    size_t len;
+    size_t cap;
+} IrxRelList;
+
+static void rl_push(IrxRelList *rl, uint32_t offset, uint8_t kind) {
+    if (rl->len == rl->cap) {
+        rl->cap = rl->cap ? (rl->cap * 2u) : 64u;
+        rl->items = (IrxRelRec *)xrealloc(rl->items, rl->cap * sizeof(IrxRelRec));
+    }
+    rl->items[rl->len].offset = offset;
+    rl->items[rl->len].kind = kind;
+    rl->len++;
+}
+
+static int irx_cmp_gsym_ptr(const void *a, const void *b) {
+    const IrxGSym *sa = *(const IrxGSym *const *)a;
+    const IrxGSym *sb = *(const IrxGSym *const *)b;
+    return strcmp(sa->name, sb->name);
+}
+
+typedef struct {
+    char *name;
+    uint32_t size;
+    uint32_t align;
+} IrxCommon;
+
+static int irx_cmp_common(const void *a, const void *b) {
+    const IrxCommon *ca = (const IrxCommon *)a;
+    const IrxCommon *cb = (const IrxCommon *)b;
+    return strcmp(ca->name, cb->name);
+}
+
+static int irx_cmp_stub_fn(const void *a, const void *b) {
+    const IrxStubFn *fa = (const IrxStubFn *)a;
+    const IrxStubFn *fb = (const IrxStubFn *)b;
+    return (int)fa->ordinal - (int)fb->ordinal;
+}
+
+static uint32_t irx_synth_export(const IrxStubTable *req, IrxGMap *globals,
+                                 int target_bucket, IrxBuf *target_buf, uint32_t target_vaddr,
+                                 size_t align, const char *retonly_sym, int allow_zero,
+                                 IrxRelList *out_relocs) {
+    if (req->fn_n == 0u) die("link-irx: empty export table");
+    IrxStubFn *sorted = (IrxStubFn *)xmalloc(req->fn_n * sizeof(IrxStubFn));
+    memcpy(sorted, req->fns, req->fn_n * sizeof(IrxStubFn));
+    qsort(sorted, req->fn_n, sizeof(IrxStubFn), irx_cmp_stub_fn);
+    for (size_t i = 0; i < req->fn_n; i++) {
+        if ((size_t)sorted[i].ordinal != i) {
+            die("link-irx: export ordinals must form contiguous 0..N range");
+        }
+    }
+    size_t table_off = irx_align_sz(target_buf->len, align);
+    uint32_t table_vaddr = target_vaddr + (uint32_t)table_off;
+    int needs_retonly = 0;
+    if (retonly_sym && retonly_sym[0] && !gm_find(globals, retonly_sym)) {
+        for (size_t i = 0; i < req->fn_n; i++) {
+            if (strcmp(sorted[i].symbol, retonly_sym) == 0) {
+                needs_retonly = 1;
+                break;
+            }
+        }
+    }
+    uint32_t retonly_vaddr = table_vaddr + (uint32_t)(20u + (req->fn_n + 1u) * 4u);
+    uint32_t *addrs = (uint32_t *)xmalloc(req->fn_n * sizeof(uint32_t));
+    for (size_t i = 0; i < req->fn_n; i++) {
+        IrxGSym *sym = gm_find(globals, sorted[i].symbol);
+        if (sym) {
+            if (sym->bucket != IRX_B_TEXT || (sym->vaddr & 3u) != 0u) {
+                fprintf(stderr, "error: link-irx: export `%s` is not aligned .text\n", sorted[i].symbol);
+                exit(1);
+            }
+            addrs[i] = sym->vaddr;
+        } else if (needs_retonly && retonly_sym && strcmp(sorted[i].symbol, retonly_sym) == 0) {
+            addrs[i] = retonly_vaddr;
+        } else {
+            fprintf(stderr, "error: link-irx: missing export target `%s` for `%s`\n",
+                    sorted[i].symbol, req->library);
+            exit(1);
+        }
+        if (!allow_zero && addrs[i] == 0u) {
+            die("link-irx: zero export target in non-relocatable export table");
+        }
+    }
+
+    ib_resize_zero(target_buf, table_off);
+    ib_push_u32le(target_buf, 0x41c00000u);
+    ib_push_u32le(target_buf, 0u);
+    ib_push_u32le(target_buf, (uint32_t)req->version | ((uint32_t)req->flags << 16));
+    uint8_t name8[8];
+    memset(name8, 0, sizeof(name8));
+    memcpy(name8, req->library, strlen(req->library));
+    ib_push(target_buf, name8, 8u);
+    for (size_t i = 0; i < req->fn_n; i++) {
+        ib_push_u32le(target_buf, addrs[i]);
+        rl_push(out_relocs, table_vaddr + 20u + (uint32_t)(i * 4u), 2u);
+    }
+    ib_push_u32le(target_buf, 0u);
+    uint32_t table_size = (uint32_t)(20u + (req->fn_n + 1u) * 4u);
+    if (needs_retonly) {
+        ib_push_u32le(target_buf, 0x03e00008u);
+        ib_push_u32le(target_buf, 0u);
+    }
+    char exp_sym[20];
+    snprintf(exp_sym, sizeof(exp_sym), "_exp_%s", req->library);
+    gm_insert(globals, exp_sym, target_bucket, table_vaddr, table_size, 1u, 1u);
+
+    free(addrs);
+    free(sorted);
+    return table_vaddr;
+}
+
+typedef struct {
+    uint32_t sym_idx;
+    size_t hi_site;
+    uint32_t hi_vaddr;
+    int has_explicit;
+    int32_t explicit_addend;
+    uint32_t target_vaddr;
+} IrxPendingHi16;
+
+typedef struct {
+    uint32_t name_off;
+    uint32_t sh_type;
+    uint32_t sh_flags;
+    uint32_t sh_addr;
+    uint32_t sh_offset;
+    uint32_t sh_size;
+    uint32_t sh_link;
+    uint32_t sh_info;
+    uint32_t sh_addralign;
+    uint32_t sh_entsize;
+} IrxShdr;
+
+static void irx_write_shdr(IrxBuf *b, const IrxShdr *s) {
+    ib_push_u32le(b, s->name_off);
+    ib_push_u32le(b, s->sh_type);
+    ib_push_u32le(b, s->sh_flags);
+    ib_push_u32le(b, s->sh_addr);
+    ib_push_u32le(b, s->sh_offset);
+    ib_push_u32le(b, s->sh_size);
+    ib_push_u32le(b, s->sh_link);
+    ib_push_u32le(b, s->sh_info);
+    ib_push_u32le(b, s->sh_addralign);
+    ib_push_u32le(b, s->sh_entsize);
+}
+
+static uint32_t irx_add_str(IrxBuf *tab, const char *s) {
+    uint32_t off = (uint32_t)tab->len;
+    ib_push(tab, s, strlen(s) + 1u);
+    return off;
+}
+
+static void irx_write_rel_sec(IrxBuf *b, const IrxRelList *rl, uint32_t *out_off, uint32_t *out_sz) {
+    size_t off = irx_align_sz(b->len, 4u);
+    ib_resize_zero(b, off);
+    for (size_t i = 0; i < rl->len; i++) {
+        ib_push_u32le(b, rl->items[i].offset);
+        ib_push_u32le(b, (uint32_t)rl->items[i].kind);
+    }
+    *out_off = (uint32_t)off;
+    *out_sz = (uint32_t)(rl->len * 8u);
+}
+
+static void irx_write_ehdr(uint8_t *buf, uint32_t entry, uint32_t phoff, uint32_t shoff,
+                           uint16_t phnum, uint16_t shnum, uint16_t shstrndx) {
+    memcpy(buf, "\x7f" "ELF", 4u);
+    buf[4] = 1u;
+    buf[5] = 1u;
+    buf[6] = 1u;
+    wr_u16le(buf + 16, 0xff80u);
+    wr_u16le(buf + 18, 8u);
+    wr_u32le(buf + 20, 1u);
+    wr_u32le(buf + 24, entry);
+    wr_u32le(buf + 28, phoff);
+    wr_u32le(buf + 32, shoff);
+    wr_u32le(buf + 36, 1u);
+    wr_u16le(buf + 40, 52u);
+    wr_u16le(buf + 42, 32u);
+    wr_u16le(buf + 44, phnum);
+    wr_u16le(buf + 46, 40u);
+    wr_u16le(buf + 48, shnum);
+    wr_u16le(buf + 50, shstrndx);
+}
+
+static void irx_write_phdr(uint8_t *buf, size_t at, uint32_t type, uint32_t off,
+                           uint32_t vaddr, uint32_t paddr, uint32_t filesz,
+                           uint32_t memsz, uint32_t flags, uint32_t align) {
+    wr_u32le(buf + at, type);
+    wr_u32le(buf + at + 4, off);
+    wr_u32le(buf + at + 8, vaddr);
+    wr_u32le(buf + at + 12, paddr);
+    wr_u32le(buf + at + 16, filesz);
+    wr_u32le(buf + at + 20, memsz);
+    wr_u32le(buf + at + 24, flags);
+    wr_u32le(buf + at + 28, align);
+}
+
+static void irx_archive_collect_members(const uint8_t *abuf, size_t alen,
+                                        IrxObj **objs, size_t *obj_n, size_t *obj_cap,
+                                        size_t *post_added, const IrxSpec *sp) {
+    typedef struct {
+        size_t off;
+        size_t sz;
+        int used;
+    } ArMem;
+    ArMem *mems = NULL;
+    size_t mem_n = 0, mem_cap = 0;
+    size_t pos = 8u;
+    while (pos + 60u <= alen) {
+        if (abuf[pos + 58] != '`' || abuf[pos + 59] != '\n') break;
+        char szbuf[11];
+        memcpy(szbuf, abuf + pos + 48, 10u);
+        szbuf[10] = '\0';
+        size_t msz = (size_t)strtoull(szbuf, NULL, 10);
+        size_t data_off = pos + 60u;
+        if (msz > alen - data_off) break;
+        if (!(abuf[pos] == '/' && !isdigit((unsigned char)abuf[pos + 1]))
+            && msz >= 52u && memcmp(abuf + data_off, "\x7f" "ELF", 4) == 0) {
+            if (mem_n == mem_cap) {
+                mem_cap = mem_cap ? (mem_cap * 2u) : 32u;
+                mems = (ArMem *)xrealloc(mems, mem_cap * sizeof(ArMem));
+            }
+            mems[mem_n].off = data_off;
+            mems[mem_n].sz = msz;
+            mems[mem_n].used = 0;
+            mem_n++;
+        }
+        pos = data_off + msz + (msz & 1u);
+    }
+    if (mem_n == 0u) {
+        free(mems);
+        return;
+    }
+
+    SymMap defs, undefs;
+    sm_init(&defs, 512u);
+    sm_init(&undefs, 512u);
+    for (size_t i = 0; i < sp->imp_n; i++) {
+        for (size_t j = 0; j < sp->imports[i].fn_n; j++) {
+            sm_upsert(&defs, sp->imports[i].fns[j].symbol)->is_def = 1;
+        }
+    }
+    for (size_t i = 0; i < sp->exp_n; i++) {
+        char exp_sym[20];
+        snprintf(exp_sym, sizeof(exp_sym), "_exp_%s", sp->exports[i].library);
+        sm_upsert(&defs, exp_sym)->is_def = 1;
+    }
+    if (sp->has_retonly_symbol && sp->retonly_symbol[0]) {
+        sm_upsert(&defs, sp->retonly_symbol)->is_def = 1;
+    }
+    sm_upsert(&defs, "_gp")->is_def = 1;
+    for (size_t oi = 0; oi < *obj_n; oi++) {
+        const IrxObj *o = &(*objs)[oi];
+        for (size_t si = 1; si < o->sym_count; si++) {
+            size_t so = si * 16u;
+            uint8_t bind = (uint8_t)(o->symtab[so + 12] >> 4);
+            uint16_t shx = rd_u16le(o->symtab + so + 14);
+            const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+            if (!nm || !nm[0] || bind == 0u) continue;
+            if (shx != 0u) sm_upsert(&defs, nm)->is_def = 1;
+            else sm_upsert(&undefs, nm)->is_def = 1;
+        }
+    }
+
+    int progress = 1;
+    while (progress) {
+        progress = 0;
+        for (size_t mi = 0; mi < mem_n; mi++) {
+            if (mems[mi].used) continue;
+            IrxObj tmp;
+            uint8_t *copy = (uint8_t *)xmalloc(mems[mi].sz);
+            memcpy(copy, abuf + mems[mi].off, mems[mi].sz);
+            irx_parse_obj(copy, mems[mi].sz, &tmp);
+            int needed = 0;
+            for (size_t si = 1; si < tmp.sym_count; si++) {
+                size_t so = si * 16u;
+                uint8_t bind = (uint8_t)(tmp.symtab[so + 12] >> 4);
+                uint16_t shx = rd_u16le(tmp.symtab + so + 14);
+                if (bind == 0u || shx == 0u || shx == 0xfff2u) continue;
+                const char *nm = elf_cstr(tmp.strtab, tmp.str_sz, rd_u32le(tmp.symtab + so));
+                if (nm && nm[0] && sm_find(&undefs, nm) && !sm_find(&defs, nm)) {
+                    needed = 1;
+                    break;
+                }
+            }
+            if (!needed) {
+                free(tmp.secs);
+                free(copy);
+                continue;
+            }
+            mems[mi].used = 1;
+            progress = 1;
+            for (size_t si = 1; si < tmp.sym_count; si++) {
+                size_t so = si * 16u;
+                uint8_t bind = (uint8_t)(tmp.symtab[so + 12] >> 4);
+                uint16_t shx = rd_u16le(tmp.symtab + so + 14);
+                const char *nm = elf_cstr(tmp.strtab, tmp.str_sz, rd_u32le(tmp.symtab + so));
+                if (!nm || !nm[0] || bind == 0u) continue;
+                if (shx != 0u) sm_upsert(&defs, nm)->is_def = 1;
+                else sm_upsert(&undefs, nm)->is_def = 1;
+            }
+            if (*obj_n == *obj_cap) {
+                *obj_cap = *obj_cap ? (*obj_cap * 2u) : 16u;
+                *objs = (IrxObj *)xrealloc(*objs, *obj_cap * sizeof(IrxObj));
+            }
+            (*objs)[(*obj_n)++] = tmp;
+            (*post_added)++;
+        }
+    }
+    sm_free(&defs);
+    sm_free(&undefs);
+    free(mems);
+}
+
+static int cmd_link_irx(int argc, char **argv) {
+    if (argc < 5) die("usage: build_tool link-irx <spec.tsv> <out.irx> <obj_or_a>...");
+    IrxSpec sp;
+    irx_parse_spec(argv[2], &sp);
+    const char *out_path = argv[3];
+    uint32_t base = sp.load_base;
+    if ((base & 3u) != 0u) die("link-irx: load_base must be 4-byte aligned");
+    uint32_t sec_align = sp.sec_align;
+
+    /* 1. Parse all direct .o inputs, then resolve any optional .a archives. */
+    IrxObj *objs = NULL;
+    size_t obj_n = 0, obj_cap = 0;
+    uint8_t **ar_bufs = NULL;
+    size_t *ar_lens = NULL;
+    size_t ar_n = 0, ar_cap = 0;
+
+    for (int i = 4; i < argc; i++) {
+        size_t len = 0;
+        uint8_t *buf = read_file_all(argv[i], &len);
+        if (len >= 8u && memcmp(buf, "!<arch>\n", 8) == 0) {
+            if (ar_n == ar_cap) {
+                ar_cap = ar_cap ? (ar_cap * 2u) : 4u;
+                ar_bufs = (uint8_t **)xrealloc(ar_bufs, ar_cap * sizeof(uint8_t *));
+                ar_lens = (size_t *)xrealloc(ar_lens, ar_cap * sizeof(size_t));
+            }
+            ar_bufs[ar_n] = buf;
+            ar_lens[ar_n] = len;
+            ar_n++;
+        } else {
+            if (obj_n == obj_cap) {
+                obj_cap = obj_cap ? (obj_cap * 2u) : 16u;
+                objs = (IrxObj *)xrealloc(objs, obj_cap * sizeof(IrxObj));
+            }
+            irx_parse_obj(buf, len, &objs[obj_n++]);
+        }
+    }
+    size_t post_added = 0;
+    for (size_t ai = 0; ai < ar_n; ai++) {
+        irx_archive_collect_members(ar_bufs[ai], ar_lens[ai], &objs, &obj_n, &obj_cap, &post_added, &sp);
+        free(ar_bufs[ai]);
+    }
+    free(ar_bufs);
+    free(ar_lens);
+    if (obj_n == 0u) die("link-irx: at least one input object is required");
+    size_t post_count = sp.post_import_objects + post_added;
+    if (post_count > obj_n) die("link-irx: post_import_objects exceeds object count");
+    size_t pre_count = obj_n - post_count;
+
+    /* 2. Concatenate sections into buckets. */
+    IrxBuf text_buf, rodata_buf, data_buf, sdata_buf;
+    ib_init(&text_buf);
+    ib_init(&rodata_buf);
+    ib_init(&data_buf);
+    ib_init(&sdata_buf);
+    uint32_t rodata_align = sec_align, data_align = sec_align, sdata_align = sec_align;
+    uint32_t sbss_size = 0u, sbss_align = 1u;
+    int has_input_sbss = 0;
+    uint32_t bss_size = 0u, bss_align = sec_align;
+
+    size_t export_prefix_len = 0;
+    if (sp.exports_in_text && sp.exports_before_text && sp.exp_n > 0u) {
+        SymMap txt_globs;
+        sm_init(&txt_globs, 256u);
+        for (size_t oi = 0; oi < obj_n; oi++) {
+            const IrxObj *o = &objs[oi];
+            for (size_t si = 1; si < o->sym_count; si++) {
+                size_t so = si * 16u;
+                uint8_t bind = (uint8_t)(o->symtab[so + 12] >> 4);
+                uint16_t shx = rd_u16le(o->symtab + so + 14);
+                if ((bind != 1u && bind != 2u) || shx == 0u || shx >= 0xff00u || shx >= o->shnum) continue;
+                const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+                if (!nm || !nm[0]) continue;
+                size_t ho = (size_t)o->shoff + (size_t)shx * 40u;
+                const char *snm = elf_cstr(o->shstr, o->shstr_sz, rd_u32le(o->buf + ho));
+                if (irx_classify_sec(snm, rd_u32le(o->buf + ho + 4), rd_u32le(o->buf + ho + 8), sp.separate_rodata) == IRX_B_TEXT) {
+                    sm_upsert(&txt_globs, nm)->is_def = 1;
+                }
+            }
+        }
+        size_t cur = 0;
+        int retonly_reserved = 0;
+        for (size_t ei = 0; ei < sp.exp_n; ei++) {
+            cur = irx_align_sz(cur, (size_t)sec_align);
+            cur += 20u + (sp.exports[ei].fn_n + 1u) * 4u;
+            if (!retonly_reserved && sp.has_retonly_symbol && sp.retonly_symbol[0]
+                && !sm_find(&txt_globs, sp.retonly_symbol)) {
+                for (size_t fi = 0; fi < sp.exports[ei].fn_n; fi++) {
+                    if (strcmp(sp.exports[ei].fns[fi].symbol, sp.retonly_symbol) == 0) {
+                        cur += 8u;
+                        retonly_reserved = 1;
+                        break;
+                    }
+                }
+            }
+        }
+        sm_free(&txt_globs);
+        export_prefix_len = cur;
+        ib_resize_zero(&text_buf, export_prefix_len);
+    }
+
+    SymMap common_map;
+    sm_init(&common_map, 256u);
+    IrxCommon *commons = NULL;
+    size_t com_n = 0, com_cap = 0;
+
+    for (size_t oi = 0; oi < obj_n; oi++) {
+        IrxObj *o = &objs[oi];
+        for (uint16_t si = 0; si < o->shnum; si++) {
+            size_t ho = (size_t)o->shoff + (size_t)si * 40u;
+            uint32_t sh_type = rd_u32le(o->buf + ho + 4);
+            uint32_t sh_flags = rd_u32le(o->buf + ho + 8);
+            uint32_t sh_off = rd_u32le(o->buf + ho + 16);
+            uint32_t sh_sz = rd_u32le(o->buf + ho + 20);
+            uint32_t sh_al = rd_u32le(o->buf + ho + 32);
+            if ((sh_flags & 2u) == 0u) continue;
+            const char *snm = elf_cstr(o->shstr, o->shstr_sz, rd_u32le(o->buf + ho));
+            if (sh_type == 0x70000006u || (snm && strcmp(snm, ".reginfo") == 0)) continue;
+            if (sh_sz == 0u) {
+                if (sp.separate_rodata && sh_type == 8u && snm
+                    && (strcmp(snm, ".sbss") == 0 || strncmp(snm, ".sbss.", 6) == 0)) {
+                    uint32_t al = sh_al ? sh_al : 1u;
+                    if (al > sbss_align) sbss_align = al;
+                    has_input_sbss = 1;
+                }
+                continue;
+            }
+            int bucket = irx_classify_sec(snm, sh_type, sh_flags, sp.separate_rodata);
+            if (bucket == IRX_B_NONE) {
+                fprintf(stderr, "error: link-irx: unsupported allocated section `%s`\n", snm ? snm : "");
+                exit(1);
+            }
+            uint32_t al = sh_al ? sh_al : 1u;
+            if (bucket == IRX_B_TEXT && oi >= pre_count) continue;
+            uint32_t off_in_b = 0;
+            if (bucket == IRX_B_TEXT) {
+                size_t a = (al < 4u) ? 4u : (size_t)al;
+                size_t off = irx_align_sz(text_buf.len, a);
+                ib_resize_zero(&text_buf, off);
+                if ((uint64_t)sh_off + (uint64_t)sh_sz > (uint64_t)o->len) die("link-irx: .text out of bounds");
+                ib_push(&text_buf, o->buf + sh_off, (size_t)sh_sz);
+                off_in_b = (uint32_t)off;
+            } else if (bucket == IRX_B_RODATA) {
+                if (al > rodata_align) rodata_align = al;
+                size_t off = irx_align_sz(rodata_buf.len, (size_t)al);
+                ib_resize_zero(&rodata_buf, off);
+                if ((uint64_t)sh_off + (uint64_t)sh_sz > (uint64_t)o->len) die("link-irx: .rodata out of bounds");
+                ib_push(&rodata_buf, o->buf + sh_off, (size_t)sh_sz);
+                off_in_b = (uint32_t)off;
+            } else if (bucket == IRX_B_DATA) {
+                if (al > data_align) data_align = al;
+                size_t off = irx_align_sz(data_buf.len, (size_t)al);
+                ib_resize_zero(&data_buf, off);
+                if ((uint64_t)sh_off + (uint64_t)sh_sz > (uint64_t)o->len) die("link-irx: .data out of bounds");
+                ib_push(&data_buf, o->buf + sh_off, (size_t)sh_sz);
+                off_in_b = (uint32_t)off;
+            } else if (bucket == IRX_B_SDATA) {
+                if (al > sdata_align) sdata_align = al;
+                size_t off = irx_align_sz(sdata_buf.len, (size_t)al);
+                ib_resize_zero(&sdata_buf, off);
+                if ((uint64_t)sh_off + (uint64_t)sh_sz > (uint64_t)o->len) die("link-irx: .sdata out of bounds");
+                ib_push(&sdata_buf, o->buf + sh_off, (size_t)sh_sz);
+                off_in_b = (uint32_t)off;
+            } else if (bucket == IRX_B_SBSS) {
+                if (al > sbss_align) sbss_align = al;
+                off_in_b = irx_align_u32(sbss_size, al);
+                sbss_size = off_in_b + sh_sz;
+            } else {
+                if (al > bss_align) bss_align = al;
+                off_in_b = irx_align_u32(bss_size, al);
+                bss_size = off_in_b + sh_sz;
+            }
+            o->secs[si].placed = 1;
+            o->secs[si].bucket = bucket;
+            o->secs[si].off = off_in_b;
+            o->secs[si].size = sh_sz;
+        }
+        for (size_t si = 1; si < o->sym_count; si++) {
+            size_t so = si * 16u;
+            if (rd_u16le(o->symtab + so + 14) != 0xfff2u) continue;
+            const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+            if (!nm || !nm[0]) continue;
+            uint32_t sz = rd_u32le(o->symtab + so + 8);
+            uint32_t al = rd_u32le(o->symtab + so + 4);
+            if (al == 0u) al = 1u;
+            SymRec *cr = sm_upsert(&common_map, nm);
+            if (!cr->is_common) {
+                cr->is_common = 1;
+                cr->sz = sz;
+                cr->al = al;
+            } else {
+                if (sz > cr->sz) cr->sz = sz;
+                if (al > cr->al) cr->al = al;
+            }
+        }
+    }
+
+    uint32_t text_vaddr = base;
+    IrxGMap globals;
+    gm_init(&globals, 512u);
+
+    /* Register pre-import .text global/weak symbols. */
+    for (size_t oi = 0; oi < pre_count; oi++) {
+        const IrxObj *o = &objs[oi];
+        for (size_t si = 1; si < o->sym_count; si++) {
+            size_t so = si * 16u;
+            uint8_t info = o->symtab[so + 12];
+            uint8_t bind = (uint8_t)(info >> 4);
+            uint8_t kind = (uint8_t)(info & 0x0fu);
+            uint16_t shx = rd_u16le(o->symtab + so + 14);
+            if ((bind != 1u && bind != 2u) || shx == 0u || shx >= 0xff00u || shx >= o->shnum) continue;
+            if (!o->secs[shx].placed || o->secs[shx].bucket != IRX_B_TEXT) continue;
+            const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+            if (!nm || !nm[0]) continue;
+            uint32_t va = text_vaddr + o->secs[shx].off + rd_u32le(o->symtab + so + 4);
+            gm_insert(&globals, nm, IRX_B_TEXT, va, rd_u32le(o->symtab + so + 8), kind, bind);
+        }
+    }
+
+    /* 3a. Synthesize export tables in .text after pre-import code when !exports_before_text. */
+    IrxRelList deferred_exp_relocs = {NULL, 0, 0};
+    int has_first_exp = 0;
+    uint32_t first_exp_vaddr = 0;
+    const char *ret_sym = (sp.has_retonly_symbol && sp.retonly_symbol[0]) ? sp.retonly_symbol : NULL;
+
+    if (sp.exports_in_text && !sp.exports_before_text) {
+        for (size_t ei = 0; ei < sp.exp_n; ei++) {
+            uint32_t tva = irx_synth_export(&sp.exports[ei], &globals, IRX_B_TEXT, &text_buf,
+                                            text_vaddr, (size_t)sec_align, ret_sym, 1,
+                                            &deferred_exp_relocs);
+            if (!has_first_exp) {
+                has_first_exp = 1;
+                first_exp_vaddr = tva;
+            }
+        }
+    }
+
+    /* 3b. Synthesize import stub tables in .text. */
+    SymMap imp_syms;
+    sm_init(&imp_syms, 256u);
+    for (size_t ii = 0; ii < sp.imp_n; ii++) {
+        const IrxStubTable *req = &sp.imports[ii];
+        if (req->fn_n == 0u) die("link-irx: empty import table");
+        size_t talign = (ii == 0u && (sp.sony_elf_layout || (sp.exports_in_text && sp.exp_n > 0u)))
+            ? (size_t)sec_align : 4u;
+        size_t toff = irx_align_sz(text_buf.len, talign);
+        ib_resize_zero(&text_buf, toff);
+        ib_push_u32le(&text_buf, 0x41e00000u);
+        ib_push_u32le(&text_buf, 0u);
+        ib_push_u32le(&text_buf, (uint32_t)req->version | ((uint32_t)req->flags << 16));
+        uint8_t name8[8];
+        memset(name8, 0, sizeof(name8));
+        memcpy(name8, req->library, strlen(req->library));
+        ib_push(&text_buf, name8, 8u);
+        for (size_t fi = 0; fi < req->fn_n; fi++) {
+            uint32_t stub_va = base + (uint32_t)(toff + 20u + fi * 8u);
+            ib_push_u32le(&text_buf, 0x03e00008u);
+            ib_push_u32le(&text_buf, 0x24000000u | (uint32_t)req->fns[fi].ordinal);
+            SymRec *sr = sm_upsert(&imp_syms, req->fns[fi].symbol);
+            if (sr->is_def) {
+                fprintf(stderr, "error: link-irx: duplicate import symbol `%s`\n", req->fns[fi].symbol);
+                exit(1);
+            }
+            sr->is_def = 1;
+            gm_insert(&globals, req->fns[fi].symbol, IRX_B_TEXT, stub_va, 8u, 2u, 1u);
+        }
+        ib_push_u32le(&text_buf, 0u);
+        ib_push_u32le(&text_buf, 0u);
+    }
+
+    /* 3c. Place post-import objects' .text sections after import stub tables. */
+    for (size_t oi = pre_count; oi < obj_n; oi++) {
+        IrxObj *o = &objs[oi];
+        for (uint16_t si = 0; si < o->shnum; si++) {
+            size_t ho = (size_t)o->shoff + (size_t)si * 40u;
+            uint32_t sh_type = rd_u32le(o->buf + ho + 4);
+            uint32_t sh_flags = rd_u32le(o->buf + ho + 8);
+            uint32_t sh_off = rd_u32le(o->buf + ho + 16);
+            uint32_t sh_sz = rd_u32le(o->buf + ho + 20);
+            uint32_t sh_al = rd_u32le(o->buf + ho + 32);
+            if ((sh_flags & 2u) == 0u || sh_sz == 0u) continue;
+            const char *snm = elf_cstr(o->shstr, o->shstr_sz, rd_u32le(o->buf + ho));
+            if (sh_type == 0x70000006u || (snm && strcmp(snm, ".reginfo") == 0)) continue;
+            if (irx_classify_sec(snm, sh_type, sh_flags, sp.separate_rodata) != IRX_B_TEXT) continue;
+            uint32_t al = sh_al ? sh_al : 1u;
+            size_t a = (al < 4u) ? 4u : (size_t)al;
+            size_t off = irx_align_sz(text_buf.len, a);
+            ib_resize_zero(&text_buf, off);
+            if ((uint64_t)sh_off + (uint64_t)sh_sz > (uint64_t)o->len) die("link-irx: post-import .text out of bounds");
+            ib_push(&text_buf, o->buf + sh_off, (size_t)sh_sz);
+            o->secs[si].placed = 1;
+            o->secs[si].bucket = IRX_B_TEXT;
+            o->secs[si].off = (uint32_t)off;
+            o->secs[si].size = sh_sz;
+        }
+        for (size_t si = 1; si < o->sym_count; si++) {
+            size_t so = si * 16u;
+            uint8_t info = o->symtab[so + 12];
+            uint8_t bind = (uint8_t)(info >> 4);
+            uint8_t kind = (uint8_t)(info & 0x0fu);
+            uint16_t shx = rd_u16le(o->symtab + so + 14);
+            if ((bind != 1u && bind != 2u) || shx == 0u || shx >= 0xff00u || shx >= o->shnum) continue;
+            if (!o->secs[shx].placed || o->secs[shx].bucket != IRX_B_TEXT) continue;
+            const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+            if (!nm || !nm[0]) continue;
+            uint32_t va = text_vaddr + o->secs[shx].off + rd_u32le(o->symtab + so + 4);
+            gm_insert(&globals, nm, IRX_B_TEXT, va, rd_u32le(o->symtab + so + 8), kind, bind);
+        }
+    }
+
+    /* 3d. Backfill .text+0 export prefix when exports_before_text is enabled. */
+    if (sp.exports_in_text && sp.exports_before_text && sp.exp_n > 0u) {
+        IrxBuf prefix_buf;
+        ib_init(&prefix_buf);
+        for (size_t ei = 0; ei < sp.exp_n; ei++) {
+            uint32_t tva = irx_synth_export(&sp.exports[ei], &globals, IRX_B_TEXT, &prefix_buf,
+                                            text_vaddr, (size_t)sec_align, ret_sym, 1,
+                                            &deferred_exp_relocs);
+            if (!has_first_exp) {
+                has_first_exp = 1;
+                first_exp_vaddr = tva;
+            }
+        }
+        if (prefix_buf.len > export_prefix_len) die("link-irx: export prefix exceeded reserved space");
+        memcpy(text_buf.data, prefix_buf.data, prefix_buf.len);
+        ib_free(&prefix_buf);
+    }
+
+    uint32_t text_size = irx_align_u32((uint32_t)text_buf.len, sec_align);
+    ib_resize_zero(&text_buf, (size_t)text_size);
+
+    uint32_t cursor = text_vaddr + text_size;
+    uint32_t rodata_vaddr = cursor;
+    if (rodata_buf.len > 0u) {
+        cursor = irx_align_u32(cursor, rodata_align);
+        rodata_vaddr = cursor;
+        uint32_t rsz = irx_align_u32((uint32_t)rodata_buf.len, sec_align);
+        ib_resize_zero(&rodata_buf, (size_t)rsz);
+        cursor = rodata_vaddr + rsz;
+    }
+
+    uint32_t data_vaddr = (data_buf.len > 0u || (!sp.exports_in_text && sp.exp_n > 0u))
+        ? irx_align_u32(cursor, data_align) : cursor;
+
+    IrxRelList data_relocs = {NULL, 0, 0};
+    if (!sp.exports_in_text) {
+        for (size_t ei = 0; ei < sp.exp_n; ei++) {
+            uint32_t tva = irx_synth_export(&sp.exports[ei], &globals, IRX_B_DATA, &data_buf,
+                                            data_vaddr, 4u, ret_sym, 0, &data_relocs);
+            if (!has_first_exp) {
+                has_first_exp = 1;
+                first_exp_vaddr = tva;
+            }
+        }
+    }
+
+    uint32_t data_size = 0u;
+    if (data_buf.len > 0u) {
+        data_size = irx_align_u32((uint32_t)data_buf.len, sec_align);
+        ib_resize_zero(&data_buf, (size_t)data_size);
+        cursor = data_vaddr + data_size;
+    }
+
+    uint32_t sdata_vaddr = cursor;
+    if (sdata_buf.len > 0u) {
+        cursor = irx_align_u32(cursor, sdata_align);
+        sdata_vaddr = cursor;
+        uint32_t ssz = irx_align_u32((uint32_t)sdata_buf.len, sec_align);
+        ib_resize_zero(&sdata_buf, (size_t)ssz);
+        cursor = sdata_vaddr + ssz;
+    }
+
+    /* Allocate SHN_COMMON symbols in deterministic sorted order. */
+    SymMap defined_names;
+    sm_init(&defined_names, 512u);
+    for (size_t oi = 0; oi < obj_n; oi++) {
+        const IrxObj *o = &objs[oi];
+        for (size_t si = 1; si < o->sym_count; si++) {
+            size_t so = si * 16u;
+            uint8_t bind = (uint8_t)(o->symtab[so + 12] >> 4);
+            uint16_t shx = rd_u16le(o->symtab + so + 14);
+            if ((bind == 1u || bind == 2u) && shx != 0u && shx < 0xff00u) {
+                const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+                if (nm && nm[0]) sm_upsert(&defined_names, nm)->is_def = 1;
+            }
+        }
+    }
+    for (size_t i = 0; i < common_map.cap; i++) {
+        if (!common_map.slots[i].name || !common_map.slots[i].is_common) continue;
+        const char *nm = common_map.slots[i].name;
+        if (sm_find(&defined_names, nm) || sm_find(&imp_syms, nm)) continue;
+        if (com_n == com_cap) {
+            com_cap = com_cap ? (com_cap * 2u) : 32u;
+            commons = (IrxCommon *)xrealloc(commons, com_cap * sizeof(IrxCommon));
+        }
+        commons[com_n].name = xstrdup(nm);
+        commons[com_n].size = common_map.slots[i].sz;
+        commons[com_n].align = common_map.slots[i].al;
+        com_n++;
+    }
+    if (com_n > 1u) qsort(commons, com_n, sizeof(IrxCommon), irx_cmp_common);
+    uint32_t *com_offs = (uint32_t *)xmalloc((com_n ? com_n : 1u) * sizeof(uint32_t));
+    for (size_t i = 0; i < com_n; i++) {
+        if (commons[i].align > bss_align) bss_align = commons[i].align;
+        uint32_t off = irx_align_u32(bss_size, commons[i].align);
+        com_offs[i] = off;
+        bss_size = off + commons[i].size;
+    }
+    sm_free(&defined_names);
+    sm_free(&common_map);
+    sm_free(&imp_syms);
+
+    int emit_empty_sbss = sp.separate_rodata && (has_input_sbss || sp.preserve_empty_sbss);
+    uint32_t sbss_vaddr = cursor;
+    if (sbss_size > 0u || emit_empty_sbss) {
+        cursor = irx_align_u32(cursor, sbss_align);
+        sbss_vaddr = cursor;
+        cursor = sbss_vaddr + sbss_size;
+    }
+    uint32_t bss_vaddr = (bss_size > 0u || sp.sony_elf_layout)
+        ? irx_align_u32(cursor, bss_align) : cursor;
+
+    uint32_t bucket_bases[6] = {
+        text_vaddr, rodata_vaddr, data_vaddr, sdata_vaddr, sbss_vaddr, bss_vaddr
+    };
+
+    /* Register all non-.text global/weak symbols + commons. */
+    for (size_t oi = 0; oi < obj_n; oi++) {
+        const IrxObj *o = &objs[oi];
+        for (size_t si = 1; si < o->sym_count; si++) {
+            size_t so = si * 16u;
+            uint8_t info = o->symtab[so + 12];
+            uint8_t bind = (uint8_t)(info >> 4);
+            uint8_t kind = (uint8_t)(info & 0x0fu);
+            uint16_t shx = rd_u16le(o->symtab + so + 14);
+            if ((bind != 1u && bind != 2u) || shx == 0u || shx >= 0xff00u || shx >= o->shnum) continue;
+            if (!o->secs[shx].placed || o->secs[shx].bucket == IRX_B_TEXT) continue;
+            const char *nm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+            if (!nm || !nm[0]) continue;
+            uint32_t va = bucket_bases[o->secs[shx].bucket] + o->secs[shx].off + rd_u32le(o->symtab + so + 4);
+            gm_insert(&globals, nm, o->secs[shx].bucket, va, rd_u32le(o->symtab + so + 8), kind, bind);
+        }
+    }
+    for (size_t i = 0; i < com_n; i++) {
+        gm_insert(&globals, commons[i].name, IRX_B_BSS, bss_vaddr + com_offs[i], commons[i].size, 1u, 1u);
+        free(commons[i].name);
+    }
+    free(commons);
+    free(com_offs);
+
+    IrxGSym *entry_sym = gm_find(&globals, sp.entry_symbol);
+    if (!entry_sym || entry_sym->bucket != IRX_B_TEXT || (entry_sym->vaddr & 3u) != 0u) {
+        fprintf(stderr, "error: link-irx: entry symbol `%s` not found in .text\n", sp.entry_symbol);
+        exit(1);
+    }
+    uint32_t entry_vaddr = entry_sym->vaddr;
+
+    IrxGSym *gp_sym = gm_find(&globals, "_gp");
+    uint32_t gp_vaddr;
+    int gp_bucket;
+    if (gp_sym) {
+        gp_vaddr = gp_sym->vaddr;
+        gp_bucket = gp_sym->bucket;
+    } else if (sp.sony_gp_convention) {
+        uint32_t anchor;
+        if (sdata_buf.len > 0u) {
+            anchor = sdata_vaddr;
+            gp_bucket = IRX_B_SDATA;
+        } else if (sbss_size > 0u) {
+            anchor = sbss_vaddr;
+            gp_bucket = IRX_B_SBSS;
+        } else {
+            anchor = bss_vaddr;
+            gp_bucket = IRX_B_BSS;
+        }
+        gp_vaddr = anchor + 0x7ff0u;
+    } else if (data_size > 0u || rodata_buf.len > 0u || bss_size > 0u) {
+        gp_vaddr = data_vaddr + 0x7ff0u;
+        gp_bucket = IRX_B_DATA;
+    } else {
+        gp_vaddr = text_vaddr + text_size;
+        gp_bucket = IRX_B_TEXT;
+    }
+    if (!gp_sym) {
+        gm_insert(&globals, "_gp", gp_bucket, gp_vaddr, 0u, 0u, 1u);
+    }
+
+    /* 5. Resolve and patch all input object relocations. */
+    IrxRelList text_relocs = {NULL, 0, 0};
+    IrxRelList rodata_relocs = {NULL, 0, 0};
+    IrxRelList sdata_relocs = {NULL, 0, 0};
+
+    for (size_t oi = 0; oi < obj_n; oi++) {
+        const IrxObj *o = &objs[oi];
+        for (uint16_t tgt_sec = 0; tgt_sec < o->shnum; tgt_sec++) {
+            if (!o->secs[tgt_sec].placed) continue;
+            int bucket = o->secs[tgt_sec].bucket;
+            IrxBuf *bbuf = (bucket == IRX_B_TEXT) ? &text_buf
+                : (bucket == IRX_B_RODATA) ? &rodata_buf
+                : (bucket == IRX_B_DATA) ? &data_buf
+                : (bucket == IRX_B_SDATA) ? &sdata_buf : NULL;
+            IrxRelList *orel = (bucket == IRX_B_TEXT) ? &text_relocs
+                : (bucket == IRX_B_RODATA) ? &rodata_relocs
+                : (bucket == IRX_B_DATA) ? &data_relocs
+                : (bucket == IRX_B_SDATA) ? &sdata_relocs : NULL;
+            uint32_t bvaddr = bucket_bases[bucket];
+
+            IrxPendingHi16 *pend = NULL;
+            size_t pend_n = 0, pend_cap = 0;
+
+            for (uint16_t rsec = 0; rsec < o->shnum; rsec++) {
+                size_t rho = (size_t)o->shoff + (size_t)rsec * 40u;
+                uint32_t rtype = rd_u32le(o->buf + rho + 4);
+                uint32_t rinfo_sec = rd_u32le(o->buf + rho + 28);
+                if ((rtype != 9u && rtype != 4u) || rinfo_sec != (uint32_t)tgt_sec) continue;
+                if (!bbuf || !orel) die("link-irx: relocation targets NOBITS section");
+                int is_rela = (rtype == 4u);
+                uint32_t ent_sz = is_rela ? 12u : 8u;
+                uint32_t roff = rd_u32le(o->buf + rho + 16);
+                uint32_t rsz = rd_u32le(o->buf + rho + 20);
+                if ((uint64_t)roff + (uint64_t)rsz > (uint64_t)o->len || (rsz % ent_sz) != 0u) {
+                    die("link-irx: malformed relocation section");
+                }
+                for (uint32_t ro = 0; ro < rsz; ro += ent_sz) {
+                    uint32_t r_offset = rd_u32le(o->buf + roff + ro);
+                    uint32_t r_info = rd_u32le(o->buf + roff + ro + 4);
+                    int32_t r_addend = is_rela ? (int32_t)rd_u32le(o->buf + roff + ro + 8) : 0;
+                    uint8_t rk = (uint8_t)(r_info & 0xffu);
+                    uint32_t rsym = r_info >> 8;
+                    if (rk == 0u) continue;
+                    if (r_offset >= o->secs[tgt_sec].size || (r_offset & 3u) != 0u
+                        || (uint64_t)r_offset + 4u > (uint64_t)o->secs[tgt_sec].size) {
+                        die("link-irx: relocation site out of bounds or unaligned");
+                    }
+                    if (rsym >= o->sym_count) die("link-irx: relocation symbol index out of range");
+
+                    size_t site_in_b = (size_t)(o->secs[tgt_sec].off + r_offset);
+                    uint32_t site_vaddr = bvaddr + (uint32_t)site_in_b;
+                    size_t so = (size_t)rsym * 16u;
+                    uint8_t sbind = (uint8_t)(o->symtab[so + 12] >> 4);
+                    uint16_t sshx = rd_u16le(o->symtab + so + 14);
+                    uint32_t sval = rd_u32le(o->symtab + so + 4);
+                    const char *snm = elf_cstr(o->strtab, o->str_sz, rd_u32le(o->symtab + so));
+
+                    uint32_t target_vaddr = 0;
+                    if (sbind == 0u && sshx != 0u && sshx < 0xff00u) {
+                        if (sshx >= o->shnum || !o->secs[sshx].placed) {
+                            die("link-irx: local relocation targets unplaced section");
+                        }
+                        target_vaddr = bucket_bases[o->secs[sshx].bucket] + o->secs[sshx].off + sval;
+                    } else {
+                        IrxGSym *gs = snm ? gm_find(&globals, snm) : NULL;
+                        if (!gs) {
+                            fprintf(stderr, "error: link-irx: undefined symbol `%s` at 0x%x\n",
+                                    snm ? snm : "", (unsigned)site_vaddr);
+                            exit(1);
+                        }
+                        target_vaddr = gs->vaddr;
+                    }
+
+                    uint32_t old = rd_u32le(bbuf->data + site_in_b);
+                    if (rk == 2u) {
+                        int32_t addend = is_rela ? r_addend : (int32_t)old;
+                        uint32_t val = target_vaddr + (uint32_t)addend;
+                        wr_u32le(bbuf->data + site_in_b, val);
+                        rl_push(orel, site_vaddr, 2u);
+                    } else if (rk == 4u) {
+                        int32_t addend = is_rela ? r_addend : (int32_t)((old & 0x03ffffffu) << 2);
+                        uint32_t target = target_vaddr + (uint32_t)addend;
+                        uint32_t major = old >> 26;
+                        if (major != 2u && major != 3u) die("link-irx: R_MIPS_26 on non-jump word");
+                        uint32_t delay_pc = site_vaddr + 4u;
+                        if ((target & 3u) != 0u || (target & 0xf0000000u) != (delay_pc & 0xf0000000u)) {
+                            die("link-irx: R_MIPS_26 target out of 256MB jump region");
+                        }
+                        wr_u32le(bbuf->data + site_in_b, (old & 0xfc000000u) | ((target >> 2) & 0x03ffffffu));
+                        rl_push(orel, site_vaddr, 4u);
+                    } else if (rk == 5u) {
+                        if ((old >> 26) != 0x0fu) die("link-irx: R_MIPS_HI16 on non-lui instruction");
+                        if (pend_n == pend_cap) {
+                            pend_cap = pend_cap ? (pend_cap * 2u) : 16u;
+                            pend = (IrxPendingHi16 *)xrealloc(pend, pend_cap * sizeof(IrxPendingHi16));
+                        }
+                        pend[pend_n].sym_idx = rsym;
+                        pend[pend_n].hi_site = site_in_b;
+                        pend[pend_n].hi_vaddr = site_vaddr;
+                        pend[pend_n].has_explicit = is_rela;
+                        pend[pend_n].explicit_addend = r_addend;
+                        pend[pend_n].target_vaddr = target_vaddr;
+                        pend_n++;
+                    } else if (rk == 6u) {
+                        int32_t lo_imm = irx_sext16(old);
+                        size_t kept = 0;
+                        int matched_any = 0;
+                        uint32_t last_val = 0;
+                        for (size_t pi = 0; pi < pend_n; pi++) {
+                            if (pend[pi].sym_idx != rsym) {
+                                pend[kept++] = pend[pi];
+                                continue;
+                            }
+                            matched_any = 1;
+                            uint32_t hi_old = rd_u32le(bbuf->data + pend[pi].hi_site);
+                            int32_t addend;
+                            if (pend[pi].has_explicit) addend = pend[pi].explicit_addend;
+                            else if (is_rela) addend = r_addend;
+                            else addend = (int32_t)((hi_old & 0xffffu) << 16) + lo_imm;
+                            uint32_t val = pend[pi].target_vaddr + (uint32_t)addend;
+                            uint16_t hi = (uint16_t)((val + 0x8000u) >> 16);
+                            uint16_t lo = (uint16_t)(val & 0xffffu);
+                            wr_u32le(bbuf->data + pend[pi].hi_site, (hi_old & 0xffff0000u) | (uint32_t)hi);
+                            wr_u32le(bbuf->data + site_in_b, (old & 0xffff0000u) | (uint32_t)lo);
+                            rl_push(orel, pend[pi].hi_vaddr, 5u);
+                            last_val = val;
+                        }
+                        pend_n = kept;
+                        if (!matched_any) die("link-irx: unpaired R_MIPS_LO16");
+                        (void)last_val;
+                        rl_push(orel, site_vaddr, 6u);
+                    } else if (rk == 7u) {
+                        int32_t addend = is_rela ? r_addend : irx_sext16(old);
+                        int64_t disp = (int64_t)target_vaddr + (int64_t)addend - (int64_t)gp_vaddr;
+                        if (disp < -32768 || disp > 32767) die("link-irx: R_MIPS_GPREL16 overflow");
+                        uint16_t imm = (uint16_t)(int16_t)disp;
+                        wr_u32le(bbuf->data + site_in_b, (old & 0xffff0000u) | (uint32_t)imm);
+                        rl_push(orel, site_vaddr, 7u);
+                    } else {
+                        fprintf(stderr, "error: link-irx: unsupported relocation type %u\n", (unsigned)rk);
+                        exit(1);
+                    }
+                }
+            }
+            if (pend_n != 0u) die("link-irx: unpaired R_MIPS_HI16");
+            free(pend);
+        }
+    }
+
+    /* Merge deferred .text export table relocations in exact VMA order. */
+    if (deferred_exp_relocs.len > 0u) {
+        size_t total = text_relocs.len + deferred_exp_relocs.len;
+        IrxRelRec *merged = (IrxRelRec *)xmalloc(total * sizeof(IrxRelRec));
+        if (sp.exports_before_text) {
+            memcpy(merged, deferred_exp_relocs.items, deferred_exp_relocs.len * sizeof(IrxRelRec));
+            if (text_relocs.len > 0u) {
+                memcpy(merged + deferred_exp_relocs.len, text_relocs.items, text_relocs.len * sizeof(IrxRelRec));
+            }
+        } else if (post_count > 0u) {
+            uint32_t split_va = deferred_exp_relocs.items[0].offset;
+            size_t pos = text_relocs.len;
+            for (size_t i = 0; i < text_relocs.len; i++) {
+                if (text_relocs.items[i].offset >= split_va) {
+                    pos = i;
+                    break;
+                }
+            }
+            if (pos > 0u) memcpy(merged, text_relocs.items, pos * sizeof(IrxRelRec));
+            memcpy(merged + pos, deferred_exp_relocs.items, deferred_exp_relocs.len * sizeof(IrxRelRec));
+            if (pos < text_relocs.len) {
+                memcpy(merged + pos + deferred_exp_relocs.len, text_relocs.items + pos,
+                       (text_relocs.len - pos) * sizeof(IrxRelRec));
+            }
+        } else {
+            if (text_relocs.len > 0u) memcpy(merged, text_relocs.items, text_relocs.len * sizeof(IrxRelRec));
+            memcpy(merged + text_relocs.len, deferred_exp_relocs.items, deferred_exp_relocs.len * sizeof(IrxRelRec));
+        }
+        free(text_relocs.items);
+        text_relocs.items = merged;
+        text_relocs.len = total;
+        text_relocs.cap = total;
+    }
+    free(deferred_exp_relocs.items);
+
+    /* 6. Encode .iopmod. */
+    uint32_t moduleinfo_vaddr;
+    if (sp.has_module_info_symbol && sp.module_info_symbol[0]) {
+        IrxGSym *ms = gm_find(&globals, sp.module_info_symbol);
+        if (ms) moduleinfo_vaddr = ms->vaddr;
+        else moduleinfo_vaddr = sp.sony_elf_layout ? 0xffffffffu : (has_first_exp ? first_exp_vaddr : 0u);
+    } else if (sp.sony_elf_layout) {
+        moduleinfo_vaddr = 0xffffffffu;
+    } else {
+        moduleinfo_vaddr = has_first_exp ? first_exp_vaddr : 0u;
+    }
+
+    uint32_t iopmod_data_size;
+    if (sp.separate_rodata) {
+        uint32_t init_end = (sdata_buf.len > 0u) ? (sdata_vaddr + (uint32_t)sdata_buf.len)
+            : (data_size > 0u) ? (data_vaddr + data_size)
+            : (rodata_buf.len > 0u) ? (rodata_vaddr + (uint32_t)rodata_buf.len)
+            : (text_vaddr + text_size);
+        uint32_t text_end = text_vaddr + text_size;
+        iopmod_data_size = (init_end >= text_end) ? (init_end - text_end) : 0u;
+    } else {
+        iopmod_data_size = data_size;
+    }
+    uint32_t iopmod_bss_size = sbss_size + bss_size;
+
+    IrxBuf iopmod;
+    ib_init(&iopmod);
+    ib_push_u32le(&iopmod, moduleinfo_vaddr);
+    ib_push_u32le(&iopmod, entry_vaddr);
+    ib_push_u32le(&iopmod, gp_vaddr);
+    ib_push_u32le(&iopmod, text_size);
+    ib_push_u32le(&iopmod, iopmod_data_size);
+    ib_push_u32le(&iopmod, iopmod_bss_size);
+    ib_push_u16le(&iopmod, sp.module_version);
+    ib_push(&iopmod, sp.module_name, strlen(sp.module_name) + 1u);
+    if (!sp.sony_elf_layout) {
+        ib_resize_zero(&iopmod, irx_align_sz(iopmod.len, 4u));
+    }
+
+    /* 7. Emit ET_MIPS_IOP ELF32 container. */
+    IrxBuf out;
+    ib_init(&out);
+    ib_resize_zero(&out, 52u + 64u);
+
+    uint32_t iopmod_off;
+    if (sp.sony_elf_layout) {
+        iopmod_off = (uint32_t)out.len;
+    } else {
+        iopmod_off = (uint32_t)irx_align_sz(out.len, 4u);
+        ib_resize_zero(&out, (size_t)iopmod_off);
+    }
+    ib_push(&out, iopmod.data, iopmod.len);
+
+    uint32_t load_off = (uint32_t)irx_align_sz(out.len, (size_t)sec_align);
+    ib_resize_zero(&out, (size_t)load_off);
+    ib_push(&out, text_buf.data, text_buf.len);
+
+    uint32_t rodata_off = load_off + (rodata_vaddr - text_vaddr);
+    if (rodata_buf.len > 0u) {
+        ib_resize_zero(&out, (size_t)rodata_off);
+        ib_push(&out, rodata_buf.data, rodata_buf.len);
+    }
+    uint32_t data_off = load_off + (data_vaddr - text_vaddr);
+    if (data_buf.len > 0u) {
+        ib_resize_zero(&out, (size_t)data_off);
+        ib_push(&out, data_buf.data, data_buf.len);
+    }
+    uint32_t sdata_off = load_off + (sdata_vaddr - text_vaddr);
+    if (sdata_buf.len > 0u) {
+        ib_resize_zero(&out, (size_t)sdata_off);
+        ib_push(&out, sdata_buf.data, sdata_buf.len);
+    }
+
+    uint32_t load_filesz = (uint32_t)out.len - load_off;
+    uint32_t nobits_off = load_off + load_filesz;
+    uint32_t bss_end = bss_vaddr + bss_size;
+    uint32_t load_memsz = bss_end - text_vaddr;
+    if (load_memsz < load_filesz) load_memsz = load_filesz;
+
+    int has_rel_text = (text_relocs.len > 0u);
+    int has_rodata = (rodata_buf.len > 0u);
+    int has_rel_rodata = (has_rodata && rodata_relocs.len > 0u);
+    int has_data = (data_buf.len > 0u);
+    int has_rel_data = (has_data && data_relocs.len > 0u);
+    int has_sdata = (sdata_buf.len > 0u);
+    int has_rel_sdata = (has_sdata && sdata_relocs.len > 0u);
+    int has_sbss = (sbss_size > 0u || emit_empty_sbss);
+    int has_bss = sp.sony_elf_layout ? 1 : (bss_size > 0u);
+
+    IrxShdr shdrs[20];
+    size_t shnum = 0;
+    uint16_t shstrtab_shndx = 0;
+    uint32_t shoff = 0;
+
+    if (sp.sony_elf_layout) {
+        uint32_t next_idx = 3u;
+        uint32_t text_shndx = 2u;
+        uint32_t rodata_shndx = 0u, data_shndx = 0u, sdata_shndx = 0u;
+        if (has_rel_text) next_idx++;
+        if (has_rodata) rodata_shndx = next_idx++;
+        if (has_rel_rodata) next_idx++;
+        if (has_data) data_shndx = next_idx++;
+        if (has_rel_data) next_idx++;
+        if (has_sdata) sdata_shndx = next_idx++;
+        if (has_rel_sdata) next_idx++;
+        if (has_sbss) next_idx++;
+        next_idx++; /* .bss */
+        shstrtab_shndx = (uint16_t)next_idx;
+        uint32_t symtab_shndx = (uint32_t)shstrtab_shndx + 1u;
+        uint32_t strtab_shndx = symtab_shndx + 1u;
+        size_t want_shnum = (size_t)strtab_shndx + 1u;
+
+        IrxBuf shstr;
+        ib_init(&shstr);
+        ib_push_u8(&shstr, 0u);
+        uint32_t nm_iopmod = irx_add_str(&shstr, ".iopmod");
+        uint32_t nm_text = irx_add_str(&shstr, ".text");
+        uint32_t nm_rtext = has_rel_text ? irx_add_str(&shstr, ".rel.text") : 0u;
+        uint32_t nm_rodata = has_rodata ? irx_add_str(&shstr, ".rodata") : 0u;
+        uint32_t nm_rrodata = has_rel_rodata ? irx_add_str(&shstr, ".rel.rodata") : 0u;
+        uint32_t nm_data = has_data ? irx_add_str(&shstr, ".data") : 0u;
+        uint32_t nm_rdata = has_rel_data ? irx_add_str(&shstr, ".rel.data") : 0u;
+        uint32_t nm_sdata = has_sdata ? irx_add_str(&shstr, ".sdata") : 0u;
+        uint32_t nm_rsdata = has_rel_sdata ? irx_add_str(&shstr, ".rel.sdata") : 0u;
+        uint32_t nm_sbss = has_sbss ? irx_add_str(&shstr, ".sbss") : 0u;
+        uint32_t nm_bss = irx_add_str(&shstr, ".bss");
+        uint32_t nm_shstr = irx_add_str(&shstr, ".shstrtab");
+        uint32_t nm_symtab = irx_add_str(&shstr, ".symtab");
+        uint32_t nm_strtab = irx_add_str(&shstr, ".strtab");
+
+        uint32_t shstr_off = (uint32_t)out.len;
+        ib_push(&out, shstr.data, shstr.len);
+        shoff = (uint32_t)irx_align_sz(out.len, 4u);
+        ib_resize_zero(&out, (size_t)shoff + want_shnum * 40u);
+
+        uint32_t rt_off = 0, rt_sz = 0, rr_off = 0, rr_sz = 0, rd_off = 0, rd_sz = 0, rs_off = 0, rs_sz = 0;
+        if (has_rel_text) irx_write_rel_sec(&out, &text_relocs, &rt_off, &rt_sz);
+        if (has_rel_rodata) irx_write_rel_sec(&out, &rodata_relocs, &rr_off, &rr_sz);
+        if (has_rel_data) irx_write_rel_sec(&out, &data_relocs, &rd_off, &rd_sz);
+        if (has_rel_sdata) irx_write_rel_sec(&out, &sdata_relocs, &rs_off, &rs_sz);
+
+        uint32_t symtab_off = (uint32_t)irx_align_sz(out.len, 4u);
+        ib_resize_zero(&out, (size_t)symtab_off + 16u);
+        uint32_t strtab_off = (uint32_t)out.len;
+        ib_push_u8(&out, 0u);
+
+        shdrs[shnum++] = (IrxShdr){0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        shdrs[shnum++] = (IrxShdr){nm_iopmod, 0x70000080u, 0u, 0u, iopmod_off, (uint32_t)iopmod.len, 0u, 0u, 4u, 0u};
+        shdrs[shnum++] = (IrxShdr){nm_text, 1u, 6u, text_vaddr, load_off, (uint32_t)text_buf.len, 0u, 0u, sec_align, 0u};
+        if (has_rel_text) shdrs[shnum++] = (IrxShdr){nm_rtext, 9u, 0u, 0u, rt_off, rt_sz, symtab_shndx, text_shndx, 4u, 8u};
+        if (has_rodata) shdrs[shnum++] = (IrxShdr){nm_rodata, 1u, 2u, rodata_vaddr, rodata_off, (uint32_t)rodata_buf.len, 0u, 0u, rodata_align, 0u};
+        if (has_rel_rodata) shdrs[shnum++] = (IrxShdr){nm_rrodata, 9u, 0u, 0u, rr_off, rr_sz, symtab_shndx, rodata_shndx, 4u, 8u};
+        if (has_data) shdrs[shnum++] = (IrxShdr){nm_data, 1u, 3u, data_vaddr, data_off, (uint32_t)data_buf.len, 0u, 0u, data_align, 0u};
+        if (has_rel_data) shdrs[shnum++] = (IrxShdr){nm_rdata, 9u, 0u, 0u, rd_off, rd_sz, symtab_shndx, data_shndx, 4u, 8u};
+        if (has_sdata) shdrs[shnum++] = (IrxShdr){nm_sdata, 1u, 0x10000003u, sdata_vaddr, sdata_off, (uint32_t)sdata_buf.len, 0u, 0u, sdata_align, 0u};
+        if (has_rel_sdata) shdrs[shnum++] = (IrxShdr){nm_rsdata, 9u, 0u, 0u, rs_off, rs_sz, symtab_shndx, sdata_shndx, 4u, 8u};
+        if (has_sbss) shdrs[shnum++] = (IrxShdr){nm_sbss, 8u, 0x10000003u, sbss_vaddr, nobits_off, sbss_size, 0u, 0u, sbss_align, 0u};
+        shdrs[shnum++] = (IrxShdr){nm_bss, 8u, 3u, bss_vaddr, nobits_off, bss_size, 0u, 0u, bss_align, 0u};
+        shdrs[shnum++] = (IrxShdr){nm_shstr, 3u, 0u, 0u, shstr_off, (uint32_t)shstr.len, 0u, 0u, 1u, 0u};
+        shdrs[shnum++] = (IrxShdr){nm_symtab, 2u, 0u, 0u, symtab_off, 16u, strtab_shndx, 1u, 4u, 16u};
+        shdrs[shnum++] = (IrxShdr){nm_strtab, 3u, 0u, 0u, strtab_off, 1u, 0u, 0u, 1u, 0u};
+
+        IrxBuf shb;
+        ib_init(&shb);
+        for (size_t i = 0; i < shnum; i++) irx_write_shdr(&shb, &shdrs[i]);
+        memcpy(out.data + shoff, shb.data, shb.len);
+        ib_free(&shb);
+        ib_free(&shstr);
+
+        irx_write_ehdr(out.data, entry_vaddr, 52u, shoff, 2u, (uint16_t)shnum, shstrtab_shndx);
+        uint32_t iopmod_pfilesz = ((uint32_t)iopmod.len < 28u) ? 28u : (uint32_t)iopmod.len;
+        irx_write_phdr(out.data, 52u, 0x70000080u, iopmod_off, 0u, 0u, iopmod_pfilesz, 0u, 4u, 4u);
+        irx_write_phdr(out.data, 84u, 1u, load_off, text_vaddr, text_vaddr, load_filesz, load_memsz, 7u, sec_align);
+    } else {
+        uint32_t text_shndx = 2u, next_idx = 3u;
+        uint32_t rodata_shndx = has_rodata ? next_idx++ : 0u;
+        uint32_t data_shndx = has_data ? next_idx++ : 0u;
+        uint32_t sdata_shndx = has_sdata ? next_idx++ : 0u;
+        uint32_t sbss_shndx = has_sbss ? next_idx++ : 0u;
+        uint32_t bss_shndx = has_bss ? next_idx++ : 0u;
+        if (has_rel_text) next_idx++;
+        if (has_rel_rodata) next_idx++;
+        if (has_rel_data) next_idx++;
+        if (has_rel_sdata) next_idx++;
+        uint32_t symtab_shndx = next_idx;
+        uint32_t strtab_shndx = symtab_shndx + 1u;
+        shstrtab_shndx = (uint16_t)(strtab_shndx + 1u);
+
+        uint32_t rt_off = 0, rt_sz = 0, rr_off = 0, rr_sz = 0, rd_off = 0, rd_sz = 0, rs_off = 0, rs_sz = 0;
+        if (has_rel_text) irx_write_rel_sec(&out, &text_relocs, &rt_off, &rt_sz);
+        if (has_rel_rodata) irx_write_rel_sec(&out, &rodata_relocs, &rr_off, &rr_sz);
+        if (has_rel_data) irx_write_rel_sec(&out, &data_relocs, &rd_off, &rd_sz);
+        if (has_rel_sdata) irx_write_rel_sec(&out, &sdata_relocs, &rs_off, &rs_sz);
+
+        const IrxGSym **gs_sorted = (const IrxGSym **)xmalloc((globals.count ? globals.count : 1u) * sizeof(IrxGSym *));
+        size_t gsn = 0;
+        for (size_t i = 0; i < globals.cap; i++) {
+            if (globals.slots[i].name) gs_sorted[gsn++] = &globals.slots[i];
+        }
+        if (gsn > 1u) qsort(gs_sorted, gsn, sizeof(IrxGSym *), irx_cmp_gsym_ptr);
+
+        IrxBuf strtab, symtab;
+        ib_init(&strtab);
+        ib_init(&symtab);
+        ib_push_u8(&strtab, 0u);
+        ib_resize_zero(&symtab, 16u);
+        for (size_t i = 0; i < gsn; i++) {
+            const IrxGSym *gs = gs_sorted[i];
+            uint32_t st_name = irx_add_str(&strtab, gs->name);
+            uint16_t st_shndx = (uint16_t)text_shndx;
+            if (gs->bucket == IRX_B_RODATA && rodata_shndx) st_shndx = (uint16_t)rodata_shndx;
+            else if (gs->bucket == IRX_B_DATA && data_shndx) st_shndx = (uint16_t)data_shndx;
+            else if (gs->bucket == IRX_B_SDATA && sdata_shndx) st_shndx = (uint16_t)sdata_shndx;
+            else if (gs->bucket == IRX_B_SBSS && sbss_shndx) st_shndx = (uint16_t)sbss_shndx;
+            else if (gs->bucket == IRX_B_BSS && bss_shndx) st_shndx = (uint16_t)bss_shndx;
+            ib_push_u32le(&symtab, st_name);
+            ib_push_u32le(&symtab, gs->vaddr);
+            ib_push_u32le(&symtab, gs->size);
+            ib_push_u8(&symtab, (uint8_t)((gs->bind << 4) | (gs->kind & 0x0fu)));
+            ib_push_u8(&symtab, 0u);
+            ib_push_u16le(&symtab, st_shndx);
+        }
+        free(gs_sorted);
+
+        uint32_t symtab_off = (uint32_t)irx_align_sz(out.len, 4u);
+        ib_resize_zero(&out, (size_t)symtab_off);
+        ib_push(&out, symtab.data, symtab.len);
+        uint32_t strtab_off = (uint32_t)out.len;
+        ib_push(&out, strtab.data, strtab.len);
+
+        IrxBuf shstr;
+        ib_init(&shstr);
+        ib_push_u8(&shstr, 0u);
+        shdrs[shnum++] = (IrxShdr){0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".iopmod"), 0x70000080u, 0u, 0u, iopmod_off, (uint32_t)iopmod.len, 0u, 0u, 4u, 0u};
+        shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".text"), 1u, 6u, text_vaddr, load_off, (uint32_t)text_buf.len, 0u, 0u, sec_align, 0u};
+        if (has_rodata) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".rodata"), 1u, 2u, rodata_vaddr, rodata_off, (uint32_t)rodata_buf.len, 0u, 0u, rodata_align, 0u};
+        if (has_data) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".data"), 1u, 3u, data_vaddr, data_off, (uint32_t)data_buf.len, 0u, 0u, data_align, 0u};
+        if (has_sdata) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".sdata"), 1u, 0x10000003u, sdata_vaddr, sdata_off, (uint32_t)sdata_buf.len, 0u, 0u, sdata_align, 0u};
+        if (has_sbss) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".sbss"), 8u, 0x10000003u, sbss_vaddr, nobits_off, sbss_size, 0u, 0u, sbss_align, 0u};
+        if (has_bss) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".bss"), 8u, 3u, bss_vaddr, nobits_off, bss_size, 0u, 0u, bss_align, 0u};
+        if (has_rel_text) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".rel.text"), 9u, 0u, 0u, rt_off, rt_sz, symtab_shndx, text_shndx, 4u, 8u};
+        if (has_rel_rodata) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".rel.rodata"), 9u, 0u, 0u, rr_off, rr_sz, symtab_shndx, rodata_shndx, 4u, 8u};
+        if (has_rel_data) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".rel.data"), 9u, 0u, 0u, rd_off, rd_sz, symtab_shndx, data_shndx, 4u, 8u};
+        if (has_rel_sdata) shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".rel.sdata"), 9u, 0u, 0u, rs_off, rs_sz, symtab_shndx, sdata_shndx, 4u, 8u};
+        shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".symtab"), 2u, 0u, 0u, symtab_off, (uint32_t)symtab.len, strtab_shndx, 1u, 4u, 16u};
+        shdrs[shnum++] = (IrxShdr){irx_add_str(&shstr, ".strtab"), 3u, 0u, 0u, strtab_off, (uint32_t)strtab.len, 0u, 0u, 1u, 0u};
+        uint32_t nm_shstr = irx_add_str(&shstr, ".shstrtab");
+        uint32_t shstr_off = (uint32_t)out.len;
+        ib_push(&out, shstr.data, shstr.len);
+        shdrs[shnum++] = (IrxShdr){nm_shstr, 3u, 0u, 0u, shstr_off, (uint32_t)shstr.len, 0u, 0u, 1u, 0u};
+
+        shoff = (uint32_t)irx_align_sz(out.len, 4u);
+        ib_resize_zero(&out, (size_t)shoff);
+        for (size_t i = 0; i < shnum; i++) irx_write_shdr(&out, &shdrs[i]);
+
+        irx_write_ehdr(out.data, entry_vaddr, 52u, shoff, 2u, (uint16_t)shnum, shstrtab_shndx);
+        irx_write_phdr(out.data, 52u, 0x70000080u, iopmod_off, 0u, 0u, (uint32_t)iopmod.len, (uint32_t)iopmod.len, 4u, 4u);
+        irx_write_phdr(out.data, 84u, 1u, load_off, text_vaddr, text_vaddr, load_filesz, load_memsz, 7u, sec_align);
+        ib_free(&symtab);
+        ib_free(&strtab);
+        ib_free(&shstr);
+    }
+
+    write_file_all(out_path, out.data, out.len);
+
+    ib_free(&out);
+    ib_free(&iopmod);
+    ib_free(&text_buf);
+    ib_free(&rodata_buf);
+    ib_free(&data_buf);
+    ib_free(&sdata_buf);
+    free(text_relocs.items);
+    free(rodata_relocs.items);
+    free(data_relocs.items);
+    free(sdata_relocs.items);
+    gm_free(&globals);
+    for (size_t oi = 0; oi < obj_n; oi++) {
+        free(objs[oi].secs);
+        free(objs[oi].buf);
+    }
+    free(objs);
+    irx_free_spec(&sp);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     (void)wr_u16le;
     if (argc < 2) die("usage: build_tool <subcommand> [args...]");
@@ -1682,6 +3423,7 @@ int main(int argc, char **argv) {
     }
     if (strcmp(argv[1], "vu-include") == 0) return cmd_vu_include(argc, argv);
     if (strcmp(argv[1], "vu-obj-s") == 0) return cmd_vu_obj_s(argc, argv);
+    if (strcmp(argv[1], "link-irx") == 0) return cmd_link_irx(argc, argv);
     int r = build_tool_common_dispatch(argc, argv);
     if (r >= 0) return r;
     fprintf(stderr, "error: unknown subcommand: %s\n", argv[1]);

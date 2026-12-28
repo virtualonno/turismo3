@@ -1,0 +1,20 @@
+layout	sony_iopfixup
+module_name	MemoryClear
+module_version	0x0101
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+export_table	memclear	0x0101	0x0000
+export_fn	0	start
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+import_table	sysmem	0x0101	0x0000
+import_fn	4	AllocSysMemory
+import_fn	5	FreeSysMemory
+import_fn	7	QueryMaxFreeMemSize
+import_table	intrman	0x0102	0x0000
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_table	sysclib	0x0101	0x0000
+import_fn	14	memset

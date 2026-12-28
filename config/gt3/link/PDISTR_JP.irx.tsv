@@ -1,0 +1,85 @@
+layout	sony_iopfixup
+module_name	PDI_Streaming_service
+module_version	0x0106
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+export_table	pdistr	0x0106	0x0000
+export_fn	0	_retonly
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+export_fn	4	pdiBgmPlay
+export_fn	5	pdiBgmStop
+export_fn	6	pdiBgmSetVolume
+export_fn	7	pdiMpegOpenRingBuf
+export_fn	8	pdiMpegClose
+import_table	libpdi	0x010a	0x0000
+import_fn	5	pdiFileOpen
+import_fn	6	pdiFileClose
+import_fn	9	pdiFileSeek
+import_fn	11	pdiAllocMemory
+import_fn	12	pdiAllocMemoryLast
+import_fn	13	pdiAllocMemoryRange
+import_fn	14	pdiFreeMemory
+import_fn	26	pdiCreateAndStartThreadSimple
+import_fn	27	pdiStartJoinThread
+import_fn	28	pdiJoinThread
+import_fn	29	pdiExitJoinThread
+import_fn	30	pdiCreateSema
+import_fn	33	pdiWaitSema
+import_fn	35	pdiSignalSema
+import_fn	39	pdiSifReadToRingBuf
+import_fn	40	pdiSifWriteFromRingBuf
+import_fn	51	pdiFileReadThread
+import_fn	53	pdiFileWriteThread
+import_fn	65	pdiRingBufInit
+import_fn	67	pdiRingBufAbort
+import_fn	68	pdiRingBufSetEof
+import_fn	69	pdiRingBufWaitEof
+import_fn	70	pdiRingBufDestroy
+import_fn	83	pdiRingBufWrite
+import_fn	84	pdiRingBufRead
+import_fn	85	pdiRingBufGetU8Raw
+import_fn	88	pdiRingBufGetU32
+import_fn	90	pdiRingBufPutU8
+import_fn	91	pdiRingBufCopy
+import_table	pdicdvd	0x0105	0x0000
+import_fn	11	pdiCdvdAcquire
+import_fn	12	pdiCdvdRelease
+import_fn	13	pdiCdvdInitStream
+import_fn	17	pdiCdvdReadStreamThread
+import_table	pdispu2	0x0109	0x0000
+import_fn	4	pdiSpuVolumeInit
+import_fn	10	pdiSpuVolCtrlSetMaster
+import_fn	35	pdiSpuRingStreamRun
+import_fn	41	pdiSpuClockInit
+import_fn	43	pdiSpuClockSetLoop
+import_fn	44	pdiSpuClockSetRange
+import_fn	47	pdiSpuClockPause
+import_fn	48	pdiSpuClockResume
+import_fn	50	pdiSpuClockStop
+import_fn	51	pdiSpuClockDestroy
+import_fn	52	pdiSpuAdpcmStreamInit
+import_fn	55	pdiSpuAdpcmStreamThread
+import_fn	58	pdiSpuPcmStreamInit
+import_fn	61	pdiSpuPcmStreamThread
+import_table	intrman	0x0102	0x0000
+import_fn	17	CpuSuspendIntr
+import_fn	18	CpuResumeIntr
+import_table	ioman	0x0104	0x0000
+import_fn	4	open
+import_fn	5	close
+import_fn	8	lseek
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	sifcmd	0x0101	0x0000
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	sysclib	0x0101	0x0000
+import_fn	4	setjmp
+import_fn	14	memset
+import_fn	20	strcat
+import_table	thbase	0x0101	0x0000
+import_fn	20	GetThreadId

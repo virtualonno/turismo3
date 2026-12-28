@@ -1,0 +1,105 @@
+layout	sony_iopfixup
+module_name	mcman_tool
+module_version	0x0217
+entry	start
+module_info_symbol	Module
+retonly_symbol	_retonly
+exports_before_text	1
+export_table	mcman	0x0206	0x0000
+export_fn	0	_retonly
+export_fn	1	_retonly
+export_fn	2	_retonly
+export_fn	3	_retonly
+export_fn	4	_retonly
+export_fn	5	McDetectCard
+export_fn	6	McOpen
+export_fn	7	McClose
+export_fn	8	McRead
+export_fn	9	McWrite
+export_fn	10	McSeek
+export_fn	11	McFormat
+export_fn	12	McGetDir
+export_fn	13	McDelete
+export_fn	14	McFlush
+export_fn	15	McChDir
+export_fn	16	McSetFileInfo
+export_fn	17	McEraseBlock
+export_fn	18	McReadPage
+export_fn	19	McWritePage
+export_fn	20	McDataChecksum
+export_fn	21	McDetectCard2
+export_fn	22	McGetFormat
+export_fn	23	McGetEntSpace
+export_fn	24	McReplaceBadBlock
+export_fn	25	McCloseAll
+export_fn	26	McGetSlotMax
+export_fn	27	_retonly
+export_fn	28	_retonly
+export_fn	29	McReadPS1PDACard
+export_fn	30	McWritePS1PDACard
+export_fn	31	_retonly
+export_fn	32	_retonly
+export_fn	33	_retonly
+export_fn	34	_retonly
+export_fn	35	_retonly
+export_fn	36	McUnformat
+export_fn	37	McRetOnly
+export_fn	38	McGetFreeClusters
+export_fn	39	McGetMcType
+export_fn	40	McSetPS1CardFlag
+export_fn	41	_retonly
+export_fn	42	McGetModuleInfo
+export_fn	43	McGetCardSpec
+export_fn	44	McGetFATentry
+export_fn	45	McCheckBlock
+export_fn	46	McSetFATentry
+export_fn	47	McReadDirEntry
+export_fn	48	Mc1stCacheEntSetWrFlagOff
+export_fn	49	McCacheDirEntry
+export_fn	50	McReadCluster
+export_fn	51	McFlushCache
+export_fn	52	McEraseBlock2
+export_fn	53	McGetSema
+export_fn	54	McTestCard
+export_fn	55	_retonly
+import_table	loadcore	0x0101	0x0000
+import_fn	6	RegisterLibraryEntries
+import_table	intrman	0x0102	0x0000
+import_fn	9	CpuEnableIntr
+import_table	sio2man	0x0203	0x0000
+import_fn	24	sio2_mc_transfer_init
+import_fn	25	sio2_transfer
+import_fn	26	sio2_transfer_reset
+import_fn	57	sio2_mtap_change_slot
+import_fn	59	sio2_mtap_get_slot_max2
+import_table	sysclib	0x0101	0x0000
+import_fn	12	memcpy
+import_fn	14	memset
+import_fn	20	strcat
+import_fn	22	strcmp
+import_fn	23	strcpy
+import_fn	27	strlen
+import_fn	29	strncmp
+import_fn	30	strncpy
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	thbase	0x0101	0x0000
+import_fn	35	SetAlarm
+import_fn	39	USec2SysClock
+import_table	thsemap	0x0101	0x0000
+import_fn	4	CreateSema
+import_fn	5	DeleteSema
+import_fn	6	SignalSema
+import_fn	7	iSignalSema
+import_fn	8	WaitSema
+import_table	modload	0x0101	0x0000
+import_fn	13	SetCheckKelfPathCallback
+import_table	ioman	0x0104	0x0000
+import_fn	20	AddDrv
+import_fn	21	DelDrv
+import_table	secrman	0x0103	0x0000
+import_fn	4	SecrSetMcCommandHandler
+import_fn	5	SecrSetMcDevIDHandler
+import_fn	6	SecrAuthCard
+import_table	cdvdman	0x0101	0x0000
+import_fn	51	sceCdRC

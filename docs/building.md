@@ -1,41 +1,50 @@
-# Building and verifying the six EE programs
+# Building and verifying the full-disc EE and IOP programs
 
-All six Emotion Engine executables — the three boot loaders (`PBPX_955.03`, `SCPS_150.09`,
-`SCES_502.94`) and the three initialized flat `CORE.GT3` images (`CORE_US`, `CORE_JP`, `CORE_EU`)
-— build and link into whole-image byte-exact outputs from reconstructed source and extracted retail
-content (`0` archive members, `0` differing bytes), and pass the 256-byte relocation shift check. A
-complete build reproduces all six [executable identities](build-identities.md) independently.
+All 29 unique executables covering all 54 retail disc executables — the three Emotion Engine boot
+loaders (`PBPX_955.03`, `SCPS_150.09`, `SCES_502.94`), the three initialized flat `CORE.GT3`
+images (`CORE_US`, `CORE_JP`, `CORE_EU`), and all 16 on-disc IOP `.IRX` modules (`23` unique
+regional binaries covering all `48` disc `.IRX` slots) — build and link into whole-image byte-exact
+outputs from reconstructed source and extracted retail content (`39,435` exact routines across
+all 29 binaries, `0` archive members, `0` differing bytes), and pass the 256-byte relocation shift
+check (`29/29`). A complete build reproduces all 29 [executable identities](build-identities.md)
+independently.
 
-A standalone POSIX build script (`build.sh`) ships in the public repository to extract declared
-retail assets (`config/gt3/assets.tsv`), compile, assemble, link and SHA-256-verify all six
-executables using reader-supplied toolchain binaries, SDK headers and original executables
-(`EE_CC`, `EE_CXX`, `EE_AS`, `EE_LD`, `EE_OBJCOPY`, `EE_STRIP`, `EE_KIT_HEADERS`, optional
-`EE_KIT_LIBS`, and `ORIG_*`; run `sh build.sh --help`). `.github/workflows/verify.yml` publishes
-the committed match reports exported from verified local builds without compiling proprietary SDK
-headers in CI. Building and verification run through the configured recipes and extracted content
-manifests in the target configuration.
+A standalone POSIX build script (`build.sh` paired with its C99 `build_tool.c` helper) ships in the
+public repository to extract declared retail assets (`config/gt3/assets.tsv`), compile, assemble,
+link (including declarative `sony_iopfixup` `ET_MIPS_IOP` linking for all 23 unique IOP `.IRX`
+binaries) and SHA-256-verify all 29 unique executables using reader-supplied toolchain binaries,
+SDK headers and original executables (`sh build.sh --help`). `.github/workflows/verify.yml`
+publishes the committed match reports exported from verified local builds without compiling
+proprietary SDK headers in CI. Building and verification run through the configured recipes and
+extracted content manifests in the target configuration.
 
 ## Reference inputs and compiler environment
 
-Each regional release supplies two on-disc program files (the boot ELF and packed `CORE.GT3`), an
-original disc image, and the separately derived initialized flat CORE image loaded at `0x00100000`.
-Original discs, executables, compiler binaries, SDK archives and extracted binary content stay
-outside this repository. Checking input digests verifies source media before running any
-compilation, not the result of a build:
+Each regional release supplies two on-disc EE program files (the boot ELF and packed `CORE.GT3`),
+an original disc image, the separately derived initialized flat CORE image loaded at `0x00100000`,
+and 16 on-disc `.IRX` modules. Original discs, executables, compiler binaries, SDK archives and
+extracted binary content stay outside this repository. Checking input digests verifies source media
+before running any compilation, not the result of a build:
 
 ```sh
-sha256sum PBPX_955.03 CORE.GT3 CORE.GT3.bin
+sha256sum PBPX_955.03 CORE.GT3 CORE.GT3.bin ILINK.IRX MCMAN.IRX
 ```
 
-All six executables target little-endian R5900 with EABI64 using Sony EE GCC `2.9-ee-991111-01`
-(Tool Chain 2.0 / DTL-S13010), the matching `ee-as` assembler (default flags `-mabi=eabi -g`) and
-Sony PS2 SDK 2.2.2–2.2.4, C++, GCC and newlib headers. Each loader and companion CORE define one
-edition guard (`VERSION_US`, `VERSION_JP` or `VERSION_EU`).
+- **Emotion Engine (6 builds):** little-endian R5900 with EABI64 using Sony EE GCC
+  `2.9-ee-991111-01` (Tool Chain 2.0 / DTL-S13010), the matching `ee-as` assembler (default flags
+  `-mabi=eabi -g`) and Sony PS2 SDK 2.2.2–2.2.4, C++, GCC and newlib headers. Each loader and
+  companion CORE define one edition guard (`VERSION_US`, `VERSION_JP` or `VERSION_EU`).
+- **I/O Processor (23 unique builds covering 48 disc `.IRX` slots):** little-endian MIPS I R3000A
+  with O32 ABI using Sony IOP GCC `2.8.1` (`mipsel-scei-elfl`, Tool Chain 2.0 / DTL-S13010) and
+  `iop-as` (base C flags `-G0 -fno-pic -Wall`, assembler `-EL`) with clean-room IOP headers under
+  [`include/iop/`](../include/iop/). Nine `.IRX` modules are byte-identical across US, Japan and
+  Europe; the seven modules that diverge in Japan (`ILINK`, `MCMAN`, `USBD`, `PDISPU2`, `PDIUSB`,
+  `PDISTR`, `MCSERV`) compile both regional binaries from one source tree via `#ifdef VERSION_JP`.
 
-## Per-unit compiler recipes
+## Per-unit EE compiler recipes
 
 Replacing per-unit flags with a single global flag set alters delay-slot scheduling, small-data
-addressing, debug line boundaries and strength reduction. The build recipes group translation
+addressing, debug line boundaries and strength reduction. The EE build recipes group translation
 units by observable compiler behavior:
 
 | Recipe family | Flags | Representative units and observable effect |
@@ -56,10 +65,31 @@ units by observable compiler behavior:
 | Frame hooks (`loader-frames`) | `-O0 -G8` | `src/loader/frames.c`, `src/core/lib/frames.c`; slim registration hooks paired with native `collect2` table synthesis |
 | Runtime C++ support (`libgcc-eh`, `libgcc-cxx`, `libgcc-cxx-keep`) | `-O2 -G0` with `-fexceptions` or `-fkeep-inline-functions` | `_eh.c`, `exception.cc`, `tinfo.cc`, `tinfo2.cc`, `opnew.cc` |
 
+## IOP compiler recipes and `sony_iopfixup` IRX linking
+
+All 16 IOP `.IRX` modules compile with `iop-gcc 2.8.1` (`-G0 -fno-pic -Wall`) across five recipes:
+
+| IOP recipe | Additional flags | Modules |
+| --- | --- | --- |
+| `iop_o0_soft` | `-O0 -msoft-float -Werror` | `MEM2MB` |
+| `iop_o2_soft` | `-O2 -msoft-float -Werror` | `LIBPDI`, `PDICDVD`, `PDISPU2` (`US/EU`, `JP`), `PDIUSB` (`US/EU`, `JP`), `MEMCLEAR` |
+| `iop_o2_hard` | `-O2 -mhard-float -Werror` | `LIBSD`, `PDISTR` (`US/EU`, `JP`), `PDI1394`, `MCSERV` (`US/EU`, `JP`) |
+| `iop_o2_g_hard` | `-O2 -g -mhard-float -Werror` | `MCMAN` (`US/EU`, `JP`), `PADMAN`, `USBD` (`US/EU`, `JP`), `MTAPMAN`, `SIO2MAN` |
+| `iop_o2_hard_ilink` | `-O2 -mhard-float` | `ILINK` (`US/EU`, `JP`) |
+
+Each IOP module links declaratively under the `sony_iopfixup` layout into a stripped `ET_MIPS_IOP`
+relocatable image (reproduced standalone by `build.sh` via its C99 `build_tool.c` helper). From the
+compiled unit objects and each module's declared export/import tables, the linker synthesizes the
+`.iopmod` header (`Module` metadata, entry point, `_gp`, section sizes), `_retonly` lifecycle stub,
+IRX export table(s), IRX import stub tables, `R_MIPS_32`/`R_MIPS_26`/`R_MIPS_HI16`/`R_MIPS_LO16`
+relocation stream, and post-import helper placement (`src/iop/pdi/pdispu2/divdi3.c` in `PDISPU2`).
+All 23 unique `.IRX` images link from `103` compiled/assembled IOP source units (`0` archive
+members, `0` extracted binary payloads) with `0` differing bytes against the retail disc modules.
+
 ## Extracted binary content and generated VU includes
 
-Media payloads extracted from the original executables are declared in the content manifest
-and included at compile time; their exact lengths, addresses and SHA-256 digests are listed in
+Media payloads extracted from the original EE executables are declared in the content manifest and
+included at compile time; their exact lengths, addresses and SHA-256 digests are listed in
 [build identities](build-identities.md#extracted-retail-content).
 
 - **Boot loaders:** regional gzip startup picture in [startup_image.cpp](../src/loader/startup_image.cpp).
@@ -119,20 +149,23 @@ return and shifting subsequent section sizes and alignments across all three loa
 
 Three distinct comparison layers establish different properties:
 
-1. **Routine and object comparison:** compiles each translation unit with its declared recipe and
-   compares instruction streams, relocation symbols and addends against each target executable
-   containing that unit (`36,944 / 36,944` exact routines). Object agreement does not by itself
-   establish link order, cross-unit padding or static data ownership.
+1. **Routine and object comparison:** compiles each EE and IOP translation unit with its declared
+   recipe and compares instruction streams, relocation symbols and addends against each target
+   executable containing that unit (`39,435 / 39,435` exact routines: `36,944` EE + `2,491`
+   IOP). Object agreement does not by itself establish link order, cross-unit padding or static data
+   ownership.
 2. **Whole-program image and shift comparison:** links each complete executable from compiled
    units and extracted content (`0` archive members), compares whole-file SHA-256 digests for all
-   three boot ELFs and exact initialized flat-image bytes (`0x00100000` through initialized image
-   end, excluding BSS) for all three CORE images (`6/6` byte-exact, `0` differing bytes), and
-   verifies that shifting all six images by `256` bytes resolves every relocation cleanly.
-3. **Bounded runtime comparison:** executes original and rebuilt executables under the same disc,
+   three boot ELFs and all 23 unique IOP `.IRX` modules plus exact initialized flat-image bytes
+   (`0x00100000` through initialized image end, excluding BSS) for all three CORE images (`29/29`
+   byte-exact covering all `54/54` disc executables, `0` differing bytes), and verifies that
+   shifting all 29 images by `256` bytes resolves every relocation cleanly.
+3. **Bounded runtime comparison:** executes original and rebuilt EE executables under the same disc,
    video standard, cache configuration and step cap (180 frames across all three boot loaders —
    `boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00` — and 60 frames across all three flat
    `CORE.GT3` main game engines — `boot_core_usa_v1_10`, `boot_core_japan_v1_01`,
    `boot_core_europe_v2_00`), comparing program counter, display hash, graphics counters, module
-   loads, console log, dirty memory and memory diagnostics. Recorded runs exercise 2,017 live
-   routines through full 16-module IOP initialization across all six executables; gameplay beyond
-   startup remains unverified (see [observed loader execution](history.md#observed-loader-execution)).
+   loads, console log, dirty memory and memory diagnostics (`6/6` EE lockstep parity). Recorded runs
+   exercise `2,017` live routines through full 16-module IOP initialization across all six EE
+   executables; gameplay beyond startup and standalone IOP emulation parity remain outside this
+   runtime suite (see [observed loader execution](history.md#observed-loader-execution)).

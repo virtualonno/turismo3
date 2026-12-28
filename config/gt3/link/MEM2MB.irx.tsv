@@ -1,0 +1,13 @@
+layout	sony_iopfixup
+module_name	
+module_version	0x0000
+entry	start
+module_info_symbol	
+retonly_symbol	
+import_table	sysmem	0x0101	0x0000
+import_fn	3	QuerySysMemInternal
+import_table	loadcore	0x0101	0x0000
+import_fn	11	QueryLibraryEntryTable
+import_fn	12	QueryBootMode
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
