@@ -1,4 +1,4 @@
-# Three views make the reflection target
+# Environment maps and reflection rendering
 
 Car body reflections are synthesized at run time into a `128 × 256` GS surface by rendering the
 surrounding sky and course three times at 120° azimuth intervals and compositing each capture

@@ -1,4 +1,4 @@
-# From the boot ELF to CORE
+# Program map
 
 The Emotion Engine runs two independent programs at non-overlapping addresses. Both compile to
 little-endian R5900 EABI64 with 32-bit pointers, 64-bit `long` and 16-byte stack alignment. Each
@@ -98,7 +98,7 @@ through named routines and worked numerical edge cases. Cross-edition tables liv
 - [Boot image selection and display](systems/boot-and-display.md) — candidate version probes,
   splash display thread, GS VRAM page `0x50000`, semaphore join, failure paths and `_ExecPS2`
   handoff.
-- [From DVD sectors to inflated files](systems/volume-and-streaming.md) — `gt3.vol` RoFS header
+- [Disc volumes and asset streaming](systems/volume-and-streaming.md) — `gt3.vol` RoFS header
   probe, sector rounding, `loadWorkerMain()` chunked pipe reads and `GZIP::InflateLoader`.
 - [Arena ownership and free space](systems/allocation-and-lifetimes.md) — `pdistd::Allocator`
   16-byte block headers, free-list search, alignment gaps, splits and the `0x22000`-byte race pool.
@@ -114,7 +114,7 @@ through named routines and worked numerical edge cases. Cross-edition tables liv
 
 - [Graphics paths and vector uploads](systems/pgl-gs-and-vector-units.md) — three PGL DMA paths,
   VU1 microcode decoding, VIF MPG chunk construction and GS interrupt handlers.
-- [Three views make the reflection target](systems/environment-maps.md) — `128 × 256` color/depth
+- [Environment maps and reflection rendering](systems/environment-maps.md) — `128 × 256` color/depth
   reflection captures, three-pass `120°` rotation compositing onto `envmapModel` and empty-list
   fallback.
 

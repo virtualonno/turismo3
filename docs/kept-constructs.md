@@ -1,4 +1,4 @@
-# Constructs the original's bytes need
+# Kept compiler constructs
 
 The original's code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no loop compiles alike. Each one below is in the source because the original's bytes need it; the first list says what each is and why, the second keeps the few whose cause is not established.
 

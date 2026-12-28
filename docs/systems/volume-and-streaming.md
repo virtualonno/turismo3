@@ -1,4 +1,4 @@
-# From DVD sectors to inflated files
+# Disc volumes and asset streaming
 
 CORE loads game data from `gt3.vol`, a sector-addressed RoFS volume mounted through a dedicated
 worker thread and a `0x40000`-byte pipe. Unlike the boot loader's six-byte-prefixed `CORE.GT3`
