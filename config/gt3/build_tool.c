@@ -1765,6 +1765,10 @@ typedef struct {
     int preserve_empty_sbss;
     int exports_before_text;
     size_t post_import_objects;
+    uint32_t small_common_limit;
+    char **commons_order;
+    size_t com_order_n;
+    size_t com_order_cap;
     char *module_name;
     uint16_t module_version;
     char *entry_symbol;
@@ -1789,6 +1793,77 @@ static void irx_stub_add_fn(IrxStubTable *t, uint16_t ord, const char *sym) {
     t->fns[t->fn_n].ordinal = ord;
     t->fns[t->fn_n].symbol = xstrdup(sym);
     t->fn_n++;
+}
+
+static void irx_add_common_order(IrxSpec *sp, const char *sym, size_t n) {
+    while (n > 0u && (sym[0] == ' ' || sym[0] == '\t')) {
+        sym++;
+        n--;
+    }
+    while (n > 0u && (sym[n - 1u] == ' ' || sym[n - 1u] == '\t' || sym[n - 1u] == '\r')) {
+        n--;
+    }
+    if (n == 0u) return;
+    if (sp->com_order_n == sp->com_order_cap) {
+        sp->com_order_cap = sp->com_order_cap ? (sp->com_order_cap * 2u) : 32u;
+        sp->commons_order = (char **)xrealloc(sp->commons_order, sp->com_order_cap * sizeof(char *));
+    }
+    sp->commons_order[sp->com_order_n++] = xstrndup(sym, n);
+}
+
+static void irx_clear_common_order(IrxSpec *sp) {
+    for (size_t i = 0; i < sp->com_order_n; i++) free(sp->commons_order[i]);
+    free(sp->commons_order);
+    sp->commons_order = NULL;
+    sp->com_order_n = 0u;
+    sp->com_order_cap = 0u;
+}
+
+static void irx_add_common_order_csv(IrxSpec *sp, const char *s) {
+    const char *p = s;
+    while (*p) {
+        const char *st = p;
+        while (*p && *p != ',' && *p != '\n' && *p != '\r') p++;
+        irx_add_common_order(sp, st, (size_t)(p - st));
+        if (*p) p++;
+    }
+}
+
+static void irx_load_common_order_arg(IrxSpec *sp, const char *arg) {
+    irx_clear_common_order(sp);
+    if (!arg || !arg[0]) return;
+    const char *fpath = (arg[0] == '@') ? (arg + 1) : arg;
+    int force_file = (arg[0] == '@') ? 1 : 0;
+    FILE *probe = fopen(fpath, "rb");
+    if (probe) {
+        fclose(probe);
+        size_t flen = 0u;
+        uint8_t *fbuf = read_file_all(fpath, &flen);
+        const char *cb = (const char *)fbuf;
+        size_t pos = 0u;
+        while (pos < flen) {
+            size_t ls = pos;
+            while (pos < flen && cb[pos] != '\n') pos++;
+            size_t le = pos;
+            if (le > ls && cb[le - 1u] == '\r') le--;
+            if (pos < flen) pos++;
+            size_t k = ls;
+            while (k < le && (cb[k] == ' ' || cb[k] == '\t')) k++;
+            if (k == le || cb[k] == '#') continue;
+            while (k < le) {
+                size_t ts = k;
+                while (k < le && cb[k] != ',') k++;
+                irx_add_common_order(sp, cb + ts, k - ts);
+                if (k < le) k++;
+            }
+        }
+        free(fbuf);
+    } else if (force_file) {
+        fprintf(stderr, "error: link-irx: cannot open commons-order file `%s`\n", fpath);
+        exit(1);
+    } else {
+        irx_add_common_order_csv(sp, arg);
+    }
 }
 
 static void irx_parse_spec(const char *path, IrxSpec *sp) {
@@ -1882,6 +1957,12 @@ static void irx_parse_spec(const char *path, IrxSpec *sp) {
             sp->exports_before_text = (parse_u64(val) != 0u) ? 1 : 0;
         } else if (strcmp(key, "post_import_objects") == 0) {
             sp->post_import_objects = (size_t)parse_u64(val);
+        } else if (strcmp(key, "small_common_limit") == 0) {
+            sp->small_common_limit = (uint32_t)parse_u64(val);
+        } else if (strcmp(key, "common_order") == 0) {
+            irx_add_common_order(sp, val, strlen(val));
+        } else if (strcmp(key, "commons_order") == 0) {
+            irx_add_common_order_csv(sp, val);
         } else if (strcmp(key, "export_table") == 0 || strcmp(key, "import_table") == 0) {
             char *t2 = strchr(val, '\t');
             char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
@@ -1926,6 +2007,7 @@ static void irx_parse_spec(const char *path, IrxSpec *sp) {
 }
 
 static void irx_free_spec(IrxSpec *sp) {
+    irx_clear_common_order(sp);
     free(sp->module_name);
     free(sp->entry_symbol);
     free(sp->module_info_symbol);
@@ -2446,10 +2528,44 @@ static void irx_archive_collect_members(const uint8_t *abuf, size_t alen,
 }
 
 static int cmd_link_irx(int argc, char **argv) {
-    if (argc < 5) die("usage: build_tool link-irx <spec.tsv> <out.irx> <obj_or_a>...");
+    int has_cli_small = 0;
+    uint32_t cli_small = 0u;
+    int has_cli_order = 0;
+    const char *cli_order = NULL;
+    char **pos_args = (char **)xmalloc((size_t)(argc > 2 ? argc - 2 : 1) * sizeof(char *));
+    size_t pos_n = 0u;
+    int end_opts = 0;
+    for (int i = 2; i < argc; i++) {
+        const char *a = argv[i];
+        if (!end_opts && strcmp(a, "--") == 0) {
+            end_opts = 1;
+        } else if (!end_opts && strcmp(a, "--small-common-limit") == 0) {
+            if (i + 1 >= argc) die("link-irx: --small-common-limit requires a value");
+            has_cli_small = 1;
+            cli_small = (uint32_t)parse_u64(argv[++i]);
+        } else if (!end_opts && strncmp(a, "--small-common-limit=", 21) == 0) {
+            has_cli_small = 1;
+            cli_small = (uint32_t)parse_u64(a + 21);
+        } else if (!end_opts && strcmp(a, "--commons-order") == 0) {
+            if (i + 1 >= argc) die("link-irx: --commons-order requires a value");
+            has_cli_order = 1;
+            cli_order = argv[++i];
+        } else if (!end_opts && strncmp(a, "--commons-order=", 16) == 0) {
+            has_cli_order = 1;
+            cli_order = a + 16;
+        } else {
+            pos_args[pos_n++] = argv[i];
+        }
+    }
+    if (pos_n < 3u) {
+        free(pos_args);
+        die("usage: build_tool link-irx [--small-common-limit N] [--commons-order <comma-or-file>] <spec.tsv> <out.irx> <obj_or_a>...");
+    }
     IrxSpec sp;
-    irx_parse_spec(argv[2], &sp);
-    const char *out_path = argv[3];
+    irx_parse_spec(pos_args[0], &sp);
+    if (has_cli_small) sp.small_common_limit = cli_small;
+    if (has_cli_order) irx_load_common_order_arg(&sp, cli_order);
+    const char *out_path = pos_args[1];
     uint32_t base = sp.load_base;
     if ((base & 3u) != 0u) die("link-irx: load_base must be 4-byte aligned");
     uint32_t sec_align = sp.sec_align;
@@ -2461,9 +2577,9 @@ static int cmd_link_irx(int argc, char **argv) {
     size_t *ar_lens = NULL;
     size_t ar_n = 0, ar_cap = 0;
 
-    for (int i = 4; i < argc; i++) {
+    for (size_t i = 2u; i < pos_n; i++) {
         size_t len = 0;
-        uint8_t *buf = read_file_all(argv[i], &len);
+        uint8_t *buf = read_file_all(pos_args[i], &len);
         if (len >= 8u && memcmp(buf, "!<arch>\n", 8) == 0) {
             if (ar_n == ar_cap) {
                 ar_cap = ar_cap ? (ar_cap * 2u) : 4u;
@@ -2481,6 +2597,7 @@ static int cmd_link_irx(int argc, char **argv) {
             irx_parse_obj(buf, len, &objs[obj_n++]);
         }
     }
+    free(pos_args);
     size_t post_added = 0;
     for (size_t ai = 0; ai < ar_n; ai++) {
         irx_archive_collect_members(ar_bufs[ai], ar_lens[ai], &objs, &obj_n, &obj_cap, &post_added, &sp);
@@ -2816,7 +2933,8 @@ static int cmd_link_irx(int argc, char **argv) {
         cursor = sdata_vaddr + ssz;
     }
 
-    /* Allocate SHN_COMMON symbols in deterministic sorted order. */
+    /* Allocate SHN_COMMON symbols: explicit commons_order first, then remaining alphabetically.
+       Route symbols with size <= small_common_limit into .sbss when small_common_limit > 0. */
     SymMap defined_names;
     sm_init(&defined_names, 512u);
     for (size_t oi = 0; oi < obj_n; oi++) {
@@ -2831,10 +2949,31 @@ static int cmd_link_irx(int argc, char **argv) {
             }
         }
     }
+    SymMap scheduled_commons;
+    sm_init(&scheduled_commons, 256u);
+    for (size_t i = 0; i < sp.com_order_n; i++) {
+        const char *nm = sp.commons_order[i];
+        SymRec *cr = sm_find(&common_map, nm);
+        if (!cr || !cr->is_common) continue;
+        if (sm_find(&defined_names, nm) || sm_find(&imp_syms, nm)) continue;
+        if (sm_find(&scheduled_commons, nm)) continue;
+        sm_upsert(&scheduled_commons, nm)->is_def = 1;
+        if (com_n == com_cap) {
+            com_cap = com_cap ? (com_cap * 2u) : 32u;
+            commons = (IrxCommon *)xrealloc(commons, com_cap * sizeof(IrxCommon));
+        }
+        commons[com_n].name = xstrdup(nm);
+        commons[com_n].size = cr->sz;
+        commons[com_n].align = cr->al;
+        com_n++;
+    }
+    size_t explicit_n = com_n;
     for (size_t i = 0; i < common_map.cap; i++) {
         if (!common_map.slots[i].name || !common_map.slots[i].is_common) continue;
         const char *nm = common_map.slots[i].name;
         if (sm_find(&defined_names, nm) || sm_find(&imp_syms, nm)) continue;
+        if (sm_find(&scheduled_commons, nm)) continue;
+        sm_upsert(&scheduled_commons, nm)->is_def = 1;
         if (com_n == com_cap) {
             com_cap = com_cap ? (com_cap * 2u) : 32u;
             commons = (IrxCommon *)xrealloc(commons, com_cap * sizeof(IrxCommon));
@@ -2844,13 +2983,28 @@ static int cmd_link_irx(int argc, char **argv) {
         commons[com_n].align = common_map.slots[i].al;
         com_n++;
     }
-    if (com_n > 1u) qsort(commons, com_n, sizeof(IrxCommon), irx_cmp_common);
+    if (com_n > explicit_n + 1u) {
+        qsort(commons + explicit_n, com_n - explicit_n, sizeof(IrxCommon), irx_cmp_common);
+    }
+    sm_free(&scheduled_commons);
+
     uint32_t *com_offs = (uint32_t *)xmalloc((com_n ? com_n : 1u) * sizeof(uint32_t));
+    int *com_buckets = (int *)xmalloc((com_n ? com_n : 1u) * sizeof(int));
     for (size_t i = 0; i < com_n; i++) {
-        if (commons[i].align > bss_align) bss_align = commons[i].align;
-        uint32_t off = irx_align_u32(bss_size, commons[i].align);
-        com_offs[i] = off;
-        bss_size = off + commons[i].size;
+        if (sp.small_common_limit > 0u && commons[i].size <= sp.small_common_limit) {
+            uint32_t sa = (commons[i].align < 4u) ? 4u : commons[i].align;
+            if (sa > sbss_align) sbss_align = sa;
+            uint32_t off = irx_align_u32(sbss_size, commons[i].align);
+            com_offs[i] = off;
+            com_buckets[i] = IRX_B_SBSS;
+            sbss_size = off + commons[i].size;
+        } else {
+            if (commons[i].align > bss_align) bss_align = commons[i].align;
+            uint32_t off = irx_align_u32(bss_size, commons[i].align);
+            com_offs[i] = off;
+            com_buckets[i] = IRX_B_BSS;
+            bss_size = off + commons[i].size;
+        }
     }
     sm_free(&defined_names);
     sm_free(&common_map);
@@ -2888,11 +3042,13 @@ static int cmd_link_irx(int argc, char **argv) {
         }
     }
     for (size_t i = 0; i < com_n; i++) {
-        gm_insert(&globals, commons[i].name, IRX_B_BSS, bss_vaddr + com_offs[i], commons[i].size, 1u, 1u);
+        int bk = com_buckets[i];
+        gm_insert(&globals, commons[i].name, bk, bucket_bases[bk] + com_offs[i], commons[i].size, 1u, 1u);
         free(commons[i].name);
     }
     free(commons);
     free(com_offs);
+    free(com_buckets);
 
     IrxGSym *entry_sym = gm_find(&globals, sp.entry_symbol);
     if (!entry_sym || entry_sym->bucket != IRX_B_TEXT || (entry_sym->vaddr & 3u) != 0u) {
@@ -2920,7 +3076,7 @@ static int cmd_link_irx(int argc, char **argv) {
             gp_bucket = IRX_B_BSS;
         }
         gp_vaddr = anchor + 0x7ff0u;
-    } else if (data_size > 0u || rodata_buf.len > 0u || bss_size > 0u) {
+    } else if (data_size > 0u || rodata_buf.len > 0u || sbss_size > 0u || bss_size > 0u) {
         gp_vaddr = data_vaddr + 0x7ff0u;
         gp_bucket = IRX_B_DATA;
     } else {
@@ -3138,7 +3294,14 @@ static int cmd_link_irx(int argc, char **argv) {
     } else {
         iopmod_data_size = data_size;
     }
-    uint32_t iopmod_bss_size = sbss_size + bss_size;
+    uint32_t iopmod_bss_size;
+    if (sbss_size == 0u && bss_size == 0u) {
+        iopmod_bss_size = 0u;
+    } else {
+        uint32_t nobits_start = (sbss_size > 0u) ? sbss_vaddr : bss_vaddr;
+        uint32_t nobits_end = (bss_size > 0u) ? (bss_vaddr + bss_size) : (sbss_vaddr + sbss_size);
+        iopmod_bss_size = nobits_end - nobits_start;
+    }
 
     IrxBuf iopmod;
     ib_init(&iopmod);
