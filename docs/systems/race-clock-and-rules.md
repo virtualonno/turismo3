@@ -45,7 +45,7 @@ multiplying down the field: Europe caps the chained factor at `sharedBoostCap = 
 multiplying by the settings scale, North America caps link battles at `1 + preset`, and Japan has
 no cap.
 
-## Worked boundary traces
+## Boost curves, timed-race expiry, and lap notices
 
 ### Boost factor and per-frame time step
 

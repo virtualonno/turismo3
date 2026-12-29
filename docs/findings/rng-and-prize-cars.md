@@ -11,33 +11,33 @@ order: 10
 
 # RNG, prize-car roulette, and reward draws
 
-> **Abstract.** Button timing has zero effect on Gran Turismo 3's prize-car roulette in any retail release (Japan v1.01, North America v1.10, or Europe v2.00). `CarsItem::CarsItem()` draws the winning slot once before frame 0, `CarGetControl::init()` registers zero controller handlers, and `PrizeSpinner` is pure presentation that always brakes onto the pre-selected `targetSlot`.
->
-> The real regional split is seed persistence and hardware entropy, not interactivity. Japan v1.01 draws every prize car, random paint, and championship trophy from the unsaved global stream `pdistd::s_defaultSeed` (boot-initialized to `0x87654321` with no hardware entropy). North America v1.10 and Europe v2.00 persist a separate `garageRandom.seed` in the save file (`7.1`/`7.2`) and scramble it on entry to each award sequence using the Emotion Engine COP0 `$1` (`Random`) register (`1–12` steps), so reloading a championship save still re-rolls across the next 12 states of that saved seed.
+Button timing has no effect on Gran Turismo 3's prize-car roulette in any retail release (Japan v1.01, North America v1.10, or Europe v2.00). `CarsItem::CarsItem()` draws the winning slot once before frame 0, `CarGetControl::init()` registers zero controller handlers, and `PrizeSpinner` is pure presentation that always brakes onto the pre-selected `targetSlot`.
+
+The regional split is seed persistence and hardware entropy, not interactivity. Japan v1.01 draws every prize car, random paint, and championship trophy from the unsaved global stream `pdistd::s_defaultSeed` (boot-initialized to `0x87654321` with no hardware entropy). North America v1.10 and Europe v2.00 persist a separate `garageRandom.seed` in the save file (`7.1`/`7.2`) and scramble it on entry to each award sequence using the Emotion Engine COP0 `$1` (`Random`) register (`1–12` steps), so reloading a championship save still re-rolls across the next 12 states of that saved seed.
 
 Every equation, bit layout, worked trace, and build difference below is code-read from the matched C++ sources across all three retail releases: Japan v1.01 (`SCPS_150.09` / `CORE_JP`), North America v1.10 (`PBPX_955.03` / `CORE_US`), and Europe v2.00 (`SCES_502.94` / `CORE_EU`).
 
-## Functional verdict
+## Summary of findings
 
-| Question | Verdict | Scope |
+| Subject | Proven behavior | Scope |
 | --- | --- | --- |
-| Does pressing buttons or timing the spotlight affect which prize car you win? | **No.** `CarsItem::CarsItem()` fixes `spinner.targetSlot` before frame 0; `CarGetControl::init()` binds zero event handlers (`setEventsInline(0, 0, this)`) and `CarsItem::onUpdate()` reads no pad input. | All three releases |
-| Does Japan v1.01 allow live roulette manipulation while US and Europe predetermine it? | **No.** All three releases predetermine `targetSlot` before frame 0. Japan differs only in drawing from the unsaved global stream `pdistd::s_defaultSeed` rather than a saved garage stream. | Japan v1.01 vs US v1.10, EU v2.00 |
-| Does reloading the same save right before winning a championship always grant the same car? | **No in US/EU; depends on prior gameplay RNG in Japan.** US/EU call `shuffleGarageRandom()` with live COP0 `$1` timing on entry to `playRaceEndingTrigger()`, stepping the saved seed 1–12 times (`2/13` for 1 step, `1/13` each for 2–12). Japan starts cold boots at `0x87654321`, so identical inputs from power-on repeat the draw while ordinary gameplay or menu RNG shifts it. | All three releases |
-| Does waiting on the prize-car screen alter the car currently on screen? | **No for the current car; shifts subsequent draws in US/EU.** `CarGetControl::runPage()` advances `garageRandom.seed` by 1 step per frame (`stepGarageRandomIfSupported()`), which affects only later awards in the same trigger loop or future saves. | US v1.10, EU v2.00 (no-op in JP v1.01) |
-| Do regional car swaps (Vauxhall, Dodge, S2000) alter prize-car odds or paint? | **No direct odds change, but they discard fixed paint and shift the RNG stream.** When `eventCarCode()` substitutes a car, `playRaceEndingTrigger()` leaves `color = ~0U`, causing `loadAwardCar()` to consume one uniform `1/N` paint draw *before* `CarsItem::CarsItem()` draws the winner. | US v1.10, EU v2.00 (`GT3_REGION_HIDDEN_CARS = 1`) |
-| Can you win additional prize cars by replaying an event? | **Only for multi-car pools.** `playRaceEndingTrigger()` calls `savedGame()->courseFlags.mark(key)` strictly when `cars == 1`; multi-car events (`cars > 1`, championships and endurances) stay unmarked. | All three releases |
-| What happens if you win a prize car with a full garage (200 cars)? | **Skipped without overwriting a car or consuming RNG.** `playRaceEndingTrigger()` checks `garageCarCount(tuningGarage()) >= GARAGE_CAPACITY` (`200`) per award, branches to `launchNotCarGet()`, skips paint and winner draws, and leaves `courseFlags` unmarked. | All three releases |
-| Does garage completion affect random championship trophy odds? | **Yes, sharply for rare models.** `TrophySelection::selectRandom()` adds flat `165.333 * p^3` to every row of `trophyWeightTable`, raising the rarest trophy (`champ_06`) 96-fold from `0.044%` at 0% completion to `4.253%` at 100%. | All three releases |
-| Is the prize credit counter capped at `142,345.13` credits/frame? | **No; up to `427,035.39` credits/frame at scale `3`.** `PrizeCounter::update()` clamps velocity to `TOP_SPEED = 142345.13f` *before* multiplying by `min(scale, 3)`. | All three releases |
+| Roulette button timing | No effect; `CarsItem::CarsItem()` fixes `spinner.targetSlot` before frame 0, `CarGetControl::init()` binds zero event handlers (`setEventsInline(0, 0, this)`), and `CarsItem::onUpdate()` reads no pad input. | All three releases |
+| Japan vs. North America/Europe roulette control | Predetermined before frame 0 in every region; Japan differs only by drawing from the unsaved global stream `pdistd::s_defaultSeed` instead of a saved garage stream. | JP v1.01 vs. US v1.10, EU v2.00 |
+| Reloading a pre-championship save | Re-rolls in North America and Europe because `shuffleGarageRandom()` steps `garageRandom.seed` 1–12 times from live COP0 `$1` timing (`2/13` for 1 step, `1/13` each for 2–12). Japan starts cold boots at `0x87654321`, repeating identical power-on runs while shifting under prior menu or race RNG. | All three releases |
+| Waiting on the `car_get` reveal screen | Cannot alter the car currently on screen; in North America and Europe, `CarGetControl::runPage()` advances `garageRandom.seed` by 1 step per frame (`stepGarageRandomIfSupported()`), shifting only later awards or saves. | US v1.10, EU v2.00 (no-op in JP v1.01) |
+| Regional car substitution (Vauxhall, Dodge, S2000) | Leaves pool odds unchanged, discards fixed paint (`color = ~0U`), and consumes one uniform `1/N` paint draw in `loadAwardCar()` before `CarsItem::CarsItem()` selects the winner. | US v1.10, EU v2.00 (`GT3_REGION_HIDDEN_CARS = 1`) |
+| Replayable prize-car pools | `playRaceEndingTrigger()` marks `savedGame()->courseFlags.mark(key)` only when `cars == 1`; multi-car events (`cars > 1`, championships and endurances) remain repeatable. | All three releases |
+| Full-garage prize ceiling (200 cars) | Skips the award without overwriting a car, consuming RNG, or marking `courseFlags`: `garageCarCount(tuningGarage()) >= GARAGE_CAPACITY` branches to `launchNotCarGet()`. | All three releases |
+| Completion ratio and random trophy weights | `TrophySelection::selectRandom()` adds flat `165.333 * p^3` to every row of `trophyWeightTable`, raising the rarest trophy (`champ_06`) 96-fold from 0.044% at 0% completion to 4.253% at 100%. | All three releases |
+| Prize credit counter ceiling | Rolls up to `427,035.39` credits/frame at scale 3 because `PrizeCounter::update()` clamps speed to `TOP_SPEED = 142345.13f` before multiplying by `min(scale, 3)`. | All three releases |
 
 ## Random number generation and IEEE-754 float synthesis
 
 ### The pdistd generator advances by 17s + 17 and mirrors 16 bits across the 23-bit mantissa
 
-**Effect.** Every random prize car, random paint color, and random championship trophy draws a float in `[0, 1 - 2^-23]` from one shared 32-bit LCG core. Because the output mix XORs each state with its own 16-bit rotation, both 16-bit halves of the mixed word are identical, restricting `pdistd::randFloat01()` to at most 65,536 distinct float values (with mantissa bits `16..22` mirroring bits `0..6`) rather than the full 8,388,608-point 23-bit grid.
+Every random prize car, random paint color, and random championship trophy draws a float in `[0, 1 - 2^-23]` from one shared 32-bit LCG core. Because the output mix XORs each state with its own 16-bit rotation, both 16-bit halves of the mixed word are identical, restricting `pdistd::randFloat01()` to at most 65,536 distinct float values (with mantissa bits `16..22` mirroring bits `0..6`) rather than the full 8,388,608-point 23-bit grid.
 
-**Mechanism.** `pdistd::nextRandom()` multiplies the unsigned 32-bit seed by `17`, adds `17` modulo `2^32`, stores the updated seed, and returns that state XORed with its own 16-bit halfword rotation. `pdistd::randFloat12()` masks the low 23 bits of that mixed output directly into the mantissa of IEEE-754 `1.0f` (`0x3f800000`), and `pdistd::randFloat01()` subtracts `1.0f`.
+`pdistd::nextRandom()` multiplies the unsigned 32-bit seed by `17`, adds `17` modulo `2^32`, stores the updated seed, and returns that state XORed with its own 16-bit halfword rotation. `pdistd::randFloat12()` masks the low 23 bits of that mixed output directly into the mantissa of IEEE-754 `1.0f` (`0x3f800000`), and `pdistd::randFloat01()` subtracts `1.0f`.
 
 ```math
 v1
@@ -54,7 +54,7 @@ field name="exp = 0x7f (2^0)" bits=23..30 role=const fill=light
 field name="sign = 0" bits=31..31 role=flag fill=hatch
 ```
 
-**Boundary cases.** The shared global generator `s_defaultSeed` initializes statically to `0x87654321`. `pdistd::randInt()` scales `randFloat01(&s_defaultSeed.value)` by `2147483648.0f` (`2^31`), yielding integers in `[0, 2^31 - 256]` that are always multiples of `256` because only 23 mantissa bits exist.
+The shared global generator `s_defaultSeed` initializes statically to `0x87654321`. `pdistd::randInt()` scales `randFloat01(&s_defaultSeed.value)` by `2147483648.0f` (`2^31`), yielding integers in `[0, 2^31 - 256]` that are always multiples of `256` because only 23 mantissa bits exist.
 
 Basis: source
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
@@ -62,9 +62,9 @@ Proof: `src/core/system/pdistd_random.cpp`, `nextRandom()`, `randFloat12()`, `ra
 
 ### Japan shares the global random stream while North America and Europe persist a hardware-seeded garage stream
 
-**Effect.** In Japan v1.01, prize-car, paint, and trophy draws share the single unsaved global generator (`s_defaultSeed = 0x87654321` at boot), so identical actions from power-on produce the same reward while unrelated menu or gameplay RNG shifts it. In North America v1.10 and Europe v2.00, rewards use a dedicated saved seed (`garageRandom.seed`) that is decoupled from ordinary gameplay RNG yet re-scrambled by live hardware timing on entry to every award sequence, so reloading the same save before winning a championship still produces different cars across runs.
+In Japan v1.01, prize-car, paint, and trophy draws share the single unsaved global generator (`s_defaultSeed = 0x87654321` at boot), so identical actions from power-on produce the same reward while unrelated menu or gameplay RNG shifts it. In North America v1.10 and Europe v2.00, rewards use a dedicated saved seed (`garageRandom.seed`) that is decoupled from ordinary gameplay RNG yet re-scrambled by live hardware timing on entry to every award sequence, so reloading the same save before winning a championship still produces different cars across runs.
 
-**Mechanism.** The three retail builds split on `GT3_GARAGE_RANDOM_STREAM` in `include/gt3/edition.h`:
+The three retail builds split on `GT3_GARAGE_RANDOM_STREAM` in `include/gt3/edition.h`:
 
 | Mechanism | Japan v1.01 (`CORE_JP`) | North America v1.10 (`CORE_US`) | Europe v2.00 (`CORE_EU`) |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ shuffle: steps = (COP0_Random + randInt) % 13
 clamped: n = max(steps, 1)
 ```
 
-**Boundary cases.** Because `steps == 0` is clamped to `1` (`steps > 0 ? steps : 1`), `shuffleGarageRandom()` advances `garageRandom.seed` by 1 step with probability `2/13` (15.38%) and by each of `2–12` with probability `1/13` (7.69%) under uniform residues. `restoreGarageRandom()` restores the saved seed only when the loaded header is newer than `7.0` (ignoring Japan's `7.0` format). Inside `CarGetControl::runPage()`, every frame executes `stepGarageRandomIfSupported()` (`advanceGarageRandom(1)`): because `CarsItem::CarsItem()` already fixed the current award before `runPage()` entered its loop, waiting on the reveal screen cannot alter the car currently on screen, but it advances `garageRandom.seed` by one step per frame for any subsequent award in the same `playRaceEndingTrigger()` loop or any later save.
+Because `steps == 0` is clamped to `1` (`steps > 0 ? steps : 1`), `shuffleGarageRandom()` advances `garageRandom.seed` by 1 step with probability `2/13` (15.38%) and by each of `2–12` with probability `1/13` (7.69%) under uniform residues. `restoreGarageRandom()` restores the saved seed only when the loaded header is newer than `7.0` (ignoring Japan's `7.0` format). Inside `CarGetControl::runPage()`, every frame executes `stepGarageRandomIfSupported()` (`advanceGarageRandom(1)`): because `CarsItem::CarsItem()` already fixed the current award before `runPage()` entered its loop, waiting on the reveal screen cannot alter the car currently on screen, but it advances `garageRandom.seed` by one step per frame for any subsequent award in the same `playRaceEndingTrigger()` loop or any later save.
 
 Basis: source, build-diff
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
@@ -94,9 +94,9 @@ Proof: `include/gt3/edition.h`, `GT3_GARAGE_RANDOM_STREAM`; `include/core/garage
 
 ### The prize-car roulette selects the winner before frame 0 and ignores controller input
 
-**Effect.** Neither pressing a button on a specific silhouette nor holding inputs during the spin affects which car is awarded in any region. The entire roulette sequence (`CarsReveal` -> `CarsSpin` -> `CarsStop` -> `CarsDim` -> `CarsLeave`) is a deterministic braking animation aimed at a slot chosen before the screen renders its first frame.
+Neither pressing a button on a specific silhouette nor holding inputs during the spin affects which car is awarded in any region. The entire roulette sequence (`CarsReveal` -> `CarsSpin` -> `CarsStop` -> `CarsDim` -> `CarsLeave`) is a deterministic braking animation aimed at a slot chosen before the screen renders its first frame.
 
-**Mechanism.** When a finished race or milestone triggers `playRaceEndingTrigger()`:
+When a finished race or milestone triggers `playRaceEndingTrigger()`:
 
 1. `playRaceEndingTrigger()` calls `shuffleGarageRandomIfSupported()` once, collects pending awards, sizes one shared 64-byte-aligned model staging allocation from the maximum candidate count `most` (`1–4`) across all pending awards, reads `menu/prize_get.img`, and allocates a 512 KiB `shortmenu` page heap.
 2. For each candidate car `0..cars-1`, it resolves the regional car code and paint index (`~0U` on regional substitution), clamps `odds[car]` to at least `1.0f`, and calls `loadAwardCar()`. Any candidate requiring a random paint consumes one draw from `awardRandomFloat()` during this preloading loop, *before* the winning car is drawn.
@@ -137,7 +137,7 @@ region 0x00320000..0x00339000 label="menu/prize_get.img (PRIZE_IMAGE_SIZE = 102,
 region 0x00339000..0x003B9000 label="Separate shortmenu page heap (PAGE_HEAP_SIZE = 524,288 B)" fill=hatch
 ```
 
-**Boundary cases.** Even a single-car award (`cars == 1`) consumes the `CarsItem::CarsItem()` winner draw (holding `CarsReveal` for `VideoFrameRate * 7 / 2` frames — 210 NTSC / 175 PAL — and skipping `CarsSpin`). Per-award capacity checking (`garageCarCount(tuningGarage()) >= GARAGE_CAPACITY`, `200`) runs *after* the model and page-heap allocations complete, branching to `launchNotCarGet()` before any paint draw or `CarsItem` construction. After `ctrl.execute()` returns, `playRaceEndingTrigger()` grants `ctrl.awards[ctrl.selection]` via `awardGarageCar()` and marks `savedGame()->courseFlags.mark(key)` **only when `cars == 1`**, leaving multi-car pools (`cars > 1`) repeatable indefinitely.
+Even a single-car award (`cars == 1`) consumes the `CarsItem::CarsItem()` winner draw, holding `CarsReveal` for `VideoFrameRate * 7 / 2` frames (210 NTSC / 175 PAL) and skipping `CarsSpin`. Per-award capacity checking (`garageCarCount(tuningGarage()) >= GARAGE_CAPACITY`, 200) runs after the model and page-heap allocations complete, branching to `launchNotCarGet()` before any paint draw or `CarsItem` construction. After `ctrl.execute()` returns, `playRaceEndingTrigger()` grants `ctrl.awards[ctrl.selection]` via `awardGarageCar()` and marks `savedGame()->courseFlags.mark(key)` only when `cars == 1`, leaving multi-car pools (`cars > 1`) repeatable indefinitely.
 
 Basis: source, build-diff
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
@@ -147,9 +147,9 @@ Proof: `src/core/rewards/car_get_control.cpp`, `playRaceEndingTrigger()`, `CarGe
 
 ### Replacing a prize car can discard its specified paint
 
-**Effect.** When a North American or European language setting substitutes a prize car's regional code (for example, Opel to Vauxhall in UK English or `viper_gtsr_oreca_00` to `dodge_viper_gtsr_oreca_00` in US English), the game discards the event's fixed paint color and draws a random color uniformly across the car's available paint slots. Because that draw runs inside `loadAwardCar()` before `CarsItem::CarsItem()`, each substituted candidate also advances the reward RNG by one extra step before the winning car is selected.
+When a North American or European language setting substitutes a prize car's regional code (for example, Opel to Vauxhall in UK English or `viper_gtsr_oreca_00` to `dodge_viper_gtsr_oreca_00` in US English), the game discards the event's fixed paint color and draws a random color uniformly across the car's available paint slots. Because that draw runs inside `loadAwardCar()` before `CarsItem::CarsItem()`, each substituted candidate also advances the reward RNG by one extra step before the winning car is selected.
 
-**Mechanism.** Outside Japan (`GT3_LOCALIZED_TEXT = 1`), `regionalCarCode()` tests every event car code against an eight-entry table in `src/core/garage/car_database_open.cpp`, matching bit `(languages >> languageInfo.lang) & 1`:
+Outside Japan (`GT3_LOCALIZED_TEXT = 1`), `regionalCarCode()` tests every event car code against an eight-entry table in `src/core/garage/car_database_open.cpp`, matching bit `(languages >> languageInfo.lang) & 1`:
 
 | Base car code | Regional replacement | Language mask | Matched language indices |
 | --- | --- | ---: | --- |
@@ -170,7 +170,7 @@ paint: idx = int(N * r + 0.5)
 wrap: slot = idx % N
 ```
 
-**Boundary cases.** For `N = 4` paint slots, the top eighth of draws `[0.875, 1.0)` evaluates `int(4 * r + 0.5) = 4`, wrapping onto slot `0` instead of landing on slot `3` (`r = 0.875` maps to slot `0`). Because slot `0` also collects the bottom eighth `[0, 0.125)`, while slots `1`, `2`, and `3` each collect intervals of width `0.25` (`[0.125, 0.375)`, `[0.375, 0.625)`, `[0.625, 0.875)`), the overflow wrap restores uniform `1/N` probability across all `N` slots rather than halving slot `0`, while inverting high-end monotonicity at `(N - 0.5) / N`. A full garage (`>= 200` cars) branches to `launchNotCarGet()` before `loadAwardCar()` runs, consuming zero paint draws.
+For `N = 4` paint slots, the top eighth of draws `[0.875, 1.0)` evaluates `int(4 * r + 0.5) = 4`, wrapping onto slot `0` instead of landing on slot `3` (`r = 0.875` maps to slot `0`). Because slot `0` also collects the bottom eighth `[0, 0.125)`, while slots `1`, `2`, and `3` each collect intervals of width `0.25` (`[0.125, 0.375)`, `[0.375, 0.625)`, `[0.625, 0.875)`), the overflow wrap restores uniform `1/N` probability across all `N` slots rather than halving slot `0`, while inverting high-end monotonicity at `(N - 0.5) / N`. A full garage (`>= 200` cars) branches to `launchNotCarGet()` before `loadAwardCar()` runs, consuming zero paint draws.
 
 Basis: source, build-diff
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
@@ -180,9 +180,9 @@ Proof: `src/core/garage/car_database_open.cpp`, `RegionalCarName::match()`, `reg
 
 ### Championship completion adds the same cubic weight to every random trophy
 
-**Effect.** Advancing overall game completion sharply compresses the rarity spread of random championship trophy models: the rarest model (`champ_06`) is 96 times more likely to appear at 100% completion (`4.253%`) than at 0% completion (`0.044%`), while the most common model (`champ_07`) drops from `22.143%` to `17.010%`.
+Advancing overall game completion sharply compresses the rarity spread of random championship trophy models: the rarest model (`champ_06`) is 96 times more likely to appear at 100% completion (4.253%) than at 0% completion (0.044%), while the most common model (`champ_07`) drops from 22.143% to 17.010%.
 
-**Mechanism.** In `TrophySelection::selectRandom()`, unsigned trophy arguments below `10` select `trophyWeightTable[trophy]` directly without consulting the RNG. Otherwise, `selectRandom()` reads `p = getGarageCompletionRatio()`, computes `rating = 165.333 * p^3`, and adds that identical positive term to all ten rows of `trophyWeightTable` (base sum `2,258`):
+In `TrophySelection::selectRandom()`, unsigned trophy arguments below `10` select `trophyWeightTable[trophy]` directly without consulting the RNG. Otherwise, `selectRandom()` reads `p = getGarageCompletionRatio()`, computes `rating = 165.333 * p^3`, and adds that identical positive term to all ten rows of `trophyWeightTable` (base sum 2,258):
 
 ```math
 v1
@@ -203,7 +203,7 @@ prob: P_i = w_i / (2258 + 1653.33 * p^3)
 | 8 | `champ_08` | 25 | 1.107% | 1.853% | 4.866% |
 | 9 | `champ_09` | 120 | 5.314% | 5.707% | 7.295% |
 
-**Boundary cases.** Cumulative scan comparisons use `>=`, awarding the earlier row on an exact boundary. Japan draws from the shared `pdistd::randFloat()` stream, whereas North America and Europe shuffle and draw from `garageRandomAt(1)` inside `TrophyGetControl::loadPage()`.
+Cumulative scan comparisons use `>=`, awarding the earlier row on an exact boundary. Japan draws from the shared `pdistd::randFloat()` stream, whereas North America and Europe shuffle and draw from `garageRandomAt(1)` inside `TrophyGetControl::loadPage()`.
 
 Basis: source, build-diff
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
@@ -211,24 +211,24 @@ Proof: `src/core/rewards/trophy_item.cpp`, `TrophySelection::selectRandom()`, `s
 
 ### The prize counter's speed ceiling is applied before its scale
 
-**Effect.** Large prize-credit payouts roll up at up to three times the nominal `TOP_SPEED` ceiling (`427,035.39` credits/frame at scale `3` instead of `142,345.13`), and start rolling 15 frames earlier in 50 Hz PAL (`START_FRAMES = 75`) than in 60 Hz NTSC (`START_FRAMES = 90`).
+Large prize-credit payouts roll up at up to three times the nominal `TOP_SPEED` ceiling (427,035.39 credits/frame at scale 3 instead of 142,345.13), and start rolling 15 frames earlier in 50 Hz PAL (`START_FRAMES = 75`) than in 60 Hz NTSC (`START_FRAMES = 90`).
 
-**Mechanism.** `PrizeCounter::setScale()` clamps its argument to at most `3` (so `setScale(4)` stores `3`). In the `Running` state, once incoming speed reaches `TOP_SPEED`, `PrizeCounter::update()` clamps speed to `142345.13f`, zeros acceleration, and *then* multiplies by the stored scale factor:
+`PrizeCounter::setScale()` clamps its argument to at most `3` (so `setScale(4)` stores `3`). In the `Running` state, once incoming speed reaches `TOP_SPEED`, `PrizeCounter::update()` clamps speed to `142345.13f`, zeros acceleration, and then multiplies by the stored scale factor:
 
 ```math
 v1
 step: delta_max = min(scale, 3) * 142345.13
 ```
 
-**Boundary cases.** Starting from zero, the `Starting` phase assigns the initial speed on call 91 at 60 Hz (`START_FRAMES = 90` in Japan and North America) or call 76 at 50 Hz (`START_FRAMES = 75` in Europe); `Running` executes for the first time on the following call if the target has not already been reached.
+Starting from zero, the `Starting` phase assigns the initial speed on call 91 at 60 Hz (`START_FRAMES = 90` in Japan and North America) or call 76 at 50 Hz (`START_FRAMES = 75` in Europe); `Running` executes for the first time on the following call if the target has not already been reached.
 
 Basis: source, build-diff
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
 Proof: `src/core/rewards/prize_counter.cpp`, `PrizeCounter::PrizeCounter()`, `start()`, `update()`, `setScale()`, `START_FRAMES`, `TOP_SPEED`; `include/core/system/video_mode.h`, `VideoFrameRate`.
 
-## Worked trace
+## Two reloads of a saved North American seed
 
-To make the interaction between save persistence, COP0 `$1` entry shuffling, regional paint draws, and frame-0 predetermination concrete, trace two reloads of the **same** North America v1.10 save holding `garageRandom.seed = 0x87654321` before winning a four-car equal-odds championship (`odds = [1.0, 1.0, 1.0, 1.0]`) in which candidate 0 is regionally substituted (`color = ~0U`, 4 paint slots) and candidates 1–3 keep fixed paints:
+To trace the interaction between save persistence, COP0 `$1` entry shuffling, regional paint draws, and frame-0 predetermination, consider two reloads of the same North America v1.10 save holding `garageRandom.seed = 0x87654321` before winning a four-car equal-odds championship (`odds = [1.0, 1.0, 1.0, 1.0]`) in which candidate 0 is regionally substituted (`color = ~0U`, 4 paint slots) and candidates 1–3 keep fixed paints:
 
 | Reload | Entry `(COP0 + randInt) % 13` | Post-shuffle seed | Paint draw (`loadAwardCar()`, candidate 0) | Winner draw (`CarsItem::CarsItem()`) | Outcome |
 | --- | ---: | --- | --- | --- | --- |

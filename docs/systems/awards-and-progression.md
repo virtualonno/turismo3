@@ -37,7 +37,7 @@ checks. If any event reports a candidate count outside `1..4`, `playRaceEndingTr
 `0` immediately without allocating. If the page heap allocation fails after the model buffer
 succeeds, the model buffer is freed before returning `0`.
 
-## Worked boundary traces
+## Staging budgets, paint wrapping, and trophy scaling
 
 ### Bank sizing and garage ceiling
 

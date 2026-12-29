@@ -95,7 +95,7 @@ video frame rate (60 Hz NTSC or 50 Hz PAL). For radial velocities of `±50` m/s 
 and away from a stationary camera, the model ratio evaluates `331.45 / (331.45 - 50) ≈ 1.178`
 approaching and `331.45 / (331.45 + 50) ≈ 0.869` receding.
 
-## Worked boundary traces
+## Distance attenuation, pitch clamping, and voice tie-breaking
 
 ### Horizontal panner, near-origin clamp and pitch ceiling
 

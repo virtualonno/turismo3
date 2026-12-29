@@ -41,7 +41,7 @@ reverb volume, and updates five channel groups plus four stereo tunnel voices (`
 `intake`, `exhaust`). When `views > 1` (split-screen), trackside channels drop directional panning
 and Doppler pitch (`left = right = loudest`, `rate = 1.0f`) and reverb forces depth 0.
 
-## Worked boundary traces
+## Tunnel reverb masks and trackside crowd weights
 
 ### Tunnel surface bits and reverb ramp discretization
 

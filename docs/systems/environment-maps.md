@@ -42,7 +42,7 @@ attribute bits `0x887` before running loop index `i = 0, 1, 2`. In each pass:
    the freshly rendered color surface as a texture, rotates about Z by `240 - 120 * i` degrees,
    and draws `envmapModel` via `drawAllModelPasses()`.
 
-## Worked boundary traces
+## Capture rotations and visibility list fallbacks
 
 ### Pass rotation angle pairs
 

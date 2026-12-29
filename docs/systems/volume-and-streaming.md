@@ -50,7 +50,7 @@ Callers submit jobs through `readDatabaseFile()` and `queueLoadRequest()`, wake 
   with an 8,192-byte, 64-byte-aligned refill buffer, run inflate mode 0 (`refill()` feeding chunks
   from the pipe), and restore priority to 4 before closing the pipe and waking the waiting thread.
 
-## Worked boundary traces
+## RoFS sector rounding and chunked cancellation boundaries
 
 ### RoFS header sector rounding
 

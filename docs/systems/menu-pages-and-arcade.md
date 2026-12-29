@@ -47,7 +47,7 @@ entries). Japan registers 9 entries; North America and Europe insert `menu_deale
 edition-dependent rather than portable page IDs. Registering a callback key establishes its
 compiled builder without asserting which retail scripts invoke every key.
 
-## Worked boundary traces
+## Pause triggers, missing page resources, and attract expiry
 
 ### Second-controller renderer pause trigger
 

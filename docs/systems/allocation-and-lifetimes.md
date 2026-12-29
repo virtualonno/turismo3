@@ -46,7 +46,7 @@ to 16 bytes and the end pointer down to 16 bytes, placing a single free block ac
 `Allocator::release()` resets the allocator bookkeeping and returns the original backing pointer
 to its caller; `release()` never calls `free()` on the backing buffer itself.
 
-## Worked boundary traces
+## Free-list tie-breaking, splitting, and alignment gaps
 
 ### Best-fit tie-breaking and tail split threshold
 

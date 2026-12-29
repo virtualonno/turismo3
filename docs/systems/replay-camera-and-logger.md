@@ -35,7 +35,7 @@ inside the copied car:
 | Aerodynamic tables | 2 | Front and rear tables |
 | **Total** | **36** | All redirected to the destination car instance |
 
-## Worked boundary traces
+## Camera shot distances, fractional replay steps, and logger limits
 
 ### Camera shot distance and regional duration
 

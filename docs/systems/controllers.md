@@ -49,7 +49,7 @@ Waiting for a pending `libpad` request never issues an actuator transfer. Once a
 `PadWorkerSlot::updateActuators()` builds the six-byte actuator command and calls
 `scePadSetActDirect` only when the output differs from `sentActuators`.
 
-## Worked boundary traces
+## Actuator remapping, USB wheels, and link identifiers
 
 ### Single-motor actuator remapping
 

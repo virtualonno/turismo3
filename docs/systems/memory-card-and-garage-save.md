@@ -62,7 +62,7 @@ and return the completion code.
 5. Event, arcade, time-trial, free-run and machine-test records.
 6. Championship grid and series state.
 
-## Worked boundary traces
+## Submission retries, BCD dates, and Japanese clock zeroing
 
 ### Submission retries versus completion status
 

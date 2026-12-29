@@ -28,7 +28,7 @@ curve, updates the signed progression code used for HUD tire temperature/wear di
 the multiplier against surface grip entry 11 before `updateWheelGrip()` combines load curve, wear,
 ride height, surface and slip angle.
 
-## Worked boundary traces
+## Suspension travel stops, anti-roll symmetry, and tire wear
 
 ### Full extension and anti-roll symmetry
 

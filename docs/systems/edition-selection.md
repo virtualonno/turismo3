@@ -55,9 +55,7 @@ routes the language index to both `selectCourseDirectoryForIndex()` and
 | 6 | `SP` | 4 (`courses/EU`) | 7 | km/h, km | BHP (`× 0.98619`) | kgf.m |
 | Default / out of range | null | unchanged | 0 | km/h, km | kW | NM |
 
-## Worked boundary traces
-
-### Offered languages versus synthetic index 7
+## Offered languages and synthetic index 7
 
 - **Index 1 (American English):** selects course directory 2 and `RaceUnits` region 2 (`mph`,
   `HP`, `ft.lb`). Converting 100 PS through `RaceUnits::power()` yields `100 * 0.98619 = 98.619`

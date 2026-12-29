@@ -33,7 +33,7 @@ percentages. During each frame, `EngineParams::torque()` samples the torque curv
 hysteresis, `EngineParams::limitTorque()` enforces any active power ceiling, and
 `scaleWheelForces()` distributes torque across driven wheels by `TransmissionParams::diffType`.
 
-## Worked boundary traces
+## Aero curves, rev-limiter hysteresis, and yaw differentials
 
 ### Aero table reversal and zero drag-area fallback
 

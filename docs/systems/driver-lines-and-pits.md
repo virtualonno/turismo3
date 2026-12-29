@@ -30,7 +30,7 @@ whole-wheel counts rather than continuous overlap area:
   routine selects the larger response (`2`), not their sum. Response `2` sets the penalty counter
   to `255`, response `1` increments it, and any other response clears it.
 
-## Worked boundary traces
+## Lap-seam wrapping, curve speeds, and license stops
 
 ### Lap-seam wrapping and strict vs inclusive pit endpoints
 

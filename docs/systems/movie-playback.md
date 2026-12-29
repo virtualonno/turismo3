@@ -39,7 +39,7 @@ flowchart TD
 `FrameQueue::commit()` locks `mutex`, increments `count`, sets `queueFilled = 1` the first time
 `count == capacity`, and wraps `index = (index + 1) % capacity`.
 
-## Worked boundary traces
+## Frame-queue footprints, macroblock saturation, and audio sync
 
 ### Frame queue footprint and fill boundary
 

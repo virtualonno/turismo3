@@ -33,7 +33,7 @@ using `bumpFrequency`, `bumpShape` (shape 1 applies a signed square to the cosin
 waveform) and `scaleBumps`. When a wheel misses the track, `sampleRoad()` sets `roadBump` to `0`
 and advances to the next wheel without overwriting the previous road height.
 
-## Worked boundary traces
+## Coordinate swizzles, wall loops, and collinear pit friction
 
 ### Wheel coordinate swizzle and miss retention
 
