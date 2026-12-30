@@ -1,9 +1,9 @@
 # The extracted data arrays regenerated from authenticated original executables. Each row binds one
 # executable source slice to the same include identity and byte layout.
 include	symbol	unit	program	address	size	section	sha256	format	layout
-content/startup_image_us.inc	_4Boot$startupImage	src/loader/startup_image.cpp	PBPX	0x01027f38	48475	.data	f10c3f064391d68d1a1bffa59baf15125353980b2cb73982effa0904a626de80	raw.bytes	u8 little-endian
-content/startup_image_jp.inc	_4Boot$startupImage	src/loader/startup_image.cpp	SCPS	0x01029938	49371	.data	1bff0dac501c701a012041332694b469fbb99abe0bc633edacba744f2f203872	raw.bytes	u8 little-endian
-content/startup_image_eu.inc	_4Boot$startupImage	src/loader/startup_image.cpp	SCES	0x01027f38	46774	.data	0fbd506e9fe128da165cf33371a2c3a1d1cfcec6b5072e1fab368cc615b6c5b8	raw.bytes	u8 little-endian
-content/envmap_model.inc	envmapModel	src/core/camera/envmap_render.cpp	CORE_US	0x00339540	11504	.data	7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add	raw.bytes	u8 little-endian
-content/envmap_model.inc	envmapModel	src/core/camera/envmap_render.cpp	CORE_JP	0x00333840	11504	.data	7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add	raw.bytes	u8 little-endian
 content/envmap_model.inc	envmapModel	src/core/camera/envmap_render.cpp	CORE_EU	0x0033ae80	11504	.data	7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add	raw.bytes	u8 little-endian
+content/envmap_model.inc	envmapModel	src/core/camera/envmap_render.cpp	CORE_JP	0x00333840	11504	.data	7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add	raw.bytes	u8 little-endian
+content/envmap_model.inc	envmapModel	src/core/camera/envmap_render.cpp	CORE_US	0x00339540	11504	.data	7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add	raw.bytes	u8 little-endian
+content/startup_image_eu.inc	_4Boot$startupImage	src/loader/startup_image.cpp	SCES	0x01027f38	46774	.data	0fbd506e9fe128da165cf33371a2c3a1d1cfcec6b5072e1fab368cc615b6c5b8	raw.bytes	u8 little-endian
+content/startup_image_jp.inc	_4Boot$startupImage	src/loader/startup_image.cpp	SCPS	0x01029938	49371	.data	1bff0dac501c701a012041332694b469fbb99abe0bc633edacba744f2f203872	raw.bytes	u8 little-endian
+content/startup_image_us.inc	_4Boot$startupImage	src/loader/startup_image.cpp	PBPX	0x01027f38	48475	.data	f10c3f064391d68d1a1bffa59baf15125353980b2cb73982effa0904a626de80	raw.bytes	u8 little-endian
