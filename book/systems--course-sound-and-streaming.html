@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course acoustics and the audio worker | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Course ambience, music streaming and tunnel reverb separate into two EE execution paths: the interrupt-driven audio worker (streamLoop in stream_bank.cpp)...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--course-sound-and-streaming.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--course-sound-and-streaming.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Course acoustics and the audio worker | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Course ambience, music streaming and tunnel reverb separate into two EE execution paths: the interrupt-driven audio worker (streamLoop in stream_bank.cpp)...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Course acoustics and the audio worker | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Course ambience, music streaming and tunnel reverb separate into two EE execution paths: the interrupt-driven audio worker (streamLoop in stream_bank.cpp)...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Course acoustics and the audio worker","description":"Course ambience, music streaming and tunnel reverb separate into two EE execution paths: the interrupt-driven audio worker (streamLoop in stream_bank.cpp)...","url":"https://virtualonno.github.io/turismo3/book/systems--course-sound-and-streaming.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Course acoustics and the audio worker","item":"https://virtualonno.github.io/turismo3/book/systems--course-sound-and-streaming.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 19. Course acoustics and the audio worker</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 19</p>
+<h1 id="course-acoustics-and-the-audio-worker">Course acoustics and the audio worker</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;19.&quot;;">
+<p>Course ambience, music streaming and tunnel reverb separate into two EE execution paths:
+the interrupt-driven audio worker (<code>streamLoop</code> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp">stream_bank.cpp</a>)
+that ticks SPU2 voices and BGM polling, and the per-race-frame view evaluator <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_voices.cpp#L70"><code>EngineVoices::update()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_voices.cpp">engine_voices.cpp</a>) that mixes trackside
+<code>TransformTrackSet</code> groups (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/transform_channels.cpp">transform_channels.cpp</a>)
+and ramps SPU2 reverb. IOP-side driver internals remain outside this EE source tree.</p>
+<h2 id="worker-thread-interrupts-and-bank-buffer">Worker thread, interrupts and bank buffer</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp#L83"><code>initializeStream()</code></a> loads <code>music/music.inf</code>, passes <code>VideoFrameRate</code> to the mixer/sequencer,
+starts <code>streamLoop</code> on a 4,096-byte stack (<code>streamStack</code>) at EE thread priority 6, and installs
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp#L65"><code>streamTick</code></a> on EE interrupt handler 3 (<code>AddIntcHandler</code>). Separately, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp#L146"><code>loadStreamBuffer()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp">stream_bank.cpp</a>) allocates a 16,384-byte instrument-bank
+buffer for <code>streamGroups</code> — distinct from the 4,096-byte worker stack.</p>
+<h2 id="scheduling-and-per-view-course-audio-flow">Scheduling and per-view course audio flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 502 562" width="502" height="562" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 144.4 44 C 144.4 60 146.6 60 146.6 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.6 44 C 357.6 60 394.6 60 394.6 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 394.6 106 C 394.6 128 299.1 128 299.1 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 146.6 106 C 146.6 128 202.9 128 202.9 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 251 180 L 251 212" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 251 242 L 251 274" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 251 362 L 251 394" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 251 424 L 251 456" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 251 486 L 251 518" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="84.4" y="14" width="333.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">initializeStream: music/music.inf and VideoFrameRate</tspan></text>
+<rect x="14" y="76" width="265.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="146.6" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="146.6">startWorkerThread: streamLoop at priority 6</tspan></text>
+<rect x="301.1" y="76" width="186.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="394.6" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="394.6">AddIntcHandler 3: streamTick</tspan></text>
+<rect x="175.8" y="150" width="150.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="168.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">streamLoop: WaitSema</tspan></text>
+<rect x="131.7" y="212" width="238.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="230.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">updateVoices then updateMixerIfActive</tspan></text>
+<rect x="118.9" y="274" width="264.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="292.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">pdibgm::pollStatus then gameClock::update</tspan></text>
+<rect x="128.2" y="332" width="245.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="350.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">EngineVoices::update: surface AND 0x18</tspan></text>
+<rect x="157.9" y="394" width="186.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="412.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">Depth target 0.125, 0.25 or 0.5</tspan></text>
+<rect x="112.9" y="456" width="276.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="474.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">Limit change by FrameSeconds divided by 0.6</tspan></text>
+<rect x="68.9" y="518" width="364.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="251" y="536.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="251">setReverbVolume: integer level times 32767 before truncation</tspan></text>
+<rect x="297.2" y="119.5" width="99.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="346.8" y="131.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="346.8">streamTickSema</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Each interrupt tick signals <code>streamTickSema</code>, waking <code>streamLoop</code> to run <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L737"><code>updateVoices()</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L807"><code>updateMixerIfActive()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_bgm_rpc.cpp#L120"><code>pdibgm::pollStatus()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/clock_words.cpp#L10"><code>gameClock::update()</code></a>.</p>
+<p>On race frames, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_voices.cpp#L70"><code>EngineVoices::update()</code></a> exits early if <code>course-&gt;tracks</code> is null. Otherwise it
+sorts the race grid by rank, iterates across every active camera view (<code>shots-&gt;previous</code>),
+evaluates 3D trackside distance and velocity through <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/transform_channels.cpp#L173"><code>TransformTrackSet::evaluate()</code></a>, queries
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/model_grid.cpp#L211"><code>CourseInfo::intersect()</code></a> under each camera origin for tunnel surface bits <code>0x18</code>, updates SPU2
+reverb volume, and updates five channel groups plus four stereo tunnel voices (<code>slide</code>, <code>engine</code>,
+<code>intake</code>, <code>exhaust</code>). When <code>views &gt; 1</code> (split-screen), trackside channels drop directional panning
+and Doppler pitch (<code>left = right = loudest</code>, <code>rate = 1.0f</code>) and reverb forces depth 0.</p>
+<h2 id="tunnel-reverb-masks-and-trackside-crowd-weights">Tunnel reverb masks and trackside crowd weights</h2>
+<h3 id="tunnel-surface-bits-and-reverb-ramp-discretization">Tunnel surface bits and reverb ramp discretization</h3>
+<p>Masking the intersected camera surface with <code>0x18</code> selects both the tunnel voices and target
+reverb depth:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th><code>surface &amp; 0x18</code></th><th class="align-right"><code>depth</code></th><th class="align-right">Reverb target</th><th>Tunnel voices raised</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x00</code> (open) or <code>views &gt; 1</code></td><td class="align-right">0</td><td class="align-right"><code>0.125</code></td><td>neither (<code>0.0f</code>)</td></tr>
+<tr><td><code>0x08</code> (<code>SurfaceA</code>)</td><td class="align-right">2</td><td class="align-right"><code>0.500</code></td><td><code>slideLevel = 1.0f</code></td></tr>
+<tr><td><code>0x10</code> (<code>SurfaceB</code>)</td><td class="align-right">1</td><td class="align-right"><code>0.250</code></td><td><code>intakeLevel = 1.0f</code></td></tr>
+<tr><td><code>0x18</code> (<code>SurfaceA \| SurfaceB</code>)</td><td class="align-right">1</td><td class="align-right"><code>0.250</code></td><td>neither (<code>0.0f</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>At rest (<code>0.125</code>), <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L533"><code>setReverbVolume</code></a> receives <code>int(0.125 * 32767.0) = 4,095</code> on both channels.
+Each frame clamps <code>target - reverb</code> to <code>±RaceDisplayTiming::FrameSeconds / 0.6f</code>. Moving from
+<code>0.125</code> to <code>0.500</code> covers a <code>0.375</code> span (0.225 s continuous slope):</p>
+<ul>
+<li>At 60 Hz NTSC: <code>ceil(0.375 * 0.6 * 60) = ceil(13.5) = 14</code> updates.</li>
+<li>At 50 Hz PAL: <code>ceil(0.375 * 0.6 * 50) = ceil(11.25) = 12</code> updates.</li>
+</ul>
+<h3 id="trackside-crowd-weights-and-wrapping-segments">Trackside crowd weights and wrapping segments</h3>
+<p>Unlike the car panner&#39;s horizontal 2D distance, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/transform_channels.cpp#L76"><code>TransformTrack::evaluate()</code></a> uses 3D length and
+inclusive/wrapped course ranges. For a track segment wrapping across the lap seam <code>[950, 25]</code>,
+positions <code>950</code> and <code>25</code> both count inside the segment. Crowd contribution weights each ranked car
+by <code>0.8^(rank)</code>: leader contributes <code>1.0</code>, second <code>0.8</code>, third <code>0.64</code>, sixth <code>0.8^5 ≈ 0.32768</code>.
+If second and third place occupy the segment together, the desired share is
+<code>min(1.0, 0.8 + 0.64) = 1.0</code>; starting from silence (<code>0.0</code>), the crowd envelope rises by at most
+<code>1 / raceFramesPerSecond</code> per frame.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp"><code>src/core/system/stream_bank.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp#L83"><code>initializeStream()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp#L65"><code>streamTick()</code></a>, <code>streamLoop()</code>, <code>streamStack</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp"><code>src/core/system/stream_bank.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/stream_bank.cpp#L146"><code>loadStreamBuffer()</code></a>, <code>streamGroups</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_voices.cpp"><code>src/core/race/engine_voices.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_voices.cpp#L70"><code>EngineVoices::update()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_voices.cpp#L177"><code>EngineVoices::stop()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/transform_channels.cpp"><code>src/core/graphics/transform_channels.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/transform_channels.cpp#L76"><code>TransformTrack::evaluate()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/transform_channels.cpp#L173"><code>TransformTrackSet::evaluate()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_display_timing.h"><code>src/core/hud/race_display_timing.h</code></a>, <code>FrameSeconds</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--car-sound.html">&larr; 18. Car instruments and SPU2 voice selection</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--menu-pages-and-arcade.html">20. Scripted pages, GT Mode and Arcade &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

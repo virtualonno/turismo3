@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay images, camera distance and logger channels | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Replay restoration, camera shot distance and data-logger channel counting operate on distinct in-memory structures.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--replay-camera-and-logger.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--replay-camera-and-logger.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Replay images, camera distance and logger channels | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Replay restoration, camera shot distance and data-logger channel counting operate on distinct in-memory structures.">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Replay images, camera distance and logger channels | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Replay restoration, camera shot distance and data-logger channel counting operate on distinct in-memory structures.">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Replay images, camera distance and logger channels","description":"Replay restoration, camera shot distance and data-logger channel counting operate on distinct in-memory structures.","url":"https://virtualonno.github.io/turismo3/book/systems--replay-camera-and-logger.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Replay images, camera distance and logger channels","item":"https://virtualonno.github.io/turismo3/book/systems--replay-camera-and-logger.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 17. Replay images, camera distance and logger channels</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 17</p>
+<h1 id="replay-images-camera-distance-and-logger-channels">Replay images, camera distance and logger channels</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;17.&quot;;">
+<p>Replay restoration, camera shot distance and data-logger channel counting operate on distinct
+in-memory structures. Copying a <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/replay_events.h#L4"><code>CarReplayImage</code></a> copies embedded EE pointer values, so restoration
+must preserve live header pointers and redirect all parameter curve tables to local storage before
+physics resumes. These in-memory structures are separate from serialized memory-card replay files.</p>
+<h2 id="replay-restoration-and-camera-distance-flow">Replay restoration and camera distance flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 453.6 574" width="453.6" height="574" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 226.8 44 L 226.8 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 226.8 106 L 226.8 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 226.8 168 L 226.8 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 226.8 230 L 226.8 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 226.8 292 L 226.8 324" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 226.8 412 L 226.8 456" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 197.1 486 C 197.1 508 82.2 508 82.2 530" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 256.5 486 C 256.5 508 306 508 306 530" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="85.8" y="14" width="282" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">restoreCarReplay: saveRaceHeader, four words</tspan></text>
+<rect x="150.4" y="76" width="152.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">Assign CarReplayImage</tspan></text>
+<rect x="109" y="138" width="235.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">restoreRaceHeader restores live words</tspan></text>
+<rect x="56.6" y="200" width="340.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">rebindCarParamsTables: engine and three steering curves</tspan></text>
+<rect x="62.4" y="262" width="328.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="280.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">Six tire surfaces with five curves each, two aero tables</tspan></text>
+<rect x="93.6" y="324" width="266.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="342.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">DriverLine::bind with live conductor and car</tspan></text>
+<rect x="66.8" y="382" width="319.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="400.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">LapShot::configure: store lap, duration 30 s, delay 3 s</tspan></text>
+<rect x="180.4" y="456" width="92.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="226.8" y="474.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="226.8">shotDistance</tspan></text>
+<rect x="14" y="530" width="136.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="82.2" y="548.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="82.2">Return progress total</tspan></text>
+<rect x="172.4" y="530" width="267.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="306" y="548.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="306">Return distance plus lap times course length</tspan></text>
+<rect x="199.8" y="425.5" width="53.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="226.8" y="437.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="226.8">lap field</tspan></text>
+<rect x="102.8" y="499.5" width="73.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="139.6" y="511.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="139.6">negative lap</tspan></text>
+<rect x="235.4" y="499.5" width="91.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="281.2" y="511.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="281.2">nonnegative lap</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L60"><code>restoreCarReplay()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp">replay_events.cpp</a>) saves four live
+header words via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L50"><code>saveRaceHeader()</code></a>, copies the <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/replay_events.h#L4"><code>CarReplayImage</code></a> struct, restores those four words
+via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L52"><code>restoreRaceHeader()</code></a>, calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L18"><code>rebindCarParamsTables()</code></a>, and rebinds <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line.cpp#L26"><code>DriverLine::bind()</code></a> to
+the active conductor and car.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L18"><code>rebindCarParamsTables()</code></a> redirects <code>1 + 3 + 6 * 5 + 2 = 36</code> pairs of interpolation curve pointers
+inside the copied car:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Parameter group</th><th class="align-right">Curve pairs rebound</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td>Engine torque curve</td><td class="align-right">1</td><td>Rebound to local engine arrays</td></tr>
+<tr><td>Steering curves</td><td class="align-right">3</td><td>Rebound to local steering arrays</td></tr>
+<tr><td>Tire surface tables (6 surfaces × 5 curves)</td><td class="align-right">30</td><td>Resistance and grip share one force-abscissa array</td></tr>
+<tr><td>Aerodynamic tables</td><td class="align-right">2</td><td>Front and rear tables</td></tr>
+<tr><td><strong>Total</strong></td><td class="align-right"><strong>36</strong></td><td>All redirected to the destination car instance</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="camera-shot-distances-fractional-replay-steps-and-logger-limits">Camera shot distances, fractional replay steps, and logger limits</h2>
+<h3 id="camera-shot-distance-and-regional-duration">Camera shot distance and regional duration</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp#L52"><code>LapShot::configure()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp">shake_camera.cpp</a>) stores the
+target lap, a 30 s duration (<code>30 * raceFramesPerSecond</code>: 1,500 frames in 50 Hz PAL or 1,800 frames
+in 60 Hz NTSC) and a 3 s delay. Given course length <code>1,000</code>, current lap distance <code>25</code> and
+cumulative progress <code>3,025</code>:</p>
+<ul>
+<li><code>lap = -1</code> (negative): <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp#L72"><code>shotDistance()</code></a> returns cumulative progress <code>3,025</code>.</li>
+<li><code>lap = 2</code> (nonnegative): <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp#L72"><code>shotDistance()</code></a> returns <code>25 + 2 * 1000 = 2,025</code>.</li>
+</ul>
+<h3 id="fractional-replay-stepping">Fractional replay stepping</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp#L446"><code>updateReplayCars()</code></a> subtracts <code>stepsPerFrame</code> from every car&#39;s <code>timeOffset</code> and considers a car
+due only when its offset becomes strictly negative (<code>&lt; 0.0f</code>; zero is not due). With two offsets
+<code>[0.5, 0.75]</code> and <code>stepsPerFrame = 0.5</code>:</p>
+<ol>
+<li>Call 1 produces <code>[0.0, 0.25]</code>: the replay clock and pair history advance, while neither car triggers <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L104"><code>updateCarFrame()</code></a>.</li>
+<li>Call 2 produces <code>[−0.5, −0.25]</code>, adds <code>1.0</code> to each negative result to yield <code>[0.5, 0.75]</code>, and runs the simulation step.</li>
+</ol>
+<p>A single due car suffices to enter the group loop; <code>skipFirst</code> shifts the loop&#39;s starting car
+index without changing the initial due scan (see
+<a href="findings.html#a-replay-can-advance-its-clock-without-stepping-any-car">replay clock advance without stepping</a>).</p>
+<h3 id="data-logger-channel-lap-limit">Data-logger channel lap limit</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp#L432"><code>replayLapCount()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp">logger_graph.cpp</a>) caps both channel
+scans at <code>secondChannelState + 1</code>. Japan returns channel 0&#39;s lap count directly. Outside Japan,
+the minimum calculation ignores zero counts, so if both channels hold 0 valid laps, the initial
+limit survives: with limit <code>4</code> and channel counts <code>(0, 0)</code>, Japan returns <code>0</code> while North America
+and Europe return <code>4</code>. Regional logger grid spacing (<code>25.145937f</code> / <code>100.58375f</code> m in US vs
+25 / 100 m elsewhere) is tabulated in <a href="history.html#data-logger">regional behavior</a>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp"><code>src/core/race/replay_events.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L60"><code>restoreCarReplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L50"><code>saveRaceHeader()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L9"><code>copyRaceHeader()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L52"><code>restoreRaceHeader()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L18"><code>rebindCarParamsTables()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp"><code>src/core/camera/shake_camera.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp#L52"><code>LapShot::configure()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/shake_camera.cpp#L72"><code>shotDistance()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h"><code>include/core/race/car_physics.h</code></a>, <code>raceFramesPerSecond</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp"><code>src/core/menu/logger_graph.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp#L432"><code>replayLapCount()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp"><code>src/core/race/wheel_grip.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L104"><code>updateCarFrame()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp"><code>src/core/race/conductor.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp#L446"><code>updateReplayCars()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--driver-lines-and-pits.html">&larr; 16. Automatic driving, track limits and pits</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--car-sound.html">18. Car instruments and SPU2 voice selection &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

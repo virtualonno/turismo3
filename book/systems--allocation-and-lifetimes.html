@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena ownership and free space | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="CORE manages dedicated memory arenas such as the 0x22000-byte (139,264-byte) race pool with pdistd::Allocator (pdistd_allocator.h, pdistd_allocator.cpp).">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--allocation-and-lifetimes.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--allocation-and-lifetimes.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Arena ownership and free space | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="CORE manages dedicated memory arenas such as the 0x22000-byte (139,264-byte) race pool with pdistd::Allocator (pdistd_allocator.h, pdistd_allocator.cpp).">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arena ownership and free space | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="CORE manages dedicated memory arenas such as the 0x22000-byte (139,264-byte) race pool with pdistd::Allocator (pdistd_allocator.h, pdistd_allocator.cpp).">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Arena ownership and free space","description":"CORE manages dedicated memory arenas such as the 0x22000-byte (139,264-byte) race pool with pdistd::Allocator (pdistd_allocator.h, pdistd_allocator.cpp).","url":"https://virtualonno.github.io/turismo3/book/systems--allocation-and-lifetimes.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Arena ownership and free space","item":"https://virtualonno.github.io/turismo3/book/systems--allocation-and-lifetimes.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 6. Arena ownership and free space</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 6</p>
+<h1 id="arena-ownership-and-free-space">Arena ownership and free space</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;6.&quot;;">
+<p>CORE manages dedicated memory arenas such as the <code>0x22000</code>-byte (139,264-byte) race pool with
+<code>pdistd::Allocator</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/pdistd_allocator.h">pdistd_allocator.h</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdistd_allocator.cpp">pdistd_allocator.cpp</a>). Because block headers,
+alignment prefixes and split thresholds consume arena bytes, total backing size, requested
+payload and recoverable free space are three separate quantities.</p>
+<h2 id="block-header-layout-and-interrupt-safety">Block header layout and interrupt safety</h2>
+<p>Each <code>pdistd::Allocator::Block</code> starts with four 32-bit EE pointers (16 bytes total): previous
+and next physical neighbors plus previous and next free-list links. An allocated block marks
+itself in use by setting both free-list links to <code>-1</code> (<code>isInUse()</code>), so no separate flag word is
+needed.</p>
+<p>Every free-list mutation disables EE interrupts and restores them only if interrupts were already
+enabled on entry, allowing safe calls from contexts with interrupts masked or unmasked. All
+allocations and arena boundaries align to at least 16 bytes (<code>alignUp()</code>), matching R5900
+quadword load/store requirements.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Constant or span</th><th class="align-right">Value</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td>Race pool backing request</td><td class="align-right"><code>0x22000</code> (139,264 bytes)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdistd_heap.cpp#L61"><code>malloc</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L89"><code>RaceIOPLoadModules::initialize()</code></a></td></tr>
+<tr><td>Block header size</td><td class="align-right">16 bytes (4 pointers)</td><td><code>pdistd::Allocator::Block</code></td></tr>
+<tr><td>Minimum alignment</td><td class="align-right">16 bytes</td><td><code>Allocator::init()</code>, <code>alignUp()</code></td></tr>
+<tr><td>Split threshold</td><td class="align-right">32 bytes (header + 16-byte payload)</td><td><code>Allocator::split()</code>, <code>Allocator::align()</code></td></tr>
+<tr><td>Initial usable payload at 16-byte alignment</td><td class="align-right"><code>0x22000 - 16 = 139,248</code> bytes</td><td>One root free block covering the aligned span</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="allocation-alignment-and-split-flow">Allocation, alignment and split flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330.3 466" width="330.3" height="466" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 165.1 44 L 165.1 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 165.1 106 L 165.1 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 165.1 168 L 165.1 212" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 79 242 C 79 264 54.7 264 54.7 286" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 251.3 242 C 251.3 264 216.8 264 216.8 286" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 153.2 316 C 153.2 338 145.1 338 145.1 360" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 145.1 390 C 145.1 406 74.7 406 74.7 422" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 280.5 316 C 280.5 338 237.9 338 237.9 360 L 237.9 390 C 237.9 406 255.6 406 255.6 422" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="15.8" y="14" width="298.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="165.1" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="165.1">RaceIOPLoadModules::initialize: malloc 0x22000</tspan></text>
+<rect x="56.2" y="76" width="217.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="165.1" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="165.1">setRaceHeap: raceHeapStorage.init</tspan></text>
+<rect x="21.2" y="138" width="287.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="165.1" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="165.1">Allocator::init: align start up and end down to 16</tspan></text>
+<rect x="30.6" y="212" width="269.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="165.1" y="230.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="165.1">Allocator::allocate: round payload and add 16</tspan></text>
+<rect x="14" y="286" width="81.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="54.7" y="304.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="54.7">Return null</tspan></text>
+<rect x="117.3" y="286" width="199" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="216.8" y="304.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="216.8">unlinkFree then Allocator::align</tspan></text>
+<rect x="83.3" y="360" width="123.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="145.1" y="378.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="145.1">split then linkFree</tspan></text>
+<rect x="23.8" y="422" width="282.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="165.1" y="440.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="165.1">Set both free links to minus one, return payload</tspan></text>
+<rect x="138.9" y="181.5" width="52.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="165.1" y="193.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="165.1">freeList</tspan></text>
+<rect x="48" y="255.5" width="37.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="66.9" y="267.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="66.9">no fit</tspan></text>
+<rect x="222.7" y="255.5" width="22.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="234" y="267.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="234">fit</tspan></text>
+<rect x="90.2" y="329.5" width="118" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="149.1" y="341.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="149.1">tail at least 32 bytes</tspan></text>
+<rect x="223.3" y="329.5" width="71.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="259.2" y="341.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="259.2">smaller tail</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_heap.cpp#L11"><code>setRaceHeap()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_heap.cpp">race_heap.cpp</a>) initializes
+<code>raceHeapStorage</code> in mode 0 (best fit). <code>Allocator::init()</code> rounds the backing start pointer up
+to 16 bytes and the end pointer down to 16 bytes, placing a single free block across the interior.
+<code>Allocator::release()</code> resets the allocator bookkeeping and returns the original backing pointer
+to its caller; <code>release()</code> never calls <code>free()</code> on the backing buffer itself.</p>
+<h2 id="free-list-tie-breaking-splitting-and-alignment-gaps">Free-list tie-breaking, splitting, and alignment gaps</h2>
+<h3 id="best-fit-tie-breaking-and-tail-split-threshold">Best-fit tie-breaking and tail split threshold</h3>
+<p>In best-fit mode, <code>Allocator::allocate()</code> updates its chosen candidate whenever a free block is
+<code>&lt;=</code> the current best span (not strictly <code>&lt;</code>). Given two eligible 96-byte free blocks with zero
+alignment gap, the allocator therefore picks the <strong>later</strong> block in free-list order (see
+<a href="findings.html#the-race-pool-breaks-equal-size-ties-in-favor-of-the-later-free-block">race pool equal-size ties</a>).</p>
+<p>Now trace a 33-byte request aligned to 16 bytes:</p>
+<ol>
+<li><code>alignUp(33, 16)</code> rounds the payload to 48 bytes.</li>
+<li>Adding the 16-byte <code>Block</code> header requires 64 bytes total.</li>
+<li>Inside a 96-byte free block, the remainder is <code>96 - 64 = 32</code> bytes, which meets the 32-byte minimum split size (<code>16</code> header + <code>16</code> payload), so <code>Allocator::split()</code> creates a new 32-byte free block and inserts it via <code>linkFree()</code>.</li>
+<li>Inside an 80-byte free block, the remainder is <code>80 - 64 = 16</code> bytes (<code>&lt; 32</code>), so no split occurs and the extra 16 bytes remain attached to the allocated block until freed.</li>
+</ol>
+<h3 id="prefix-alignment-gaps">Prefix alignment gaps</h3>
+<p>When a request requires alignment stricter than 16 bytes, <code>Allocator::align()</code> checks the leading
+gap between the candidate block&#39;s payload address and the next aligned address:</p>
+<ul>
+<li>If a free block&#39;s payload begins at <code>16 mod 64</code> and the caller requests 64-byte alignment, the leading gap is 48 bytes (<code>&gt;= 32</code>). <code>align()</code> carves that 48-byte prefix into a standalone free block ahead of the aligned allocation.</li>
+<li>If the leading gap is only 16 bytes (<code>&lt; 32</code>), <code>align()</code> cannot form a valid prefix block and shifts the block header forward instead, absorbing the 16-byte gap into the preceding neighbor&#39;s boundary.</li>
+</ul>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp"><code>src/core/system/race_iop_load_modules.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L89"><code>RaceIOPLoadModules::initialize()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_heap.cpp"><code>src/core/race/race_heap.cpp</code></a>, <code>raceHeapStorage</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_heap.cpp#L11"><code>setRaceHeap()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/pdistd_allocator.h"><code>include/core/system/pdistd_allocator.h</code></a>, <code>pdistd::Allocator::Block</code>, <code>isInUse()</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdistd_allocator.cpp"><code>src/core/system/pdistd_allocator.cpp</code></a>, <code>Allocator::init()</code>, <code>Allocator::allocate()</code>, <code>Allocator::align()</code>, <code>Allocator::split()</code>, <code>Allocator::linkFree()</code>, <code>Allocator::release()</code>, <code>alignUp()</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--volume-and-streaming.html">&larr; 5. Disc volumes and asset streaming</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--controllers.html">7. Pad negotiation and feedback &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

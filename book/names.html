@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names and evidence | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="All six retail executables are stripped of debug symbol tables.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/names.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/names.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Names and evidence | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="All six retail executables are stripped of debug symbol tables.">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Names and evidence | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="All six retail executables are stripped of debug symbol tables.">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Names and evidence","description":"All six retail executables are stripped of debug symbol tables.","url":"https://virtualonno.github.io/turismo3/book/names.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Names and evidence","item":"https://virtualonno.github.io/turismo3/book/names.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix C. Names and evidence</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix C</p>
+<h1 id="names-and-evidence">Names and evidence</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;C.&quot;;">
+<p>All six retail executables are stripped of debug symbol tables. Reconstructed source therefore
+carries four distinct naming classes: original strings embedded in RTTI or object constructors,
+published Sony SDK and Tool Chain 2.0 library names, compiler/ABI aliases required by mangling or
+relocations, and descriptive names chosen during reconstruction. Byte-exact compilation constrains
+an object&#39;s size, layout, calling convention and control flow, but a verified behavioral role does
+not by itself recover the original author&#39;s identifier spelling.</p>
+<h2 id="evidence-classes">Evidence classes</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Evidence source</th><th>What it establishes</th><th>Required corroboration</th></tr>
+</thead>
+<tbody>
+<tr><td>Embedded C++ RTTI (<code>__ti*</code>, <code>__tf*</code>) and constructor strings</td><td>Exact original class spelling and single- or multi-base inheritance</td><td>Check vtable slot order, base adjustments and instance offsets</td></tr>
+<tr><td>Published SDK header and matching library object</td><td>Routine spelling, argument widths and register ABI</td><td>Confirm linked SDK revision (2.2.2 vs 2.2.4), syscall numbers and relocations</td></tr>
+<tr><td>Compiler or linker ABI alias</td><td>External linkage name required by cross-unit references</td><td>Verify exact target symbol and calling convention across all owning programs</td></tr>
+<tr><td>Runtime string literals passed to item factories</td><td>Functional role of a child widget, bank entry or page key</td><td>Trace allocation loop, update path, draw path and destructor together</td></tr>
+<tr><td>Hardware MMIO and coprocessor accesses</td><td>Register identity, bit index, mask and ordering</td><td>Confirm width, acknowledgement semantics and interrupt/cache guards</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="structural-corroboration-examples">Structural corroboration examples</h2>
+<p>In <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/menu/connect_status.h">connect_status.h</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/connect_status.cpp">connect_status.cpp</a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/connect_status.cpp#L12"><code>ConnectStatus::ConnectStatus()</code></a>
+allocates eight child items formatted with <code>&quot;entry_no_%d&quot;</code> for indices 1 through 8, followed by
+two separate children named <code>&quot;entry&quot;</code> and <code>&quot;message&quot;</code>. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/connect_status.cpp#L39"><code>ConnectStatus::onUpdate()</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/connect_status.cpp#L55"><code>ConnectStatus::onDraw()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/connect_status.cpp#L22"><code>ConnectStatus::~ConnectStatus()</code></a> each walk the same eight-element
+array plus those two trailing pointers. Constructor keys, traversal bounds and teardown together
+prove an eight-entry array with two sibling pointers, whereas a single field offset would not.</p>
+<p>Hardware indices and masks are likewise kept distinct even when both fit in an <code>int</code>.
+<a href="https://github.com/virtualonno/turismo3/blob/master/include/eekernel.h">include/eekernel.h</a> defines <code>INTC_VBLANK_S</code> as interrupt index 2, and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/lib/libkernl/glue.c#L21"><code>VSync</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/lib/libkernl/glue.c">src/lib/libkernl/glue.c</a> writes <code>1u &lt;&lt; 2</code> (bitmask <code>4</code>)
+to the interrupt status register to acknowledge vertical blank start. Naming the index and mask
+separately preserves the hardware contract across callers.</p>
+<h2 id="cross-edition-scope">Cross-edition scope</h2>
+<p>A name applies across Japan, North America and Europe when callers, parameter widths, data layout
+and relocated targets agree. Differing virtual addresses across builds are expected. Conversely,
+two identical instruction sequences — such as empty virtual destructors or stub callbacks — can
+belong to unrelated classes and require separate ownership proof from vtables and call sites.
+Unresolved original spellings and descriptive names remain open to refinement whenever new
+structural evidence emerges.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="build-identities.html">&larr; B. Disc and executable identities</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="assembly.html">D. Assembly provenance &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

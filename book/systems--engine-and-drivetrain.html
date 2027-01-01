@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine setup, drag and torque delivery | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Vehicle propulsion separates load-time parameter normalization (CarParamsSub::configure() in car_params_setup.cpp) from per-frame torque, turbocharger...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--engine-and-drivetrain.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--engine-and-drivetrain.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Engine setup, drag and torque delivery | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Vehicle propulsion separates load-time parameter normalization (CarParamsSub::configure() in car_params_setup.cpp) from per-frame torque, turbocharger...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Engine setup, drag and torque delivery | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Vehicle propulsion separates load-time parameter normalization (CarParamsSub::configure() in car_params_setup.cpp) from per-frame torque, turbocharger...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Engine setup, drag and torque delivery","description":"Vehicle propulsion separates load-time parameter normalization (CarParamsSub::configure() in car_params_setup.cpp) from per-frame torque, turbocharger...","url":"https://virtualonno.github.io/turismo3/book/systems--engine-and-drivetrain.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Engine setup, drag and torque delivery","item":"https://virtualonno.github.io/turismo3/book/systems--engine-and-drivetrain.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 13. Engine setup, drag and torque delivery</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 13</p>
+<h1 id="engine-setup-drag-and-torque-delivery">Engine setup, drag and torque delivery</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;13.&quot;;">
+<p>Vehicle propulsion separates load-time parameter normalization (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp#L344"><code>CarParamsSub::configure()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp">car_params_setup.cpp</a>) from per-frame torque,
+turbocharger, rev-limiter, power-cap and differential evaluation (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L104"><code>updateCarFrame()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp">wheel_grip.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp">engine_params.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_correction.cpp">engine_correction.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp">turbo_throttle.cpp</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp">drive_distribution.cpp</a>). Angular speed (rad/s),
+integer rpm and forward road speed (m/s or km/h) are separate quantities converted explicitly at
+each boundary.</p>
+<h2 id="parameter-conversion-and-torque-pipeline">Parameter conversion and torque pipeline</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366.5 546" width="366.5" height="546" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 183.3 44 L 183.3 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 183.3 106 L 183.3 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 183.3 226 L 183.3 258" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 183.3 288 L 183.3 320" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 183.3 408 L 183.3 440" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 183.3 470 L 183.3 502" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="17.7" y="14" width="331.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">CarParamsSub::configure: axle millimetres times 0.001</tspan></text>
+<rect x="46.9" y="76" width="272.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">Reverse two aero tables: force divided by 200</tspan></text>
+<rect x="36.3" y="138" width="294" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">Compute dragCoeff from area and both lift entries</tspan></text>
+<rect x="127.6" y="196" width="111.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="214.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">updateCarFrame</tspan></text>
+<rect x="67.1" y="258" width="232.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="276.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">EngineParams::torque: evaluate curve</tspan></text>
+<rect x="19.4" y="320" width="327.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="338.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">EngineCorrection::factor: engine factor times oil factor</tspan></text>
+<rect x="49.5" y="378" width="267.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="396.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">updateTurboThrottle: two response channels</tspan></text>
+<rect x="20.6" y="440" width="325.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="458.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">CarPhysics::throttleTorque: revCut hysteresis 500 rpm</tspan></text>
+<rect x="14" y="502" width="338.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="183.3" y="520.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="183.3">EngineParams::limitTorque: compare torque times speed</tspan></text>
+</svg>
+</div>
+</figure>
+<p>During setup, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp#L344"><code>CarParamsSub::configure()</code></a> converts axle geometry from millimetres to metres
+(<code>* 0.001f</code>), reverses both aerodynamic curve tables while dividing raw force by 200, and derives
+the aerodynamic drag coefficient from frontal area, drag percentage and front/rear lift
+percentages. During each frame, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L4"><code>EngineParams::torque()</code></a> samples the torque curve,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_correction.cpp#L54"><code>EngineCorrection::factor()</code></a> multiplies engine wear and oil condition factors,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L25"><code>updateTurboThrottle()</code></a> advances the two turbo response channels configured by
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L83"><code>CarEngineSpec::configureBoost()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L3"><code>CarPhysics::throttleTorque()</code></a> applies throttle and rev-cut
+hysteresis, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L17"><code>EngineParams::limitTorque()</code></a> enforces any active power ceiling, and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp#L16"><code>scaleWheelForces()</code></a> distributes torque across driven wheels by <code>TransmissionParams::diffType</code>.</p>
+<h2 id="aero-curves-rev-limiter-hysteresis-and-yaw-differentials">Aero curves, rev-limiter hysteresis, and yaw differentials</h2>
+<h3 id="aero-table-reversal-and-zero-drag-area-fallback">Aero table reversal and zero drag-area fallback</h3>
+<ol>
+<li><strong>Aero curve reversal:</strong> given two raw <code>(angle, force)</code> pairs <code>(128, 100)</code> and <code>(96, 200)</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp#L344"><code>CarParamsSub::configure()</code></a> writes the first pair into index 1 with angle <code>0</code> and force <code>100 / 200 = 0.5</code>, and writes the second pair into index 0 with angle <code>(128 - 96) * 0.06981317 / 32 = 0.06981317</code> rad and force <code>200 / 200 = 1.0</code>.</li>
+<li><strong>Drag area fallback:</strong> when <code>CarEngineSpec::dragAreaRaw == 0</code>, the setup substitutes <code>width * height * draftRange * 0.5</code>. With width <code>2</code>, height <code>1.5</code>, <code>draftRange = 1</code>, <code>dragPercent = 40%</code> and lift percentages <code>10%</code> and <code>20%</code>, the geometric area is <code>1.5</code> and <code>dragCoeff = 1.5 * 0.4 + (0.15 + 0.30) * 0.1 = 0.645</code>. Providing <code>dragAreaRaw = 10,000</code> instead gives area <code>0.5</code> and <code>dragCoeff = 0.215</code> (see <a href="findings.html#a-zero-drag-area-field-selects-a-geometric-estimate-rather-than-zero-drag">zero drag-area fallback</a>).</li>
+</ol>
+<h3 id="rev-limiter-hysteresis-and-power-cap">Rev-limiter hysteresis and power cap</h3>
+<ul>
+<li><strong>Rev cut (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L3"><code>CarPhysics::throttleTorque()</code></a>):</strong> latches when <code>engineRpm &gt;= revLimit</code> and releases only when <code>engineRpm &lt; revLimit - 500</code>. At an 8,000 rpm limit, 8,000 latches cut, 7,500 keeps it latched and 7,499 clears it. With drive torque 100, drag torque 10 and full throttle 1, output is <code>−10</code> while cut and <code>1 * (100 + 10) - 10 = 100</code> once cleared (see <a href="findings.html#the-limiter-keeps-cutting-at-exactly-500-rpm-below-the-threshold">rev-limiter 500 rpm band</a>).</li>
+<li><strong>Power cap (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L17"><code>EngineParams::limitTorque()</code></a>):</strong> independently of rev cut, with maximum power <code>100</code>, loss <code>0.2</code> and angular speed <code>10</code>, torque <code>8</code> yields power <code>80 &lt; 100</code> and passes through unchanged, whereas torque <code>10</code> reaches power <code>100</code> and clamps to <code>100 * (1 - 0.2 / 2) / 10 = 9</code>.</li>
+</ul>
+<h3 id="non-conservative-yaw-differential-types-6-and-7">Non-conservative yaw differential (types 6 and 7)</h3>
+<p>In <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp#L16"><code>scaleWheelForces()</code></a> for <code>diffType</code> 6 or 7 inside the 10–180 km/h speed window,
+<code>|control| * 3.8197186f</code> clamps at <code>1.0</code>. With saturated positive control and <code>diffInitial = 16</code>,
+transfer magnitude is <code>16</code>. For equal wheel speeds of <code>8</code>, the biased target speed is
+<code>8 + 8 / 8 = 9</code>: the right wheel gains <code>16 * 0.4375 = 7</code> while the left wheel loses
+<code>16 * 0.5625 = 9</code>, removing <code>2</code> units from the combined axle force. Equal right wheel speed and
+target leaves both wheels unmodified (see
+<a href="findings.html#differential-types-6-and-7-remove-more-than-they-redistribute">differential types 6 and 7</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp"><code>src/core/race/car_params_setup.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp#L344"><code>CarParamsSub::configure()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp"><code>src/core/race/wheel_grip.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L104"><code>updateCarFrame()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp"><code>src/core/race/engine_params.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L4"><code>EngineParams::torque()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L17"><code>EngineParams::limitTorque()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L83"><code>CarEngineSpec::configureBoost()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_correction.cpp"><code>src/core/race/engine_correction.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_correction.cpp#L54"><code>EngineCorrection::factor()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp"><code>src/core/race/turbo_throttle.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L25"><code>updateTurboThrottle()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L3"><code>CarPhysics::throttleTorque()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp"><code>src/core/race/drive_distribution.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp#L16"><code>scaleWheelForces()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--course-and-collision.html">&larr; 12. Road samples, wall links and collision response</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--wheel-load-and-wear.html">14. Springs, tires and grip &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

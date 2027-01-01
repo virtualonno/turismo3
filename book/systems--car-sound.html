@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car instruments and SPU2 voice selection | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Each CarSound::update() call (engine_sound.cpp) consumes one CarSoundInput record populated by updateRaceEntrySound() — carrying three continuous...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--car-sound.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--car-sound.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Car instruments and SPU2 voice selection | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Each CarSound::update() call (engine_sound.cpp) consumes one CarSoundInput record populated by updateRaceEntrySound() — carrying three continuous...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Car instruments and SPU2 voice selection | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Each CarSound::update() call (engine_sound.cpp) consumes one CarSoundInput record populated by updateRaceEntrySound() — carrying three continuous...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Car instruments and SPU2 voice selection","description":"Each CarSound::update() call (engine_sound.cpp) consumes one CarSoundInput record populated by updateRaceEntrySound() — carrying three continuous...","url":"https://virtualonno.github.io/turismo3/book/systems--car-sound.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Car instruments and SPU2 voice selection","item":"https://virtualonno.github.io/turismo3/book/systems--car-sound.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 18. Car instruments and SPU2 voice selection</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 18</p>
+<h1 id="car-instruments-and-spu2-voice-selection">Car instruments and SPU2 voice selection</h1>
+</header>
+<section class="chapter-lead">
+<p>Each <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L284"><code>CarSound::update()</code></a> call (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp">engine_sound.cpp</a>) consumes
+one <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L54"><code>CarSoundInput</code></a> record populated by <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp#L508"><code>updateRaceEntrySound()</code></a> — carrying three continuous
+speed/RPM instruments (engine, exhaust, wind), 32 continuous effects and four one-shot triggers —
+and routes them into a 46-slot SPU2 voice mixer (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp">mixer_update.cpp</a>).
+Course ambience and tunnel reverb are mixed separately by <code>EngineVoices</code>
+(<a href="systems--course-sound-and-streaming.html">course sound and streaming</a>).</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#bank-addresses-and-spu2-memory-layout">Bank addresses and SPU2 memory layout</a></li>
+<li><a href="#per-car-audio-pipeline">Per-car audio pipeline</a></li>
+<li><a href="#sources-quantization-and-surface-routing">Sources, quantization and surface routing</a></li>
+<li><a href="#spatial-panning-doppler-model-and-voice-stealing">Spatial panning, Doppler model and voice stealing</a></li>
+<li><a href="#distance-attenuation-pitch-clamping-and-voice-tie-breaking">Distance attenuation, pitch clamping, and voice tie-breaking</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;18.&quot;;">
+<h2 id="bank-addresses-and-spu2-memory-layout">Bank addresses and SPU2 memory layout</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L240"><code>EngineSoundBank::reserveSamples()</code></a> reserves <code>0x25800</code> (153,600) bytes of SPU2 RAM per car from
+<code>GTSOUNDINSTRUMENT::nextAddress</code>. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L245"><code>configureEngineSoundBank()</code></a> points both the engine instrument
+(<code>sound/engine/%05d</code>) and the exhaust instrument (<code>sound/normal0..3/%05d</code> or <code>sound/turbo0..3/%05d</code>,
+selected by muffler and turbo state in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/equipment_construction.cpp">equipment_construction.cpp</a>)
+to the same starting <code>baseAddress</code> with limit <code>0x25800</code>, linking <code>engine-&gt;next = pipe</code>. When the
+engine sample finishes loading, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L177"><code>EngineSound::onLoaded()</code></a> advances <code>pipe-&gt;address</code> by
+<code>engine-&gt;sampleSize</code> and reduces <code>pipe-&gt;limit</code> by <code>engine-&gt;sampleSize</code>: for an engine sample size
+of <code>0x10000</code>, the exhaust instrument starts at <code>baseAddress + 0x10000</code> with <code>0x15800</code> bytes
+remaining.</p>
+<p>The third instrument is the shared wind bank (<code>sound/rn_01.es</code>). In Japan,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L245"><code>configureEngineSoundBank()</code></a> assigns the base <code>GTSOUNDINSTRUMENT</code> descriptor directly
+(<code>(GTSOUNDINSTRUMENT &amp;)bank-&gt;channels[2].sound = gameAudio::engineInstruments[0]</code>); in North
+America and Europe, <code>EngineSound::operator=</code> copies the sample bytes (<code>memcpy</code> or <code>Samples</code>
+member assignment).</p>
+<h2 id="per-car-audio-pipeline">Per-car audio pipeline</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556.8 492" width="556.8" height="492" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 278.4 44 L 278.4 88" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 240.5 118 C 240.5 134 91.5 134 91.5 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 316.3 118 C 316.3 134 468.1 134 468.1 150 L 468.1 157" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 278.4 118 C 278.4 134 281.2 134 281.2 150 L 281.2 157" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 281.2 187 L 281.2 194 C 281.2 216 278.4 216 278.4 238" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 278.4 268 L 278.4 312" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 278.4 342 L 278.4 374" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 278.4 404 L 278.4 448" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="101.1" y="14" width="354.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.4" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.4">updateRaceEntrySound: project car and four wheel positions</tspan></text>
+<rect x="219.3" y="88" width="118.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.4" y="106.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.4">CarSound::update</tspan></text>
+<rect x="14" y="150" width="155" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="91.5" y="168.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="91.5">updateChannel: 3</tspan><tspan x="91.5" dy="15">inputs, pitch times 4096</tspan></text>
+<rect x="393.4" y="157" width="149.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="468.1" y="175.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="468.1">updateEffect: 32 inputs</tspan></text>
+<rect x="191" y="157" width="180.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="281.2" y="175.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="281.2">oneShotEffects: 13, 15, 16, 17</tspan></text>
+<rect x="215.8" y="238" width="125.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.4" y="256.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.4">EffectPanner::play</tspan></text>
+<rect x="174.7" y="312" width="207.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.4" y="330.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.4">VoiceHandle::start with no owner</tspan></text>
+<rect x="162.3" y="374" width="232.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.4" y="392.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.4">allocateVoice: scan slots 0 through 45</tspan></text>
+<rect x="190.9" y="448" width="174.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.4" y="466.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.4">Mark state 1 then startVoice</tspan></text>
+<rect x="258.4" y="57.5" width="40.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="278.4" y="69.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="278.4">frame</tspan></text>
+<rect x="232.1" y="201" width="95.3" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="279.8" y="212.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="279.8">gain at least 1</tspan><tspan x="279.8" dy="13">divided by 16384</tspan></text>
+<rect x="222" y="281.5" width="112.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="278.4" y="293.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="278.4">nonzero scaled gain</tspan></text>
+<rect x="226.5" y="417.5" width="103.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="278.4" y="429.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="278.4">index nonnegative</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="sources-quantization-and-surface-routing">Sources, quantization and surface routing</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L220"><code>CarSound::CarSound()</code></a> binds the 32 continuous effects to common bank tones via
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/instrument_bank.cpp#L94"><code>gameAudio::instrumentTone()</code></a>: slots <code>0–3</code> map to tones <code>33</code>, <code>32</code>, <code>23</code> and <code>14</code>, followed by
+four seven-effect wheel groups (indices <code>4–31</code>, tones <code>26, 29, 25, 31, 26, 28, 30</code>). The four
+one-shot slots fire bank IDs <code>{13, 15, 16, 17}</code> (blow-off valve plus three contact types).</p>
+<p>Source curves and gains are configured at runtime from external <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/wheel_force_settings.h#L22"><code>WheelForceSettings</code></a> bytes inside
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L8"><code>initSpeedForces()</code></a> and evaluated in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp">wheel_forces.cpp</a>:</p>
+<ul>
+<li><strong>Chassis and engine levels (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L154"><code>updateChassisMotion()</code></a>):</strong> clamp input load to <code>1.0f</code>, scale by table gains into integer levels truncated and capped at <code>127</code>, apply a <code>0.5f</code> gain when the clutch state is not 1, and smooth consecutive samples by <code>(prev + current) / 2</code>.</li>
+<li><strong>Speed forces (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L64"><code>frontSpeedForce()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L76"><code>rearSpeedForce()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L88"><code>wheelSpeedForce()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L134"><code>gearSpeedForce()</code></a>):</strong> scale quadratic speed terms by drag/slipstream or tire width (<code>0.135f</code>–<code>0.35500002f</code>) and clamp to table maxima.</li>
+<li><strong>Wheel surfaces (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_surface.cpp">tire_surface.cpp</a>):</strong> callers initialize effect outputs to zero and selectively populate grouped wheel writes by surface ID: <code>{0, 7, 8, 9}</code> (tarmac squeal and road noise), <code>{1, 13}</code> (rumble strip), <code>{2, 3, 4}</code> (soil), <code>{5}</code> (loose ground) and <code>{6, 12, 14}</code> (wet ground). Surfaces <code>10</code> and <code>11</code> match none of these surface scalers.</li>
+<li><strong>Contacts (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L180"><code>setContactVibration()</code></a>):</strong> normalize type 0 (<code>strength / 50000.0f</code>), type 1 (<code>strength * 2.0f</code>) and type 2 (<code>|strength / 50.0f|</code>), clamp above <code>1.0f</code>, drop values below <code>0.2f</code>, and retain the strongest hit per step. At submission, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp#L508"><code>updateRaceEntrySound()</code></a> gates contacts on whether the car is the followed car and not muted.</li>
+<li><strong>View mix tables:</strong> apply five camera-role gain columns (onboard own car, onboard other car, chase own car, chase other car, trackside) to each car source category. In split-screen, the two-view selection path is separate from the earlier channel mix predicates.</li>
+</ul>
+<h2 id="spatial-panning-doppler-model-and-voice-stealing">Spatial panning, Doppler model and voice stealing</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L130"><code>EffectPanner::locate()</code></a> computes <strong>horizontal</strong> distance <code>sqrt(x * x + z * z)</code> (ignoring vertical
+<code>y</code>) rather than full 3D distance. If horizontal length is below <code>0.25f</code>, it shifts <code>z</code> by
+<code>length - 0.25f</code> and recomputes length so the source sits at least 0.25 units from the origin,
+then returns distance scale <code>32.0f / length</code>. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L156"><code>EffectPanner::pan()</code></a> computes constant-power
+sine/cosine speaker weights and flips speaker phase signs (<code>mirrorLeft</code>, <code>mirrorRight</code>) when the
+source passes behind the listener.</p>
+<p>Channel and effect updates (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L334"><code>updateChannel()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L353"><code>updateEffect()</code></a>) differ from one-shots
+(<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L308"><code>EffectPanner::play()</code></a>):</p>
+<ul>
+<li><strong>Channels and effects:</strong> clamp <code>scale * input-&gt;body.volume</code> into <code>[−1, 1]</code> through <code>limitGain()</code> <strong>before</strong> multiplying by <code>source-&gt;volume * (engineGain * engineVolume)</code>. Channel pitch multiplies <code>source-&gt;pitch * 4096.0f</code> and clamps into <code>[0, 16383]</code> via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L124"><code>limitPitch()</code></a>.</li>
+<li><strong>One-shots (<code>oneShotEffects</code>):</strong> trigger when <code>gain &gt;= 1.0f / 16384.0f</code>; slots 1, 2 and 3 (contacts) take <code>max(|left|, |right|)</code> equally on both channels. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L308"><code>EffectPanner::play()</code></a> multiplies <code>gain * scale * (engineGain * engineVolume)</code> directly without <code>limitGain()</code>, then passes a null <code>VoiceHandle *</code> to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L405"><code>VoiceHandle::start()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/spu_voice.cpp">spu_voice.cpp</a>).</li>
+</ul>
+<p>Doppler pitch scaling uses speed-of-sound model constant <code>331.45f</code> m/s divided by the compiled
+video frame rate (60 Hz NTSC or 50 Hz PAL). For radial velocities of <code>±50</code> m/s (<code>180</code> km/h) toward
+and away from a stationary camera, the model ratio evaluates <code>331.45 / (331.45 - 50) ≈ 1.178</code>
+approaching and <code>331.45 / (331.45 + 50) ≈ 0.869</code> receding.</p>
+<h2 id="distance-attenuation-pitch-clamping-and-voice-tie-breaking">Distance attenuation, pitch clamping, and voice tie-breaking</h2>
+<h3 id="horizontal-panner-near-origin-clamp-and-pitch-ceiling">Horizontal panner, near-origin clamp and pitch ceiling</h3>
+<ol>
+<li><strong>Position <code>(0, 100, 64)</code>:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L130"><code>locate()</code></a> uses horizontal length <code>sqrt(0^2 + 64^2) = 64</code> (ignoring <code>y = 100</code>), returning <code>scale = 32 / 64 = 0.5</code>. With unit body, source and master gains, <code>fadePriority(0.5)</code> computes <code>int((1.0 - 0.5) * 255.0) = 127</code>.</li>
+<li><strong>Position <code>(0, 0, 0)</code>:</strong> initial length <code>0 &lt; 0.25f</code> adjusts <code>z = -0.25f</code>, yielding length <code>0.25f</code> and raw <code>scale = 32 / 0.25 = 128</code> before <code>limitGain()</code> clamps channel/effect gain to <code>1.0</code> (one-shots keep the unclamped <code>scale = 128</code> until volume clamping in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L115"><code>toneVolume()</code></a>).</li>
+<li><strong>Pitch <code>4.0</code>:</strong> <code>int(4.0 * 4096.0) = 16,384</code>, which <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L124"><code>limitPitch()</code></a> clamps to <code>16,383</code>.</li>
+</ol>
+<h3 id="46-slot-voice-allocation-and-tie-breaking">46-slot voice allocation and tie-breaking</h3>
+<p><code>fadePriority()</code> maps louder gains to smaller numeric priority values (<code>gain &gt;= 1.0</code> gives <code>0</code>;
+silence gives <code>255</code>). <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L871"><code>pdispu2::allocateVoice()</code></a> scans slots <code>0</code> through <code>45</code> in order:</p>
+<ul>
+<li>Any idle slot (state 0) wins immediately.</li>
+<li>If every slot is busy, a state-1 slot is eligible only if its numeric priority is <code>&gt;=</code> the requested priority, preferring larger numeric priority values and breaking equal-priority ties by <code>&gt;=</code> elapsed age. With no free slots, request <code>100</code>, and slots <code>4</code> and <code>9</code> both at <code>(priority 120, age 30)</code>, slot <code>9</code> wins and invalidates its old handle to <code>−1</code>. A request with numeric priority above every busy slot returns <code>−1</code> (see <a href="findings.html#an-equal-priority-equal-age-voice-tie-favors-the-last-eligible-slot">voice tie-breaking</a>).</li>
+</ul>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp"><code>src/core/race/engine_sound.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L245"><code>configureEngineSoundBank()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L177"><code>EngineSound::onLoaded()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L284"><code>CarSound::update()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L334"><code>CarSound::updateChannel()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L353"><code>CarSound::updateEffect()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L130"><code>EffectPanner::locate()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L156"><code>EffectPanner::pan()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L308"><code>EffectPanner::play()</code></a>, <code>fadePriority()</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp#L124"><code>limitPitch()</code></a>, <code>oneShotEffects</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/game/EngineSound.h"><code>include/game/EngineSound.h</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/equipment_construction.cpp"><code>src/core/garage/equipment_construction.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/equipment_construction.cpp#L1234"><code>exhaustVariant()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp"><code>src/core/race/wheel_forces.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L8"><code>initSpeedForces()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L154"><code>updateChassisMotion()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_forces.cpp#L180"><code>setContactVibration()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_surface.cpp"><code>src/core/race/tire_surface.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/spu_voice.cpp"><code>src/core/system/spu_voice.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L405"><code>VoiceHandle::start()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp"><code>src/core/system/mixer_update.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L871"><code>pdispu2::allocateVoice()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp"><code>src/core/race/race_entry.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp#L508"><code>updateRaceEntrySound()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--replay-camera-and-logger.html">&larr; 17. Replay images, camera distance and logger channels</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--course-sound-and-streaming.html">19. Course acoustics and the audio worker &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race cadence, boost and lap records | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="The main simulation and rendering loop executes inside gameObjectThread() (game_object.cpp) on a 32,768-byte stack (gameObjectStack), alternating active...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--race-clock-and-rules.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--race-clock-and-rules.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Race cadence, boost and lap records | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="The main simulation and rendering loop executes inside gameObjectThread() (game_object.cpp) on a 32,768-byte stack (gameObjectStack), alternating active...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Race cadence, boost and lap records | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="The main simulation and rendering loop executes inside gameObjectThread() (game_object.cpp) on a 32,768-byte stack (gameObjectStack), alternating active...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Race cadence, boost and lap records","description":"The main simulation and rendering loop executes inside gameObjectThread() (game_object.cpp) on a 32,768-byte stack (gameObjectStack), alternating active...","url":"https://virtualonno.github.io/turismo3/book/systems--race-clock-and-rules.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Race cadence, boost and lap records","item":"https://virtualonno.github.io/turismo3/book/systems--race-clock-and-rules.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 15. Race cadence, boost and lap records</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 15</p>
+<h1 id="race-cadence-boost-and-lap-records">Race cadence, boost and lap records</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;15.&quot;;">
+<p>The main simulation and rendering loop executes inside <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L35"><code>gameObjectThread()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp">game_object.cpp</a>) on a 32,768-byte stack (<code>gameObjectStack</code>),
+alternating active GS packet buffers with <code>1 - active</code>. Race timing runs on a 3,000-tick-per-second
+clock (<code>raceTicksPerFrame = 50</code> at 60 Hz NTSC, <code>60</code> at 50 Hz PAL in
+<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h">car_physics.h</a>). Frame submission, per-car time scaling
+(boost), and replay advancement are three distinct clocks.</p>
+<h2 id="frame-loop-and-boost-time-scaling-flow">Frame loop and boost time-scaling flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 356.2 734" width="356.2" height="734" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 72.6 44 C 72.6 66 156.8 66 156.8 88" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 281 44 C 281 66 271 66 271 88 L 271 118 C 271 134 210.4 134 210.4 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 156.8 118 C 156.8 134 143.2 134 143.2 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 180 L 176.8 212" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 242 L 176.8 274" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 304 L 176.8 348" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 436 L 176.8 468" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 498 L 176.8 542" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 572 L 176.8 616" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.8 646 L 176.8 690" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="14" y="14" width="325.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">gameObjectThread: controlRegistry.poll and flip buffer</tspan></text>
+<rect x="73.6" y="88" width="166.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="156.8" y="106.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="156.8">currentGameObject update</tspan></text>
+<rect x="124.4" y="150" width="104.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="168.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">pglBeginFrame</tspan></text>
+<rect x="22.2" y="212" width="309.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="230.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">Lock pool, draw, pglWaitForPaths, flush and unlock</tspan></text>
+<rect x="31.1" y="274" width="291.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="292.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">pglEndFrame then swap color and depth surfaces</tspan></text>
+<rect x="73.7" y="348" width="206.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="366.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">pglSubmitFrame with argument 0</tspan></text>
+<rect x="119.5" y="406" width="114.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="424.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">battle2PSettings</tspan></text>
+<rect x="85.9" y="468" width="181.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="486.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">configureBattle: preset bytes</tspan></text>
+<rect x="34.3" y="542" width="284.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="560.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">loadBattleGaps: percentages and tens of metres</tspan></text>
+<rect x="34.1" y="616" width="285.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="634.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">GapCompensation::gain used by compensateCar</tspan></text>
+<rect x="33" y="690" width="287.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.8" y="708.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.8">updateCarStep: divide by raceFramesPerSecond</tspan></text>
+<rect x="59.5" y="57.5" width="110.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="114.7" y="69.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="114.7">object and poll true</tspan></text>
+<rect x="217.8" y="57.5" width="116.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="276" y="69.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="276">object and poll false</tspan></text>
+<rect x="111" y="317.5" width="131.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="176.8" y="329.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="176.8">no waiting game thread</tspan></text>
+<rect x="155.6" y="511.5" width="42.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="176.8" y="523.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="176.8">limits</tspan></text>
+<rect x="134.8" y="585.5" width="83.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="176.8" y="597.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="176.8">boost settings</tspan></text>
+<rect x="138.8" y="659.5" width="76.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="176.8" y="671.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="176.8">stored factor</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Notice that <code>controlRegistry.poll()</code> can suppress <code>currentGameObject</code> update while still executing
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_capture.cpp#L302"><code>pglBeginFrame()</code></a>, drawing, waiting for all DMA paths (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_frame_state.cpp#L13"><code>pglWaitForPaths()</code></a>), flushing, swapping
+color/depth buffers and calling <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_submit_frame.cpp#L6"><code>pglSubmitFrame()</code></a> (when no game thread is blocked waiting).</p>
+<h2 id="boost-presets-and-multi-car-chaining">Boost presets and multi-car chaining</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/dynamics_conductor_battle_2p.cpp#L74"><code>battle2PSettings()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/dynamics_conductor_battle_2p.cpp">dynamics_conductor_battle_2p.cpp</a>)
+and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp#L11"><code>configureBattle()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp">battle_assist.cpp</a>) load two boost
+presets into <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L18"><code>loadBattleGaps()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp">gap_compensation.cpp</a>),
+scaling distances in tens of metres and boosts as percentages:</p>
+<ul>
+<li><strong>Preset 1 (low):</strong> ramps linearly from 20 m to 1,000 m up to <code>+15%</code> (factor <code>1.15</code>).</li>
+<li><strong>Preset 2 (high):</strong> ramps linearly from 10 m to 200 m up to <code>+20%</code> (factor <code>1.20</code>). Japan maps every nonzero split-screen boost option to preset 2.</li>
+</ul>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L81"><code>compensateCar()</code></a> skips finished cars and cars with pit bit <code>0x10</code> set. Otherwise
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L62"><code>GapCompensation::gain()</code></a> evaluates the trailing distance and stores the time-step factor consumed
+by <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L105"><code>updateCarStep()</code></a> (<code>factor / raceFramesPerSecond</code>). With more than two cars, factors chain by
+multiplying down the field: Europe caps the chained factor at <code>sharedBoostCap = 1.3</code> <strong>before</strong>
+multiplying by the settings scale, North America caps link battles at <code>1 + preset</code>, and Japan has
+no cap.</p>
+<h2 id="boost-curves-timed-race-expiry-and-lap-notices">Boost curves, timed-race expiry, and lap notices</h2>
+<h3 id="boost-factor-and-per-frame-time-step">Boost factor and per-frame time step</h3>
+<p>Take a trailing car on the same lap, not finished, pit bit <code>0x10</code> clear, both scale inputs <code>1.0</code>,
+and gap <code>510</code> m behind the leader:</p>
+<ul>
+<li><strong>Preset 1:</strong> <code>(510 - 20) / (1000 - 20) = 490 / 980 = 0.5</code>, yielding boost factor <code>1 + 0.5 * 0.15 = 1.075</code>. At 60 Hz NTSC, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L105"><code>updateCarStep()</code></a> produces <code>1.075 / 60 ≈ 0.017917</code> s.</li>
+<li><strong>Preset 2 (or Japan nonzero split-screen):</strong> <code>510 m &gt;= 200 m</code> saturates at <code>1.20</code>, producing <code>1.20 / 60 = 0.020</code> s at 60 Hz.</li>
+<li><strong>Multi-car chain cap:</strong> two chained factors of <code>1.2</code> multiply to <code>1.44</code>. Europe clamps that intermediate product to <code>1.3</code> before applying any settings multiplier.</li>
+</ul>
+<h3 id="timed-race-expiration-and-lap-notice-forwarding">Timed-race expiration and lap notice forwarding</h3>
+<p>In <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/dynamics_conductor_timing.cpp#L82"><code>finishRaceLap()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp">pit_events.cpp</a>), a 2-minute race
+limit equals <code>2 * 60000 = 120,000</code> ms:</p>
+<ul>
+<li>Passing <code>time = 120,000</code> marks the timed session expired; <code>119,999</code> alone does not.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/dynamics_conductor_timing.cpp#L82"><code>finishRaceLap()</code></a> forwards both its total-time and lap-time arguments to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L92"><code>sendLapNotice()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp">timing_time_diff.cpp</a>), which records the latter. Inside <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L92"><code>sendLapNotice()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L41"><code>improveTime()</code></a> executes ahead of Europe&#39;s early return for suppressed lap records, and <code>record == true</code> still appends a lap entry even for an invalid lap while gating best-lap and finish processing on lap validity (see <a href="history.html#race-notices">race notices</a>).</li>
+</ul>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp"><code>src/core/race/game_object.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L35"><code>gameObjectThread()</code></a>, <code>gameObjectStack</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h"><code>include/core/race/car_physics.h</code></a>, <code>raceTicksPerFrame</code>, <code>raceFramesPerSecond</code>, <code>sharedBoostCap</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/dynamics_conductor_battle_2p.cpp"><code>src/core/race/dynamics_conductor_battle_2p.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/dynamics_conductor_battle_2p.cpp#L74"><code>battle2PSettings()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp"><code>src/core/race/battle_assist.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp#L11"><code>configureBattle()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp"><code>src/core/race/gap_compensation.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L18"><code>loadBattleGaps()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L62"><code>GapCompensation::gain()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L81"><code>compensateCar()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp#L105"><code>updateCarStep()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp"><code>src/core/race/pit_events.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/dynamics_conductor_timing.cpp#L82"><code>finishRaceLap()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp"><code>src/core/hud/timing_time_diff.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L92"><code>sendLapNotice()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--wheel-load-and-wear.html">&larr; 14. Springs, tires and grip</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--driver-lines-and-pits.html">16. Automatic driving, track limits and pits &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics paths and vector uploads | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Polyphony&#39;s graphics layer (PGL) drives three PlayStation 2 DMA channels — VIF0 (D0_CHCR, path 0), VIF1 (D1_CHCR, path 1) and GIF (D2_CHCR, path 2) ...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--pgl-gs-and-vector-units.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--pgl-gs-and-vector-units.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Graphics paths and vector uploads | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Polyphony&#39;s graphics layer (PGL) drives three PlayStation 2 DMA channels — VIF0 (D0_CHCR, path 0), VIF1 (D1_CHCR, path 1) and GIF (D2_CHCR, path 2) ...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Graphics paths and vector uploads | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Polyphony&#39;s graphics layer (PGL) drives three PlayStation 2 DMA channels — VIF0 (D0_CHCR, path 0), VIF1 (D1_CHCR, path 1) and GIF (D2_CHCR, path 2) ...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Graphics paths and vector uploads","description":"Polyphony's graphics layer (PGL) drives three PlayStation 2 DMA channels — VIF0 (D0_CHCR, path 0), VIF1 (D1_CHCR, path 1) and GIF (D2_CHCR, path 2) ...","url":"https://virtualonno.github.io/turismo3/book/systems--pgl-gs-and-vector-units.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Graphics paths and vector uploads","item":"https://virtualonno.github.io/turismo3/book/systems--pgl-gs-and-vector-units.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 10. Graphics paths and vector uploads</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 10</p>
+<h1 id="graphics-paths-and-vector-uploads">Graphics paths and vector uploads</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;10.&quot;;">
+<p>Polyphony&#39;s graphics layer (<code>PGL</code>) drives three PlayStation 2 DMA channels — VIF0 (<code>D0_CHCR</code>,
+path 0), VIF1 (<code>D1_CHCR</code>, path 1) and GIF (<code>D2_CHCR</code>, path 2) — guarding each path with one
+binary semaphore. Microcode uploads convert across three distinct units: byte-sized arrays in
+<code>.data</code>/<code>.rdata</code>, 16-byte DMA quadwords in source-chain descriptors, and 8-byte VU instruction
+units in VIF <code>MPG</code> packets.</p>
+<h2 id="hardware-paths-interrupts-and-program-inputs">Hardware paths, interrupts and program inputs</h2>
+<p>On first initialization, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp#L39"><code>pglInitDisplay()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp">pgl_display.cpp</a>)
+initializes the three DMA paths via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L25"><code>pglInitDma()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp">pgl_dma.cpp</a>),
+decodes the 15,784-byte VU1 binary payload in place via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_decode.cpp#L10"><code>pglDecodeMicrocode()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_decode.cpp">pgl_decode.cpp</a>), installs interrupt handlers for
+<code>INTC_VBLANK_S</code>, <code>INTC_VIF1</code> and <code>INTC_GS</code>, initializes GS state (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_init_state.cpp#L101"><code>pglInitState()</code></a>), and uploads
+both vector programs:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Path</th><th>DMA channel</th><th>Microcode symbol</th><th class="align-right">Stored bytes</th><th class="align-right">Eight-byte VU units</th><th class="align-right">DMA quadwords uploaded</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td><code>D0_CHCR</code> (VIF0)</td><td><code>pglVu0Microcode</code> (<code>.rdata</code>)</td><td class="align-right">920</td><td class="align-right">115 stored / 116 uploaded</td><td class="align-right">58</td></tr>
+<tr><td class="align-right">1</td><td><code>D1_CHCR</code> (VIF1)</td><td><code>pglMicrocode</code> (<code>.data</code>, decoded in place)</td><td class="align-right">15,784</td><td class="align-right">1,973 stored / 1,974 uploaded</td><td class="align-right">987</td></tr>
+<tr><td class="align-right">2</td><td><code>D2_CHCR</code> (GIF)</td><td>Direct GS packets</td><td class="align-right">—</td><td class="align-right">—</td><td class="align-right">—</td></tr>
+</tbody>
+</table>
+</div>
+<p>Both vector microprograms are assembled directly from reviewed, semantically labeled <code>.vsm</code> source
+shared across the boot loader and CORE (<code>0</code> <code>.raw</code> instructions):</p>
+<ul>
+<li><a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu0_microcode.vsm"><code>src/shared/vu0_microcode.vsm</code></a> (<code>920</code> bytes, <code>115</code> pairs): post-multiply (<code>0x0000</code>), pre-multiply (<code>0x0090</code>), projection×modelview composition (<code>0x0120</code>), parallel minimax sine/cosine (<code>0x01d0</code>), legacy pipelined reflection (<code>0x0240</code>), and single-/two-argument minimax arctangent (<code>0x02b8</code> / <code>0x02d0</code>).</li>
+<li><a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu1_microcode.vsm"><code>src/shared/vu1_microcode.vsm</code></a> (<code>15,784</code> bytes, <code>1,973</code> pairs, LCG-scrambled at build time with seed <code>0x32277070</code>, multiplier <code>0x5d588b65</code>, addend <code>1</code>): short-vertex and morph-target pre-passes, 15 ITOP-dispatched shading/lighting/reflection/flare passes (using VU1 EFU <code>ERLENG</code> for sphere and cylindrical environment reflection + Fresnel modulation), the 12-mode MSCAL draw dispatch table (<code>800..910</code>), unclipped/clipped/culled strip pipelines, the 6-plane Sutherland-Hodgman frustum clipper, and two full-screen framebuffer post-process passes (<code>0x763</code> color matrix and <code>0x78d</code> indexed channel split).</li>
+</ul>
+<h2 id="initialization-and-vif-mpg-upload-flow">Initialization and VIF <code>MPG</code> upload flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384.5 612" width="384.5" height="612" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 192.3 44 L 192.3 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 106 L 192.3 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 168 L 192.3 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 230 L 192.3 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 292 L 192.3 324" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 412 L 192.3 444" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 474 L 192.3 506" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 192.3 536 L 192.3 568" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="87.7" y="14" width="209.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglInitDisplay: first initialization</tspan></text>
+<rect x="59.8" y="76" width="265" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglInitDma: D0_CHCR, D1_CHCR, D2_CHCR</tspan></text>
+<rect x="49.9" y="138" width="284.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglDecodeMicrocode: pglMicrocode 15784 bytes</tspan></text>
+<rect x="14" y="200" width="356.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">Install INTC_VBLANK_S, INTC_VIF1 and INTC_GS handlers</tspan></text>
+<rect x="31.6" y="262" width="321.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="280.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglInitState then pglLoadMicrocode: path 0, 920 bytes</tspan></text>
+<rect x="75.8" y="324" width="233" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="342.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglLoadMicrocode: path 1, 15784 bytes</tspan></text>
+<rect x="50.9" y="382" width="282.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="400.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglLoadMicrocode: build MPG chunks up to 256</tspan></text>
+<rect x="91.6" y="444" width="201.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="462.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">FlushCache then pglAcquirePath</tspan></text>
+<rect x="85.2" y="506" width="214.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="524.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglSendChain then pglWaitForPath</tspan></text>
+<rect x="138.6" y="568" width="107.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="192.3" y="586.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="192.3">pglReleasePath</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_microcode.cpp#L5"><code>pglLoadMicrocode()</code></a> constructs a local source-chain DMA tag array (<code>tags</code>, 64 words = 16
+quadwords) on the stack, splits the upload into VIF <code>MPG</code> chunks of at most 256 eight-byte
+microinstructions (128 quadwords per chunk), flushes data cache (<code>FlushCache</code>), acquires the path
+semaphore (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L42"><code>pglAcquirePath()</code></a>), submits the chain (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_send_chain.cpp#L8"><code>pglSendChain()</code></a>), waits for DMA completion
+(<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_path.cpp#L8"><code>pglWaitForPath()</code></a>), and releases the path (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L43"><code>pglReleasePath()</code></a>).</p>
+<h2 id="worked-unit-conversion-traces">Worked unit-conversion traces</h2>
+<h3 id="vu0-upload-920-bytes-on-path-0">VU0 upload (920 bytes on path 0)</h3>
+<ol>
+<li>Quadword count rounds up to 16-byte granularity: <code>(920 + 15) &gt;&gt; 4 = 58</code> quadwords (928 bytes).</li>
+<li>Eight-byte instruction count doubles the quadword count: <code>58 &lt;&lt; 1 = 116</code> instructions (<code>0x74</code>), one eight-byte unit past the <code>920 / 8 = 115</code> stored instructions.</li>
+<li>Because <code>116 &lt;= 256</code>, the entire upload fits into one <code>MPG</code> descriptor at VU0 address <code>0x000</code> with count byte <code>0x74</code>, followed by a four-word DMA end tag.</li>
+</ol>
+<h3 id="vu1-upload-15784-bytes-on-path-1">VU1 upload (15,784 bytes on path 1)</h3>
+<ol>
+<li>Stored instruction count is <code>15784 / 8 = 1,973</code>. Rounding to 16-byte DMA quadwords computes <code>((15784 + 15) &gt;&gt; 4) = 987</code> quadwords (<code>15,792</code> bytes) and <code>987 &lt;&lt; 1 = 1,974</code> instruction units (see <a href="findings.html#vu1-upload-counts-exceed-the-stored-instruction-count-by-one">VU1 upload rounding</a>).</li>
+<li>Chunking 1,974 instructions into groups of at most 256 yields seven full 256-instruction chunks (each encoding <code>0x00</code> in the 8-bit VIF <code>MPG</code> count field, covering VU1 addresses <code>0x000</code> through <code>0x6ff</code>) plus an eighth chunk starting at instruction <code>1,792</code> (<code>0x700</code>) with <code>182</code> instructions (<code>0xb6</code>, 91 quadwords).</li>
+<li>Eight four-word descriptors plus one four-word terminator consume <code>9 × 4 = 36</code> of the 64 words reserved in the local <code>tags</code> buffer.</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp"><code>src/core/graphics/pgl_display.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp#L39"><code>pglInitDisplay()</code></a>, <code>pglMicrocode</code>, <code>pglVu0Microcode</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_decode.cpp"><code>src/core/graphics/pgl_decode.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_decode.cpp#L10"><code>pglDecodeMicrocode()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp"><code>src/core/graphics/pgl_dma.cpp</code></a>, <code>pglDmaChannels</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L25"><code>pglInitDma()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L9"><code>pglInitPath()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_microcode.cpp#L5"><code>pglLoadMicrocode()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L42"><code>pglAcquirePath()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_send_chain.cpp#L8"><code>pglSendChain()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_path.cpp#L8"><code>pglWaitForPath()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp#L43"><code>pglReleasePath()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--edition-selection.html">&larr; 9. Edition, language and physical units</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--environment-maps.html">11. Environment maps and reflection rendering &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

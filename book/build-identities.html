@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disc and executable identities | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Each regional release supplies two on-disc Emotion Engine program files — the boot ELF and the compressed CORE.GT3 container — one separately derived...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/build-identities.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/build-identities.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Disc and executable identities | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Each regional release supplies two on-disc Emotion Engine program files — the boot ELF and the compressed CORE.GT3 container — one separately derived...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disc and executable identities | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Each regional release supplies two on-disc Emotion Engine program files — the boot ELF and the compressed CORE.GT3 container — one separately derived...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Disc and executable identities","description":"Each regional release supplies two on-disc Emotion Engine program files — the boot ELF and the compressed CORE.GT3 container — one separately derived...","url":"https://virtualonno.github.io/turismo3/book/build-identities.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Disc and executable identities","item":"https://virtualonno.github.io/turismo3/book/build-identities.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix B. Disc and executable identities</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix B</p>
+<h1 id="disc-and-executable-identities">Disc and executable identities</h1>
+</header>
+<section class="chapter-lead">
+<p>Each regional release supplies two on-disc Emotion Engine program files — the boot ELF and the
+compressed <code>CORE.GT3</code> container — one separately derived initialized flat CORE image placed at EE
+address <code>0x00100000</code> when the loader unpacks and copies <code>CORE.GT3</code>, and 16 on-disc IOP relocatable
+<code>.IRX</code> modules (<code>48</code> disc <code>.IRX</code> slots across all three regions, reducing to <code>23</code> unique regional
+binaries). Together, the tree pins all <code>29</code> unique executables covering all <code>54</code> retail disc
+executables.</p>
+<p>Boot-ELF digests cover the entire stripped ELF file including section headers and <code>.shstrtab</code>.
+Loaded CORE digests cover the exact initialized extent from <code>0x00100000</code> through the end of
+initialized data, excluding the post-file alignment gap and zero-initialized BSS (see
+<a href="program-map.html#address-ranges-and-post-file-gaps">program map</a>). IOP <code>.IRX</code> digests cover the
+entire <code>ET_MIPS_IOP</code> relocatable module file on disc.</p>
+<p>In the target configuration, all 29 target executable digests (6 EE + 23 unique IOP <code>.IRX</code>), the
+EE and IOP compiler and assembler digests, the four EE Tool Chain 2.0 archive digests and the
+North American ISO digest are directly pinned. The Japanese and European ISO digests and the three
+packed <code>CORE.GT3</code> disc-file digests below are retained as inventory entries pending independent
+whole-media verification.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#north-america-v110--pbpx-95503">North America v1.10 · PBPX-95503</a></li>
+<li><a href="#japan-v101--scps-15009">Japan v1.01 · SCPS-15009</a></li>
+<li><a href="#europe-v200--sces-50294">Europe v2.00 · SCES-50294</a></li>
+<li><a href="#iop-relocatable-modules-irx">IOP relocatable modules (.IRX)</a></li>
+<li><a href="#extracted-retail-content">Extracted retail content</a></li>
+<li><a href="#tool-chain-20-binaries-and-reference-archives">Tool Chain 2.0 binaries and reference archives</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;B.&quot;;">
+<h2 id="north-america-v110--pbpx-95503">North America v1.10 · PBPX-95503</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Artifact</th><th>Class</th><th class="align-right">Bytes</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td>Retail disc ISO</td><td>Pinned media</td><td class="align-right">3,878,649,856</td><td class="cell-hash"><code>0946bb943a766d0afe057fbff5aa96132b16a797f3e3edc985a3b6d2f3afee0e</code></td></tr>
+<tr><td><code>PBPX_955.03</code></td><td>On-disc boot ELF (target)</td><td class="align-right">274,836</td><td class="cell-hash"><code>00a9bec4b54ff2557c3f362de935d4416456f6a979bcd15db94ca500720c7d3b</code></td></tr>
+<tr><td><code>CORE.GT3</code> on disc</td><td>On-disc compressed container (inventory)</td><td class="align-right">887,311</td><td class="cell-hash"><code>fdcea2aa43231873592adee0fb96499f2e40979e0269191af1eafcf95da12b0b</code></td></tr>
+<tr><td>Loaded <code>CORE_US</code> image</td><td>Derived flat image at <code>0x00100000</code> (target)</td><td class="align-right">2,437,603</td><td class="cell-hash"><code>e7a00af1e924711e2441c9c0c00ad3a1f4b3f8b251cafac644a94d059abf3645</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="japan-v101--scps-15009">Japan v1.01 · SCPS-15009</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Artifact</th><th>Class</th><th class="align-right">Bytes</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td>Retail disc ISO</td><td>Media (inventory)</td><td class="align-right">2,541,748,224</td><td class="cell-hash"><code>39f17e555e0eb4b5b4f211cb513f7cfc5e0f2cf11ac2ec9a3ec5159dea76c330</code></td></tr>
+<tr><td><code>SCPS_150.09</code></td><td>On-disc boot ELF (target)</td><td class="align-right">276,244</td><td class="cell-hash"><code>1e062b6f1a304f3920c259216841bd59de59187ff999b2ab2cdee89e7651eca2</code></td></tr>
+<tr><td><code>CORE.GT3</code> on disc</td><td>On-disc compressed container (inventory)</td><td class="align-right">880,555</td><td class="cell-hash"><code>d37e92a6c306364c59befe6cdc98dd32c801aaf2d1fa827de718ab29327e7b1a</code></td></tr>
+<tr><td>Loaded <code>CORE_JP</code> image</td><td>Derived flat image at <code>0x00100000</code> (target)</td><td class="align-right">2,413,379</td><td class="cell-hash"><code>c6751d29f32ba9f87372fd75b54573c1f9686727e423375ea01ed1de6dd98536</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="europe-v200--sces-50294">Europe v2.00 · SCES-50294</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Artifact</th><th>Class</th><th class="align-right">Bytes</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td>Retail disc ISO</td><td>Media (inventory)</td><td class="align-right">3,687,022,592</td><td class="cell-hash"><code>2ff5163568790d302a15b3e283cb710514d71ddc0caf6fefd8f887b0120f21b7</code></td></tr>
+<tr><td><code>SCES_502.94</code></td><td>On-disc boot ELF (target)</td><td class="align-right">273,172</td><td class="cell-hash"><code>1d3a9010cda8f7b483b376ae6cfe08192f966246bfe2447024c1112f4219d8ee</code></td></tr>
+<tr><td><code>CORE.GT3</code> on disc</td><td>On-disc compressed container (inventory)</td><td class="align-right">889,927</td><td class="cell-hash"><code>95dc8d13f90e4c0f2a5cfc32eb50d9fd41393ae2bd31bf12e9b00635466008be</code></td></tr>
+<tr><td>Loaded <code>CORE_EU</code> image</td><td>Derived flat image at <code>0x00100000</code> (target)</td><td class="align-right">2,444,163</td><td class="cell-hash"><code>5c685f61acc0033003ca70ea3d5bcf87e86d0b61a4ebbb99c1376596a0649ade</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="iop-relocatable-modules-irx">IOP relocatable modules (.IRX)</h2>
+<p>All 16 on-disc <code>.IRX</code> modules are identical between North America v1.10 and Europe v2.00. Nine
+modules are byte-identical across all three releases (US, Japan and Europe); seven modules diverge
+in Japan v1.01 and carry distinct Japanese binaries (<code>23</code> unique binaries covering all <code>48</code> disc
+<code>.IRX</code> slots).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Module</th><th>Owner / role</th><th>Releases</th><th class="align-right">Bytes</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ILINK.IRX</code></td><td>Sony i.LINK / IEEE 1394 bus driver (<code>v0x020d</code>)</td><td>US, EU</td><td class="align-right">141,493</td><td class="cell-hash"><code>d4e054ecfc8c5ea0b6647f2674455ec0592b65456a3b70d25baef4db084d5cd4</code></td></tr>
+<tr><td><code>ILINK.IRX</code> (<code>ILINK_JP</code>)</td><td>Sony i.LINK / IEEE 1394 bus driver (<code>v0x020b</code>)</td><td>JP</td><td class="align-right">143,077</td><td class="cell-hash"><code>deb1d1e14c2d942d2a3d970cb97c950a87ee15c1a8dc9dcf79fa627128e07da1</code></td></tr>
+<tr><td><code>MCMAN.IRX</code></td><td>Sony memory card manager</td><td>US, EU</td><td class="align-right">89,685</td><td class="cell-hash"><code>0974d5f7a319b68ef6aff3db71b6f0fe0fa9fa41e35270ffa69782601be0b63f</code></td></tr>
+<tr><td><code>MCMAN.IRX</code> (<code>MCMAN_JP</code>)</td><td>Sony memory card manager</td><td>JP</td><td class="align-right">89,685</td><td class="cell-hash"><code>dc42c122fc4a6afea7f7405717dd8b3b2b01654e259a38c3abc1f461c7b34749</code></td></tr>
+<tr><td><code>PADMAN.IRX</code></td><td>Sony DualShock 2 controller driver</td><td>US, JP, EU</td><td class="align-right">43,861</td><td class="cell-hash"><code>10120230a66017c200c5ce8e4b9f11c42ffb240bc2df9d194e5d2624625df5d7</code></td></tr>
+<tr><td><code>USBD.IRX</code></td><td>Sony OHCI USB host controller driver</td><td>US, EU</td><td class="align-right">30,477</td><td class="cell-hash"><code>f3efe8154f3b785bb974f4993a3dc9c9242441ed6d2eed30a64143a9b6830265</code></td></tr>
+<tr><td><code>USBD.IRX</code> (<code>USBD_JP</code>)</td><td>Sony OHCI USB host controller driver</td><td>JP</td><td class="align-right">30,413</td><td class="cell-hash"><code>b369c4383e58167c15dd6fd80d90f36de4aa293e4b4fb18ca4c6ca9d2ec5a1da</code></td></tr>
+<tr><td><code>LIBSD.IRX</code></td><td>Sony SPU2 sound device library</td><td>US, JP, EU</td><td class="align-right">26,285</td><td class="cell-hash"><code>17b208de116e4cf13dc95d624ab6d0b3aac7440b5f863c1a2bf73e1a3924d721</code></td></tr>
+<tr><td><code>PDISPU2.IRX</code></td><td>Polyphony Digital SPU2 audio manager</td><td>US, EU</td><td class="align-right">19,573</td><td class="cell-hash"><code>64dbe3eccc32f18bdcd53a7c621bf5d0c962659a85d0141d82c2ddeb502139f1</code></td></tr>
+<tr><td><code>PDISPU2.IRX</code> (<code>PDISPU2_JP</code>)</td><td>Polyphony Digital SPU2 audio manager</td><td>JP</td><td class="align-right">19,557</td><td class="cell-hash"><code>fc00e40ce09e85359b5cf31c85bab3e0f8dfb58a64558c23751e4a2478d8f92b</code></td></tr>
+<tr><td><code>PDIUSB.IRX</code></td><td>Polyphony Digital USB wheel driver</td><td>US, EU</td><td class="align-right">18,373</td><td class="cell-hash"><code>19cd22589d3794f3597f3605d2d86c7eaf486ae8cb20ac4ed0943d21363ae6d6</code></td></tr>
+<tr><td><code>PDIUSB.IRX</code> (<code>PDIUSB_JP</code>)</td><td>Polyphony Digital USB wheel driver</td><td>JP</td><td class="align-right">18,373</td><td class="cell-hash"><code>7e0f9ffd5b6ead2fd320acbf79e729a8530d8d469170e59b013a8cec6d96f38c</code></td></tr>
+<tr><td><code>PDISTR.IRX</code></td><td>Polyphony Digital audio and MPEG streaming service</td><td>US, EU</td><td class="align-right">15,973</td><td class="cell-hash"><code>5fbc910a9a5e266ac348182c4583207b8c2c771d04fbf87cb0abffee3ef2d191</code></td></tr>
+<tr><td><code>PDISTR.IRX</code> (<code>PDISTR_JP</code>)</td><td>Polyphony Digital audio and MPEG streaming service</td><td>JP</td><td class="align-right">15,757</td><td class="cell-hash"><code>34245c35aada59b4f99a1072a6e4d85881242d17bd8de7beb0ce5710c9de0ed9</code></td></tr>
+<tr><td><code>PDI1394.IRX</code></td><td>Polyphony Digital i.LINK network driver</td><td>US, JP, EU</td><td class="align-right">13,945</td><td class="cell-hash"><code>72036438c02856ee2d3a6d01fbc4149b9be2fc3a52abb435717792193c421f3f</code></td></tr>
+<tr><td><code>LIBPDI.IRX</code></td><td>Polyphony Digital IOP foundation library</td><td>US, JP, EU</td><td class="align-right">13,801</td><td class="cell-hash"><code>6797023b2dc5d59562254d764e1f1b86391518ff9c8f5c999110a06262b3ad6c</code></td></tr>
+<tr><td><code>MTAPMAN.IRX</code></td><td>Sony multitap manager</td><td>US, JP, EU</td><td class="align-right">11,013</td><td class="cell-hash"><code>38cf336a18766d6fe2300939c720a2351871a42d756832ca1c8662b864ea47c4</code></td></tr>
+<tr><td><code>PDICDVD.IRX</code></td><td>Polyphony Digital CD/DVD streaming manager</td><td>US, JP, EU</td><td class="align-right">7,329</td><td class="cell-hash"><code>612fd3462759da91814d007c5fb802ccac018fe9697c131da94fa98727543fbf</code></td></tr>
+<tr><td><code>MCSERV.IRX</code></td><td>Sony memory card SIF RPC server</td><td>US, EU</td><td class="align-right">6,841</td><td class="cell-hash"><code>6957f60bd5aa8500bcfa1a7cffb30bcf1b1d8daf03f86f7826e8f8a340834356</code></td></tr>
+<tr><td><code>MCSERV.IRX</code> (<code>MCSERV_JP</code>)</td><td>Sony memory card SIF RPC server</td><td>JP</td><td class="align-right">6,841</td><td class="cell-hash"><code>ebe311d2dcb8593676121000eea4d918673ea5802444655a049aee201dfdc47b</code></td></tr>
+<tr><td><code>SIO2MAN.IRX</code></td><td>Sony SIO2 serial I/O manager</td><td>US, JP, EU</td><td class="align-right">6,161</td><td class="cell-hash"><code>4e12becc4fe5c6e9cf082417ed70eb7b9b521ed9ee122f73ef2b1478f06494d6</code></td></tr>
+<tr><td><code>MEM2MB.IRX</code></td><td>Sony TOOL 2 MB IOP memory limit driver</td><td>US, JP, EU</td><td class="align-right">1,425</td><td class="cell-hash"><code>9090ccf7032300e06536bbc664fa07af69a14019041a4c1bb942ef1f70e80d6e</code></td></tr>
+<tr><td><code>MEMCLEAR.IRX</code></td><td>Polyphony Digital IOP memory clearer</td><td>US, JP, EU</td><td class="align-right">1,185</td><td class="cell-hash"><code>cf927defb09ae37fc9c603b2f0f58d156317c471930f80a37460cf7828786d65</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="extracted-retail-content">Extracted retail content</h2>
+<p>The content manifest pins the remaining binary media payloads extracted from the six retail EE
+executables and included by source units during compilation. The shared VU0 (<code>920</code> bytes,
+<code>f40e75cbaf66031bee6f8285b61d5bef3bd129ff1323efb39c33bfff3ec674c0</code>) and VU1 (<code>15,784</code> bytes,
+<code>f3be431ef5e6b8db9dc58bfc35c81e439fa185da1f98709156590c4fbd520e34</code>) microprograms are assembled
+directly from reviewed <code>.vsm</code> assembly source in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu0_microcode.vsm"><code>src/shared/vu0_microcode.vsm</code></a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu1_microcode.vsm"><code>src/shared/vu1_microcode.vsm</code></a> rather than extracted from retail
+executables. Likewise, the <code>libkernl</code> Timer 3 alarm kernel patch payloads (<code>0x80076000</code>, 1,856
+bytes; <code>0x00082000</code>, 32 bytes) are assembled directly from reviewed R5900 assembly source in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libkernl/kpatch_alarm.S"><code>src/core/lib/libkernl/kpatch_alarm.S</code></a>. The 16 IOP <code>.IRX</code>
+modules require zero extracted retail binary payloads.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Asset ID</th><th>Owning source unit</th><th>Programs</th><th class="align-right">Bytes</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>startup_image_us</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/startup_image.cpp"><code>src/loader/startup_image.cpp</code></a></td><td><code>PBPX</code></td><td class="align-right">48,475</td><td class="cell-hash"><code>f10c3f064391d68d1a1bffa59baf15125353980b2cb73982effa0904a626de80</code></td></tr>
+<tr><td><code>startup_image_jp</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/startup_image.cpp"><code>src/loader/startup_image.cpp</code></a></td><td><code>SCPS</code></td><td class="align-right">49,371</td><td class="cell-hash"><code>1bff0dac501c701a012041332694b469fbb99abe0bc633edacba744f2f203872</code></td></tr>
+<tr><td><code>startup_image_eu</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/startup_image.cpp"><code>src/loader/startup_image.cpp</code></a></td><td><code>SCES</code></td><td class="align-right">46,774</td><td class="cell-hash"><code>0fbd506e9fe128da165cf33371a2c3a1d1cfcec6b5072e1fab368cc615b6c5b8</code></td></tr>
+<tr><td><code>envmap_model</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp"><code>src/core/camera/envmap_render.cpp</code></a></td><td><code>CORE_US</code>, <code>CORE_JP</code>, <code>CORE_EU</code></td><td class="align-right">11,504</td><td class="cell-hash"><code>7651b8f953c789a6db0d3924ea44721f70d7c8d838c88de2301a63937e5e7add</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="tool-chain-20-binaries-and-reference-archives">Tool Chain 2.0 binaries and reference archives</h2>
+<p>The EE C and C++ drivers share the Sony DTL-S13010 <code>ee-gcc</code> compiler driver ELF (179,540 bytes;
+staged as <code>ee-gcc.bin</code> beside a Linux <code>ld-2.3.6.so</code> launcher script on modern hosts), while <code>ee-as</code>
+is checked independently. All 16 IOP <code>.IRX</code> modules build under the paired Sony DTL-S13010 Tool
+Chain 2.0 <code>iop-gcc 2.8.1</code> compiler and <code>iop-as</code> assembler. The four EE Tool Chain 2.0 static
+archives below are reference libraries used for comparison and archive resolution; listing a
+reference archive does not establish which individual members each executable links.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>File</th><th>Role</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ee-gcc</code> / <code>ee-gcc.bin</code> (DTL-S13010, <code>2.9-ee-991111-01</code>, 179,540 B ELF)</td><td>EE C and C++ compiler driver ELF</td><td class="cell-hash"><code>6a62eab1ed09fb36e14d2b11e3aa60e9fb659fc11789d983d6b37504a85a673e</code></td></tr>
+<tr><td><code>ee-as</code> (Tool Chain 2.0)</td><td>R5900 assembler</td><td class="cell-hash"><code>cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03</code></td></tr>
+<tr><td><code>iop-gcc</code> (DTL-S13010, <code>2.8.1</code>)</td><td>IOP MIPS I R3000A C compiler driver</td><td class="cell-hash"><code>dc6d434b0683035cd5b1f8df6ed0746bfba57b59fd44a04dc8044c83112e8686</code></td></tr>
+<tr><td><code>iop-as</code> (Tool Chain 2.0)</td><td>MIPS I R3000A assembler</td><td class="cell-hash"><code>1886a69827cd1f6aaef4b2514def6ee8e1c7a0725dd076851d519e8028531243</code></td></tr>
+<tr><td><code>libgcc.a</code></td><td>EE reference archive</td><td class="cell-hash"><code>8e7b39e41372e1692e0e0e2675614d47314d27f54d2da0bbd26e8e27bad60667</code></td></tr>
+<tr><td><code>libstdc++.a</code></td><td>EE reference archive</td><td class="cell-hash"><code>4a0e3874e6a7794a5bf2f6a70a354ebdba4c8dced6be1c151242421c3487d62a</code></td></tr>
+<tr><td><code>libc.a</code></td><td>EE reference archive</td><td class="cell-hash"><code>f0f49fa28d9f9229cd3986caa9d6e02a3604c3a3c36877339eee986153de34e8</code></td></tr>
+<tr><td><code>libm.a</code></td><td>EE reference archive</td><td class="cell-hash"><code>fa0426ebc066cbebce42431e9017cb294b67c782597808090dacaeb06f315c4f</code></td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="building.html">&larr; A. Building and verifying the full-disc EE and IOP programs</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="names.html">C. Names and evidence &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

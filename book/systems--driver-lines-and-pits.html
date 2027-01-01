@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic driving, track limits and pits | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="AI cornering targets, off-track penalties and pit-lane geometry operate on discrete course structures: the fifth run-line array (lines[4], requiring...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--driver-lines-and-pits.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--driver-lines-and-pits.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Automatic driving, track limits and pits | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="AI cornering targets, off-track penalties and pit-lane geometry operate on discrete course structures: the fifth run-line array (lines[4], requiring...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Automatic driving, track limits and pits | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="AI cornering targets, off-track penalties and pit-lane geometry operate on discrete course structures: the fifth run-line array (lines[4], requiring...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Automatic driving, track limits and pits","description":"AI cornering targets, off-track penalties and pit-lane geometry operate on discrete course structures: the fifth run-line array (lines[4], requiring...","url":"https://virtualonno.github.io/turismo3/book/systems--driver-lines-and-pits.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Automatic driving, track limits and pits","item":"https://virtualonno.github.io/turismo3/book/systems--driver-lines-and-pits.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 16. Automatic driving, track limits and pits</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 16</p>
+<h1 id="automatic-driving-track-limits-and-pits">Automatic driving, track limits and pits</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;16.&quot;;">
+<p>AI cornering targets, off-track penalties and pit-lane geometry operate on discrete course
+structures: the fifth run-line array (<code>lines[4]</code>, requiring at least six points), four-wheel
+contact counts out of four, and lap-wrapped longitudinal coordinates along the course seam.</p>
+<h2 id="track-limit-cornering-and-pit-pipeline">Track-limit, cornering and pit pipeline</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 547.4 526" width="547.4" height="526" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 189.5 44 C 189.5 66 106.7 66 106.7 88" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 106.7 132 C 106.7 154 253.7 154 253.7 176" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.9 44 C 357.9 66 377.4 66 377.4 88 L 377.4 95" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 253.7 206 C 253.7 222 164.3 222 164.3 238" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 377.4 125 L 377.4 132 C 377.4 154 426.6 154 426.6 176 L 426.6 206 C 426.6 222 383.1 222 383.1 238" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 273.7 326 L 273.7 358" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 273.7 388 L 273.7 420" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 273.7 450 L 273.7 482" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="142.2" y="14" width="263.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="273.7" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="273.7">updateTrackLimits: after early state guards</tspan></text>
+<rect x="14" y="88" width="185.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="106.7" y="106.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="106.7">isInMainRunLineRange: lines</tspan><tspan x="106.7" dy="15">index 4, minimum 6 points</tspan></text>
+<rect x="111.8" y="176" width="283.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="253.7" y="194.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="253.7">Take larger of current penalty and line response</tspan></text>
+<rect x="221.4" y="95" width="312" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="377.4" y="113.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="377.4">Take larger of current penalty and off-track response</tspan></text>
+<rect x="102.8" y="238" width="341.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="273.7" y="256.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="273.7">updateTrackLimits: 2 sets 255, 1 increments, other clears</tspan></text>
+<rect x="161.4" y="296" width="224.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="273.7" y="314.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="273.7">driverCurveSpeed: front and rear grip</tspan></text>
+<rect x="187" y="358" width="173.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="273.7" y="376.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="273.7">cornerRoot: three iterations</tspan></text>
+<rect x="121.8" y="420" width="303.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="273.7" y="438.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="273.7">withOffsets: line adjustment in tens of km per hour</tspan></text>
+<rect x="164.7" y="482" width="218" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="273.7" y="500.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="273.7">Top speed first, else floor 5.555556</tspan></text>
+<rect x="100.6" y="57.5" width="94.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="148.1" y="69.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="148.1">flagged equals 4</tspan></text>
+<rect x="138" y="145.5" width="84.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="180.2" y="157.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="180.2">strictly inside</tspan></text>
+<rect x="317.2" y="57.5" width="100.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="367.6" y="69.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="367.6">offTrack equals 4</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Track-limit enforcement in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp#L33"><code>updateTrackLimits()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp">contact_notifications.cpp</a>) evaluates discrete
+whole-wheel counts rather than continuous overlap area:</p>
+<ul>
+<li><strong>All four wheels flagged:</strong> calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp">course_line_range.cpp</a>) against <code>lines[4]</code>. Any run line with fewer than 6 points fails before reading bounds.</li>
+<li><strong>All four wheels off-track:</strong> queries the separate off-track response.</li>
+<li><strong>Response arbitration:</strong> when both queries fire (for example returning <code>1</code> and <code>2</code>), the routine selects the larger response (<code>2</code>), not their sum. Response <code>2</code> sets the penalty counter to <code>255</code>, response <code>1</code> increments it, and any other response clears it.</li>
+</ul>
+<h2 id="lap-seam-wrapping-curve-speeds-and-license-stops">Lap-seam wrapping, curve speeds, and license stops</h2>
+<h3 id="lap-seam-wrapping-and-strict-vs-inclusive-pit-endpoints">Lap-seam wrapping and strict vs inclusive pit endpoints</h3>
+<p>Both <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L31"><code>CarPhysics::inPitLane()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp">pit_events.cpp</a>) and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a> normalize coordinates near the start/finish seam by adding one course
+length when progress is strictly below half the course length:</p>
+<ul>
+<li>On a <code>1,000</code>-unit course, distance <code>499</code> wraps to <code>1,499</code>, whereas <code>500</code> stays <code>500</code>.</li>
+<li>At progress <code>20</code>, the wrapped comparison coordinate is <code>1,020</code>. With pit state 2 and bounds <code>[980, 1020]</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L31"><code>inPitLane()</code></a> uses inclusive bounds and returns true. With six run-line points, zero margin and the same bounds at points 1 and 4, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a> uses strict inequalities and returns false (see <a href="findings.html#pit-membership-includes-endpoints-that-the-main-line-penalty-test-excludes">pit vs main-line endpoints</a>).</li>
+<li>Separately, inside <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L52"><code>CarPhysics::updatePitState()</code></a>, a pit-entry request under bit 1 with state 0 and pit bit <code>0x10</code> set requires strict <code>curV &gt; pitPointDistance(3)</code> and <code>curV &lt; pitPointDistance(-2)</code>, returning without entry at either exact endpoint.</li>
+</ul>
+<h3 id="ai-curve-speed-upper-vs-lower-branch">AI curve speed upper-vs-lower branch</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L31"><code>driverCurveSpeed()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp">driver_line_speed.cpp</a>) runs
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L18"><code>cornerRoot()</code></a> across three square-root passes and applies <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L27"><code>withOffsets()</code></a> (line offsets in tens
+of km/h):</p>
+<ul>
+<li>With effective force <code>16</code>, downforce <code>0</code>, multiplier <code>1</code> and zero offsets, each pass evaluates to <code>4</code>.</li>
+<li>If top speed is <code>40</code>, the upper-bound branch does not fire and the <code>else</code> branch clamps up to the floor <code>5.555556</code> m/s (<code>20</code> km/h).</li>
+<li>If top speed is synthetically <code>3</code>, the top-speed branch returns <code>3</code> immediately without entering the <code>else</code> floor check (see <a href="findings.html#the-ai-speed-floor-is-an-alternative-to-the-top-speed-test">AI speed floor branch</a>).</li>
+</ul>
+<h3 id="license-stopping-test">License stopping test</h3>
+<p>In license mode 1, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/low_speed_contacts.cpp#L7"><code>checkLowSpeedContacts()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/low_speed_contacts.cpp">low_speed_contacts.cpp</a>) requires bit 4 set on all
+four wheel contact bytes and speed <strong>at or below</strong> <code>contactSpeedLimit</code> (<code>1.5 / 3.6</code> m/s in Europe,
+<code>1.0 / 3.6</code> m/s in Japan and North America). At exact limit speed (ratio <code>1</code>),
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/license_finish.cpp#L28"><code>DynamicsConductor::onLicenseCarFinish()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/license_finish.cpp">license_finish.cpp</a>)
+adds <code>3000 / 50 = 60</code> ticks in Europe or <code>3000 / 60 = 50</code> ticks elsewhere to the base clock before
+dividing by 3 (<code>3060 / 3 = 1020</code> vs <code>3050 / 3 = 1016</code> from base <code>3,000</code>; see
+<a href="findings--regional-revisions.html#the-stopping-test-accepts-its-speed-limit-and-uses-it-to-time-the-finish">stopping test limit</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp"><code>src/core/ai/course_line_range.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp"><code>src/core/race/contact_notifications.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp#L33"><code>updateTrackLimits()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp"><code>src/core/race/driver_line_speed.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L31"><code>driverCurveSpeed()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L18"><code>cornerRoot()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L27"><code>withOffsets()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp"><code>src/core/race/pit_events.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L52"><code>CarPhysics::updatePitState()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L31"><code>CarPhysics::inPitLane()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/low_speed_contacts.cpp"><code>src/core/race/low_speed_contacts.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/low_speed_contacts.cpp#L7"><code>checkLowSpeedContacts()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/license_finish.cpp"><code>src/core/race/license_finish.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/license_finish.cpp#L79"><code>updateLicenseCar()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/license_finish.cpp#L28"><code>DynamicsConductor::onLicenseCarFinish()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--race-clock-and-rules.html">&larr; 15. Race cadence, boost and lap records</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--replay-camera-and-logger.html">17. Replay images, camera distance and logger channels &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

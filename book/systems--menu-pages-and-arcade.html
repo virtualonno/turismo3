@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripted pages, GT Mode and Arcade | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Menu sessions separate three owners: the session heap (runArcadeSession() in arcade_sessions.cpp), the page resource loader and callback registration...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--menu-pages-and-arcade.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--menu-pages-and-arcade.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Scripted pages, GT Mode and Arcade | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Menu sessions separate three owners: the session heap (runArcadeSession() in arcade_sessions.cpp), the page resource loader and callback registration...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scripted pages, GT Mode and Arcade | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Menu sessions separate three owners: the session heap (runArcadeSession() in arcade_sessions.cpp), the page resource loader and callback registration...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Scripted pages, GT Mode and Arcade","description":"Menu sessions separate three owners: the session heap (runArcadeSession() in arcade_sessions.cpp), the page resource loader and callback registration...","url":"https://virtualonno.github.io/turismo3/book/systems--menu-pages-and-arcade.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Scripted pages, GT Mode and Arcade","item":"https://virtualonno.github.io/turismo3/book/systems--menu-pages-and-arcade.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 20. Scripted pages, GT Mode and Arcade</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 20</p>
+<h1 id="scripted-pages-gt-mode-and-arcade">Scripted pages, GT Mode and Arcade</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;20.&quot;;">
+<p>Menu sessions separate three owners: the session heap (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp#L42"><code>runArcadeSession()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp">arcade_sessions.cpp</a>), the page resource loader and
+callback registration tables (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp#L353"><code>gt2k_menu::loadControlPage()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp">page_manager.cpp</a>, <code>gtmodePageCallbacks</code>
+in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/garage_panel_factories.cpp">garage_panel_factories.cpp</a>), and the input/update
+controller hierarchy (<code>ControlBase</code> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp">control_base.cpp</a>,
+<code>GtmodeControl</code> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp">gtmode_event_conditions.cpp</a>,
+<code>ArcadeControl</code> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp">ipic_control.cpp</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_attract.cpp">arcade_attract.cpp</a>).</p>
+<h2 id="arcade-shortmenu-heap-budgets">Arcade shortmenu heap budgets</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp#L42"><code>runArcadeSession()</code></a> allocates a 64-byte-aligned backing buffer (<code>memalign(64, ...)</code>) and hands it
+to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/object_heap.cpp#L11"><code>allocShortmenuHeap()</code></a>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Edition</th><th class="align-right">Backing allocation</th><th class="align-right">Bytes passed to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/object_heap.cpp#L11"><code>allocShortmenuHeap()</code></a></th><th class="align-right">Difference</th></tr>
+</thead>
+<tbody>
+<tr><td>Japan</td><td class="align-right"><code>0x300000</code> (3,145,728)</td><td class="align-right"><code>0x300000</code> (3,145,728)</td><td class="align-right"><code>0</code></td></tr>
+<tr><td>North America</td><td class="align-right"><code>0x380000</code> (3,670,016)</td><td class="align-right"><code>0x380000</code> (3,670,016)</td><td class="align-right"><code>0</code></td></tr>
+<tr><td>Europe</td><td class="align-right"><code>0x380000</code> (3,670,016)</td><td class="align-right"><code>0x37fff0</code> (3,670,000)</td><td class="align-right"><code>−16</code> bytes</td></tr>
+</tbody>
+</table>
+</div>
+<p>North America and Europe also instantiate <code>IpicControl</code> to unpack course and class previews from
+<code>stream/course.ipic</code>, whereas Japan loads each preview as an individual page item.</p>
+<h2 id="session-startup-callback-dispatch-and-update-flow">Session startup, callback dispatch and update flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 558" width="504" height="558" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 252 44 L 252 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 252 106 L 252 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 252 168 L 252 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 252 230 L 252 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 206.2 350 C 206.2 372 76.3 372 76.3 394" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 252 350 C 252 372 239 372 239 394" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 297.9 350 C 297.9 372 414.6 372 414.6 394" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 252 482 L 252 514" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="152.4" y="14" width="199.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">runArcadeSession: memalign 64</tspan></text>
+<rect x="133.3" y="76" width="237.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">allocShortmenuHeap: EU size minus 16</tspan></text>
+<rect x="135.8" y="138" width="232.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">startAsyncLoader then setPageMode 2</tspan></text>
+<rect x="153.1" y="200" width="197.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">IpicControl then runArcadeMenu</tspan></text>
+<rect x="189.4" y="262" width="125.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="280.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">ArcadeControl::run</tspan></text>
+<rect x="180.4" y="320" width="143.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="338.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">gtmodePageCallbacks</tspan></text>
+<rect x="14" y="394" width="124.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="76.3" y="412.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="76.3">createGaragePanel</tspan></text>
+<rect x="160.7" y="394" width="156.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="239" y="412.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="239">createGarageTradePanel</tspan></text>
+<rect x="339.3" y="394" width="150.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="414.6" y="412.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="414.6">createDealerButtonList</tspan></text>
+<rect x="170.5" y="452" width="163" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="470.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">GtmodeControl::onUpdate</tspan></text>
+<rect x="108.8" y="514" width="286.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="252" y="532.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="252">handlePauseCombo then ControlBase::onUpdate</tspan></text>
+<rect x="102.3" y="363.5" width="77.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="141.3" y="375.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="141.3">menu_garage</tspan></text>
+<rect x="190.3" y="363.5" width="110.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="245.5" y="375.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="245.5">menu_garage_trade</tspan></text>
+<rect x="310.5" y="369.8" width="152.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="386.7" y="381.7" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="386.7">menu_dealer outside Japan</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="cross-edition-callback-tables">Cross-edition callback tables</h2>
+<p><code>gtmodePageCallbacks</code> registers GT Mode custom page builders by key name (<code>gtmodePageCallbackCount</code>
+entries). Japan registers 9 entries; North America and Europe insert <code>menu_dealer</code>
+(<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/garage_panel_factories.cpp#L359"><code>createDealerButtonList()</code></a>) immediately after <code>menu_car_goods</code>, producing 10 entries and shifting
+<code>menu_garage</code> from index <code>1</code> in Japan to index <code>2</code> elsewhere. Numeric table indices are therefore
+edition-dependent rather than portable page IDs. Registering a callback key establishes its
+compiled builder without asserting which retail scripts invoke every key.</p>
+<h2 id="pause-triggers-missing-page-resources-and-attract-expiry">Pause triggers, missing page resources, and attract expiry</h2>
+<h3 id="second-controller-renderer-pause-trigger">Second-controller renderer pause trigger</h3>
+<p>Both <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp#L100"><code>GtmodeControl::onUpdate()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp#L198"><code>ArcadeUpdate::updatePage()</code></a> call
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L60"><code>ControlBase::handlePauseCombo()</code></a> before <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L85"><code>ControlBase::onUpdate()</code></a>:</p>
+<ul>
+<li>Port 1 must hold mask <code>0x20000 | 0x4000 | 0x4 = 0x24004</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L52"><code>held()</code></a>) while simultaneously presenting a newly pressed <code>0x200</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L56"><code>pushed()</code></a>).</li>
+<li>Holding <code>0x24204</code> with <code>pushed() == 0</code> does <strong>not</strong> trigger.</li>
+<li>On a matching press, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L60"><code>handlePauseCombo()</code></a> calls <code>setPaused(1)</code>, advances the page mode, and stays paused until the same held-plus-pressed conjunction fires again to call <code>setPaused(0)</code> (see <a href="findings.html#the-second-menu-controller-can-pause-the-renderer-without-a-menu-item">second-pad renderer pause</a>).</li>
+</ul>
+<h3 id="missing-page-resource-and-attract-idle-expiry">Missing page resource and attract idle expiry</h3>
+<ol>
+<li><strong>Page loader error return (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp#L353"><code>gt2k_menu::loadControlPage()</code></a>):</strong> tests <code>dir.load()</code> and <code>res0.load()</code> independently and always returns <code>1</code>. When the directory succeeds and <code>res0.load()</code> fails, it invokes <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L226"><code>setDebugText()</code></a> once — formatting into a 1,040-byte stack buffer, storing that stack address in <code>g_debugText</code> and setting page mode 10 for <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L236"><code>endMenuOrthoSetup()</code></a> to draw at <code>(32, 96)</code> — and still reports success <code>1</code> to its caller (see <a href="findings.html#the-page-loader-can-report-a-missing-resource-and-still-return-success">missing resource return</a>).</li>
+<li><strong>Arcade attract timer (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_attract.cpp#L24"><code>AttractControl</code></a>):</strong> <code>begin()</code> initializes <code>AttractFrames</code> to <code>3,600</code> (60 Hz) or <code>3,000</code> (50 Hz EU) and resets the counter to <code>0</code>. Each idle update increments the counter before testing strict <code>&gt;</code>, so expiry sets on update <code>3,001</code> in Europe and <code>3,601</code> in Japan and North America; any button press resets the counter to <code>0</code> before that same update increments it to <code>1</code> (see <a href="findings--regional-revisions.html#arcade-idle-expiry-is-one-update-later-than-the-nominal-minute">arcade idle expiry</a>).</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp"><code>src/core/menu/arcade_sessions.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp#L42"><code>runArcadeSession()</code></a>, <code>IpicControl</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp"><code>src/core/menu/ipic_control.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp#L797"><code>runArcadeMenu()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp#L198"><code>ArcadeUpdate::updatePage()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_attract.cpp"><code>src/core/menu/arcade_attract.cpp</code></a>, <code>AttractFrames</code>, <code>AttractControl::begin()</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_attract.cpp#L34"><code>ArcadeControl::pushStart()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp#L769"><code>ArcadeControl::runAttract()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/garage_panel_factories.cpp"><code>src/core/menu/garage_panel_factories.cpp</code></a>, <code>gtmodePageCallbacks</code>, <code>gtmodePageCallbackCount</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp"><code>src/core/menu/gtmode_event_conditions.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp#L100"><code>GtmodeControl::onUpdate()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp"><code>src/core/menu/control_base.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L60"><code>ControlBase::handlePauseCombo()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L85"><code>ControlBase::onUpdate()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp"><code>src/core/menu/page_manager.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp#L353"><code>gt2k_menu::loadControlPage()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp"><code>src/core/menu/logger_render.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L226"><code>setDebugText()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L236"><code>endMenuOrthoSetup()</code></a>, <code>g_debugText</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--course-sound-and-streaming.html">&larr; 19. Course acoustics and the audio worker</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--awards-and-progression.html">21. Award models, garage limits and championship draws &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

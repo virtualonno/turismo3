@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boot image selection and display | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="The boot ELF (PBPX_955.03, SCPS_150.09, SCES_502.94, loaded at 0x01000000, entry 0x01000008) selects, inflates, verifies and copies CORE.GT3 into lower...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--boot-and-display.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--boot-and-display.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Boot image selection and display | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="The boot ELF (PBPX_955.03, SCPS_150.09, SCES_502.94, loaded at 0x01000000, entry 0x01000008) selects, inflates, verifies and copies CORE.GT3 into lower...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Boot image selection and display | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="The boot ELF (PBPX_955.03, SCPS_150.09, SCES_502.94, loaded at 0x01000000, entry 0x01000008) selects, inflates, verifies and copies CORE.GT3 into lower...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Boot image selection and display","description":"The boot ELF (PBPX_955.03, SCPS_150.09, SCES_502.94, loaded at 0x01000000, entry 0x01000008) selects, inflates, verifies and copies CORE.GT3 into lower...","url":"https://virtualonno.github.io/turismo3/book/systems--boot-and-display.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Boot image selection and display","item":"https://virtualonno.github.io/turismo3/book/systems--boot-and-display.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 4. Boot image selection and display</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 4</p>
+<h1 id="boot-image-selection-and-display">Boot image selection and display</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;4.&quot;;">
+<p>The boot ELF (<code>PBPX_955.03</code>, <code>SCPS_150.09</code>, <code>SCES_502.94</code>, loaded at <code>0x01000000</code>, entry
+<code>0x01000008</code>) selects, inflates, verifies and copies <code>CORE.GT3</code> into lower Emotion Engine RAM
+(<code>0x00100000</code>) while a second thread owns the Graphics Synthesizer. Both threads synchronize on a
+single binary semaphore before device shutdown, display teardown and the <code>_ExecPS2</code> transfer to
+CORE (<code>0x00100008</code>).</p>
+<h2 id="hardware-and-thread-budgets">Hardware and thread budgets</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L40"><code>Boot::startDisplay()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp">splash.cpp</a>) allocates a 16,384-byte,
+64-byte-aligned thread stack and an 8,192-byte (512-quadword) GS packet buffer. It creates a
+binary semaphore with initial count 1, immediately takes that semaphore on the main thread, and
+launches <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L92"><code>Boot::displayThread()</code></a> at EE thread priority 2.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Resource</th><th class="align-right">NTSC (US / JP)</th><th class="align-right">PAL (EU)</th></tr>
+</thead>
+<tbody>
+<tr><td>Display window</td><td class="align-right">640 × 448</td><td class="align-right">640 × 512</td></tr>
+<tr><td>Inflated startup texture allocation</td><td class="align-right">256 KiB</td><td class="align-right">512 KiB</td></tr>
+<tr><td>GS frame buffer pages</td><td class="align-right"><code>0x00000</code> and <code>0x50000</code></td><td class="align-right"><code>0x00000</code> and <code>0x50000</code></td></tr>
+<tr><td>Texture VRAM base</td><td class="align-right"><code>0xa0000</code></td><td class="align-right"><code>0xa0000</code></td></tr>
+<tr><td>Display thread stack / packet buffer</td><td class="align-right">16,384 B / 8,192 B</td><td class="align-right">16,384 B / 8,192 B</td></tr>
+<tr><td>Fade / hold / inclusive end step</td><td class="align-right">15 / 120 / 150</td><td class="align-right">12 / 100 / 124</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="loader-to-core-handoff-sequence">Loader-to-CORE handoff sequence</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864.8 666" width="864.8" height="666" role="img" aria-label="Sequence diagram">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<line x1="70.5" y1="46" x2="70.5" y2="620" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="300.5" y1="46" x2="300.5" y2="620" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="530.5" y1="46" x2="530.5" y2="620" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="760.5" y1="46" x2="760.5" y2="620" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<rect x="24" y="14" width="93.1" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="70.5" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="70.5">Loader main</tspan></text>
+<rect x="24" y="620" width="93.1" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="70.5" y="639.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="70.5">Loader main</tspan></text>
+<rect x="231.7" y="14" width="137.6" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="300.5" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="300.5">Boot::displayThread</tspan></text>
+<rect x="231.7" y="620" width="137.6" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="300.5" y="639.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="300.5">Boot::displayThread</tspan></text>
+<rect x="492.5" y="14" width="76" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="530.5" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="530.5">Display</tspan></text>
+<rect x="492.5" y="620" width="76" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="530.5" y="639.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="530.5">Display</tspan></text>
+<rect x="680.3" y="14" width="160.4" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="760.5" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="760.5">CORE startRaceModules</tspan></text>
+<rect x="680.3" y="620" width="160.4" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="760.5" y="639.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="760.5">CORE startRaceModules</tspan></text>
+<line x1="70.5" y1="98" x2="300.5" y2="98" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="185.5" y="82.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="185.5">Boot::startDisplay takes</tspan><tspan x="185.5" dy="13">semaphore and starts priority 2</tspan></text>
+<path d="M 70.5 146 L 104.5 146 L 104.5 164 L 72.5 164" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="165.2" y="151.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="165.2">Boot::initDevices then</tspan><tspan x="165.2" dy="13">Boot::selectImage</tspan></text>
+<path d="M 70.5 206 L 104.5 206 L 104.5 224 L 72.5 224" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="154.8" y="211.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="154.8">Save path and call</tspan><tspan x="154.8" dy="13">Boot::CoreImage::load</tspan></text>
+<line x1="300.5" y1="266" x2="530.5" y2="266" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="415.5" y="250.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="415.5">drawSlide, waitVBlank 2,</tspan><tspan x="415.5" dy="13">setDisplayBuffer per slide step</tspan></text>
+<line x1="300.5" y1="314" x2="530.5" y2="314" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="415.5" y="298.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="415.5">Clear page 0, select it,</tspan><tspan x="415.5" dy="13">draw texture 2 at 0x50000</tspan></text>
+<line x1="300.5" y1="349" x2="70.5" y2="349" stroke="#000000" stroke-width="0.9" stroke-dasharray="4,3" marker-end="url(#tikz-arr-0)"/>
+<text x="185.5" y="346.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="185.5">SignalSema releases Boot::waitForDisplay</tspan></text>
+<path d="M 70.5 397 L 104.5 397 L 104.5 415 L 72.5 415" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="164.1" y="402.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="164.1">Boot::endDisplay then</tspan><tspan x="164.1" dy="13">Boot::endDevices</tspan></text>
+<line x1="70.5" y1="444" x2="530.5" y2="444" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="300.5" y="441.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="300.5">Display::shutdown</tspan></text>
+<path d="M 70.5 479 L 104.5 479 L 104.5 497 L 72.5 497" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="164.2" y="491.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="164.2">Remain in failure loop</tspan></text>
+<path d="M 70.5 539 L 104.5 539 L 104.5 557 L 72.5 557" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="168.9" y="544.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="168.9">loader::prepareExec and</tspan><tspan x="168.9" dy="13">loader::execProgram</tspan></text>
+<line x1="70.5" y1="586" x2="760.5" y2="586" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="415.5" y="583.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="415.5">_ExecPS2 via CORE _start and main, argc 2, path and hot</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Even when <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L74"><code>Boot::CoreImage::load()</code></a> returns a valid entry address, <code>main()</code>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp">main.cpp</a>) never jumps immediately into CORE. It always executes
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L134"><code>Boot::waitForDisplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L139"><code>Boot::endDisplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/boot.cpp#L70"><code>Boot::endDevices()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display.cpp#L225"><code>Display::shutdown()</code></a> in
+that fixed order. Before signaling the completion semaphore and exiting, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L92"><code>Boot::displayThread()</code></a>
+clears GS page 0, selects page 0 for display and draws texture 2 at full brightness into GS VRAM
+page <code>0x50000</code>.</p>
+<p>When <code>entry</code> is non-null, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp#L7"><code>loader::prepareExec()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp">prepare.cpp</a>)
+writes <code>0x8</code> to <code>GS_CSR</code>, polls up to 240,000 iterations for the finish bit, and writes <code>0x8</code>
+again unconditionally — even if polling times out, no boolean error stops the next call.
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/exec.cpp#L5"><code>loader::execProgram()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/exec.cpp">exec.cpp</a>) removes all 16 SBUS interrupt
+handlers and invokes <code>_ExecPS2</code> with <code>argc = 2</code>, <code>argv[0]</code> holding the saved image path, <code>argv[1]</code>
+holding <code>&quot;hot&quot;</code> and a trailing null terminator. Inside CORE, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L127"><code>startRaceModules()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp">race_iop_load_modules.cpp</a>) detects <code>&quot;hot&quot;</code> and binds GS VRAM
+base <code>0x50000</code> as the texture for its own startup fade (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L77"><code>showStartupFrame()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp">game_object.cpp</a>).</p>
+<h2 id="candidate-selection-and-failure-paths">Candidate selection and failure paths</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L50"><code>Boot::selectImage()</code></a> maintains four candidate slots in order: disc (index 0), memory card 0
+(index 1), memory card 1 (index 2) and host (index 3). The loop probes both memory cards unless
+Start is held, and probes the disc; the host slot has a name entry in <code>sourceNames</code> but is not
+probed for a version in this loop.</p>
+<p>Version selection scans forward with <code>&gt;=</code>:</p>
+<ul>
+<li>With version vector <code>[3, 3, 2, 0]</code>, card 0 ties the disc and wins; card 1 loses.</li>
+<li>With <code>[3, 3, 3, 0]</code>, card 1 wins.</li>
+<li>With Start held from the initial entry, neither card is probed, yielding <code>[3, 0, 0, 0]</code> and selecting the disc.</li>
+</ul>
+<p>Two distinct failure boundaries govern recovery:</p>
+<ol>
+<li><strong>Source load failure:</strong> If reading the chosen source fails, the loop calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L27"><code>Boot::ImageChoice::clear()</code></a> on that slot and retries selection. <code>clear()</code> calls the source object&#39;s <code>clear()</code> method without zeroing the stored version number, and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp#L26"><code>MCardSource::clear()</code></a> is empty, so a failed memory card retains its last nonzero version on subsequent retries (see <a href="findings.html#boot-selection-retains-a-failed-cards-last-nonzero-version">failed card version retention</a>). Only a successful read transfers ownership of the source buffer out of the slot.</li>
+<li><strong>Verification failure:</strong> Once a source buffer loads, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L74"><code>Boot::CoreImage::load()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp">core.cpp</a>) calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L65"><code>Boot::CoreImage::verify()</code></a>. If the RSA/SHA-512 check fails, <code>load()</code> returns null rather than retrying selection; <code>main()</code> completes display and device teardown and enters its failure loop.</li>
+</ol>
+<h2 id="brightness-at-the-boundaries">Brightness at the boundaries</h2>
+<p>Each slide step waits two vertical blanks (<code>waitVBlank(2)</code>). In NTSC (<code>StartupFadeFrames = 15</code>,
+<code>StartupHoldFrames = 120</code>), <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L67"><code>Boot::drawSlide()</code></a> evaluates counter 0 at brightness 0, counter 14 at
+<code>14 / 15</code>, counters 15 through 134 at <code>1.0</code>, counter 135 on the falling ramp at <code>15 / 15</code>, and
+counter 150 at <code>0</code>. Because the loop terminates only on strict <code>counter &gt; 150</code>, an uninterrupted
+NTSC slide issues 151 draws (125 in PAL, counters 0 through 124 inclusive).</p>
+<p>By contrast, CORE&#39;s <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L77"><code>showStartupFrame()</code></a> loops while the frame index is strictly below 150 (NTSC)
+or 124 (PAL), ending at brightness <code>1 / 15</code> on index 149 (NTSC) or <code>1 / 12</code> on index 123 (PAL)
+before clearing the screen separately (see
+<a href="findings.html#boot-display-leaves-a-different-picture-on-the-page-core-reads">boot display handoff</a>).
+Both traces count GS drawing loop iterations rather than measured wall-clock time.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp"><code>src/loader/main.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L50"><code>Boot::selectImage()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L27"><code>Boot::ImageChoice::clear()</code></a>, <code>Boot::arguments</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp"><code>src/loader/splash.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L40"><code>Boot::startDisplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L92"><code>Boot::displayThread()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L67"><code>Boot::drawSlide()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L134"><code>Boot::waitForDisplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L139"><code>Boot::endDisplay()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp"><code>src/loader/core.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L74"><code>Boot::CoreImage::load()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L65"><code>Boot::CoreImage::verify()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp"><code>src/loader/prepare.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp#L7"><code>loader::prepareExec()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/exec.cpp"><code>src/loader/exec.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/exec.cpp#L5"><code>loader::execProgram()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp"><code>src/core/system/race_iop_load_modules.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L127"><code>startRaceModules()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp"><code>src/core/race/game_object.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L77"><code>showStartupFrame()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="history.html">&larr; 3. Regional behavior</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--volume-and-streaming.html">5. Disc volumes and asset streaming &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

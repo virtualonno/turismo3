@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loader instruction comparisons | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="This appendix documents eight instruction subranges across six loader source units (display_interrupt.cpp, texture_set.cpp, texture_animation.cpp, io.cpp...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/loader-instruction-witnesses.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/loader-instruction-witnesses.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Loader instruction comparisons | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="This appendix documents eight instruction subranges across six loader source units (display_interrupt.cpp, texture_set.cpp, texture_animation.cpp, io.cpp...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Loader instruction comparisons | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="This appendix documents eight instruction subranges across six loader source units (display_interrupt.cpp, texture_set.cpp, texture_animation.cpp, io.cpp...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Loader instruction comparisons","description":"This appendix documents eight instruction subranges across six loader source units (display_interrupt.cpp, texture_set.cpp, texture_animation.cpp, io.cpp...","url":"https://virtualonno.github.io/turismo3/book/loader-instruction-witnesses.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Loader instruction comparisons","item":"https://virtualonno.github.io/turismo3/book/loader-instruction-witnesses.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix F. Loader instruction comparisons</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix F</p>
+<h1 id="loader-instruction-comparisons">Loader instruction comparisons</h1>
+</header>
+<section class="chapter-lead">
+<p>This appendix documents eight instruction subranges across six loader source units
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp">display_interrupt.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_set.cpp">texture_set.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_animation.cpp">texture_animation.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/io.cpp">io.cpp</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/print.cpp">print.cpp</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display.cpp">display.cpp</a>). Across the first six sections, the <code>PBPX_955.03</code>,
+<code>SCPS_150.09</code> and <code>SCES_502.94</code> loaders agree word for word except for relocated symbols such as
+<code>textState</code> at <code>+08</code> and <code>+2c</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_upload.cpp#L56"><code>TextureEntry::bind()</code></a>. Addresses, lengths and offsets are
+hexadecimal, with offsets measured from each routine&#39;s entry point. Unusual instruction ordering
+is code-generation evidence rather than proof that a whole unit was hand-written in assembly.</p>
+<p>CORE links counterparts of three of these routines whose instructions agree word for word apart
+from relocated addresses: <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_state.cpp#L205"><code>pglColor()</code></a> matches <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp#L20"><code>Display::setColor()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_state.cpp#L229"><code>pglPackColor()</code></a> matches
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp#L321"><code>Display::packColor()</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_tables.cpp#L29"><code>useStripTexture()</code></a> matches <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_upload.cpp#L56"><code>TextureEntry::bind()</code></a>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#displaysetcolor--0100ed58-58-srcloaderdisplay_interruptcpp">Display::setColor · 0100ed58 +58 (src/loader/display_interrupt.cpp)</a></li>
+<li><a href="#displaypackcolor--0100edb0-98-srcloaderdisplay_interruptcpp">Display::packColor · 0100edb0 +98 (src/loader/display_interrupt.cpp)</a></li>
+<li><a href="#blendpalette--0100b6d0-c8-srcloadertexture_setcpp">blendPalette · 0100b6d0 +c8 (src/loader/texture_set.cpp)</a></li>
+<li><a href="#pdistdtextureentrybind--0100be10-188-srcloadertexture_setcpp">pdistd::TextureEntry::bind · 0100be10 +188 (src/loader/texture_set.cpp)</a></li>
+<li><a href="#spindelay--0100f8d8-3c-srcloaderiocpp">spinDelay · 0100f8d8 +3c (src/loader/io.cpp)</a></li>
+<li><a href="#pdistdtexturesetsteppaletteanims--0100b808-320-srcloadertexture_animationcpp">pdistd::TextureSet::stepPaletteAnims · 0100b808 +320 (src/loader/texture_animation.cpp)</a></li>
+<li><a href="#printformattargetbaseformat-f--01010368-87089c-srcloaderprintcpp">PrintFormatTargetBase::format, %F · 01010368 +870..+89c (src/loader/print.cpp)</a></li>
+<li><a href="#displaydrawsprite--0100e2a0-164-srcloaderdisplaycpp">Display::drawSprite · 0100e2a0 +164 (src/loader/display.cpp)</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;F.&quot;;">
+<h2 id="displaysetcolor--0100ed58-58-srcloaderdisplay_interruptcpp">Display::setColor · <code>0100ed58 +58</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp"><code>src/loader/display_interrupt.cpp</code></a>)</h2>
+<ul>
+<li><code>+08 sw $a0,2912($a3)</code> stores the input. <code>+0c pextlb $a1,$zero,$a0</code> and <code>+20 ppacb $a1,$zero,$v0</code> are the R5900 MMI instructions; between them, <code>+10</code>/<code>+14</code>/<code>+18</code> (<code>dsll</code> by 7, <code>daddu</code> of the unshifted lanes and <code>dsrl</code> by 8) scale the color channels. Keeping <code>pextlb</code> through <code>dsrl</code> in one inline block prevents EE GCC from interleaving the <code>+1c lui</code> inside the channel shifts.</li>
+<li><code>+1c lui $v1,0xff00</code>, <code>+24 and $a0,$a0,$v1</code>, <code>+28 nor $v1,$v1,$zero</code>, <code>+2c and $v1,$a1,$v1</code>, <code>+30 or $v1,$v1,$a0</code> mask only the alpha bits into the material path (<code>+40 daddu $a2,$a0,$zero</code>). EE GCC&#39;s two complement patterns either place <code>$zero</code> first or use two allocatable registers and do not emit <code>nor $v1,$v1,$zero</code>; placing the final <code>and</code>/<code>or</code> in C++ also moves the <code>+34</code> flag load ahead of <code>or</code>.</li>
+</ul>
+<h2 id="displaypackcolor--0100edb0-98-srcloaderdisplay_interruptcpp">Display::packColor · <code>0100edb0 +98</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp"><code>src/loader/display_interrupt.cpp</code></a>)</h2>
+<ul>
+<li><code>+00</code>/<code>+08</code>/<code>+10</code> <code>mul.s</code> scale <code>$f12..$f14</code> by <code>$f16</code>; <code>+18</code> scales <code>$f15</code> by <code>$f1</code>. Three <code>lui</code>/<code>mtc1</code> pairs reuse <code>$a1</code> rather than <code>$at</code>: <code>+04</code>/<code>+0c</code> (<code>0x4300</code> into <code>$f1</code>), <code>+1c</code>/<code>+24</code> (<code>0x3f00</code> into <code>$f1</code>) and <code>+2c</code>/<code>+34</code> (<code>0x437f</code> into <code>$f2</code>), while <code>+14 mtc1 $zero,$f0</code> loads the zero floor.</li>
+<li><code>max.s</code> at <code>+20</code>/<code>+28</code>/<code>+30</code>/<code>+38</code>, four <code>add.s</code> at <code>+3c</code>, four <code>min.s</code> at <code>+4c</code> and four <code>cvt.w.s</code> at <code>+5c</code> update <code>$f12..$f15</code> in place in RGBA order, followed by four <code>mfc1</code> at <code>+6c..+78</code> into <code>$a1</code>, <code>$v1</code>, <code>$a0</code> and <code>$v0</code>. This interleaved constant loading and four-lane in-place schedule are the evidence for a hand-scheduled block; plain C++ uses <code>$at</code> and interleaves conversions with moves through <code>$f0</code>.</li>
+<li><code>+7c..+94</code> (<code>sll</code>, <code>sll</code>, <code>or</code>, <code>sll</code>, <code>or</code>, <code>jr</code>, <code>or</code>) pack the four bytes with no MMI instructions.</li>
+</ul>
+<h2 id="blendpalette--0100b6d0-c8-srcloadertexture_setcpp">blendPalette · <code>0100b6d0 +c8</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_set.cpp"><code>src/loader/texture_set.cpp</code></a>)</h2>
+<ul>
+<li><code>+54..+60</code> execute four <code>pextlw</code> instructions duplicating complementary weights across <code>$a2</code> and <code>$a0</code>. <code>+84..+90</code> (<code>pextlb</code>, <code>pextlh</code>, <code>pextlb</code>, <code>pextlh</code>) widen <code>$v1</code> and <code>$v0</code> against zero; <code>+94 pmulth $v1,$v1,$a2</code> and <code>+98 pmaddh $v1,$v0,$a0</code> share the MMI accumulator; <code>+9c..+a4</code> (<code>psrlw</code> by 12, <code>ppach</code>, <code>ppacb</code>) narrow back to RGBA.</li>
+<li><code>+78..+80</code> (<code>lw $v1,-4($t0); addiu $t1,$t1,4; lw $v0,-4($t1)</code>) and <code>+ac</code>/<code>+b0</code> (<code>sw $v1,-4($t2); addiu $a1,$a1,-1</code>) each leave a free ALU slot unfilled, indicating scheduling barriers around the first load and the store. Placing both memory accesses in volatile inline assembly with pre-incremented pointers reproduces the stream; a plain first load moves after <code>lw $v0</code>, and a plain store moves into the branch delay slot.</li>
+</ul>
+<h2 id="pdistdtextureentrybind--0100be10-188-srcloadertexture_setcpp">pdistd::TextureEntry::bind · <code>0100be10 +188</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_set.cpp"><code>src/loader/texture_set.cpp</code></a>)</h2>
+<p><code>+ac lui $v1,0x130</code> and <code>+b0..+bc</code> (<code>lui $v0,0x1f00; dsll $v0,$v0,16; ori $v0,$v0,0x3f0; dsll $v0,$v0,16</code>)
+construct the positive CSA/PSM mask, followed by <code>+c0 nor $v0,$v0,$zero</code> (<code>00401027</code>),
+<code>+c4 and $t3,$t3,$v0</code> and <code>+c8 or $t3,$t3,$v1</code> to select <code>PSMT8</code> with zero CSA. Compiler-emitted
+complements at <code>+38</code>/<code>+40</code>/<code>+48</code> place <code>$zero</code> first. Across <code>PBPX_955.03</code>, the reversed
+<code>nor rd,rs,$zero</code> encoding occurs only here, in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp#L20"><code>Display::setColor()</code></a> and in assembly <code>strlen</code>.
+Keeping that single <code>nor</code> in a non-volatile inline assembly statement reproduces the sequence.</p>
+<h2 id="spindelay--0100f8d8-3c-srcloaderiocpp">spinDelay · <code>0100f8d8 +3c</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/io.cpp"><code>src/loader/io.cpp</code></a>)</h2>
+<p><code>+00..+0c</code> (<code>dsll</code>, <code>daddu</code>, <code>dsll</code>, <code>dsubu</code>) compute <code>5 * delay</code> in <code>$v1</code> and <code>75 * delay</code> in
+<code>$v0</code>. <code>+10 daddu $at,$v0,$zero</code> moves the counter into <code>$at</code>, <code>+14..+28</code> execute six <code>nop</code>
+instructions, <code>+2c bgez $at,0x0100f8ec</code> branches on the pre-decrement signed counter, and
+<code>+30 daddiu $at,$at,-1</code> decrements in the delay slot before <code>+34/+38 jr $ra; nop</code>.</p>
+<p>Holding <code>$at</code> live across a back edge, emitting six timed no-ops and post-testing the count
+distinguish <code>+10..+30</code> from a rejected pre-tested C++ loop alternative. Because the post-test
+evaluates the old counter before decrementing, <code>spinDelay(0)</code> branches once at 0 and falls through
+at −1, executing two trips (12 <code>nop</code> instructions), <code>spinDelay(1)</code> executes 77 trips, and any
+negative input executes one trip (see
+<a href="findings.html#the-busy-wait-executes-twice-for-a-zero-argument">zero-argument busy wait</a>). The
+loader source keeps <code>+10..+30</code> in one volatile inline-assembly block under <code>.set noreorder</code> and
+<code>.set noat</code>, while CORE links standalone assembly in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/spin_delay.s">spin_delay.s</a>.</p>
+<h2 id="pdistdtexturesetsteppaletteanims--0100b808-320-srcloadertexture_animationcpp">pdistd::TextureSet::stepPaletteAnims · <code>0100b808 +320</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_animation.cpp"><code>src/loader/texture_animation.cpp</code></a>)</h2>
+<p>Three <code>abs.s $f0,$f0</code> instructions appear at <code>+188</code>, <code>+2ac</code> and <code>+2d8</code>. At <code>+2d4..+2f8</code>, the
+original order is <code>lwc1, abs.s, lui, mtc1, nop, nop, div.s, sb, lhu, sub.s</code>, whereas <code>fabsf()</code>
+schedules <code>lui, mtc1</code> ahead of <code>abs.s</code> and moves <code>sb, lhu</code> into the two delay slots of EE GCC&#39;s
+<code>divsf3</code> pattern. One inline helper containing a non-volatile <code>abs.s</code> reproduces all three sites.
+In earlier codegen comparisons at equal offsets (excluding relocations), substituting <code>fabsf()</code>
+shifted 181 words and making the inline <code>abs.s</code> volatile shifted 17 words; <code>__builtin_fabsf</code>
+agreed only at the second site.</p>
+<p>Keeping the null check on <code>anims</code> inside <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/loader/texture_set.h#L63"><code>PaletteAnimSet</code></a>&#39;s inline member (rather than in
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/texture_animation.cpp#L103"><code>TextureSet::stepPaletteAnims()</code></a>) prevents EE GCC from merging its load into the loop, and placing
+the single-animation step in an inline member of <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/loader/texture_set.h#L43"><code>PaletteAnim</code></a> preserves indexed address formation.</p>
+<h2 id="printformattargetbaseformat-f--01010368-87089c-srcloaderprintcpp">PrintFormatTargetBase::format, <code>%F</code> · <code>01010368 +870..+89c</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/print.cpp"><code>src/loader/print.cpp</code></a>)</h2>
+<p>The <code>%F</code> formatting arm emits <code>lw; li 896; li 3200; dsll32; dsll32</code> (by 52), <code>sra</code> (by 31),
+<code>dsll</code> (by 29), <code>movn</code>, <code>lui 0x7fe0</code>, <code>daddu</code>, <code>and</code>, <code>move</code> and <code>movn</code> at <code>+89c</code>. CORE&#39;s
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdistd_print_format.cpp#L70"><code>vformat</code></a> contains the matching block.</p>
+<ul>
+<li>The loaded word and result <code>n</code> share <code>$a3</code>. Because clearing <code>$a3</code> depends on <code>and</code>, EE GCC&#39;s second scheduler pass treats <code>lui</code> as a longer chain than <code>dsll</code> and <code>movn</code> and hoists <code>lui</code> ahead of both regardless of C++ statement order.</li>
+<li>EE GCC constant-folds <code>896 &lt;&lt; 52</code>, whereas the original shifts both constants at run time.</li>
+<li>As a single inline assembly statement, the live range of <code>expChar</code> shrinks enough to swap <code>$t6</code> and <code>$t7</code> with <code>decimalPowers</code>. Splitting the 12 post-load instructions across at least six volatile statements (keeping the final three together) preserves register assignment and stops <code>li 896</code> from hoisting ahead of <code>lw</code>; historical screening over all 256 valid splits found five exact groupings, and the source uses the split pairing the two loads and the two shifts without hardcoded register names.</li>
+</ul>
+<p>The subsequent bias selection and addition match in plain C++, so the binary does not identify
+where an original inline block ended.</p>
+<h2 id="displaydrawsprite--0100e2a0-164-srcloaderdisplaycpp">Display::drawSprite · <code>0100e2a0 +164</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display.cpp"><code>src/loader/display.cpp</code></a>)</h2>
+<p>Forensic scheduling note: <code>+48 dsll $s3,$s3,4</code> and <code>+a4 dsll $s1,$s1,4</code> scale the two packed
+texels ahead of or beside <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp#L43"><code>flushRegisters()</code></a>, even though the source scales both texels <strong>after</strong>
+that call. In EE GCC&#39;s first scheduling pass, one shift issues during the call cycle and the
+second beside the cursor store, deferring the texel bias (<code>ori $t0,$t0,0x116</code>) and keeping the
+first DMA tag word live out of <code>$a0</code>. The second scheduling pass then hoists both shifts above the
+call because they use callee-saved registers, placing the second in the call&#39;s delay slot.
+Writing the shifts ahead of <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_interrupt.cpp#L43"><code>flushRegisters()</code></a> prevented both the <code>ori</code> placement and register
+assignment in earlier trials; packing both texels before the two positions preserves <code>$s0</code> and
+<code>$s1</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="kept-constructs.html">&larr; E. Kept compiler constructs</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="../index.html">Title page &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

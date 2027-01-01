@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preservation findings | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Scope: code-read analysis of the Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US), and European v2.00 (SCES_502.94 /...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/findings.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/findings.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Preservation findings | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Scope: code-read analysis of the Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US), and European v2.00 (SCES_502.94 /...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preservation findings | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Scope: code-read analysis of the Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US), and European v2.00 (SCES_502.94 /...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Preservation findings","description":"Scope: code-read analysis of the Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US), and European v2.00 (SCES_502.94 /...","url":"https://virtualonno.github.io/turismo3/book/findings.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Investigations and findings"},{"@type":"ListItem","position":3,"name":"Preservation findings","item":"https://virtualonno.github.io/turismo3/book/findings.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 23. Preservation findings</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 23</p>
+<h1 id="preservation-findings">Preservation findings</h1>
+</header>
+<section class="chapter-lead">
+<p>Scope: code-read analysis of the Japanese v1.01 (<code>SCPS_150.09</code> / <code>CORE_JP</code>), North American v1.10
+(<code>PBPX_955.03</code> / <code>CORE_US</code>), and European v2.00 (<code>SCES_502.94</code> / <code>CORE_EU</code>) Emotion Engine loader
+and CORE sources. Unless stated otherwise, every numeric input below is a constructed boundary
+example tracing the compiled control flow rather than an observed retail save, disc table, or
+hardware capture. Decimal figures show nominal values, and integer truncations are shown where
+they decide a branch or output. No unexamined IOP driver behavior, missing caller, or original
+author motive is inferred.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#investigation-dossiers">Investigation dossiers</a></li>
+<li><a href="#boot-and-runtime-startup">Boot and runtime startup</a></li>
+<li><a href="#storage-memory-and-io">Storage, memory and I/O</a></li>
+<li><a href="#menus-and-debug-hooks">Menus and debug hooks</a></li>
+<li><a href="#vehicle-dynamics-ai-and-race-rules">Vehicle dynamics, AI and race rules</a></li>
+<li><a href="#replays-graphics-and-audio">Replays, graphics and audio</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;23.&quot;;">
+<h2 id="investigation-dossiers">Investigation dossiers</h2>
+<p>Deep, topic-scoped investigations with formal equations, register/wire diagrams, and cross-build comparison tables live in dedicated dossiers:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Dossier</th><th>Kind</th><th>Focus</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="findings--rng-and-prize-cars.html">RNG, prize-car roulette, and reward draws</a></td><td><code>mechanics</code></td><td><code>pdistd</code> LCG + IEEE-754 mantissa splice, JP vs US/EU <code>GarageRandomSet</code> + COP0 Random shuffle, predetermined roulette kinematics, 8-row regional car substitution &amp; paint wrap, 10-row championship trophy cubic table, and prize counter scaling</td></tr>
+<tr><td><a href="findings--regional-revisions.html">Regional revision deltas (Japan v1.01, North America v1.10, Europe v2.00)</a></td><td><code>regional-delta</code></td><td><code>pdi1394</code> link ID truncation, PAL/NTSC attract and stopping boundaries, <code>SETTING_UNIT_LAPS</code> language retention, JP clock-status timestamp zeroing, EU license tie rejection, showroom torque misconversion, US/EU preset grid exhaustion, collinear pit friction, and movie audio windows</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="boot-and-runtime-startup">Boot and runtime startup</h2>
+<h3 id="boot-selection-retains-a-failed-cards-last-nonzero-version">Boot selection retains a failed card&#39;s last nonzero version</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L50"><code>Boot::selectImage()</code></a> initializes its four candidate slots once before entering the retry loop,
+not once per iteration. Only a nonzero version probe overwrites a slot&#39;s stored version. The scan
+picks the winning index using <code>&gt;=</code>, so a version vector <code>[3, 3, 3, 0]</code> selects card 1. When
+loading that source fails, the loop calls <code>clear()</code> on the source object without clearing the
+recorded version, and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp#L26"><code>MCardSource::clear()</code></a> is an empty function. If both memory cards return 0
+on the next retry while the disc still returns 3, the retained vector still selects card 1.
+Holding Start skips the card probes rather than erasing entries already stored; only a fresh
+selection with Start held from the start produces <code>[3, 0, 0, 0]</code>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp"><code>src/loader/main.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L50"><code>Boot::selectImage()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp#L27"><code>Boot::ImageChoice::clear()</code></a>, <code>CHECK_IMAGE</code>, <code>sourceNames</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp"><code>src/loader/card_source.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp#L55"><code>MCardSource::version()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp#L26"><code>MCardSource::clear()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/disk_source.cpp"><code>src/loader/disk_source.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/disk_source.cpp#L39"><code>DiskSource::version()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="boot-display-leaves-a-different-picture-on-the-page-core-reads">Boot display leaves a different picture on the page CORE reads</h3>
+<p>After finishing its slide loop, the loader&#39;s display thread clears and selects GS page 0, then
+draws texture 2 at full brightness into VRAM page <code>0x50000</code> before signaling the completion
+semaphore. When CORE boots with the <code>&quot;hot&quot;</code> argument, it binds <code>0x50000</code> as its startup logo
+texture. The loader&#39;s NTSC slide loop executes counters 0 through 150 inclusive, whereas CORE
+loops while the frame index is strictly below 150 (<code>StartupHoldFrames + 2 * StartupFadeFrames</code>),
+so CORE&#39;s last NTSC fade sample is <code>(150 - 149) / 15 = 1/15</code> rather than 0. PAL ends at <code>1/12</code> on
+index 123, after which CORE performs a separate screen clear. These counts describe GS surface
+submissions rather than measured transition time.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp"><code>src/loader/splash.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L92"><code>Boot::displayThread()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L67"><code>Boot::drawSlide()</code></a>, <code>slides</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp"><code>src/core/system/race_iop_load_modules.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L127"><code>startRaceModules()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L89"><code>RaceIOPLoadModules::initialize()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp"><code>src/core/race/game_object.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L35"><code>gameObjectThread()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L77"><code>showStartupFrame()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/video_mode.h"><code>include/core/system/video_mode.h</code></a>, <code>StartupHoldFrames</code>, <code>StartupFadeFrames</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source, build-diff)</span>.</p>
+<h3 id="kernel-startup-clears-a-quadword-even-at-the-end-comparison">Kernel startup clears a quadword even at the end comparison</h3>
+<p>Both the loader and CORE <code>_start</code> entry points issue <code>sq</code> to clear memory before comparing the
+current pointer against <code>_end</code>, advancing the pointer by 16 in the branch delay slot. In relative
+offsets with <code>_fbss = 0</code> and <code>_end = 32</code>, the loop executes <code>sq</code> at offsets 0, 16, and 32 because
+the third store precedes the failing exit test. Even an empty interval where <code>_fbss == _end</code>
+executes one 16-byte store. This describes the exact instruction sequence rather than an observed
+overwrite of an adjacent allocation.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/lib/libkernl/crt0.s"><code>src/loader/lib/libkernl/crt0.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/crt0.s"><code>src/core/lib/crt0.s</code></a>, <code>_start</code>, <code>.Lclear</code>, <code>_fbss</code>, <code>_end</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="the-busy-wait-executes-twice-for-a-zero-argument">The busy wait executes twice for a zero argument</h3>
+<p>Both the loader inline assembly and the CORE standalone assembly initialize the loop counter to
+75 times the input argument. Each iteration executes six <code>nop</code> instructions, branches with <code>bgez</code>
+on the pre-decrement signed counter, and decrements the counter by 1 in the branch delay slot. An
+argument of 0 takes the back edge once (at 0) and falls through on −1, executing two iterations
+and 12 <code>nop</code> instructions. An argument of 1 executes 77 iterations rather than 75; any negative
+starting count executes one iteration.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/io.cpp"><code>src/loader/io.cpp</code></a>, <code>spinDelay()</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/spin_delay.s"><code>src/core/system/spin_delay.s</code></a>, <code>spinDelay</code>, <code>.Lspin</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h2 id="storage-memory-and-io">Storage, memory and I/O</h2>
+<h3 id="cancelling-a-volume-read-does-not-always-return-a-null-pointer">Cancelling a volume read does not always return a null pointer</h3>
+<p>The raw volume reader in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a> reads at most <code>0x40000</code> (262,144) bytes per loop
+iteration and checks the cancellation flag between chunks. A 262,145-byte request reads 262,144
+bytes and then 1 byte. Cancellation observed after the first chunk sets completion status 2, while
+normal completion sets status 3. The completion path frees and nulls the output pointer only when
+<code>ownsMemory</code> is set; a caller-supplied buffer can therefore be returned non-null alongside status
+2, so a non-null pointer alone does not establish a completed read.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp"><code>src/core/system/load_requests.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L20"><code>LoadJob</code></a>, <code>LoadRequest</code>, <code>loadWorker</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L234"><code>waitLoadRequest()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="the-race-pool-breaks-equal-size-ties-in-favor-of-the-later-free-block">The race pool breaks equal-size ties in favor of the later free block</h3>
+<p><code>raceHeapStorage</code> initializes mode 0 (best fit). During free-list traversal, <code>Allocator::allocate()</code>
+replaces its best candidate on <code>&lt;=</code> rather than <code>&lt;</code>. Given two eligible 96-byte free blocks with
+zero alignment gap, the allocator picks the second block in free-list order. A 33-byte request
+aligned to 16 bytes rounds its payload to 48 bytes and adds a four-pointer, 16-byte block header
+(64 bytes total); subtracting from 96 leaves exactly 32 bytes, which satisfies the split threshold,
+whereas an 80-byte block leaves 16 bytes and does not split.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_heap.cpp"><code>src/core/race/race_heap.cpp</code></a>, <code>raceHeapStorage</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_heap.cpp#L11"><code>setRaceHeap()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/pdistd_allocator.h"><code>include/core/system/pdistd_allocator.h</code></a>, <code>pdistd::Allocator::Block</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdistd_allocator.cpp"><code>src/core/system/pdistd_allocator.cpp</code></a>, <code>Allocator::allocate()</code>, <code>Allocator::split()</code>, <code>alignUp()</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="a-one-motor-pad-treats-96-and-97-differently">A one-motor pad treats 96 and 97 differently</h3>
+<p>For DualShock report IDs <code>0x41</code>, <code>0x53</code>, <code>0x73</code>, and <code>0x79</code>, a pad reporting a single actuator
+substitutes <code>large &gt; 96</code> into the first actuator byte only when the small-motor request is zero,
+and unconditionally writes <code>0x40</code> into the second actuator byte. Inputs <code>(0, 96)</code> therefore emit
+<code>(0, 64)</code> while <code>(0, 97)</code> emit <code>(1, 64)</code>. Any nonzero small-motor request passes through intact.
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pad_poll.cpp#L95"><code>PadWorkerSlot::stepMotors()</code></a> transmits an actuator command only when the computed record differs
+from <code>sentActuators</code>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pad_poll.cpp"><code>src/core/system/pad_poll.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pad_poll.cpp#L72"><code>PadWorkerSlot::updateActuators()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pad_poll.cpp#L95"><code>PadWorkerSlot::stepMotors()</code></a>, <code>workerReport</code>, <code>sentActuators</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h2 id="menus-and-debug-hooks">Menus and debug hooks</h2>
+<h3 id="the-second-menu-controller-can-pause-the-renderer-without-a-menu-item">The second menu controller can pause the renderer without a menu item</h3>
+<p>Both <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp#L100"><code>GtmodeControl::onUpdate()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp#L198"><code>ArcadeUpdate::updatePage()</code></a> invoke
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L60"><code>ControlBase::handlePauseCombo()</code></a>. The trigger requires controller port 1 to hold bitmask
+<code>0x20000 | 0x4000 | 0x4 = 0x24004</code> while newly pressing bit <code>0x200</code>. A held mask of <code>0x24204</code>
+with a zero pressed mask does not match. When the conjunction succeeds, the handler calls
+<code>setPaused()</code> with 1, advances the page mode, and waits for the same conjunction again before
+calling <code>setPaused()</code> with 0. This is a renderer pause toggle rather than a progression cheat.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp"><code>src/core/menu/control_base.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L52"><code>held()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L56"><code>pushed()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/control_base.cpp#L60"><code>ControlBase::handlePauseCombo()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp"><code>src/core/menu/gtmode_event_conditions.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_event_conditions.cpp#L100"><code>GtmodeControl::onUpdate()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp"><code>src/core/menu/ipic_control.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp#L198"><code>ArcadeUpdate::updatePage()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="the-page-loader-can-report-a-missing-resource-and-still-return-success">The page loader can report a missing resource and still return success</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp#L353"><code>gt2k_menu::loadControlPage()</code></a> tests loading the page directory and loading the first resource
+independently and unconditionally returns 1. When the directory opens but the first resource fails,
+it calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L226"><code>setDebugText()</code></a> once and still returns 1 to its caller. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L226"><code>setDebugText()</code></a> formats its
+message into a 1,040-byte local stack array, publishes the pointer to <code>g_debugText</code>, and requests
+page mode 10; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L236"><code>endMenuOrthoSetup()</code></a> later reads <code>g_debugText</code> to place text at <code>(32, 96)</code>. Because
+the formatted buffer has automatic storage duration, the source does not guarantee that later
+frames still see intact text.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp"><code>src/core/menu/page_manager.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp#L353"><code>gt2k_menu::loadControlPage()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp"><code>src/core/menu/logger_render.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L226"><code>setDebugText()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp#L236"><code>endMenuOrthoSetup()</code></a>, <code>g_debugText</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h2 id="vehicle-dynamics-ai-and-race-rules">Vehicle dynamics, AI and race rules</h2>
+<h3 id="the-limiter-keeps-cutting-at-exactly-500-rpm-below-the-threshold">The limiter keeps cutting at exactly 500 rpm below the threshold</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L3"><code>CarPhysics::throttleTorque()</code></a> latches its rev-cut flag when <code>engineRpm &gt;= revLimit</code> and clears it
+only when <code>engineRpm &lt; revLimit - 500</code>. With an example 8,000 rpm limit, 8,000 trips the limiter,
+7,500 leaves it latched, and 7,499 clears it. For drive torque 100, drag torque 10, full throttle 1,
+and no power cap, the routine outputs −10 while cut and <code>1 * (100 + 10) - 10 = 100</code> once cleared.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp"><code>src/core/race/turbo_throttle.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/turbo_throttle.cpp#L3"><code>CarPhysics::throttleTorque()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp"><code>src/core/race/engine_params.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_params.cpp#L17"><code>EngineParams::limitTorque()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h"><code>include/core/race/car_physics.h</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="differential-types-6-and-7-remove-more-than-they-redistribute">Differential types 6 and 7 remove more than they redistribute</h3>
+<p>Inside the active forward-speed window of 10–180 km/h, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp#L16"><code>scaleWheelForces()</code></a> multiplies the
+absolute yaw-control magnitude by <code>3.8197186f</code> and clamps the product to 1. With positive
+saturated control and <code>diffInitial = 16</code>, the transfer quantity is 16. When both driven wheels
+turn at speed 8, the biased target speed is <code>8 + 8 / 8 = 9</code>; the right wheel gains
+<code>16 * 0.4375 = 7</code> while the left wheel loses <code>16 * 0.5625 = 9</code>, reducing the summed wheel force by</p>
+<ol start="2">
+<li>When right wheel speed already equals the target, neither wheel is adjusted.</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp"><code>src/core/race/drive_distribution.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/drive_distribution.cpp#L16"><code>scaleWheelForces()</code></a>, <code>TransmissionParams::diffType</code>, <code>diffInitial</code>, <code>TireForces::total</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="full-suspension-extension-returns-negative-preload-with-zero-wheel-load">Full suspension extension returns negative preload with zero wheel load</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L102"><code>CarStateSub::applySpring()</code></a> takes its full-extension early return only on strict
+<code>travel &gt; upperLimit</code>. With upper limit 1, requested travel 1.25, and preload 40, the routine
+clamps stored travel to 1, zeros suspension speed and damping, sets spring force and return value
+to −40, and zeroes wheel load. At exact <code>travel == 1</code>, the normal spring and damping equations
+still run. At the opposite compression stop, stored height is clamped, but velocity is computed
+from the unclamped requested travel.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp"><code>src/core/race/suspension.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L102"><code>CarStateSub::applySpring()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L89"><code>SuspensionParams::damping()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h#L26"><code>WheelState</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="a-zero-drag-area-field-selects-a-geometric-estimate-rather-than-zero-drag">A zero drag-area field selects a geometric estimate rather than zero drag</h3>
+<p>In <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp#L344"><code>CarParamsSub::configure()</code></a>, a zero <code>dragAreaRaw</code> field substitutes the geometric estimate
+<code>width * height * draftRange * 0.5</code>. With width 2, height 1.5, and <code>draftRange = 1</code>, that estimate
+is 1.5; combined with <code>dragPercent</code> 40% and front/rear <code>liftPercent</code> 10% and 20%, the configured
+drag coefficient is <code>1.5 * 0.4 + (0.15 + 0.30) * 0.1 = 0.645</code>. A nonzero <code>dragAreaRaw</code> of 10,000
+instead yields area 0.5 and coefficient 0.215. This describes configured aerodynamic coefficients
+rather than live force integration.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp"><code>src/core/race/car_params_setup.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_params_setup.cpp#L344"><code>CarParamsSub::configure()</code></a>, <code>CarEngineSpec::dragAreaRaw</code>, <code>dragPercent</code>, <code>liftPercent</code>, <code>downforceDrag</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="a-tire-below-the-fresh-range-gets-a-different-grip-value-from-a-fresh-tire">A tire below the fresh range gets a different grip value from a fresh tire</h3>
+<p>Tire wear preset 1 sets initial wear to <code>−2 * 10000 = −20,000</code> with 6% initial loss, maximum wear
+to <code>42 * 10000 = 420,000</code>, and final loss to 30%. With wear enabled, pit bit <code>0x10</code> clear, and a
+surface grip floor below 0.70, a synthetic wear value of −20,001 yields multiplier 1.0 and signed
+wear code −128. At −20,000 it yields multiplier 0.94 and code −63; at 0 it reaches multiplier 1.0
+and code 0. At 420,001, wear clamps to 420,000 and the multiplier clamps to 0.70 before applying
+the surface floor. The below-range input is a boundary vector rather than a normal wear trajectory.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp"><code>src/core/race/battle_assist.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp#L38"><code>configureRaceAssist()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp"><code>src/core/race/tire_state.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp#L16"><code>initFreshTireState()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h"><code>include/core/race/dynamics_conductor.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h#L113"><code>FreshTireState</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp"><code>src/core/race/wheel_grip.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L13"><code>applyWearGrip()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="the-ai-speed-floor-is-an-alternative-to-the-top-speed-test">The AI speed floor is an alternative to the top-speed test</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L31"><code>driverCurveSpeed()</code></a> evaluates <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L18"><code>cornerRoot()</code></a> across three square-root passes. With effective
+input force 16 and zero downforce, each pass evaluates to 4; with speed multiplier 1 and zero line
+offsets, the candidate speed is 4. If the car&#39;s top speed is 40, the top-speed check falls through
+to the <code>else</code> branch, which raises the speed to the floor <code>5.555556</code> (20 km/h). If top speed is
+synthetically 3, the first branch returns 3 immediately without applying the floor. The upper and
+lower limits are mutually exclusive branches rather than two independent clamps.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp"><code>src/core/race/driver_line_speed.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L18"><code>cornerRoot()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L27"><code>withOffsets()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L31"><code>driverCurveSpeed()</code></a>, <code>LineTuning</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="pit-membership-includes-endpoints-that-the-main-line-penalty-test-excludes">Pit membership includes endpoints that the main-line penalty test excludes</h3>
+<p>Both <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L31"><code>CarPhysics::inPitLane()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a> add one lap length when progress is
+below half the course length. On a 1,000-unit course at progress 20, the comparison coordinate is
+1,020. With pit state 2 and endpoints 980 and 1,020, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L31"><code>inPitLane()</code></a> returns true on the inclusive
+boundary. With six run-line points, zero margin, and identical bounds at points 1 and 4,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a> fails on equality because its inequalities are strict. Inside
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp#L33"><code>updateTrackLimits()</code></a>, the four-flagged-wheel path therefore skips its penalty query at that
+endpoint, while the separate four-off-track-wheel path still runs; if both paths return 1 and 2,
+the routine takes the maximum (2) rather than summing them.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp"><code>src/core/race/pit_events.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp#L31"><code>CarPhysics::inPitLane()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp"><code>src/core/ai/course_line_range.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/ai/course_line_range.cpp#L6"><code>isInMainRunLineRange()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp"><code>src/core/race/contact_notifications.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_notifications.cpp#L33"><code>updateTrackLimits()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h2 id="replays-graphics-and-audio">Replays, graphics and audio</h2>
+<h3 id="a-replay-can-advance-its-clock-without-stepping-any-car">A replay can advance its clock without stepping any car</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp#L446"><code>updateReplayCars()</code></a> subtracts <code>stepsPerFrame</code> from every car&#39;s <code>timeOffset</code> and treats strictly
+negative values as due; exact zero is not due. Given two offsets <code>[0.5, 0.75]</code> and scale 0.5, the
+updated offsets are <code>[0, 0.25]</code>: the replay clock and pair history advance, yet <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L104"><code>updateCarFrame()</code></a>
+runs for neither car. The next call produces negative offsets and adds 1 to each, restoring
+<code>[0.5, 0.75]</code> and stepping the group. A single due car is sufficient to enter the simulation loop;
+<code>skipFirst</code> shifts the loop&#39;s starting car index without altering the initial due scan.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp"><code>src/core/race/conductor.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp#L446"><code>updateReplayCars()</code></a>, <code>stepsPerFrame</code>, <code>timeOffset</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp"><code>src/core/race/wheel_grip.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L104"><code>updateCarFrame()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="unaligned-matrix-input-repeats-the-first-low-half-in-every-row">Unaligned matrix input repeats the first low half in every row</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/copy_matrix.s#L39"><code>copyMatrix</code></a> branches on the low four address bits of the source pointer. In the unaligned input
+path (<code>.LcopyUnaligned</code>), each subsequent <code>pcpyld</code> instruction reads register <code>$8</code> as its low
+doubleword instead of advancing to the new row&#39;s low half. For four rows with doubleword pairs
+<code>(1, 2)</code>, <code>(3, 4)</code>, <code>(5, 6)</code>, <code>(7, 8)</code> written to an aligned destination, the output is <code>(1, 2)</code>,
+<code>(1, 4)</code>, <code>(1, 6)</code>, <code>(1, 8)</code>. Independently, the unaligned destination path
+(<code>.LcopyStoreUnaligned</code>) pairs the store at displacement 16 with <code>sdl</code> at displacement 167 instead
+of 23, a 144-byte displacement offset. No runtime incidence of unaligned callers is asserted.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/copy_matrix.s"><code>src/core/graphics/copy_matrix.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/copy_matrix.s#L39"><code>copyMatrix</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/copy_matrix.s#L9"><code>copyUnalignedMatrix</code></a>, <code>.LcopyUnaligned</code>, <code>.LcopyStoreUnaligned</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="vu1-upload-counts-exceed-the-stored-instruction-count-by-one">VU1 upload counts exceed the stored instruction count by one</h3>
+<p>The VU1 program <code>pglMicrocode</code> is 15,784 bytes long, or 1,973 eight-byte microinstructions.
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_microcode.cpp#L5"><code>pglLoadMicrocode()</code></a> rounds byte length up to 16-byte DMA quadwords and doubles that count via
+<code>((15784 + 15) &gt;&gt; 4) &lt;&lt; 1 = 1974</code> instruction units. Splitting 1,974 into 256-instruction VIF
+<code>MPG</code> packets produces seven full packets (each encoded with count byte 0) and a final packet of
+182 instructions (<code>0xb6</code>). The DMA chain therefore transfers 15,792 bytes, eight bytes past the
+declared array size, as a transport rounding artifact rather than an extra authored instruction.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp"><code>src/core/graphics/pgl_display.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp#L39"><code>pglInitDisplay()</code></a>, <code>pglMicrocode</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_dma.cpp"><code>src/core/graphics/pgl_dma.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_microcode.cpp#L5"><code>pglLoadMicrocode()</code></a>, <code>tags</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="an-equal-priority-equal-age-voice-tie-favors-the-last-eligible-slot">An equal-priority, equal-age voice tie favors the last eligible slot</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L871"><code>pdispu2::allocateVoice()</code></a> scans all 46 SPU2 mixer slots in ascending order. Any idle slot
+(state 0) wins immediately. When every slot is busy, a state-1 slot is eligible if its numeric
+priority is at least the requested priority, preferring larger numeric priority values (quieter
+voices under <code>fadePriority()</code>) and breaking equal-priority ties by <code>&gt;=</code> elapsed age. With no idle
+slots, request priority 100, and only slots 4 and 9 eligible at <code>(priority 120, age 30)</code>, slot 9
+replaces slot 4 and invalidates its previous handle to −1. An idle slot at index 11 would win
+before either busy candidate; a request with numeric priority above every busy slot returns −1.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp"><code>src/core/system/mixer_update.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L871"><code>pdispu2::allocateVoice()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/spu_voice.cpp"><code>src/core/system/spu_voice.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/mixer_update.cpp#L405"><code>VoiceHandle::start()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/engine_sound.cpp"><code>src/core/race/engine_sound.cpp</code></a>, <code>fadePriority()</code> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+<h3 id="split-screen-sound-placement-tests-a-zero-guard-after-every-projection">Split-screen sound placement tests a zero guard after every projection</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp#L508"><code>updateRaceEntrySound()</code></a> initializes a local <code>splitPlacement</code> flag to 0 and tests
+<code>if (split &amp;&amp; splitPlacement)</code> twice: once immediately after projecting the car body position and
+again inside the four-wheel loop after projecting each wheel contact position. Because
+<code>splitPlacement</code> is never reassigned, both branches are dead at runtime and never overwrite
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/gif_packet_writer.cpp#L81"><code>position</code></a> with <code>atListener</code> and zeroed coordinates. The retail CORE binaries nevertheless keep
+both post-projection split tests and a 1,296-byte stack frame; removing the guard, passing zero
+through an inline helper, ternary selection, dead local reads, and self-assignment all cause EE
+GCC to drop both branches and alter the stack frame (see also
+<a href="kept-constructs.html">compiler constructs</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp"><code>src/core/race/race_entry.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp#L508"><code>updateRaceEntrySound()</code></a>, <code>atListener</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_matrix.S#L590"><code>projectParticle()</code></a> <span class="evidence-scope">(japan-v1.01; usa-v1.10; europe-v2.00 &mdash; source)</span>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--movie-playback.html">&larr; 22. IPU playback, scratchpad and presentation</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="findings--rng-and-prize-cars.html">24. RNG, prize-car roulette, and reward draws &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

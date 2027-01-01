@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regional behavior | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="The Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US) and European v2.00 (SCES_502.94 / CORE_EU) discs carry separate...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/history.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/history.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Regional behavior | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="The Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US) and European v2.00 (SCES_502.94 / CORE_EU) discs carry separate...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Regional behavior | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="The Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US) and European v2.00 (SCES_502.94 / CORE_EU) discs carry separate...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Regional behavior","description":"The Japanese v1.01 (SCPS_150.09 / CORE_JP), North American v1.10 (PBPX_955.03 / CORE_US) and European v2.00 (SCES_502.94 / CORE_EU) discs carry separate...","url":"https://virtualonno.github.io/turismo3/book/history.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Regional behavior","item":"https://virtualonno.github.io/turismo3/book/history.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 3. Regional behavior</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 3</p>
+<h1 id="regional-behavior">Regional behavior</h1>
+</header>
+<section class="chapter-lead">
+<p>The Japanese v1.01 (<code>SCPS_150.09</code> / <code>CORE_JP</code>), North American v1.10 (<code>PBPX_955.03</code> / <code>CORE_US</code>)
+and European v2.00 (<code>SCES_502.94</code> / <code>CORE_EU</code>) discs carry separate boot programs and separate
+loaded CORE images. A revision number alone does not predict which release differs: the Japanese
+and North American loaders share NTSC video timing while embedding different startup pictures, and
+CORE separates Japan, North America and Europe across timing, language, physics, HUD, audio and
+save rules.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#display-timing-and-image-allocation">Display timing and image allocation</a></li>
+<li><a href="#transition-marks">Transition marks</a></li>
+<li><a href="#frame-rate-and-picture-height">Frame rate and picture height</a></li>
+<li><a href="#languages-units-and-files">Languages, units and files</a></li>
+<li><a href="#cars-by-language-and-random-prizes">Cars by language and random prizes</a></li>
+<li><a href="#running-and-restarting-a-race">Running and restarting a race</a></li>
+<li><a href="#race-notices">Race notices</a></li>
+<li><a href="#equal-times-and-speeds">Equal times and speeds</a></li>
+<li><a href="#ghosts-and-replays">Ghosts and replays</a></li>
+<li><a href="#boost-and-tire-wear-in-two-player-races">Boost and tire wear in two-player races</a></li>
+<li><a href="#race-display-and-dials">Race display and dials</a></li>
+<li><a href="#data-logger">Data logger</a></li>
+<li><a href="#controllers-and-screen-position">Controllers and screen position</a></li>
+<li><a href="#memory-card-and-passwords">Memory card and passwords</a></li>
+<li><a href="#menus">Menus</a></li>
+<li><a href="#movies">Movies</a></li>
+<li><a href="#music-and-audio-scaling">Music and audio scaling</a></li>
+<li><a href="#link-battle">Link battle</a></li>
+<li><a href="#physics">Physics</a></li>
+<li><a href="#drawing">Drawing</a></li>
+<li><a href="#race-mode-allocation-sizes">Race mode allocation sizes</a></li>
+<li><a href="#runtime-images-syscalls-and-keys">Runtime images, syscalls and keys</a></li>
+<li><a href="#observed-loader-execution">Observed loader execution</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;3.&quot;;">
+<h2 id="display-timing-and-image-allocation">Display timing and image allocation</h2>
+<p>The <a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp">startup display</a> selects the following constants.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Setting</th><th class="align-right">Japan and North America</th><th class="align-right">Europe</th></tr>
+</thead>
+<tbody>
+<tr><td>Video standard</td><td class="align-right">NTSC</td><td class="align-right">PAL</td></tr>
+<tr><td>Window</td><td class="align-right">640 × 448</td><td class="align-right">640 × 512</td></tr>
+<tr><td>Allocation for the inflated texture set</td><td class="align-right">256 KiB</td><td class="align-right">512 KiB</td></tr>
+<tr><td>Fade steps per end</td><td class="align-right">15</td><td class="align-right">12</td></tr>
+<tr><td>Hold steps</td><td class="align-right">120</td><td class="align-right">100</td></tr>
+<tr><td>Last counter value (inclusive)</td><td class="align-right">150</td><td class="align-right">124</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each step requests two vertical blanks. At nominal video rates, the hold spans <code>240 / 60</code> or
+<code>200 / 50</code> seconds (4 s in either case), while each fade spans <code>30 / 60</code> (0.50 s) or <code>24 / 50</code>
+(0.48 s), a 20 ms difference from integer step counts. These figures count requested waits in the
+drawing loop rather than measured wall-clock transitions. The
+<a href="systems--boot-and-display.html#brightness-at-the-boundaries">boundary example</a> traces the inclusive
+zero-brightness endpoint.</p>
+<h2 id="transition-marks">Transition marks</h2>
+<p>The <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/transition_object.h">transition class</a> gates its mode, timer and blink
+counter behind <code>TRANSITION_HAS_MARK</code> and <code>TRANSITION_HAS_MODE</code> in North America and Europe; Japan
+omits those fields. In <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/transition_object.cpp">transition dispatch</a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/transition_object.cpp#L77"><code>startTransition()</code></a> accepts and stores the mode argument in North America and Europe while Japan
+takes only the effect. Reset initializes the delay timer to 180 in North America and 150 in
+Europe. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/transition_object.cpp#L44"><code>TransitionObject::drawMark()</code></a> decrements and returns early while the timer remains
+positive, so 180 US or 150 European calls return before the next call draws for the first time
+(3 s at one call per video tick). Subsequent color toggling tests bit 5 of the incremented blink
+counter, running 31 calls (counts 1 through 31) before the first flip at count 32 in both
+releases.</p>
+<h2 id="frame-rate-and-picture-height">Frame rate and picture height</h2>
+<p>CORE defines PAL at 50 Hz and 512 lines in Europe, and NTSC at 60 Hz and 448 lines in Japan and
+North America (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/video_mode.h">video constants</a>). Its own
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp">startup fade</a> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L77"><code>showStartupFrame()</code></a>) shares the fade and hold
+constants with the loader but terminates on strict <code>&lt; 150</code> (NTSC) or <code>&lt; 124</code> (PAL) rather than the
+loader&#39;s inclusive endpoint, leaving the final drawn brightness at <code>1/15</code> or <code>1/12</code> before a
+separate clear (see <a href="findings.html#boot-display-leaves-a-different-picture-on-the-page-core-reads">boot display handoff</a>).</p>
+<p>Text layout assumes a 448-line coordinate space. Europe scales vertical positions and line spacing
+by <code>512 / 448</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/text_layout.cpp">text layout</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/text_dispatch.cpp">spacing</a>) and divides menu text height by 200 rather than
+240 (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/item.cpp">menu text</a>).</p>
+<h3 id="nominal-counts-and-steps">Nominal counts and steps</h3>
+<p>Frame-counted intervals carry separate NTSC and PAL counts to approximate equal elapsed durations;
+exact trigger ticks depend on each loop&#39;s pre- or post-increment test:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Interval or step</th><th class="align-right">Japan and North America</th><th class="align-right">Europe</th><th>Nominal timing</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_attract.cpp">Arcade attract idle limit</a> (<code>AttractFrames</code>, fires on <code>&gt;</code>)</td><td class="align-right">3,600 (expires on 3,601)</td><td class="align-right">3,000 (expires on 3,001)</td><td>60 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp">Prize counter starting delay</a> (<code>START_FRAMES</code>)</td><td class="align-right">90 (enters <code>Running</code> after call 91)</td><td class="align-right">75 (enters <code>Running</code> after call 76)</td><td>1.5 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/oil_change_cylinder_flag.cpp">Oil change cylinder pause</a> (<code>--delay &lt; 0</code>)</td><td class="align-right">60 (61 tests)</td><td class="align-right">50 (51 tests)</td><td>1 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/button.cpp">Garage button blink interval</a></td><td class="align-right">30</td><td class="align-right">25</td><td>0.5 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/menu_movie_play.cpp">Post-movie fade to black</a></td><td class="align-right">30</td><td class="align-right">25</td><td>0.5 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_display_timing.h">Race message blink period</a></td><td class="align-right">24</td><td class="align-right">20</td><td>0.4 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/instrument_draw.cpp">Dashboard lamp 8-bit accumulator step</a> (mean wrap spacing)</td><td class="align-right">+21 (~12.19 frames)</td><td class="align-right">+25 (10.24 frames)</td><td>~0.203 s / ~0.205 s</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/hud_geometry.cpp">Prize car spin per frame</a></td><td class="align-right">0.35°</td><td class="align-right">0.42°</td><td>21° per second</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two oil-change wipes in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/oil_change_cylinder_flag.cpp#L65"><code>TwoChildItem::onUpdate()</code></a> step <code>level</code> by <code>0.01f</code> until strictly
+<code>&lt; 0.0f</code> or <code>&gt; 1.0f</code>, without guaranteeing an exact 100-frame count under binary floating-point
+accumulation. The dashboard lamp counter adds 21 or 25 modulo 256 per frame, so <code>256 / 21 ≈ 12.19</code>
+and <code>256 / 25 = 10.24</code> are average wrap intervals rather than fractional frame events. In
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp#L76"><code>PrizeCounter::update()</code></a>, the per-frame speed ceiling <code>142345.13f</code> is clamped before multiplying
+by the scale factor (1–3), so scaled increments reach up to <code>427,035.39</code> per frame at scale 3;
+running at 50 Hz rather than 60 Hz still makes Europe five-sixths as fast per second at equal
+scale (see <a href="findings--rng-and-prize-cars.html#the-prize-counters-speed-ceiling-is-applied-before-its-scale">prize counter speed ceiling</a>).</p>
+<p>For nonzero animation rates, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/prize_context.cpp#L88"><code>PrizeModel::fixup()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/prize_context.cpp">prize context</a> converts the rate into a per-frame step by
+computing <code>60 / rate</code> in Japan and <code>rate / VideoFrameRate</code> in North America and Europe. At rate
+60, the resulting steps are 1 in Japan, 1 in North America and <code>60 / 50 = 1.2</code> in Europe; at rate
+30, they are 2 in Japan, 0.5 in North America and 0.6 in Europe. Agreement at rate 60 therefore
+holds between Japan and North America, not Europe.</p>
+<h2 id="languages-units-and-files">Languages, units and files</h2>
+<p>CORE defines seven language indices (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp">language info</a>). The
+selected index chooses text translations, physical units and, outside Japan, the course directory
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp">selection dispatch</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp">unit conversions</a>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Number</th><th>Code</th><th>Language</th><th>Courses</th><th>Distance</th><th>Power</th><th>Torque</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td><code>JP</code></td><td>Japanese</td><td><code>courses/JP</code></td><td>km</td><td>PS</td><td>kgf.m</td></tr>
+<tr><td class="align-right">1</td><td><code>US</code></td><td>American English</td><td><code>courses/US</code></td><td>miles</td><td>HP</td><td>ft.lb</td></tr>
+<tr><td class="align-right">2</td><td><code>BR</code></td><td>British English</td><td><code>courses/UK</code></td><td>km</td><td>BHP</td><td>kgf.m</td></tr>
+<tr><td class="align-right">3</td><td><code>FR</code></td><td>French</td><td><code>courses/EU</code></td><td>km</td><td>CV</td><td>kgf.m</td></tr>
+<tr><td class="align-right">4</td><td><code>GR</code></td><td>German</td><td><code>courses/EU</code></td><td>km</td><td>PS</td><td>kgf.m</td></tr>
+<tr><td class="align-right">5</td><td><code>IT</code></td><td>Italian</td><td><code>courses/EU</code></td><td>km</td><td>BHP</td><td>kgf.m</td></tr>
+<tr><td class="align-right">6</td><td><code>SP</code></td><td>Spanish</td><td><code>courses/EU</code></td><td>km</td><td>BHP</td><td>kgf.m</td></tr>
+</tbody>
+</table>
+</div>
+<p>HP, BHP and CV all multiply power in PS by <code>0.98619</code>. Region 0 (km, kW, NM) is selected only as a
+fallback when the language index lies outside 0–6 (for example synthetic index 7, for which
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L14"><code>LanguageInfo::getCode()</code></a> returns null even though <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L30"><code>isEuropean()</code></a> returns 1). Japan stays fixed at
+index 0, reads courses from <code>courses/</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/course_files.cpp">course files</a>) and
+loads race menus from <code>menu/JP/</code>, whereas North America and Europe interpolate the language code
+via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_menu_page.cpp#L60"><code>loadRaceMenuPmb()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_menu_page.cpp">race menus</a>). North America starts
+at index 1.</p>
+<p>Europe starts at index 2 and runs its language branch in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/main.cpp">CORE main</a> after
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L127"><code>startRaceModules()</code></a> and before the opening path. It checks saved memory-card state first
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/read_menu.cpp">saved language read</a>) and
+opens the <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/language_control.cpp">language menu</a> (offering indices 2 through 6)
+when no saved language is found or after a failed load dialog. Only Europe selects its
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp">product configuration</a> by language: <code>product.gcf</code>
+for Japanese, <code>product_us.gcf</code> for American English and <code>product_eu.gcf</code> for indices 2 through 6.</p>
+<p>The car/part parameter databases and string tables use <code>database/paramdb.db</code>,
+<code>database/paramstr.db</code> and <code>database/paramunistr.db</code> in Japan, with <code>_us</code> or <code>_eu</code> suffixes before
+the extension in North America and Europe.</p>
+<p>The file <code>text/realtime.dat</code> stores sorted keys and one translation block per language. The
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp">message catalog</a> replaces an active pointer only when a
+key is present with nonzero length, keeping whatever text was previously loaded otherwise (see
+<a href="findings--regional-revisions.html#an-empty-translation-can-preserve-the-previous-language">empty translation retention</a>).
+In <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_display_messages.cpp">race display messages</a>, the 18 base keys
+(<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_display_messages.cpp#L4"><code>RACE_NOTICES</code></a>) are compiled in Japan as well as North America and Europe, while the 38
+additional <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_display_messages.cpp#L24"><code>RACE_LABELS</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_display_messages.cpp#L65"><code>DISPLAY_MESSAGES</code></a> keys are added outside Japan and translation
+lookup itself in <code>message_catalog.cpp</code> is guarded outside Japan. Texts for the
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memory_card_messages.cpp">memory card</a> (<code>MemoryCardKeys</code>) and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_menu_text_messages.cpp">race menu</a> (<code>RaceMenuTextKeys</code>) are translated only
+outside Japan, and only Europe adds the sixth option key <code>SETTING_UNIT_LAPS</code>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/setting_messages.cpp">setting messages</a>). In
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/gtmode_trophy_control.cpp">prize rank creation</a> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/gtmode_trophy_control.cpp#L42"><code>createRankItem()</code></a>), Europe
+prints translated ranks and uses a single space <code>&quot; &quot;</code> (not an empty string) when no rank applies,
+whereas Japan and North America print <code>1st</code>, <code>2nd</code>, <code>3rd</code>, <code>4th</code> and <code>Next, let&#39;s do your best.</code></p>
+<p>The single-byte text decoder in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/text_encoding.cpp">text encoding</a> reads
+Japan as ISO 8859-1 (leaving <code>0x80–0x9f</code> empty) and adds a Windows-1252-style table in North
+America and Europe (placing the euro sign at <code>0x80</code>); individual message catalogs also carry
+encoded byte sequences outside plain ASCII. Dates follow the selected language: Japan formats
+year-month-day everywhere, while North America and Europe use year-month-day only for Japanese and
+day-month-year for all other languages including American English
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/result_text.cpp">result text</a>). The
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_modes.cpp">data logger track list</a> places day first in every
+language outside Japan.</p>
+<h3 id="showroom-measured-torque-uses-the-power-factor">Showroom measured torque uses the power factor</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/show_room_car.cpp#L102"><code>ShowRoomCar::peakTorque()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/show_room_car.cpp">showroom car</a>) treats measured
+curve torque separately from rated database torque
+(<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/garage/equipment_records.h">equipment labels</a>). Outside Japan, the measured peak
+in kgf.m passes through <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L100"><code>RaceUnits::power()</code></a> rather than <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L111"><code>RaceUnits::torque()</code></a>, while displaying
+with <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L67"><code>RaceUnits::torqueLabel()</code></a>. Under American English (region 2), a measured peak of 30.0 kgf.m
+computes integer output <code>int(30 * 10 * 0.98619) = 295</code> (formatted as 29.5 ft.lb), whereas a rated
+input of 300 passes through <code>torque()</code> as <code>int(300 * 7.2329 + 0.1) = 2170</code> (217.0 ft.lb). In
+British English (kgf.m), the same 30.0 peak produces 295 (29.5 kgf.m); in Japanese and German the
+power factor is 1.0, so 300 displays as 30.0. See
+<a href="findings--regional-revisions.html#showroom-measured-torque-takes-the-power-conversion-path">showroom measured torque</a>.</p>
+<h2 id="cars-by-language-and-random-prizes">Cars by language and random prizes</h2>
+<p>Eight substitution rows cover six original car codes in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp">regional car codes</a>: British English substitutes three
+Vauxhall codes for their Opel counterparts, American English prepends <code>dodge_</code> to the Oreca Viper,
+and <code>s2000_99</code> (plus its extended entry) maps to <code>s2000_a_99</code> in American English and <code>s2000_e_99</code>
+in languages 2 through 6. Japan applies no substitutions. Outside Japan, when a prize car code is
+replaced, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L255"><code>playRaceEndingTrigger()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L104"><code>loadAwardCar()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp">award car control</a> leave its paint index at <code>~0U</code> and
+draw a random paint slot instead (see
+<a href="findings--rng-and-prize-cars.html#replacing-a-prize-car-can-discard-its-specified-paint">prize paint discard</a>).</p>
+<p>North America and Europe also evaluate per-car regional visibility flags in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/regulation_database.cpp">regulation database</a> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/regulation_database.cpp#L480"><code>isCarHiddenByRegion()</code></a>): odd
+codes restrict a car to one language group (British, American, European or Japanese) and the next
+even code hides it there. Hidden cars are omitted from dealer lists, arcade car lists and grid
+preset selection (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_information.cpp">grid presets</a>). If a requested grid size
+exceeds the number of visible entries in a preset pool, the three releases diverge conditionally:</p>
+<ul>
+<li>Japan hides no entries and re-draws from the whole pool once exhausted.</li>
+<li>North America marks hidden entries used without decrementing its remaining-free counter, so a pool with no remaining visible entries has no free slot left to match (<a href="findings--regional-revisions.html#a-hidden-preset-can-exhaust-the-us-grid-search-before-its-counter-reaches-zero">US grid exhaustion</a>).</li>
+<li>Europe decrements its remaining counter for hidden entries as well; once that counter reaches 0, the raw draw bypasses the used mask and can select hidden entries.</li>
+</ul>
+<p>A <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/license_test_launch.cpp">license test</a> specifies a fallback car. North America
+and Europe substitute the fallback car in British English when the primary car is hidden; the
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/gtmode_race_items.cpp">label page</a> prints the fallback car&#39;s name only in
+Europe across any language that hides the primary car. Model and trim strings add a third British
+English column outside Japan (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/equipment_construction.cpp">entry options</a>), and prices and
+prize money multiply by 100 in Japanese.</p>
+<p>Japan draws prize cars, trophies and paint colors from the general RNG. North America and Europe
+use the dedicated <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/garage_random.cpp">garage generator</a> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/garage_random.cpp#L30"><code>garageRandomAt()</code></a>),
+which is seeded from R5900 <code>Random</code>, persisted in garage state and advanced across menu and award
+updates (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L255"><code>playRaceEndingTrigger()</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp">car_get_control.cpp</a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp#L82"><code>TrophySelection::selectRandom()</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp">trophy_item.cpp</a> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_get_control.cpp#L103"><code>TrophyGetControl::runPage()</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_get_control.cpp">trophy_get_control.cpp</a>).</p>
+<h2 id="running-and-restarting-a-race">Running and restarting a race</h2>
+<p>In <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_ps2_base.cpp">race_ps2_base.cpp</a>, the Japanese race loop repeats
+whenever retry is requested, while the North American and European race loop takes an explicit
+retry-permission argument. The menu launchers in <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/menu/race_launch.h">race_launch.h</a>
+all pass 1 for that argument.</p>
+<p>Stability control and traction control apply to non-garage cars in arcade races, free runs and
+two-player battles in every release; only Europe also applies them to the car of a
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_time_state.cpp">time trial</a>. After a time-trial or
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/license_test_launch.cpp">license demo</a>, North America and Europe restore the
+player&#39;s transmission choice immediately, whereas Japan leaves the demo&#39;s gearbox setting active
+until the next race start resets it. During rolling starts under AI control, North America and
+Europe hold the player car&#39;s gearbox for 0.2 s (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_target.cpp">car status</a>),
+while Japan does not. Leaving a top-speed machine test from the pause menu while moving finishes
+the run with the highest speed reached so far (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_machine_test.cpp">machine test restart</a>),
+after which the <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/result_machine_test.cpp">result screen</a> waits 5 s in Japan and
+0.1 s in North America and Europe.</p>
+<h2 id="race-notices">Race notices</h2>
+<p>Race events posted to the HUD use the IDs in <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/race_event_ids.h">race_event_ids.h</a>.
+North America and Europe insert event 14 to carry a lap or sector time inline, shifting every
+subsequent event ID up by 1 relative to Japan. In Japan, the race stores the time on the car and
+the display reads it from there (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp">timing notices</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_notice_events.cpp">HUD notice reader</a>).</p>
+<p>Because Japan reads the time back from car state, replays also populate that field there while
+North America and Europe suppress replay time storage and time-gap deltas. Inside
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L92"><code>sendLapNotice()</code></a>, the call to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L41"><code>improveTime()</code></a> runs before Europe&#39;s early return for suppressed
+records; when <code>record</code> is true, a lap entry is still appended even if the lap is invalid, while
+best-lap and finish processing remain gated on validity. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/timing_time_diff.cpp#L62"><code>sendSectorNotice()</code></a> enforces its own
+validity gate, and Japan omits only the later early return for suppressed lap records rather than
+all suppression. Europe emits no lap, sector or speed notices for ghosts.</p>
+<p><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_notice_events.cpp">Race intros</a> display <code>QUALIFY</code> in free practice, <code>DEMONSTRATION</code> in time-trial or license demos and
+<code>REPLAY</code> in other replays; Japan and Europe blink the title for 2 or 4 s while North America
+clears it before drawing. Races whose name is a single dash have no title end time in Japan, while
+Europe terminates them.</p>
+<p>The <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_notice_events.cpp">race display advance</a> checks one finishing car per
+frame in Japan and every car in North America and Europe. Japan draws the start sign only while
+driven, whereas North America and Europe draw it in replays as well. At the end of a split-screen
+battle, North America and Europe print the translated winner string on the winning viewport only.
+Japan prints <code>PLAYER 1 WIN!</code> or <code>LOSE</code> on the first viewport, sharing one once-per-race display
+guard across viewports that evaluates viewport 0 ahead of viewport 1; the second viewport shows
+the ordinary finish sign when player 2 wins. Winner banners persist for 4 s.</p>
+<h2 id="equal-times-and-speeds">Equal times and speeds</h2>
+<p>In Japan and North America, a new time equal to an existing record inserts ahead of the older
+entry (<code>&lt;=</code>); in Europe it inserts strictly after (<code>&lt;</code>). This holds across
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/event_times.cpp">arcade event times</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/license_record.cpp">license records</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/machine_test_record.cpp">machine test records</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/time_attack_record.cpp">free run records</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/trial_record.cpp">time trial records</a> and best-lap ghost replacement in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp">replay events</a>. In a full six-slot table
+<code>[1:00.000, 1:01.000, 1:02.000, ...]</code> where the last slot is tied, Japan and North America evict
+the old final entry while Europe returns −1 and keeps the table unchanged (see
+<a href="findings--regional-revisions.html#a-full-license-table-can-reject-a-tie-in-europe-alone">Europe license tie rejection</a>).
+Other record structures carry their own sentinels and bounds.</p>
+<p>Machine-test top speeds are stored as integers in units of <code>0.00001</code> m/s. Europe compares those
+integers directly, whereas Japan and North America convert stored entries back to <code>float</code>, where
+single-precision rounding can collapse close values.</p>
+<h2 id="ghosts-and-replays">Ghosts and replays</h2>
+<p>License tests, time trials, machine tests and free runs keep the session&#39;s best lap as a saveable
+ghost. When writing a ghost file, Europe replaces the live car and driver options with the
+snapshot captured alongside the lap (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_free_run.cpp">race free run</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_solitaire.cpp">race solitaire</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/solitaire_state.h">solitaire state</a>): parts, settings, car condition,
+gearbox, steering assist, stability control and traction control. North America restores the
+gearbox setting alone and Japan saves the current car state unchanged. Europe also places that
+saved car onto the grid during data-logger playback
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_solitaire.cpp">solitaire replay settings</a>).</p>
+<p>Europe zero-initializes <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/ghost_storage.cpp">ghost storage</a> on allocation, while
+Japan and North America leave allocated memory unzeroed. Outside Japan, loading a replay frame
+resets wheel contact state; separately, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L60"><code>restoreCarReplay()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp">replay events</a> explicitly preserves four live race-header
+words across the image copy and rebinds all 36 parameter curve table pairs to local arrays.</p>
+<h2 id="boost-and-tire-wear-in-two-player-races">Boost and tire wear in two-player races</h2>
+<p>Battle boost stretches the trailing car&#39;s time step inside
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp">battle assist</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/gap_compensation.cpp">gap compensation</a> when boost is enabled, the car has not
+finished and pit bit <code>0x10</code> is clear:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Preset</th><th class="align-right">Maximum boost</th><th class="align-right">Ramp start</th><th class="align-right">Full boost</th></tr>
+</thead>
+<tbody>
+<tr><td>1 (low)</td><td class="align-right">15%</td><td class="align-right">20 m behind</td><td class="align-right">1,000 m</td></tr>
+<tr><td>2 (high)</td><td class="align-right">20%</td><td class="align-right">10 m behind</td><td class="align-right">200 m</td></tr>
+</tbody>
+</table>
+</div>
+<p>When active and not blocked by the finished or pit-bit guards, a car a full lap behind receives
+the full preset boost. At a 510 m gap on the same lap, preset 1 gives half of 15% (factor 1.075)
+and preset 2 saturates at 1.2. Japan maps every nonzero split-screen boost setting to preset 2 in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/dynamics_conductor_battle_2p.cpp">battle 2P settings</a> (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/dynamics_conductor_battle_2p.cpp#L74"><code>battle2PSettings()</code></a>).
+In races with more than two cars, chained gap factors multiply down the field
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp">step loop</a>): Europe caps the
+chained factor at 1.3 <strong>before</strong> applying the settings scale, North America caps link battles at
+<code>1 + preset</code>, and Japan applies no cap.</p>
+<p>When tire wear is active, signed wear coordinates run relative to zero
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp">tire state</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp">battle assist</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp">wheel grip</a>). Every preset starts at −20,000 (6% below peak
+grip), reaches peak grip (1.0) at coordinate 0 after 20,000 accumulated units, and then degrades:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Signed wear coordinate (relative to 0)</th><th class="align-right">Preset 1</th><th class="align-right">Preset 2</th><th class="align-right">Multiplier before surface floor</th></tr>
+</thead>
+<tbody>
+<tr><td>Fresh start</td><td class="align-right">−20,000</td><td class="align-right">−20,000</td><td class="align-right">0.94</td></tr>
+<tr><td>Peak grip reached</td><td class="align-right">0</td><td class="align-right">0</td><td class="align-right">1.00</td></tr>
+<tr><td>Plateau end (100,000 / 60,000 units from start)</td><td class="align-right">80,000</td><td class="align-right">40,000</td><td class="align-right">1.00</td></tr>
+<tr><td>5% loss mark</td><td class="align-right">300,000</td><td class="align-right">150,000</td><td class="align-right">0.95</td></tr>
+<tr><td>Maximum wear (30% loss)</td><td class="align-right">420,000</td><td class="align-right">210,000</td><td class="align-right">0.70</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L13"><code>applyWearGrip()</code></a> validates that maximum wear is nonzero and pit bit <code>0x10</code> is clear, then floors
+the resulting multiplier against surface grip index 11 rather than guaranteeing a 30% loss on every
+surface (see <a href="findings.html#a-tire-below-the-fresh-range-gets-a-different-grip-value-from-a-fresh-tire">tire below fresh range</a>).
+Split-screen battles use preset 1 in Japan and preset 2 in North America and Europe; link battles
+use preset 2 outside Japan. Dirt courses disable wear in both modes.</p>
+<h2 id="race-display-and-dials">Race display and dials</h2>
+<p>The embedded race display occupies <code>0x7468</code> bytes in Japan and <code>0xa47c</code> bytes in North America and
+Europe (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/hud/display_bank.h">display bank</a>), a <code>0x3014</code>-byte delta driven largely
+by the three analog meters whose two dial buffers expand from <code>0x1000</code> bytes each in Japan to
+<code>0x1800</code> elsewhere (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/hud/race_meter.h">race meter</a>).</p>
+<p>Japan draws each dial once with antialiased edges and draws the needle twice, offsetting the
+second pass by a quarter line at half alpha (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/round_meter_dial_tex.cpp">round_meter_dial_tex.cpp</a>).
+North America and Europe render both in eight blended passes offset by up to half a pixel, and
+step the <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/round_meter_dial_tex.cpp">needle</a> across eight equal angles from its current
+heading by its last-frame delta (a needle that rotated from 90° to 98° draws at 99° through 106°).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Dial parameter</th><th>Japan</th><th>North America and Europe</th></tr>
+</thead>
+<tbody>
+<tr><td>Tick ring width (in dial radii)</td><td>0.01</td><td>0.03</td></tr>
+<tr><td>Filled tick fraction on <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_tachometer.cpp">tachometers</a></td><td>75%</td><td>85%</td></tr>
+<tr><td>Filled tick fraction on <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_onboard_speedmeter.cpp">speedometers</a></td><td>60%</td><td>85%</td></tr>
+<tr><td>Tick spacing on mph dials</td><td>10 mph</td><td>5 mph</td></tr>
+<tr><td>Tick spacing on km/h dials</td><td>10 km/h</td><td>10 km/h</td></tr>
+<tr><td>Upper scale limits (mph)</td><td>100, 150, 200</td><td>120, 160, 200</td></tr>
+<tr><td>Upper scale limits (km/h)</td><td>180, 240, 320</td><td>180, 240, 320</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_notice_events.cpp">HUD overlay</a> spans the full surface in Japan and a
+fixed 640 × 448 space elsewhere (extended by one-sixth on each side in wide mode). While driving,
+Japan draws every indicator including pedals and steering; North America and Europe omit pedals
+and steering while driving and respect the option setting in replays. Labels are fixed English in
+Japan and catalog-translated elsewhere (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/race_notice_events.cpp">display visibility</a>).
+Japan caps <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/hud/instrument_draw.cpp">position labels</a> at <code>1st</code>–<code>9th</code> (clamping
+later places to <code>9th</code>) while North America and Europe support twelve places. Odometers and trip
+meters follow the chosen distance unit outside Japan (<code>1 mile = 1.6 km</code> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/car_motion.cpp">car motion</a>) and stay in kilometres in Japan. Result pages
+likewise fix km/h and English labels in Japan and localize both elsewhere
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/result_text.cpp">result text</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/result_panel.cpp">result panel</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_link_battle.cpp">result readout</a>).</p>
+<h2 id="data-logger">Data logger</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp#L904"><code>LoggerRaceGraph::drawGrid()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp#L933"><code>drawDistanceScale()</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp">logger graph</a> select units by compiled region rather than
+selected language, so Europe plots kilometres even in British English and North America plots
+miles in any language.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Graph element</th><th>North America</th><th>Japan and Europe</th></tr>
+</thead>
+<tbody>
+<tr><td>Fine vertical grid spacing</td><td><code>25.145937f</code> m (1/64 mile)</td><td>25 m</td></tr>
+<tr><td>Strong vertical grid spacing</td><td><code>100.58375f</code> m (1/16 mile)</td><td>100 m</td></tr>
+<tr><td>Distance labels</td><td><code>(tick &amp; 15) == 0</code>, integer distance divided by 1,600</td><td>every 100 m</td></tr>
+<tr><td>Horizontal grid lines</td><td>25 mph</td><td>25 km/h</td></tr>
+<tr><td>Speed labels</td><td>every 100 mph</td><td>every 100 km/h</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp">Cursor readout</a></td><td>thousandths of a mile, tenths of an mph</td><td>tenths of a metre, tenths of a km/h</td></tr>
+</tbody>
+</table>
+</div>
+<p>The graph height is 268 lines in NTSC and 306 in PAL. When comparing two traces, channel 0 labels
+appear on the left and channel 1 on the right; with only one trace loaded, Japan keeps its label
+on the left while North America and Europe place it on the right.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp#L432"><code>replayLapCount()</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_graph.cpp">logger_graph.cpp</a> bounds both channel
+scans at <code>secondChannelState + 1</code>. Japan returns channel 0&#39;s count directly. Outside Japan, the
+minimum skips zero counts, so if both valid lap counts are 0, the initial bound survives (for
+limit 4 and counts 0 / 0, Japan returns 0 while North America and Europe return 4). Logger
+scissoring clamps to fixed 640 × 448 in Japan and to the active surface size elsewhere
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/logger_render.cpp">logger render</a>).</p>
+<h2 id="controllers-and-screen-position">Controllers and screen position</h2>
+<p>Each car stores small-motor, large-motor and wheel-force targets
+(<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h">car physics</a>). While AI drives or the car is in the pits,
+Europe explicitly submits resting levels <code>(0, 0, 128)</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/control_tuning.cpp">lap status</a>),
+whereas Japan and North America skip the write. On the receiver side,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pad_poll.cpp">pad_poll.cpp</a> clears its local request record on poll
+and transmits actuator updates only when the outgoing record changes; those two steps (submission
+vs local poll reset) are separate mechanisms rather than an observed actuator capture.</p>
+<p>The key-configuration screen carries 31 key icons in Japan and 41 in North America and Europe
+(adding alternate face buttons and six wheel buttons,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/key_config_tables.cpp">key tables</a>) across ten pad rows and seven wheel rows
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/key_config_tables.cpp">row draw</a>).
+Japan infers wheel presence from device type, whereas North America and Europe track an explicit
+wheel flag refreshed on page update (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/key_config_tables.cpp">key config input</a>).
+USB wheel mappings bind 10 buttons in Japan and 12 elsewhere with different button numbering
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/wheel_update.cpp">steering input</a>).</p>
+<p>Only Europe exposes screen-position sliders on the options menu: <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/options/option_sliders.cpp#L26"><code>makeHorizontalSlider()</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/options/option_sliders.cpp#L35"><code>makeVerticalSlider()</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/options/option_sliders.cpp">option sliders</a> pass bounds
+<code>−16</code> and <code>17</code> (inclusive range <code>−16</code> through <code>16</code>), and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/entry_transfer.cpp">entry transfer</a> doubles both saved offsets before calling
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_crt.cpp#L92"><code>pglDisplayPosition()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp">pgl_display.cpp</a>). Both fields are
+stored behind the saved <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/garage/garage_records.h">garage options</a> and reset to 0
+by <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/option_port_selection.cpp">option defaults</a>.</p>
+<h2 id="memory-card-and-passwords">Memory card and passwords</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Field</th><th>Japan</th><th>North America</th><th>Europe</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp">CORE save directory</a></td><td><code>BISCPS-15009</code></td><td><code>BASCUS-97102</code></td><td><code>BESCES-50294</code></td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/passcode.h">Passcode region field</a></td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp">Save timestamp source</a></td><td>CD/DVD clock (<code>sceCdReadClock</code>)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/clock_words.cpp#L29"><code>readSystemClock()</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/clock_words.cpp#L29"><code>readSystemClock()</code></a></td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp">Replay save titles</a> and <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/menu/memorycard/labels.h">labels</a></td><td>fixed</td><td>translated</td><td>translated</td></tr>
+</tbody>
+</table>
+</div>
+<p>North America&#39;s boot loader uses <code>PBPX-95503</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/include/loader/filename.h">loader filename</a>),
+matching its boot ELF rather than CORE&#39;s <code>BASCUS-97102</code> save directory. Japan retries the drive
+clock up to four times and zeroes both timestamps either after four failed reads or after a
+successful read with a nonzero clock status byte (see
+<a href="findings--regional-revisions.html#japan-can-zero-both-save-timestamps-after-a-successful-clock-call">Japan clock zeroing</a>).
+When no card is inserted in either slot, Japan displays
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/operation.cpp"><code>Please Insert Memory Card (8MB)</code></a> while
+North America and Europe leave the line blank.</p>
+<p>Saved option records carry 112 trailing reserved bytes in Japan, 108 in North America and 100 in
+Europe (which allocates 8 bytes for horizontal and vertical display offsets). The replay camera
+setting sits 4 bytes later in Japan (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/replay_settings.h">replay settings</a>).</p>
+<h2 id="menus">Menus</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp#L42"><code>runArcadeSession()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_sessions.cpp">arcade sessions</a>) allocates a
+64-byte-aligned shortmenu heap of <code>0x300000</code> bytes in Japan and <code>0x380000</code> bytes in North America
+and Europe, with Europe passing 16 fewer bytes (<code>0x37fff0</code>) to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/object_heap.cpp#L11"><code>allocShortmenuHeap()</code></a>. North
+America and Europe decode course and class thumbnails from <code>stream/course.ipic</code>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic_control.cpp">arcade flow</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/ipic.cpp">ipic decoder</a>),
+whereas Japan loads page items directly (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/menu/ipic_control.h">ipic control</a>).
+<code>gtmodePageCallbacks</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/garage_panel_factories.cpp">page callbacks</a>) inserts
+<code>menu_dealer</code> immediately after <code>menu_car_goods</code> outside Japan (10 entries vs 9 in Japan), and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/garage_panel_factories.cpp">car goods button list</a> omits Opel in British English
+and Vauxhall in every other language. The Japanese <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/shortmenu_control.cpp">short menu</a> always offers replay
+saving, whereas North America and Europe gate the item through
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/shortmenu_control.cpp">shortmenu item checks</a>.</p>
+<p>European recorded demos carry a <code>_p</code> suffix for 50 Hz playback, and British English selects its
+own opening demo <code>L0S0001_uk_p</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/demo_thumbnail_list.cpp">demo thumbnail list</a>).</p>
+<h2 id="movies">Movies</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Parameter</th><th class="align-right">Japan</th><th class="align-right">North America</th><th class="align-right">Europe</th></tr>
+</thead>
+<tbody>
+<tr><td>Input buffer (16 KiB blocks)</td><td class="align-right">64</td><td class="align-right">32 (16 above 480 lines)</td><td class="align-right">64</td></tr>
+<tr><td><a href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h">Decoded frame queue capacity</a></td><td class="align-right">3</td><td class="align-right">3</td><td class="align-right">2</td></tr>
+<tr><td>Audio frame step sent to IOP (µs)</td><td class="align-right">not sent</td><td class="align-right"><code>frame * 2000000000 / 59933</code> (integer)</td><td class="align-right"><code>frame * 40000</code></td></tr>
+<tr><td>Audio window margin (µs)</td><td class="align-right">not sent</td><td class="align-right">16,685</td><td class="align-right">20,000</td></tr>
+</tbody>
+</table>
+</div>
+<p>Japan and North America allocate <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp">decoder buffers</a> for each
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/mpegif.cpp">movie player</a> session, while Europe allocates seven persistent
+buffers once and reuses them. North America and Europe synchronize audio over a second RPC channel
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_mpeg_rpc.cpp">pdi_mpeg_rpc.cpp</a>) on GS field 4 inside
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp#L162"><code>loadGtmodeRenderAssets()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp">mpeg_surface.cpp</a>), skipping
+initial <code>m_frame == -1</code> and subtracting the left margin only when <code>start &gt;= margin</code> (so zero-based
+frame 0 sends <code>0–60,000</code> µs in Europe and <code>0–50,055</code> µs in North America, while zero-based frame 9
+in Europe sends <code>340,000–420,000</code> µs; see
+<a href="findings--regional-revisions.html#movie-audio-starts-with-an-asymmetric-time-window">asymmetric movie audio window</a>).</p>
+<h2 id="music-and-audio-scaling">Music and audio scaling</h2>
+<p>During arcade demonstrations that show no results, Japan and North America select music track 34
+while Europe advances to the next <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_ps2_base.cpp">race track</a>. Car
+Doppler pitch normalizes the speed-of-sound model constant <code>331.45f</code> m/s by the compiled video
+frame rate (60 or 50 Hz) (<a href="systems--car-sound.html">car sound</a>).</p>
+<h2 id="link-battle">Link battle</h2>
+<p>Consoles on an i.LINK (<code>pdi1394</code>) session announce a four-byte identifier initialized from
+<code>0x10001</code> (Japan), <code>0x20002</code> (North America) or <code>0x20003</code> (Europe) in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/port_startup.cpp">port startup</a>. Because the constructor shifts an already
+shifted value, the four wire bytes are <code>01 00 00 00</code>, <code>02 00 00 00</code> and <code>03 00 00 00</code>, which
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi1394.cpp#L236"><code>checkIds()</code></a> compares on tag-64 packets (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi1394.cpp">link protocol</a>;
+see <a href="findings--regional-revisions.html#a-link-identifier-loses-the-upper-version-byte-before-transmission">link ID upper byte loss</a>).
+In <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/arcade_ports.cpp">arcade ports</a>, Japan sends a bare start packet while North
+America and Europe append a status byte (0 indicating the partner exited the menu). Japan runs
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_link_battle.cpp">link battle</a> under split-screen rules with a lap-end
+branch in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_events.cpp">pit events</a>, whereas North America and Europe provide
+a dedicated link-battle rule path.</p>
+<h2 id="physics">Physics</h2>
+<p>Physics steps at 50 Hz in Europe and 60 Hz in Japan and North America
+(<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h">car physics</a>), while replay playback advances cars only when
+their fractional <code>timeOffset</code> crosses below zero in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/conductor.cpp#L446"><code>updateReplayCars()</code></a> (see
+<a href="findings.html#a-replay-can-advance-its-clock-without-stepping-any-car">replay clock advance</a>). Three
+gameplay thresholds differ across releases:</p>
+<ul>
+<li>In <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/license_finish.cpp">license finish</a> and <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/low_speed_contacts.cpp">low-speed contacts</a>, mode-1 stopping tests pass when all four marked wheel contacts are active and speed is <strong>at or below</strong> <code>1.5 / 3.6</code> m/s (1.5 km/h) in Europe or <code>1.0 / 3.6</code> m/s (1 km/h) elsewhere (see <a href="findings--regional-revisions.html#the-stopping-test-accepts-its-speed-limit-and-uses-it-to-time-the-finish">stopping test boundary</a>). A separate stopped check in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_target.cpp">car status</a> tests angular speed as well.</li>
+<li>During AI control or pit driving, Europe disables the steering correction in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_contacts.cpp">wheel contacts</a> below 25 km/h.</li>
+<li>After a collision, North America and Europe clamp spin rate to 10 turns/s in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/contact_spin.cpp">pit contacts</a>, whereas Japan applies no clamp.</li>
+</ul>
+<p>North America and Europe also add numeric guards omitted in Japan: zero-length tangent protection
+in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_height.cpp#L497"><code>computePitFriction()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_solver.cpp">pit solver</a>, separate from wall
+normals in <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/course_wall.h">course walls</a>), single-step angle wrapping beyond
+1.5 turns (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/orientation.cpp">orientation</a>), and wrapping rendered body heading
+past 16 turns (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/rigid_body_lists.cpp">rigid body lists</a>).</p>
+<h2 id="drawing">Drawing</h2>
+<ul>
+<li>Replay entry cross-fade lasts 0.6 s in Japan and 0.5 s elsewhere (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_ps2_base_draw.cpp">race viewport</a>); Japan decrements by one frame per draw while North America and Europe subtract elapsed frame time (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_base.cpp">race frame update</a>).</li>
+<li>Clamped textures end at full texture width/height in Japan and at <code>size - 1</code> elsewhere (<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/graphics/pgl.h">pgl.h</a>).</li>
+<li>Between animation keyframes, Japan blends matrix elements directly in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/prize_context.cpp#L145"><code>PrizeModel::sample()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/prize_context.cpp">prize context</a>), whereas North America and Europe invoke the caller-supplied blend function (such as the axis-angle interpolation in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/prize_blend.cpp">prize blend</a>).</li>
+<li>The <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/scene_light_rig_wheel.cpp">showroom car preview</a> uses aspect ratio <code>1.0446</code> in Europe and <code>1.098</code> elsewhere.</li>
+<li>Prize display lighting uses a fixed half-intensity level in Japan and showroom ambient lighting in North America and Europe (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_items.cpp">prize show</a>).</li>
+</ul>
+<h2 id="race-mode-allocation-sizes">Race mode allocation sizes</h2>
+<p>Every race mode embeds one to three displays behind <code>0xc8c0</code> bytes of shared base state
+(<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/race_mode_layout.h">race mode layout</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_modes.h">race modes</a>), with total allocations rounded to 64 bytes. The
+<code>0x3014</code>-byte display-bank delta (<code>0xa47c - 0x7468</code>) produces <code>0x3000</code>, <code>0x6040</code>, <code>0x9000</code> or
+<code>0x9040</code> bytes of aligned per-mode growth depending on display count and trailing padding, and
+Europe adds <code>0x400</code> bytes to solo modes to retain the best-lap car snapshot.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Race mode</th><th class="align-right">Japan</th><th class="align-right">North America</th><th class="align-right">Europe</th></tr>
+</thead>
+<tbody>
+<tr><td>Arcade race</td><td class="align-right"><code>0x31580</code></td><td class="align-right"><code>0x34580</code></td><td class="align-right"><code>0x34580</code></td></tr>
+<tr><td>Arcade demonstration</td><td class="align-right"><code>0x31d80</code></td><td class="align-right"><code>0x34d80</code></td><td class="align-right"><code>0x34d80</code></td></tr>
+<tr><td>Championship race</td><td class="align-right"><code>0x31600</code></td><td class="align-right"><code>0x34600</code></td><td class="align-right"><code>0x34600</code></td></tr>
+<tr><td>Free practice</td><td class="align-right"><code>0x30c40</code></td><td class="align-right"><code>0x33c40</code></td><td class="align-right"><code>0x33c40</code></td></tr>
+<tr><td>Split-screen battle</td><td class="align-right"><code>0x38c40</code></td><td class="align-right"><code>0x3ec80</code></td><td class="align-right"><code>0x3ec80</code></td></tr>
+<tr><td>Link battle</td><td class="align-right"><code>0x32000</code></td><td class="align-right"><code>0x35000</code></td><td class="align-right"><code>0x35000</code></td></tr>
+<tr><td>Free run</td><td class="align-right"><code>0x31880</code></td><td class="align-right"><code>0x3a880</code></td><td class="align-right"><code>0x3ac80</code></td></tr>
+<tr><td>Time trial</td><td class="align-right"><code>0x3fa80</code></td><td class="align-right"><code>0x48a80</code></td><td class="align-right"><code>0x48e80</code></td></tr>
+<tr><td>Machine test</td><td class="align-right"><code>0x3fa40</code></td><td class="align-right"><code>0x48a80</code></td><td class="align-right"><code>0x48e80</code></td></tr>
+<tr><td>License test</td><td class="align-right"><code>0x32400</code></td><td class="align-right"><code>0x3b440</code></td><td class="align-right"><code>0x3b840</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="runtime-images-syscalls-and-keys">Runtime images, syscalls and keys</h2>
+<p>Three separate edition markers appear at the kernel and boot boundary:</p>
+<ul>
+<li><strong>IOP reboot image:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L89"><code>RaceIOPLoadModules::initialize()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp">race_iop_load_modules.cpp</a>) loads <code>ioprp222.img</code> in Japan and <code>ioprp224.img</code> in North America and Europe.</li>
+<li><strong>Alarm syscall selectors:</strong> <a href="https://github.com/virtualonno/turismo3/blob/master/include/klib_syscalls.h">klib_syscalls.h</a> assigns alarm syscalls 24 and 25 (<code>−30</code> and <code>−31</code> from interrupts) in Japan versus 252 and 253 (<code>−254</code> and <code>−255</code> from interrupts) in North America and Europe.</li>
+<li><strong>CORE signature public exponent:</strong> <a href="https://github.com/virtualonno/turismo3/blob/master/include/loader/core.h">loader/core.h</a> sets <code>0x10001</code> in Japan, <code>0x101d1</code> in North America and <code>0x105b9</code> in Europe.</li>
+</ul>
+<h2 id="observed-loader-execution">Observed loader execution</h2>
+<p>Two separate generations of loader execution records exist and must not be combined.</p>
+<h3 id="identical-loader-180-step-record">Identical-loader 180-step record</h3>
+<p>All three boot ELFs match their retail SHA-256 digests (<code>00a9bec4...</code> for <code>PBPX_955.03</code>,
+<code>1e062b6f...</code> for <code>SCPS_150.09</code>, <code>1d3a9010...</code> for <code>SCES_502.94</code>), and the declared 180-step
+rebuilt-vs-retail emulator parity scenarios (<code>boot_usa_v1_10</code>, <code>boot_japan_v1_01</code>,
+<code>boot_europe_v2_00</code>) record <code>equal</code> verdicts across 180 steps each on the 6/6 byte-exact head.
+Neither those loader runs nor the earlier candidate runs verify CORE execution or gameplay.</p>
+<h3 id="historical-32-frame-candidate-comparison">Historical 32-frame candidate comparison</h3>
+<p>An earlier comparison ran each regional disc against pre-final rebuilt ELF candidates (which still
+had four differing ranges totaling 24 bytes per ELF) for 32 simulated frames with strict
+instruction-cache checks enabled. Original and candidate executions agreed within each pair on
+final PC, display hash, graphics counters (11 primitives), module loads (1), console log, dirty
+memory and memory diagnostics.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th class="align-right">Instructions</th><th>Final PC</th><th class="align-right">Pixels written</th><th>Display SHA-256 prefix</th><th>Historical candidate SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td>North America</td><td class="align-right">157,443,680</td><td><code>0102201c</code></td><td class="align-right">573,440</td><td><code>02baba599d643d41</code></td><td class="cell-hash"><code>f0bbcceb31d6c49920aa5e410c3626811d573f96e800013b47b65a078a2e29ca</code></td></tr>
+<tr><td>Japan</td><td class="align-right">157,443,680</td><td><code>0102837c</code></td><td class="align-right">463,994</td><td><code>cbc5318b4adc94e1</code></td><td class="cell-hash"><code>a851b626b7a2b5e7b1785cd0e0b7db2619aa1add8e10d30747d43f5e2b383484</code></td></tr>
+<tr><td>Europe</td><td class="align-right">188,743,680</td><td><code>010269a8</code></td><td class="align-right">614,400</td><td><code>0746b4e309b97474</code></td><td class="cell-hash"><code>977d67014e3bc06378a6ed546b48f975addc8ad6889fdd843e38380452ff2780</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Those 32-frame memory traces also logged two unaligned doubleword loads in the
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/gzip_inflate.cpp">inflate table builder</a> at <code>01011d20</code> and <code>01011d24</code> (US and EU)
+or <code>01011c60</code> and <code>01011c64</code> (Japan), reporting four byte addresses per instruction (eight entries
+per run, with 596 hits per entry in North America, 525 in Japan and 602 in Europe). Identical
+diagnostics across original and candidate runs confirm the reads exist in retail binaries; whether
+those copied pointer bytes affect later decoding remains open.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="formats.html">&larr; 2. Disc files, containers and binary records</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--boot-and-display.html">4. Boot image selection and display &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

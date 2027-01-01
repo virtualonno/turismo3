@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building and verifying the full-disc EE and IOP programs | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="All 29 unique executables covering all 54 retail disc executables — the three Emotion Engine boot loaders (PBPX_955.03, SCPS_150.09, SCES_502.94)...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/building.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/building.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building and verifying the full-disc EE and IOP programs | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="All 29 unique executables covering all 54 retail disc executables — the three Emotion Engine boot loaders (PBPX_955.03, SCPS_150.09, SCES_502.94)...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building and verifying the full-disc EE and IOP programs | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="All 29 unique executables covering all 54 retail disc executables — the three Emotion Engine boot loaders (PBPX_955.03, SCPS_150.09, SCES_502.94)...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Building and verifying the full-disc EE and IOP programs","description":"All 29 unique executables covering all 54 retail disc executables — the three Emotion Engine boot loaders (PBPX_955.03, SCPS_150.09, SCES_502.94)...","url":"https://virtualonno.github.io/turismo3/book/building.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Building and verifying the full-disc EE and IOP programs","item":"https://virtualonno.github.io/turismo3/book/building.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix A. Building and verifying the full-disc EE and IOP programs</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix A</p>
+<h1 id="building-and-verifying-the-full-disc-ee-and-iop-programs">Building and verifying the full-disc EE and IOP programs</h1>
+</header>
+<section class="chapter-lead">
+<p>All 29 unique executables covering all 54 retail disc executables — the three Emotion Engine boot
+loaders (<code>PBPX_955.03</code>, <code>SCPS_150.09</code>, <code>SCES_502.94</code>), the three initialized flat <code>CORE.GT3</code>
+images (<code>CORE_US</code>, <code>CORE_JP</code>, <code>CORE_EU</code>), and all 16 on-disc IOP <code>.IRX</code> modules (<code>23</code> unique
+regional binaries covering all <code>48</code> disc <code>.IRX</code> slots) — build and link into whole-image byte-exact
+outputs from reconstructed source and extracted retail content (<code>39,435</code> exact routines across
+all 29 binaries, <code>0</code> archive members, <code>0</code> differing bytes), and pass the 256-byte relocation shift
+check (<code>29/29</code>). A complete build reproduces all 29 <a href="build-identities.html">executable identities</a>
+independently.</p>
+<p>A standalone POSIX build script (<code>build.sh</code> paired with its C99 <code>build_tool.c</code> helper) ships in the
+public repository to extract declared retail assets (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/config/gt3/assets.tsv"><code>config/gt3/assets.tsv</code></a>), compile, assemble,
+link (including declarative <code>sony_iopfixup</code> <code>ET_MIPS_IOP</code> linking for all 23 unique IOP <code>.IRX</code>
+binaries) and SHA-256-verify all 29 unique executables using reader-supplied toolchain binaries,
+SDK headers and original executables (<code>sh build.sh --help</code>). <code>.github/workflows/verify.yml</code>
+publishes the committed match reports exported from verified local builds without compiling
+proprietary SDK headers in CI. Building and verification run through the configured recipes and
+extracted content manifests in the target configuration.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#reference-inputs-and-compiler-environment">Reference inputs and compiler environment</a></li>
+<li><a href="#per-unit-ee-compiler-recipes">Per-unit EE compiler recipes</a></li>
+<li><a href="#iop-compiler-recipes-and-sony_iopfixup-irx-linking">IOP compiler recipes and sony_iopfixup IRX linking</a></li>
+<li><a href="#extracted-binary-content-and-generated-vu-includes">Extracted binary content and generated VU includes</a></li>
+<li><a href="#loader-and-core-link-layouts">Loader and CORE link layouts</a></li>
+<li><a href="#verification-domains">Verification domains</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;A.&quot;;">
+<h2 id="reference-inputs-and-compiler-environment">Reference inputs and compiler environment</h2>
+<p>Each regional release supplies two on-disc EE program files (the boot ELF and packed <code>CORE.GT3</code>),
+an original disc image, the separately derived initialized flat CORE image loaded at <code>0x00100000</code>,
+and 16 on-disc <code>.IRX</code> modules. Original discs, executables, compiler binaries, SDK archives and
+extracted binary content stay outside this repository. Checking input digests verifies source media
+before running any compilation, not the result of a build:</p>
+<pre class="listing"><code class="language-sh">sha256sum PBPX_955.03 CORE.GT3 CORE.GT3.bin ILINK.IRX MCMAN.IRX
+</code></pre>
+<ul>
+<li><strong>Emotion Engine (6 builds):</strong> little-endian R5900 with EABI64 using Sony EE GCC <code>2.9-ee-991111-01</code> (Tool Chain 2.0 / DTL-S13010), the matching <code>ee-as</code> assembler (default flags <code>-mabi=eabi -g</code>) and Sony PS2 SDK 2.2.2–2.2.4, C++, GCC and newlib headers. Each loader and companion CORE define one edition guard (<code>VERSION_US</code>, <code>VERSION_JP</code> or <code>VERSION_EU</code>).</li>
+<li><strong>I/O Processor (23 unique builds covering 48 disc <code>.IRX</code> slots):</strong> little-endian MIPS I R3000A with O32 ABI using Sony IOP GCC <code>2.8.1</code> (<code>mipsel-scei-elfl</code>, Tool Chain 2.0 / DTL-S13010) and <code>iop-as</code> (base C flags <code>-G0 -fno-pic -Wall</code>, assembler <code>-EL</code>) with clean-room IOP headers under <a href="https://github.com/virtualonno/turismo3/tree/master/include/iop"><code>include/iop/</code></a>. Nine <code>.IRX</code> modules are byte-identical across US, Japan and Europe; the seven modules that diverge in Japan (<code>ILINK</code>, <code>MCMAN</code>, <code>USBD</code>, <code>PDISPU2</code>, <code>PDIUSB</code>, <code>PDISTR</code>, <code>MCSERV</code>) compile both regional binaries from one source tree via <code>#ifdef VERSION_JP</code>.</li>
+</ul>
+<h2 id="per-unit-ee-compiler-recipes">Per-unit EE compiler recipes</h2>
+<p>Replacing per-unit flags with a single global flag set alters delay-slot scheduling, small-data
+addressing, debug line boundaries and strength reduction. The EE build recipes group translation
+units by observable compiler behavior:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Recipe family</th><th>Flags</th><th>Representative units and observable effect</th></tr>
+</thead>
+<tbody>
+<tr><td>Default game C++</td><td><code>-O2 -G8</code></td><td>Small objects address relative to <code>$gp</code></td></tr>
+<tr><td>SDK and runtime C (<code>sdk-2-0</code>)</td><td><code>-O2 -G0</code></td><td>Absolute HI16/LO16 addressing; no <code>$gp</code> small-data assumptions</td></tr>
+<tr><td>Kernel glue (<code>loader-kernel-glue</code>)</td><td><code>-O2 -G0 -g0</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libkernl/glue.c"><code>src/core/lib/libkernl/glue.c</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/lib/libkernl/glue.c"><code>src/loader/lib/libkernl/glue.c</code></a> (which includes <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/lib/libkernl/glue.c"><code>src/lib/libkernl/glue.c</code></a>); optimized scheduling places the VBLANK acknowledgement store in the return delay slot of <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/lib/libkernl/glue.c#L21"><code>VSync</code></a></td></tr>
+<tr><td>Newlib and movie C (<code>tc20-newlib-g</code>)</td><td><code>-O2 -G0 -g</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/block_prediction.c"><code>src/core/movie/block_prediction.c</code></a>, <code>strtod.c</code>, <code>callocr.c</code>, <code>libm</code> units; preserves debug line boundaries under <code>-G0</code></td></tr>
+<tr><td>CD/DVD and SCF RPC (<code>loader-cdvd</code>)</td><td><code>-O2 -G0 -g0 -fno-strict-aliasing</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libcdvd/eecdvd.c"><code>src/core/lib/libcdvd/eecdvd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/lib/libcdvd/eecdvd.c"><code>src/loader/lib/libcdvd/eecdvd.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libscf/libscf.c"><code>src/core/lib/libscf/libscf.c</code></a>; preserves RPC buffer write ordering</td></tr>
+<tr><td>Loader GS wait (<code>loader-gs-wait</code>)</td><td><code>-O2 -G8 -g -fno-exceptions</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp"><code>src/loader/prepare.cpp</code></a>; keeps the final volatile <code>GS_CSR</code> acknowledgement ahead of the return</td></tr>
+<tr><td>Scene axes (<code>core-scene-axes-debug</code>)</td><td><code>-O2 -G8 -g3</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/scene_axes.cpp"><code>src/core/graphics/scene_axes.cpp</code></a>; keeps view-vector components out of call delay slots</td></tr>
+<tr><td>Core debug-scheduled C++ (<code>core-hud-debug</code>, <code>core-movie-debug</code>, <code>core-no-exceptions-debug</code>)</td><td><code>-O2 -G8 -g</code> (with <code>-fno-exceptions</code> on leaf sets)</td><td><code>mpegif.cpp</code>, <code>pgl_display.cpp</code>, <code>pgl_dma.cpp</code>, <code>engine_sound.cpp</code>, <code>car_params_setup.cpp</code>, <code>display.cpp</code>; keeps float conversions and flags out of delay slots</td></tr>
+<tr><td>Texture and emitter optimized gas (<code>loader-texture</code>)</td><td><code>-O2 -G8 -g0</code></td><td><code>splash.cpp</code>, <code>pgl_tables.cpp</code>, <code>scene_emitter.cpp</code>; allows vector stores and moves in return/branch delay slots</td></tr>
+<tr><td>Indexed palette loops (<code>loader-indexed</code>, <code>loader-indexed-no-exceptions</code>)</td><td><code>-O2 -G8 -fno-strength-reduce</code></td><td><code>texture_channels.cpp</code>, <code>texture_animation.cpp</code>; preserves indexed record stepping</td></tr>
+<tr><td>Register packets and title codec (<code>loader-packet</code>, <code>loader-packet-no-exceptions</code>)</td><td><code>-O1 -G8</code> (optional <code>-fno-exceptions</code>)</td><td><code>pgl_registers.cpp</code>, <code>title_codec.cpp</code>, <code>display_registers.cpp</code>; retains pointer increment and shift order</td></tr>
+<tr><td>Exception-free leaf wrappers (<code>loader-no-exceptions</code>, <code>core-no-exceptions</code>, <code>core-kernel-cxx</code>)</td><td><code>-O2 -G8 -fno-exceptions</code> (or <code>-G0</code>)</td><td>Enables sibling tail calls without C++ exception frames</td></tr>
+<tr><td>Anonymous-namespace <code>pdistd</code> drivers (<code>anon_seed</code> / <code>anon_source_path</code>)</td><td><code>-O2 -G8</code> with deterministic GCC 2.95 seeding</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/printf.cpp"><code>src/loader/printf.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/audio_rpc.cpp"><code>src/core/audio_rpc.cpp</code></a>, <code>src/core/system/pdi_{bgm,cdvd,mpeg,pipe}_rpc.cpp</code>, <code>src/core/system/pdistd_{printf,vsprintf}.cpp</code>; emits native <code>namespace { ... }</code> RTTI, vtables, and <code>.eh_frame</code> entries directly</td></tr>
+<tr><td>Frame hooks (<code>loader-frames</code>)</td><td><code>-O0 -G8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/frames.c"><code>src/loader/frames.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/frames.c"><code>src/core/lib/frames.c</code></a>; slim registration hooks paired with native <code>collect2</code> table synthesis</td></tr>
+<tr><td>Runtime C++ support (<code>libgcc-eh</code>, <code>libgcc-cxx</code>, <code>libgcc-cxx-keep</code>)</td><td><code>-O2 -G0</code> with <code>-fexceptions</code> or <code>-fkeep-inline-functions</code></td><td><code>_eh.c</code>, <code>exception.cc</code>, <code>tinfo.cc</code>, <code>tinfo2.cc</code>, <code>opnew.cc</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="iop-compiler-recipes-and-sony_iopfixup-irx-linking">IOP compiler recipes and <code>sony_iopfixup</code> IRX linking</h2>
+<p>All 16 IOP <code>.IRX</code> modules compile with <code>iop-gcc 2.8.1</code> (<code>-G0 -fno-pic -Wall</code>) across five recipes:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>IOP recipe</th><th>Additional flags</th><th>Modules</th></tr>
+</thead>
+<tbody>
+<tr><td><code>iop_o0_soft</code></td><td><code>-O0 -msoft-float -Werror</code></td><td><code>MEM2MB</code></td></tr>
+<tr><td><code>iop_o2_soft</code></td><td><code>-O2 -msoft-float -Werror</code></td><td><code>LIBPDI</code>, <code>PDICDVD</code>, <code>PDISPU2</code> (<code>US/EU</code>, <code>JP</code>), <code>PDIUSB</code> (<code>US/EU</code>, <code>JP</code>), <code>MEMCLEAR</code></td></tr>
+<tr><td><code>iop_o2_hard</code></td><td><code>-O2 -mhard-float -Werror</code></td><td><code>LIBSD</code>, <code>PDISTR</code> (<code>US/EU</code>, <code>JP</code>), <code>PDI1394</code>, <code>MCSERV</code> (<code>US/EU</code>, <code>JP</code>)</td></tr>
+<tr><td><code>iop_o2_g_hard</code></td><td><code>-O2 -g -mhard-float -Werror</code></td><td><code>MCMAN</code> (<code>US/EU</code>, <code>JP</code>), <code>PADMAN</code>, <code>USBD</code> (<code>US/EU</code>, <code>JP</code>), <code>MTAPMAN</code>, <code>SIO2MAN</code></td></tr>
+<tr><td><code>iop_o2_hard_ilink</code></td><td><code>-O2 -mhard-float</code></td><td><code>ILINK</code> (<code>US/EU</code>, <code>JP</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each IOP module links declaratively under the <code>sony_iopfixup</code> layout into a stripped <code>ET_MIPS_IOP</code>
+relocatable image (reproduced standalone by <code>build.sh</code> via its C99 <code>build_tool.c</code> helper). From the
+compiled unit objects and each module&#39;s declared export/import tables, the linker synthesizes the
+<code>.iopmod</code> header (<code>Module</code> metadata, entry point, <code>_gp</code>, section sizes), <code>_retonly</code> lifecycle stub,
+IRX export table(s), IRX import stub tables, <code>R_MIPS_32</code>/<code>R_MIPS_26</code>/<code>R_MIPS_HI16</code>/<code>R_MIPS_LO16</code>
+relocation stream, and post-import helper placement (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/iop/pdi/pdispu2/divdi3.c"><code>src/iop/pdi/pdispu2/divdi3.c</code></a> in <code>PDISPU2</code>).
+All 23 unique <code>.IRX</code> images link from <code>103</code> compiled/assembled IOP source units (<code>0</code> archive
+members, <code>0</code> extracted binary payloads) with <code>0</code> differing bytes against the retail disc modules.</p>
+<h2 id="extracted-binary-content-and-generated-vu-includes">Extracted binary content and generated VU includes</h2>
+<p>Media payloads extracted from the original EE executables are declared in the content manifest and
+included at compile time; their exact lengths, addresses and SHA-256 digests are listed in
+<a href="build-identities.html#extracted-retail-content">build identities</a>.</p>
+<ul>
+<li><strong>Boot loaders:</strong> regional gzip startup picture in <a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/startup_image.cpp">startup_image.cpp</a>.</li>
+<li><strong>CORE:</strong> 11,504-byte reflection model (<code>envmapModel</code>) in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp">envmap_render.cpp</a>.</li>
+</ul>
+<p>The shared VU0 (920 bytes, 115 pairs) and VU1 (15,784 bytes, 1,973 pairs, LCG XOR-scrambled with
+seed <code>0x32277070</code>, multiplier <code>0x5d588b65</code>, addend <code>1</code>) microprograms are assembled directly from
+reviewed <code>.vsm</code> assembly sources in <a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu0_microcode.vsm">vu0_microcode.vsm</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu1_microcode.vsm">vu1_microcode.vsm</a> via <code>[[vu_include]]</code> into generated
+<code>vu0_microcode.inc</code> / <code>vu1_microcode.inc</code> headers included by both
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display_microcode.cpp">display_microcode.cpp</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_display.cpp">pgl_display.cpp</a>.</p>
+<p>The <code>libkernl</code> Timer 3 alarm kernel patch payloads (<code>1,856</code> bytes copied to <code>0x80076000</code> and <code>32</code>
+bytes copied to <code>0x00082000</code>) are assembled directly from reviewed R5900 assembly source in
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libkernl/kpatch_alarm.S">kpatch_alarm.S</a> and linked ahead of
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/lib/libkernl/kpatch.c">kpatch.c</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libkernl/thread_queue.c">thread_queue.c</a>.</p>
+<p>Builds that include the extracted media units remain dependent on original retail media for those payloads.</p>
+<h2 id="loader-and-core-link-layouts">Loader and CORE link layouts</h2>
+<p>The owned boot-loader link plan reproduces each stripped ELF32 output
+using 4,096-byte (<code>0x1000</code>) segment alignment, zero fill words (<code>fill_word = 0</code>), GNU cyclic
+archive search (<code>gnu_cyclic_group</code>), an explicit RTTI <code>commons_order</code>, native <code>collect2</code> table
+synthesis (<code>frameTable</code>, <code>__CTOR_LIST__</code>, <code>__DTOR_LIST__</code>), and a single
+<code>.data</code> output fold combining <code>.data</code>, <code>.eh_frame</code>, <code>.ctors</code> and <code>.dtors</code>.</p>
+<p>Loader sections start at <code>0x01000000</code> in order: <code>.text</code>, <code>.text.sceGsGetGParam</code>, <code>.text.sceGsResetGraph</code>,
+the folded <code>.data</code> group (after a 24-byte gap for <code>.reginfo</code> placement), <code>.rodata</code>, <code>.rdata</code>,
+<code>.gcc_except_table</code>, <code>.lit4</code>, <code>.sdata</code>, <code>.sbss</code> and <code>.bss</code>. Linker symbols place <code>_gp</code> at
+<code>.lit4 + 0x7ff0</code>, <code>_stack</code> at <code>0x01f00000</code> (<code>_stack_size = 0x00100000</code>) and <code>_heap_size = 0xffffffff</code>.
+Whole-file verification compares every byte of the output ELF, including non-loadable <code>.reginfo</code>,
+section headers and <code>.shstrtab</code> ordering. Raw byte differences can be inspected with
+<code>cmp -l PBPX_955.03 PBPX.elf</code> (noting <code>cmp</code> prints 1-based byte offsets).</p>
+<p>The owned CORE link plans (<code>CORE_US</code>, <code>CORE_JP</code>, <code>CORE_EU</code>) emit the initialized flat load images
+starting at <code>0x00100000</code> (<code>_start</code> at <code>0x00100008</code>), linking <code>806</code> / <code>798</code> / <code>807</code> compiled source
+objects (<code>0</code> archive members) with <code>small_common_limit = 8</code>, per-region <code>.sbss</code> <code>commons_order</code>
+(<code>70</code> / <code>68</code> / <code>70</code> symbols), native <code>collect2</code> constructor/destructor/frame table synthesis, and
+exact <code>.text</code>, <code>.data</code> (folded with <code>.eh_frame</code>, <code>.ctors</code>, <code>.dtors</code>), <code>.rodata</code>, <code>.rdata</code>,
+<code>.gcc_except_table</code>, <code>.lit4</code>, <code>.sdata</code>, <code>.sbss</code>, and <code>.bss</code> placement. Five exact fail-closed
+exception-table tuple omissions (<code>omit_eh_entries</code> in the CORE link plans: one in <code>CORE_US</code>
+<code>instrument_draw.cpp</code>, one in <code>CORE_JP</code> <code>memorycard/file.cpp</code>, and three in <code>CORE_EU</code>
+<code>instrument_draw.cpp</code>) reproduce the five dead exception-region entries that Sony&#39;s original
+<code>ee-gcc 2.9-ee-991111-01</code> host build dropped through a pointer-comparison bug in GCC 2.9&#39;s
+exception-handler pruning pass in <code>gcc/except.c</code>, while keeping the rebuilt host compiler
+deterministic across runs.</p>
+<p>Compiling <a href="https://github.com/virtualonno/turismo3/blob/master/src/lib/libkernl/glue.c">the kernel glue</a> with <code>-O2 -G0 -g0</code> illustrates why per-unit
+debug settings change section placement even in stripped binaries: without <code>-g0</code>, <code>ee-as</code> leaves a
+four-byte <code>nop</code> in the return delay slot of <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/lib/libkernl/glue.c#L21"><code>VSync</code></a>, moving the acknowledgement store ahead of the
+return and shifting subsequent section sizes and alignments across all three loaders.</p>
+<h2 id="verification-domains">Verification domains</h2>
+<p>Three distinct comparison layers establish different properties:</p>
+<ol>
+<li><strong>Routine and object comparison:</strong> compiles each EE and IOP translation unit with its declared recipe and compares instruction streams, relocation symbols and addends against each target executable containing that unit (<code>39,435 / 39,435</code> exact routines: <code>36,944</code> EE + <code>2,491</code> IOP). Object agreement does not by itself establish link order, cross-unit padding or static data ownership.</li>
+<li><strong>Whole-program image and shift comparison:</strong> links each complete executable from compiled units and extracted content (<code>0</code> archive members), compares whole-file SHA-256 digests for all three boot ELFs and all 23 unique IOP <code>.IRX</code> modules plus exact initialized flat-image bytes (<code>0x00100000</code> through initialized image end, excluding BSS) for all three CORE images (<code>29/29</code> byte-exact covering all <code>54/54</code> disc executables, <code>0</code> differing bytes), and verifies that shifting all 29 images by <code>256</code> bytes resolves every relocation cleanly.</li>
+<li><strong>Bounded runtime comparison:</strong> executes original and rebuilt EE executables under the same disc, video standard, cache configuration and step cap — 180 frames across all three boot loaders (<code>boot_usa_v1_10</code>, <code>boot_japan_v1_01</code>, <code>boot_europe_v2_00</code>), 60 frames across all three flat <code>CORE.GT3</code> main game engines (<code>boot_core_usa_v1_10</code>, <code>boot_core_japan_v1_01</code>, <code>boot_core_europe_v2_00</code>), and 2,500 frames of live Super Speedway 3D arcade racing on USA v1.10 (<code>arcade_race_3d_usa</code>, cold boot through menus into launch, analog steering sweeps, braking, and active 3D rendering) — comparing program counter, display hash, graphics counters, module loads, console log, dirty memory and memory diagnostics (<code>7/7</code> EE lockstep parity, <code>3,220</code> steps). Recorded runs exercise <code>4,102 / 36,944</code> live EE routines through full 16-module IOP initialization and live 3D racing; complete championships, regional race parity beyond USA v1.10, and standalone IOP emulation parity remain outside this runtime suite (see <a href="history.html#observed-loader-execution">observed loader execution</a>).</li>
+</ol>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="findings--regional-revisions.html">&larr; 25. Regional revision deltas (Japan v1.01, North America v1.10, Europe v2.00)</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="build-identities.html">B. Disc and executable identities &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

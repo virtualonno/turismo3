@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment maps and reflection rendering | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Car body reflections are synthesized at run time into a 128 × 256 GS surface by rendering the surrounding sky and course three times at 120° azimuth...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--environment-maps.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--environment-maps.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Environment maps and reflection rendering | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Car body reflections are synthesized at run time into a 128 × 256 GS surface by rendering the surrounding sky and course three times at 120° azimuth...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Environment maps and reflection rendering | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Car body reflections are synthesized at run time into a 128 × 256 GS surface by rendering the surrounding sky and course three times at 120° azimuth...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Environment maps and reflection rendering","description":"Car body reflections are synthesized at run time into a 128 × 256 GS surface by rendering the surrounding sky and course three times at 120° azimuth...","url":"https://virtualonno.github.io/turismo3/book/systems--environment-maps.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Environment maps and reflection rendering","item":"https://virtualonno.github.io/turismo3/book/systems--environment-maps.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 11. Environment maps and reflection rendering</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 11</p>
+<h1 id="environment-maps-and-reflection-rendering">Environment maps and reflection rendering</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;11.&quot;;">
+<p>Car body reflections are synthesized at run time into a <code>128 × 256</code> GS surface by rendering the
+surrounding sky and course three times at 120° azimuth intervals and compositing each capture
+onto the 11,504-byte reflection mesh <code>envmapModel</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp">envmap_render.cpp</a>).</p>
+<h2 id="surface-allocation-and-gs-memory-units">Surface allocation and GS memory units</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L86"><code>renderEnvmap()</code></a> pairs a <code>128 × 256</code> color surface (GS format <code>0</code>, <code>PSMCT32</code>) with a <code>128 × 256</code>
+depth surface (GS format <code>49</code>, <code>PSMZ24</code>):</p>
+<ul>
+<li>When the caller passes a negative VRAM base, both surfaces allocate GS VRAM dynamically.</li>
+<li>When the caller supplies a nonnegative base, color binds at <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/menu/race_launch.h#L130"><code>base</code></a> and depth binds immediately after it at <code>base + colorSurface.size()</code>. GS surface base and size units are Graphics Synthesizer block/page coordinates rather than CPU byte counts.</li>
+</ul>
+<p><code>envmapModel</code> is a separate 11,504-byte binary model asset declared in the extracted content
+manifest whose internal pointers start as relative offsets until fixed up in place by
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L54"><code>fixupMenuModel()</code></a>.</p>
+<h2 id="three-pass-capture-and-composite-pipeline">Three-pass capture and composite pipeline</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 497.4 504" width="497.4" height="504" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 248.7 44 L 248.7 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.7 106 L 248.7 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.7 168 L 248.7 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.7 230 L 248.7 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 162.9 292 C 162.9 314 139.1 314 139.1 336" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 334.5 292 C 334.5 314 384.8 314 384.8 336" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 139.1 366 C 139.1 382 160.4 382 160.4 398" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 384.8 366 C 384.8 382 337 382 337 398" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.7 428 L 248.7 460" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="127.6" y="14" width="242.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">renderShotEnvmap: captureShotEnvmap</tspan></text>
+<rect x="136.1" y="76" width="225.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">renderEnvmap: push attributes 0x887</tspan></text>
+<rect x="123.2" y="138" width="251" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">Surface pair: 128 by 256, formats 0 and 49</tspan></text>
+<rect x="45" y="200" width="407.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">Three passes: pglRotateX 79.97501 then pglRotateZ minus 120 times i</tspan></text>
+<rect x="114.6" y="262" width="268.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="280.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">drawEnvmapScene: applyView and draw sky</tspan></text>
+<rect x="14" y="336" width="250.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="139.1" y="354.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="139.1">beginDraw, drawParts by count, endDraw</tspan></text>
+<rect x="286.3" y="336" width="197.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="384.8" y="354.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="384.8">drawAllModelPasses for course</tspan></text>
+<rect x="110.7" y="398" width="276" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="416.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">pglTexFlush then bind target and color texture</tspan></text>
+<rect x="34.9" y="460" width="427.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.7" y="478.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.7">pglRotateZ 240 minus 120 times i, drawAllModelPasses on envmapModel</tspan></text>
+<rect x="122" y="305.5" width="58.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="151" y="317.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="151">parts list</tspan></text>
+<rect x="333.7" y="305.5" width="52.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="359.7" y="317.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="359.7">null list</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L147"><code>renderShotEnvmap()</code></a> delegates to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/dynamic_envmap_camera.cpp#L87"><code>captureShotEnvmap()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L86"><code>renderEnvmap()</code></a>, which pushes PGL
+attribute bits <code>0x887</code> before running loop index <code>i = 0, 1, 2</code>. In each pass:</p>
+<ol>
+<li>The capture camera tilts by <code>pglRotateX(79.97501f)</code> and rotates about Z by <code>-120 * i</code> degrees.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L61"><code>drawEnvmapScene()</code></a> applies the view matrix, draws the sky dome, and draws course geometry.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_tex_state.cpp#L204"><code>pglTexFlush()</code></a> synchronizes the texture cache, binds the final reflection render target and the freshly rendered color surface as a texture, rotates about Z by <code>240 - 120 * i</code> degrees, and draws <code>envmapModel</code> via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/model_detail.cpp#L236"><code>drawAllModelPasses()</code></a>.</li>
+</ol>
+<h2 id="capture-rotations-and-visibility-list-fallbacks">Capture rotations and visibility list fallbacks</h2>
+<h3 id="pass-rotation-angle-pairs">Pass rotation angle pairs</h3>
+<p>Across the three iterations <code>i = 0, 1, 2</code>, the <code>(capture Z, composite Z)</code> degree pairs are:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Pass <code>i</code></th><th class="align-right">Capture <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_matrix.S#L498"><code>pglRotateZ</code></a></th><th class="align-right">Composite <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_matrix.S#L498"><code>pglRotateZ</code></a></th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td class="align-right"><code>0°</code></td><td class="align-right"><code>240°</code></td></tr>
+<tr><td class="align-right">1</td><td class="align-right"><code>−120°</code></td><td class="align-right"><code>120°</code></td></tr>
+<tr><td class="align-right">2</td><td class="align-right"><code>−240°</code></td><td class="align-right"><code>0°</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="null-versus-empty-visibility-parts-list">Null versus empty visibility parts list</h3>
+<p>Inside <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L61"><code>drawEnvmapScene()</code></a>, the branch between culled drawing and whole-course drawing tests only
+whether the parts list pointer is null:</p>
+<ul>
+<li><strong>Non-null pointer whose first count word is <code>0</code>:</strong> enters the parts-list path, calls <code>beginDraw()</code>, invokes <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/model_detail.cpp#L265"><code>drawParts()</code></a> zero times, and calls <code>endDraw()</code>. An empty visibility cell therefore draws sky only with zero course geometry.</li>
+<li><strong>Null pointer:</strong> takes the fallback path and calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/model_detail.cpp#L236"><code>drawAllModelPasses()</code></a> on the entire course.</li>
+</ul>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp"><code>src/core/camera/envmap_render.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L147"><code>renderShotEnvmap()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/dynamic_envmap_camera.cpp#L87"><code>captureShotEnvmap()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L86"><code>renderEnvmap()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L61"><code>drawEnvmapScene()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/camera/envmap_render.cpp#L54"><code>fixupMenuModel()</code></a>, <code>envmapModel</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--pgl-gs-and-vector-units.html">&larr; 10. Graphics paths and vector uploads</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--course-and-collision.html">12. Road samples, wall links and collision response &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

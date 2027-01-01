@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disc volumes and asset streaming | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="CORE loads game data from gt3.vol, a sector-addressed RoFS volume mounted through a dedicated worker thread and a 0x40000-byte pipe.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--volume-and-streaming.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--volume-and-streaming.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Disc volumes and asset streaming | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="CORE loads game data from gt3.vol, a sector-addressed RoFS volume mounted through a dedicated worker thread and a 0x40000-byte pipe.">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disc volumes and asset streaming | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="CORE loads game data from gt3.vol, a sector-addressed RoFS volume mounted through a dedicated worker thread and a 0x40000-byte pipe.">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Disc volumes and asset streaming","description":"CORE loads game data from gt3.vol, a sector-addressed RoFS volume mounted through a dedicated worker thread and a 0x40000-byte pipe.","url":"https://virtualonno.github.io/turismo3/book/systems--volume-and-streaming.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Disc volumes and asset streaming","item":"https://virtualonno.github.io/turismo3/book/systems--volume-and-streaming.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 5. Disc volumes and asset streaming</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 5</p>
+<h1 id="disc-volumes-and-asset-streaming">Disc volumes and asset streaming</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;5.&quot;;">
+<p>CORE loads game data from <code>gt3.vol</code>, a sector-addressed RoFS volume mounted through a dedicated
+worker thread and a <code>0x40000</code>-byte pipe. Unlike the boot loader&#39;s six-byte-prefixed <code>CORE.GT3</code>
+container (<a href="formats.html">formats</a>), <code>gt3.vol</code> is an indexed archive of individual raw or
+DEFLATE-compressed files read on demand rather than one continuous stream.</p>
+<h2 id="buffers-thread-priorities-and-sector-granularity">Buffers, thread priorities and sector granularity</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L326"><code>initializeLoadWorker()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp">load_requests.cpp</a>) allocates
+a 12,672-byte archive workspace and starts <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a> on a <code>0x8000</code>-byte (32,768-byte)
+stack at EE thread priority 4. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L62"><code>openArchiveContext()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp">archive_io.cpp</a>)
+binds the <code>DATABASE_ARCHIVE</code> context starting at sector 0 and validates the archive signature with
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L119"><code>hasRoFSHeader()</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Buffer or parameter</th><th class="align-right">Size or value</th><th>Owner</th></tr>
+</thead>
+<tbody>
+<tr><td>Archive workspace</td><td class="align-right">12,672 bytes</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L326"><code>initializeLoadWorker()</code></a></td></tr>
+<tr><td>Load worker thread stack</td><td class="align-right"><code>0x8000</code> (32,768 bytes)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a></td></tr>
+<tr><td>Pipe read buffer (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_pipe_rpc.cpp#L116"><code>pdipipe::openRead()</code></a>)</td><td class="align-right"><code>0x40000</code> (262,144 bytes)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a></td></tr>
+<tr><td>Compressed refill buffer</td><td class="align-right">8,192 bytes, 64-byte aligned</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/gzip/inflate_loader.h#L44"><code>GZIP::InflateLoader</code></a></td></tr>
+<tr><td>Optical disc sector size</td><td class="align-right">2,048 bytes (<code>1 &lt;&lt; 11</code>)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L30"><code>mountArchive()</code></a></td></tr>
+<tr><td>Worker priority (raw vs inflating)</td><td class="align-right">4 (raw) / 9 during inflate, restored to 4</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="mount-and-request-execution-flow">Mount and request execution flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 613.1 406" width="613.1" height="406" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 154.2 44 C 154.2 60 172.4 60 172.4 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 71 106 C 71 128 145.1 128 145.1 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 145.1 194 C 145.1 210 207.5 210 207.5 226" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 273.8 106 C 273.8 128 323.4 128 323.4 150 L 323.4 157" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 442.9 44 C 442.9 60 475.9 60 475.9 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 475.9 106 C 475.9 128 516 128 516 150 L 516 157" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 419.7 187 L 419.7 194 C 419.7 210 476.9 210 476.9 226" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 420.5 256 C 420.5 278 144.3 278 144.3 300" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 533.2 256 C 533.2 278 430.1 278 430.1 300" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 144.3 330 C 144.3 346 211.9 346 211.9 362" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 430.1 330 C 430.1 346 401.2 346 401.2 362" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="28.9" y="14" width="250.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="154.2" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="154.2">RaceIOPLoadModules::initialize: gt3.vol</tspan></text>
+<rect x="14" y="76" width="316.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="172.4" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="172.4">initializeLoadWorker: archive workspace 12672 bytes</tspan></text>
+<rect x="43" y="150" width="204.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="145.1" y="168.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="145.1">openArchiveContext:</tspan><tspan x="145.1" dy="15">DATABASE_ARCHIVE, sectors 0</tspan></text>
+<rect x="48.2" y="226" width="318.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="207.5" y="244.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="207.5">pdicdvd::readSync: probe 64 bytes then whole sectors</tspan></text>
+<rect x="269.2" y="157" width="300.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="419.7" y="175.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="419.7">loadWorkerMain: WaitSema and snapshot LoadJob</tspan></text>
+<rect x="301.5" y="14" width="282.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="442.9" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="442.9">readDatabaseFile: queueLoadRequest accepted</tspan></text>
+<rect x="352.8" y="76" width="246.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="475.9" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="475.9">notifyLoadWorker then waitLoadRequest</tspan></text>
+<rect x="388.8" y="226" width="176.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="476.9" y="244.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="476.9">pdipipe::openRead: 0x40000</tspan></text>
+<rect x="31.8" y="300" width="225" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="144.3" y="318.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="144.3">pdipipe::read: at most 0x40000 bytes</tspan></text>
+<rect x="278.8" y="300" width="302.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="430.1" y="318.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="430.1">GZIP::InflateLoader: refill 8192 and inflate mode 0</tspan></text>
+<rect x="158.6" y="362" width="295.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="306.5" y="380.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="306.5">loadWorkerMain: close pipe before WakeupThread</tspan></text>
+<rect x="440.8" y="119.5" width="110.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="495.9" y="131.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="495.9">worker notification</tspan></text>
+<rect x="251.6" y="269.5" width="61.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="282.4" y="281.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="282.4">flags zero</tspan></text>
+<rect x="441.8" y="269.5" width="79.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="481.6" y="281.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="481.6">flags nonzero</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Callers submit jobs through <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L264"><code>readDatabaseFile()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L194"><code>queueLoadRequest()</code></a>, wake the worker via
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L229"><code>notifyLoadWorker()</code></a>, and block in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L234"><code>waitLoadRequest()</code></a>. After snapshotting the queued <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L20"><code>LoadJob</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a> opens a <code>0x40000</code>-byte read pipe and branches on the job&#39;s flags:</p>
+<ul>
+<li><strong>Raw jobs (<code>flags == 0</code>):</strong> loop calling <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_pipe_rpc.cpp#L124"><code>pdipipe::read()</code></a> in chunks of at most <code>0x40000</code> bytes, polling the cancellation flag between iterations.</li>
+<li><strong>Compressed jobs (<code>flags != 0</code>):</strong> temporarily change the worker thread priority from 4 to 9, construct <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/gzip/inflate_loader.h#L44"><code>GZIP::InflateLoader</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/gzip/inflate_loader.cpp">inflate_loader.cpp</a>) with an 8,192-byte, 64-byte-aligned refill buffer, run inflate mode 0 (<code>refill()</code> feeding chunks from the pipe), and restore priority to 4 before closing the pipe and waking the waiting thread.</li>
+</ul>
+<h2 id="rofs-sector-rounding-and-chunked-cancellation-boundaries">RoFS sector rounding and chunked cancellation boundaries</h2>
+<h3 id="rofs-header-sector-rounding">RoFS header sector rounding</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L30"><code>mountArchive()</code></a> reads an initial 64-byte probe through <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_cdvd_rpc.cpp#L152"><code>pdicdvd::readSync()</code></a> to inspect the RoFS
+header, sums header words 3 and 4, and rounds up to 2,048-byte DVD sectors via
+<code>(total + 2047) &gt;&gt; 11</code>:</p>
+<ul>
+<li>If words 3 and 4 sum to 2,048 bytes: <code>(2048 + 2047) &gt;&gt; 11 = 1</code> sector (2,048 bytes allocated).</li>
+<li>If words 3 and 4 sum to 2,049 bytes: <code>(2049 + 2047) &gt;&gt; 11 = 2</code> sectors (4,096 bytes allocated).</li>
+</ul>
+<h3 id="chunk-boundaries-cancellation-and-ownership">Chunk boundaries, cancellation and ownership</h3>
+<p>For a raw read of 262,145 bytes (<code>0x40001</code>), the first <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_pipe_rpc.cpp#L124"><code>pdipipe::read()</code></a> transfers <code>0x40000</code>
+(262,144) bytes and the second transfers the remaining 1 byte. Normal completion records status 3.
+If cancellation is flagged between the two chunks, the worker exits the loop with status 2 and
+closes the pipe before waking the caller. Only when the job&#39;s <code>ownsMemory</code> flag is set does the
+worker free and null the output pointer; a caller-provided buffer is returned non-null alongside
+status 2, so callers must check completion status rather than pointer non-nullity (see
+<a href="findings.html#cancelling-a-volume-read-does-not-always-return-a-null-pointer">cancelled volume read ownership</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp"><code>src/core/system/race_iop_load_modules.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L89"><code>RaceIOPLoadModules::initialize()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp"><code>src/core/system/archive_io.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L62"><code>openArchiveContext()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L30"><code>mountArchive()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L119"><code>hasRoFSHeader()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp"><code>src/core/system/load_requests.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L326"><code>initializeLoadWorker()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L264"><code>readDatabaseFile()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L234"><code>waitLoadRequest()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/gzip/inflate_loader.cpp"><code>src/core/gzip/inflate_loader.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/gzip/inflate_loader.cpp#L5"><code>InflateLoader::InflateLoader()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/gzip/inflate_loader.cpp#L16"><code>InflateLoader::refill()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--boot-and-display.html">&larr; 4. Boot image selection and display</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--allocation-and-lifetimes.html">6. Arena ownership and free space &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

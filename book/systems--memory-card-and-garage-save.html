@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card commands and saved records | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Memory-card persistence separates three distinct layers: the serialized blocking transport wrapper McBlocking (memory_card.cpp), the sequential in-memory...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--memory-card-and-garage-save.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--memory-card-and-garage-save.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Card commands and saved records | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Memory-card persistence separates three distinct layers: the serialized blocking transport wrapper McBlocking (memory_card.cpp), the sequential in-memory...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Card commands and saved records | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Memory-card persistence separates three distinct layers: the serialized blocking transport wrapper McBlocking (memory_card.cpp), the sequential in-memory...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Card commands and saved records","description":"Memory-card persistence separates three distinct layers: the serialized blocking transport wrapper McBlocking (memory_card.cpp), the sequential in-memory...","url":"https://virtualonno.github.io/turismo3/book/systems--memory-card-and-garage-save.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Card commands and saved records","item":"https://virtualonno.github.io/turismo3/book/systems--memory-card-and-garage-save.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 8. Card commands and saved records</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 8</p>
+<h1 id="card-commands-and-saved-records">Card commands and saved records</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;8.&quot;;">
+<p>Memory-card persistence separates three distinct layers: the serialized blocking transport wrapper
+<code>McBlocking</code> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/save/memory_card.cpp">memory_card.cpp</a>), the sequential in-memory
+record serializer <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp#L681"><code>SavedGarage::save()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp">game_status_obj.cpp</a>),
+and the timestamp and regional directory naming logic
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp">file.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp">race_iop_load_modules.cpp</a>). The in-memory serialization order
+does not by itself establish every wrapper header byte on the memory card.</p>
+<h2 id="regional-directories-and-option-layout">Regional directories and option layout</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Property</th><th>Japan</th><th>North America</th><th>Europe</th></tr>
+</thead>
+<tbody>
+<tr><td>CORE save directory</td><td><code>BISCPS-15009</code></td><td><code>BASCUS-97102</code></td><td><code>BESCES-50294</code></td></tr>
+<tr><td>Loader directory code</td><td><code>SCPS-15009</code></td><td><code>PBPX-95503</code></td><td><code>SCES-50294</code></td></tr>
+<tr><td>Passcode region field (<code>passcode.h</code>)</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>Trailing option reserved bytes</td><td>112</td><td>108</td><td>100 (+8 B screen position)</td></tr>
+<tr><td>Clock source (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp#L188"><code>CardDates::setCurrentTime()</code></a>)</td><td><code>sceCdReadClock</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/clock_words.cpp#L29"><code>readSystemClock()</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/clock_words.cpp#L29"><code>readSystemClock()</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<p>Note that North America uses <code>PBPX-95503</code> in the boot loader (<a href="https://github.com/virtualonno/turismo3/blob/master/include/loader/filename.h">filename.h</a>)
+and <code>BASCUS-97102</code> in CORE (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp">race_iop_load_modules.cpp</a>). The
+replay camera option sits 4 bytes later in Japan than in North America and Europe
+(<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/replay_settings.h">replay_settings.h</a>).</p>
+<h2 id="blocking-command-adapter">Blocking command adapter</h2>
+<p><code>McBlocking</code> serializes every PlayStation 2 <code>libmc</code> operation behind a single <code>commandSema</code> held
+from submission until asynchronous completion returns:</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 554.2 424" width="554.2" height="424" role="img" aria-label="Sequence diagram">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<line x1="106.3" y1="46" x2="106.3" y2="378" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="288.8" y1="46" x2="288.8" y2="378" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="471.3" y1="46" x2="471.3" y2="378" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<rect x="24" y="14" width="164.7" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="106.3" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="106.3">McBlocking::sceMcWrite</tspan></text>
+<rect x="24" y="378" width="164.7" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="106.3" y="397.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="106.3">McBlocking::sceMcWrite</tspan></text>
+<rect x="234.9" y="14" width="107.8" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="288.8" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="288.8">commandSema</tspan></text>
+<rect x="234.9" y="378" width="107.8" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="288.8" y="397.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="288.8">commandSema</tspan></text>
+<rect x="412.4" y="14" width="117.8" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="471.3" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="471.3">SDK sceMcWrite</tspan></text>
+<rect x="412.4" y="378" width="117.8" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="471.3" y="397.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="471.3">SDK sceMcWrite</tspan></text>
+<line x1="106.3" y1="85" x2="288.8" y2="85" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="197.6" y="82.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="197.6">WaitSema</tspan></text>
+<line x1="106.3" y1="120" x2="471.3" y2="120" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="288.8" y="117.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="288.8">Submit fd, buffer, size</tspan></text>
+<path d="M 106.3 155 L 140.3 155 L 140.3 173 L 108.3 173" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="175.2" y="167.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="175.2">yieldThread</tspan></text>
+<line x1="106.3" y1="202" x2="471.3" y2="202" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="288.8" y="199.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="288.8">Retry same request</tspan></text>
+<path d="M 106.3 250 L 140.3 250 L 140.3 268 L 108.3 268" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="200.8" y="255.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="200.8">waitForMcCompletion</tspan><tspan x="200.8" dy="13">obtains command and result</tspan></text>
+<line x1="106.3" y1="297" x2="288.8" y2="297" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="197.6" y="294.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="197.6">release for sceMcFuncNoWrite</tspan></text>
+<path d="M 106.3 332 L 140.3 332 L 140.3 350 L 108.3 350" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<text x="206.1" y="344.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="206.1">Return completion result</tspan></text>
+</svg>
+</div>
+</figure>
+<p>If the SDK submission call returns nonzero (queue busy), the wrapper calls <code>yieldThread()</code> and
+retries the exact same request until submission returns 0. Only after submission succeeds does
+<code>waitForMcCompletion()</code> block for the IOP completion command and status, release <code>commandSema</code>,
+and return the completion code.</p>
+<h2 id="garage-cursor-serialization">Garage cursor serialization</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp#L681"><code>SavedGarage::save()</code></a> advances a single byte cursor sequentially across six domains:</p>
+<ol>
+<li>Game status and options (including Europe&#39;s horizontal and vertical display offsets from <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/garage/garage_records.h">garage_records.h</a>).</li>
+<li>Car inventory (up to <code>GARAGE_CAPACITY = 200</code> vehicles).</li>
+<li>Wheel inventory.</li>
+<li>License test records (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/license_record.cpp#L230"><code>LicenseRecords::save()</code></a> in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/license_record.cpp">license_record.cpp</a>).</li>
+<li>Event, arcade, time-trial, free-run and machine-test records.</li>
+<li>Championship grid and series state.</li>
+</ol>
+<h2 id="submission-retries-bcd-dates-and-japanese-clock-zeroing">Submission retries, BCD dates, and Japanese clock zeroing</h2>
+<h3 id="submission-retries-versus-completion-status">Submission retries versus completion status</h3>
+<p>Suppose <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/save/memory_card/write.cpp#L9"><code>McBlocking::sceMcWrite()</code></a> submits a write and receives SDK submission return values
+<code>[1, 1, 0]</code> followed by a completion result of <code>−2</code>:</p>
+<ol>
+<li>Call 1 returns <code>1</code> (busy): the wrapper calls <code>yieldThread()</code> and retries.</li>
+<li>Call 2 returns <code>1</code> (busy): the wrapper yields a second time and retries.</li>
+<li>Call 3 returns <code>0</code> (accepted): <code>waitForMcCompletion()</code> executes once, releases <code>commandSema</code> for <code>sceMcFuncNoWrite</code>, and returns <code>−2</code> — never the <code>0</code> acceptance code from submission.</li>
+</ol>
+<h3 id="bcd-decoding-and-japanese-clock-zeroing">BCD decoding and Japanese clock zeroing</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp#L172"><code>decodeBcd()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp">file.cpp</a>) converts packed BCD bytes as
+<code>(byte &amp; 0x0f) + (byte &gt;&gt; 4) * 10</code>. Input <code>0x21</code> decodes to <code>1 + 2 * 10 = 21</code>, which
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp#L188"><code>CardDates::setCurrentTime()</code></a> stores as year <code>2000 + 21 = 2021</code> (a decoded year of <code>1</code> becomes
+<code>2001</code>), writing the identical timestamp to both creation and modification fields.</p>
+<p>In Japan, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp#L188"><code>CardDates::setCurrentTime()</code></a> polls <code>sceCdReadClock</code> up to four times, requesting page
+mode 20 on each failed read. Even when <code>sceCdReadClock</code> succeeds on an attempt, a nonzero clock
+status byte still falls into the failure branch, zeroing every creation field, copying the zeroed
+struct to the modification timestamp and returning 0 (see
+<a href="findings--regional-revisions.html#japan-can-zero-both-save-timestamps-after-a-successful-clock-call">Japan timestamp zeroing</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/save/memory_card.cpp"><code>src/core/save/memory_card.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/save/memory_card/write.cpp#L9"><code>McBlocking::sceMcWrite()</code></a>, <code>commandSema</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp"><code>src/core/garage/game_status_obj.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp#L681"><code>SavedGarage::save()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/license_record.cpp"><code>src/core/garage/license_record.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/license_record.cpp#L230"><code>LicenseRecords::save()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp"><code>src/core/menu/memorycard/file.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp#L188"><code>CardDates::setCurrentTime()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/memorycard/file.cpp#L172"><code>decodeBcd()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--controllers.html">&larr; 7. Pad negotiation and feedback</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--edition-selection.html">9. Edition, language and physical units &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Award models, garage limits and championship draws | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Post-race prize presentation sizes one shared model buffer from the largest single candidate set across pending award events, validates garage capacity...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--awards-and-progression.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--awards-and-progression.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Award models, garage limits and championship draws | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Post-race prize presentation sizes one shared model buffer from the largest single candidate set across pending award events, validates garage capacity...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Award models, garage limits and championship draws | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Post-race prize presentation sizes one shared model buffer from the largest single candidate set across pending award events, validates garage capacity...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Award models, garage limits and championship draws","description":"Post-race prize presentation sizes one shared model buffer from the largest single candidate set across pending award events, validates garage capacity...","url":"https://virtualonno.github.io/turismo3/book/systems--awards-and-progression.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Award models, garage limits and championship draws","item":"https://virtualonno.github.io/turismo3/book/systems--awards-and-progression.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 21. Award models, garage limits and championship draws</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 21</p>
+<h1 id="award-models-garage-limits-and-championship-draws">Award models, garage limits and championship draws</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;21.&quot;;">
+<p>Post-race prize presentation sizes one shared model buffer from the <strong>largest</strong> single candidate
+set across pending award events, validates garage capacity against <code>GARAGE_CAPACITY = 200</code>, and
+resolves regional car substitutions and paint indices before launching the award page
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp">car_get_control.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.h">car_get_control.h</a>). Trophy selection and credit
+roll-up operate independently in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp">trophy_item.cpp</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp">prize_counter.cpp</a>.</p>
+<h2 id="memory-sizing-and-award-admission-constants">Memory sizing and award admission constants</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Constant</th><th class="align-right">Value</th><th>Owner</th></tr>
+</thead>
+<tbody>
+<tr><td><code>MAX_AWARD_CARS</code></td><td class="align-right">4</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.h"><code>src/core/rewards/car_get_control.h</code></a></td></tr>
+<tr><td><code>CAR_BLOCK_SIZE</code></td><td class="align-right"><code>0xc8000</code> (819,200 bytes per slot)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp"><code>src/core/rewards/car_get_control.cpp</code></a></td></tr>
+<tr><td><code>PRIZE_IMAGE_SIZE</code></td><td class="align-right"><code>0x19000</code> (102,400 bytes)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp"><code>src/core/rewards/car_get_control.cpp</code></a></td></tr>
+<tr><td><code>PAGE_HEAP_SIZE</code></td><td class="align-right"><code>0x80000</code> (524,288 bytes)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp"><code>src/core/rewards/car_get_control.cpp</code></a></td></tr>
+<tr><td><code>GARAGE_CAPACITY</code></td><td class="align-right">200 cars</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp"><code>src/core/rewards/car_get_control.cpp</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="award-sequence-flow">Award sequence flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 554.8 416" width="554.8" height="416" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 277.4 44 L 277.4 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 216.9 106 C 216.9 128 110.8 128 110.8 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 337.8 106 C 337.8 128 321.4 128 321.4 150" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 321.4 180 C 321.4 202 277.4 202 277.4 224" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 221.8 254 C 221.8 276 113.1 276 113.1 298" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 333 254 C 333 276 387.5 276 387.5 298" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 289.4 328 C 289.4 350 136.1 350 136.1 372" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 485.6 328 C 485.6 350 384 350 384 372" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="157.9" y="14" width="239" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="277.4" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="277.4">playRaceEndingTrigger: collectAwards</tspan></text>
+<rect x="182.9" y="76" width="188.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="277.4" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="277.4">Scan eventCount for maximum</tspan></text>
+<rect x="77.8" y="150" width="66.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="110.8" y="168.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="110.8">Return 0</tspan></text>
+<rect x="165.9" y="150" width="311.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="321.4" y="168.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="321.4">memalign 64: maximum times 0xc8000 plus 0x19000</tspan></text>
+<rect x="190.5" y="224" width="173.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="277.4" y="242.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="277.4">Allocate 0x80000 page heap</tspan></text>
+<rect x="14" y="298" width="198.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="113.1" y="316.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="113.1">Free model memory and return 0</tspan></text>
+<rect x="234.2" y="298" width="306.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="387.5" y="316.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="387.5">Read menu/prize_get.img then test garageCarCount</tspan></text>
+<rect x="40.4" y="372" width="191.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="136.1" y="390.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="136.1">launchNotCarGet then continue</tspan></text>
+<rect x="253.7" y="372" width="260.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="384" y="390.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="384">loadAwardCar: code, model block and color</tspan></text>
+<rect x="110.7" y="119.5" width="106.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="163.9" y="131.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="163.9">outside 1 through 4</tspan></text>
+<rect x="301.5" y="119.5" width="56.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="329.6" y="131.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="329.6">accepted</tspan></text>
+<rect x="273.4" y="193.5" width="52.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="299.4" y="205.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="299.4">success</tspan></text>
+<rect x="145" y="267.5" width="44.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="167.5" y="279.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="167.5">failure</tspan></text>
+<rect x="334.2" y="267.5" width="52.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="360.2" y="279.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="360.2">success</tspan></text>
+<rect x="177.2" y="341.5" width="71.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="212.7" y="353.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="212.7">at least 200</tspan></text>
+<rect x="363" y="341.5" width="143.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="434.8" y="353.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="434.8">room and accepted reason</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Memory allocation and loading <code>menu/prize_get.img</code> run <strong>before</strong> per-award garage capacity
+checks. If any event reports a candidate count outside <code>1..4</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L255"><code>playRaceEndingTrigger()</code></a> returns
+<code>0</code> immediately without allocating. If the page heap allocation fails after the model buffer
+succeeds, the model buffer is freed before returning <code>0</code>.</p>
+<h2 id="staging-budgets-paint-wrapping-and-trophy-scaling">Staging budgets, paint wrapping, and trophy scaling</h2>
+<h3 id="bank-sizing-and-garage-ceiling">Bank sizing and garage ceiling</h3>
+<ul>
+<li>Given two pending award events offering candidate sets of <code>2</code> and <code>4</code> cars, the scanner takes <code>maximum = 4</code> (not the sum <code>6</code>), allocating <code>4 * 0xc8000 + 0x19000 = 0x339000</code> (3,379,200) bytes on a 64-byte boundary plus <code>0x80000</code> (524,288) bytes for the page heap, totaling <code>0x3b9000</code> (3,903,488) bytes before allocator overhead.</li>
+<li>Any event with <code>5</code> candidates exceeds <code>MAX_AWARD_CARS = 4</code> and triggers the early return <code>0</code>.</li>
+<li>A garage with <code>199</code> cars passes the <code>garageCarCount &lt; 200</code> check; a garage with <code>200</code> cars branches to <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/not_car_get_control.cpp#L79"><code>launchNotCarGet()</code></a> before any paint or prize draw executes.</li>
+</ul>
+<h3 id="regional-substitution-paint-discard-and-overflow-wrap">Regional substitution paint discard and overflow wrap</h3>
+<p>Outside Japan, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp#L307"><code>regionalCarCode()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp">car_database_open.cpp</a>)
+matches eight substitution rows covering six car codes (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp#L300"><code>RegionalCarName::match()</code></a>). When an
+award car is substituted (change flag 1), <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L255"><code>playRaceEndingTrigger()</code></a> leaves its paint index at
+<code>~0U</code>, causing <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L104"><code>loadAwardCar()</code></a> to draw a random paint slot via <code>int(count * draw + 0.5)</code> and
+wrap any result <code>&gt;= count</code> to <code>0</code>. With <code>4</code> paint slots and draw <code>0.875</code>, <code>int(4 * 0.875 + 0.5) = 4</code>,
+wrapping to slot <code>0</code> rather than <code>3</code> (see
+<a href="findings--rng-and-prize-cars.html#replacing-a-prize-car-can-discard-its-specified-paint">prize paint discard</a>).</p>
+<h3 id="championship-trophy-weights-and-prize-counter-ceiling">Championship trophy weights and prize counter ceiling</h3>
+<ol>
+<li><strong>Random trophy weights (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp#L82"><code>TrophySelection::selectRandom()</code></a>):</strong> unsigned indices <code>0–9</code> select directly. Otherwise <code>trophyWeightTable</code> starts at base sum <code>2,258</code>, and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp#L57"><code>TrophyWeight::weightAt()</code></a> adds <code>165.333 * completion^3</code> uniformly to every row (at <code>0.5</code> completion, <code>+20.666625</code> per row, raising <code>champ_06</code> from <code>1 / 2,258</code> to <code>21.666625 / 2,464.66625</code>), breaking cumulative ties with <code>&gt;=</code> in favor of the earlier row (see <a href="findings--rng-and-prize-cars.html#championship-completion-adds-the-same-cubic-weight-to-every-random-trophy">cubic trophy weight</a>).</li>
+<li><strong>Credit roll-up (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp#L76"><code>PrizeCounter::update()</code></a>):</strong> <code>setScale(4)</code> clamps scale to <code>3</code>. After <code>START_FRAMES</code> (<code>90</code> NTSC / <code>75</code> PAL; entering <code>Running</code> on call <code>92</code> / <code>77</code> if target is not already met), <code>TOP_SPEED = 142345.13f</code> clamps speed <strong>before</strong> multiplying by scale, giving up to <code>427,035.39</code> per frame at scale <code>3</code> (see <a href="findings--rng-and-prize-cars.html#the-prize-counters-speed-ceiling-is-applied-before-its-scale">prize counter speed ceiling</a>).</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp"><code>src/core/rewards/car_get_control.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L255"><code>playRaceEndingTrigger()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.cpp#L104"><code>loadAwardCar()</code></a>, <code>GARAGE_CAPACITY</code>, <code>CAR_BLOCK_SIZE</code>, <code>PRIZE_IMAGE_SIZE</code>, <code>PAGE_HEAP_SIZE</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/car_get_control.h"><code>src/core/rewards/car_get_control.h</code></a>, <code>MAX_AWARD_CARS</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp"><code>src/core/garage/car_database_open.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp#L300"><code>RegionalCarName::match()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/car_database_open.cpp#L307"><code>regionalCarCode()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp"><code>src/core/rewards/trophy_item.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp#L82"><code>TrophySelection::selectRandom()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp#L61"><code>sumTrophyWeights()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/trophy_item.cpp#L57"><code>TrophyWeight::weightAt()</code></a>, <code>trophyWeightTable</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp"><code>src/core/rewards/prize_counter.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp#L39"><code>PrizeCounter::PrizeCounter()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp#L76"><code>PrizeCounter::update()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/rewards/prize_counter.cpp#L124"><code>PrizeCounter::setScale()</code></a>, <code>START_FRAMES</code>, <code>TOP_SPEED</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--menu-pages-and-arcade.html">&larr; 20. Scripted pages, GT Mode and Arcade</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--movie-playback.html">22. IPU playback, scratchpad and presentation &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

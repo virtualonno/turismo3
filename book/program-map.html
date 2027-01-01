@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="The Emotion Engine runs two independent programs at non-overlapping addresses.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/program-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/program-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="The Emotion Engine runs two independent programs at non-overlapping addresses.">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="The Emotion Engine runs two independent programs at non-overlapping addresses.">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Program map","description":"The Emotion Engine runs two independent programs at non-overlapping addresses.","url":"https://virtualonno.github.io/turismo3/book/program-map.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Program map","item":"https://virtualonno.github.io/turismo3/book/program-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 1. Program map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 1</p>
+<h1 id="program-map">Program map</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;1.&quot;;">
+<p>The Emotion Engine runs two independent programs at non-overlapping addresses. Both compile to
+little-endian R5900 EABI64 with 32-bit pointers, 64-bit <code>long</code> and 16-byte stack alignment. Each
+program establishes its own global pointer (<code>$gp</code>), thread stack and heap; a small-data
+displacement identifies an object only relative to the active program&#39;s <code>$gp</code>. The Emotion Engine
+changes program identity at execution (<code>_ExecPS2</code>), not when the loader first copies CORE&#39;s load
+records into lower memory.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420.2 740" width="420.2" height="740" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 210.1 44 L 210.1 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 106 L 210.1 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 168 L 210.1 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 230 L 210.1 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 292 L 210.1 324" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 354 L 210.1 386" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 416 L 210.1 448" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 478 L 210.1 510" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 540 L 210.1 572" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 602 L 210.1 634" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 210.1 664 L 210.1 696" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="122.8" y="14" width="174.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">Loader _start at 0x01000008</tspan></text>
+<rect x="63.3" y="76" width="293.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">loader main: Display::init and Boot::startDisplay</tspan></text>
+<rect x="76.2" y="138" width="267.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">Boot::selectImage: disc and two card probes</tspan></text>
+<rect x="66.7" y="200" width="286.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">Boot::CoreImage::load: verify then copy records</tspan></text>
+<rect x="75.9" y="262" width="268.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="280.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">Boot::waitForDisplay then Boot::endDisplay</tspan></text>
+<rect x="83.4" y="324" width="253.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="342.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">Boot::endDevices then Display::shutdown</tspan></text>
+<rect x="95.9" y="386" width="228.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="404.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">loader::prepareExec: GS_CSR bit 0x8</tspan></text>
+<rect x="14" y="448" width="392.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="466.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">loader::execProgram: remove 16 SBUS handlers and call _ExecPS2</tspan></text>
+<rect x="71.5" y="510" width="277.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="528.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">CORE _start at 0x00100008: syscalls 60 and 61</tspan></text>
+<rect x="61.6" y="572" width="296.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="590.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">CORE main: startRaceModules with argc and argv</tspan></text>
+<rect x="19.4" y="634" width="381.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="652.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">RaceIOPLoadModules::initialize: hot selects game object thread</tspan></text>
+<rect x="117.5" y="696" width="185.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="210.1" y="714.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="210.1">initializeLoadWorker: gt3.vol</tspan></text>
+</svg>
+</div>
+</figure>
+<p>This flowchart traces the successful handoff read from
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/lib/libkernl/crt0.s">loader startup</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/main.cpp">loader main</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp">CORE image loading</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp">execution preparation</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/exec.cpp">execution handoff</a>, <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/crt0.s">CORE startup</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/main.cpp">CORE main</a> and <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp">IOP and module startup</a>.
+The failure and retry branches live in <a href="systems--boot-and-display.html">boot and display</a>. Recorded
+loader execution comparisons stop inside the boot program and have not verified the live handoff
+to CORE.</p>
+<h2 id="address-ranges-and-post-file-gaps">Address ranges and post-file gaps</h2>
+<p>All end addresses below are exclusive. The initialized flat image starts at <code>0x00100000</code> and
+includes internal alignment padding between <code>.text</code> and <code>.data</code>. Zero-initialized storage (<code>.sbss</code>
+and <code>.bss</code>) starts at the aligned boundary beyond the stored file bytes; the alignment gap between
+the end of initialized data and the start of BSS is not part of the hashed flat image.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Release</th><th>Loader <code>$gp</code></th><th>CORE <code>$gp</code></th><th>CORE <code>.text</code></th><th>CORE initialized data</th><th>CORE BSS</th><th class="align-right">Post-file gap</th></tr>
+</thead>
+<tbody>
+<tr><td>North America (<code>PBPX_955.03</code> / <code>CORE_US</code>)</td><td><code>01049cf0</code></td><td><code>003579f0</code></td><td><code>00100000–0028e760</code></td><td><code>0028e780–003531e3</code></td><td><code>00353200–004b2c0c</code></td><td class="align-right">29 bytes</td></tr>
+<tr><td>Japan (<code>SCPS_150.09</code> / <code>CORE_JP</code>)</td><td><code>0104a270</code></td><td><code>00351c70</code></td><td><code>00100000–0028c148</code></td><td><code>0028c180–0034d343</code></td><td><code>0034d380–004ade2c</code></td><td class="align-right">61 bytes</td></tr>
+<tr><td>Europe (<code>SCES_502.94</code> / <code>CORE_EU</code>)</td><td><code>01049670</code></td><td><code>00359370</code></td><td><code>00100000–0028f9a0</code></td><td><code>0028fa00–00354b83</code></td><td><code>00354c00–004b461c</code></td><td class="align-right">125 bytes</td></tr>
+</tbody>
+</table>
+</div>
+<p>For North America, subtracting the load address from the end of initialized data gives
+<code>0x003531e3 - 0x00100000 = 0x2531e3 = 2,437,603</code> bytes, leaving <code>0x00353200 - 0x003531e3 = 0x1d</code>
+(29 bytes) before BSS. Japan&#39;s gap is <code>0x0034d380 - 0x0034d343 = 61</code> bytes and Europe&#39;s is
+<code>0x00354c00 - 0x00354b83 = 125</code> bytes. Whole-image digests in <a href="build-identities.html">build identities</a>
+cover only the initialized extents (<code>2,437,603</code>, <code>2,413,379</code> and <code>2,444,163</code> bytes), never the
+post-file gaps or BSS.</p>
+<p>Both <code>_start</code> routines clear <code>_fbss</code> through <code>_end</code> with 16-byte <code>sq</code> stores before testing the
+old pointer against <code>_end</code>, so the clearing loop writes one additional quadword at the boundary
+comparison (see <a href="findings.html#kernel-startup-clears-a-quadword-even-at-the-end-comparison">kernel startup clearing</a>).</p>
+<h2 id="startup-handoff-and-shutdown-sequence">Startup handoff and shutdown sequence</h2>
+<p>The loader saves the selected image path before loading <code>CORE.GT3</code>. Regardless of whether
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L74"><code>Boot::CoreImage::load()</code></a> returns a valid entry point or null, <code>main()</code> runs the shutdown steps
+in fixed order: <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L134"><code>Boot::waitForDisplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/splash.cpp#L139"><code>Boot::endDisplay()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/boot.cpp#L70"><code>Boot::endDevices()</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/display.cpp#L225"><code>Display::shutdown()</code></a>. A null entry leaves the loader in its failure loop after display shutdown.
+When the entry is nonzero, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/prepare.cpp#L7"><code>loader::prepareExec()</code></a> polls <code>GS_CSR</code> finish bit <code>0x8</code> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/exec.cpp#L5"><code>loader::execProgram()</code></a> removes all 16 SBUS interrupt handlers before calling <code>_ExecPS2</code> with
+<code>argc = 2</code>, <code>argv[0]</code> holding the saved image path, <code>argv[1]</code> set to <code>&quot;hot&quot;</code> and a null
+terminator.</p>
+<p>On entry at <code>0x00100008</code>, CORE&#39;s <code>_start</code> initializes <code>$gp</code>, clears BSS in quadwords, calls kernel
+syscalls 60 (<code>RFU060</code> / <code>SetupThread</code>) and 61 (<code>RFU061</code> / <code>SetupHeap</code>), initializes kernel
+services, flushes caches, enables interrupts and reads <code>argc</code> immediately ahead of <code>argv</code>.
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L127"><code>startRaceModules()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_iop_load_modules.cpp"><code>src/core/system/race_iop_load_modules.cpp</code></a> checks <code>argv</code> for <code>&quot;hot&quot;</code>, selects
+GS page <code>0x50000</code> as the startup texture left behind by the loader, starts the game-object thread
+and mounts <code>gt3.vol</code>.</p>
+<h2 id="edition-guards-and-directory-layout">Edition guards and directory layout</h2>
+<p>Each loader and CORE pair compiles with one edition guard: <code>VERSION_US</code>, <code>VERSION_JP</code> or
+<code>VERSION_EU</code>. Source files test whichever edition diverges at a given site, so the <code>#else</code> branch
+is local to each conditional rather than a fixed default region.</p>
+<p>The source tree organizes CORE into domain subdirectories (<code>src/core/system/</code>, <code>src/core/race/</code>,
+<code>src/core/ai/</code>, <code>src/core/camera/</code>, <code>src/core/graphics/</code>, <code>src/core/hud/</code>, <code>src/core/logger/</code>,
+<code>src/core/menu/</code>, <code>src/core/garage/</code>, <code>src/core/rewards/</code>, <code>src/core/options/</code>,
+<code>src/core/save/</code>, <code>src/core/movie/</code>, <code>src/core/gzip/</code>, <code>src/core/rtti/</code>, <code>src/core/shared/</code>) and
+library directories (<code>src/core/lib/</code>, <code>src/loader/lib/</code>, <code>src/lib/</code>). Directory grouping reflects
+reconstructed ownership and does not by itself prove original link order or object boundaries.</p>
+<h2 id="subsystem-index">Subsystem index</h2>
+<p>Each subsystem chapter traces one architectural boundary from hardware and buffer constraints
+through named routines and worked numerical edge cases. Cross-edition tables live in
+<a href="history.html">regional behavior</a>; isolated behavioral quirks and arithmetic anomalies live in
+<a href="findings.html">preservation findings</a>.</p>
+<h3 id="platform-and-runtime">Platform and runtime</h3>
+<ul>
+<li><a href="systems--boot-and-display.html">Boot image selection and display</a> — candidate version probes, splash display thread, GS VRAM page <code>0x50000</code>, semaphore join, failure paths and <code>_ExecPS2</code> handoff.</li>
+<li><a href="systems--volume-and-streaming.html">Disc volumes and asset streaming</a> — <code>gt3.vol</code> RoFS header probe, sector rounding, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a> chunked pipe reads and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/gzip/inflate_loader.h#L44"><code>GZIP::InflateLoader</code></a>.</li>
+<li><a href="systems--allocation-and-lifetimes.html">Arena ownership and free space</a> — <code>pdistd::Allocator</code> 16-byte block headers, free-list search, alignment gaps, splits and the <code>0x22000</code>-byte race pool.</li>
+<li><a href="systems--controllers.html">Pad negotiation and feedback</a> — 8-row pad DMA buffer, DualShock 2 mode and pressure negotiation, actuator mapping, USB wheel input and i.LINK <code>pdi1394</code> negotiation.</li>
+<li><a href="systems--memory-card-and-garage-save.html">Card commands and saved records</a> — <code>McBlocking</code> semaphore transport, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp#L681"><code>SavedGarage::save()</code></a> serialization cursor, BCD clock decoding and save directory layout.</li>
+<li><a href="systems--edition-selection.html">Edition, language and physical units</a> — NTSC/PAL video constants, <code>text/realtime.dat</code> binary search, course directory selection and <code>RaceUnits</code> conversions.</li>
+</ul>
+<h3 id="rendering-and-environment">Rendering and environment</h3>
+<ul>
+<li><a href="systems--pgl-gs-and-vector-units.html">Graphics paths and vector uploads</a> — three PGL DMA paths, VU1 microcode decoding, VIF MPG chunk construction and GS interrupt handlers.</li>
+<li><a href="systems--environment-maps.html">Environment maps and reflection rendering</a> — <code>128 × 256</code> color/depth reflection captures, three-pass <code>120°</code> rotation compositing onto <code>envmapModel</code> and empty-list fallback.</li>
+</ul>
+<h3 id="simulation-ai-and-rules">Simulation, AI and rules</h3>
+<ul>
+<li><a href="systems--course-and-collision.html">Road samples, wall links and collision response</a> — four-wheel <code>(x, z, -y)</code> road queries, sinusoidal road bumps, signed wall links and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/pit_height.cpp#L497"><code>computePitFriction()</code></a>.</li>
+<li><a href="systems--engine-and-drivetrain.html">Engine setup, drag and torque delivery</a> — raw aero and drag coefficient setup, engine and oil correction curves, turbo hysteresis, power cap and differential torque split.</li>
+<li><a href="systems--wheel-load-and-wear.html">Springs, tires and grip</a> — spring travel clamps, anti-roll forces, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h#L113"><code>FreshTireState</code></a> wear presets, signed wear codes and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L58"><code>updateWheelGrip()</code></a>.</li>
+<li><a href="systems--race-clock-and-rules.html">Race cadence, boost and lap records</a> — <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/game_object.cpp#L35"><code>gameObjectThread()</code></a> packet double-buffering, 3,000-tick race clock, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/gap_compensation.h#L6"><code>GapCompensation</code></a> boost curves and lap notices.</li>
+<li><a href="systems--driver-lines-and-pits.html">Automatic driving, track limits and pits</a> — three-pass <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/driver_line_speed.cpp#L31"><code>driverCurveSpeed()</code></a> cornering solver, track-limit penalty selection, pit lane entry and license stopping tests.</li>
+<li><a href="systems--replay-camera-and-logger.html">Replay images, camera distance and logger channels</a> — <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/replay_events.cpp#L60"><code>restoreCarReplay()</code></a> 36-pair curve rebinding, fractional replay stepping, <code>LapShot</code> distance and data-logger channel selection.</li>
+</ul>
+<h3 id="audio-and-streaming">Audio and streaming</h3>
+<ul>
+<li><a href="systems--car-sound.html">Car instruments and SPU2 voice selection</a> — <code>0x25800</code> instrument bank handoff, chassis and wheel surface mixes, five view mixes, horizontal panner, Doppler and 46-slot voice allocation.</li>
+<li><a href="systems--course-sound-and-streaming.html">Course acoustics and the audio worker</a> — interrupt-driven <code>streamLoop</code> worker, 16,384-byte instrument bank buffer, trackside crowd weights and tunnel reverb ramps.</li>
+</ul>
+<h3 id="menus-progression-and-media">Menus, progression and media</h3>
+<ul>
+<li><a href="systems--menu-pages-and-arcade.html">Scripted pages, GT Mode and Arcade</a> — Arcade shortmenu heap budgets, page directory loader, GT Mode callback registration, attract timeout and second-pad pause trigger.</li>
+<li><a href="systems--awards-and-progression.html">Award models, garage limits and championship draws</a> — <code>0xc8000</code> award slot bank sizing, 200-car garage ceiling, regional prize substitution, cubic trophy weights and <code>PrizeCounter</code> scaling.</li>
+<li><a href="systems--movie-playback.html">IPU playback, scratchpad and presentation</a> — EE scratchpad decoder addresses (<code>0x70000b00</code>–<code>0x70002344</code>), 2-frame vs 3-frame <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h#L11"><code>FrameQueue</code></a>, <code>write_block.s</code> saturation and field-4 audio sync windows.</li>
+</ul>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="../index.html">&larr; Title page</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="formats.html">2. Disc files, containers and binary records &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

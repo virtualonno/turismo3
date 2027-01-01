@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disc files, containers and binary records | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="SYSTEM.CNF selects each release&#39;s boot ELF. On the North American v1.10 disc, the root directory holds 21 files: PBPX_955.03, CORE.GT3, IOPRP224.IMG, 16...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/formats.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/formats.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Disc files, containers and binary records | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="SYSTEM.CNF selects each release&#39;s boot ELF. On the North American v1.10 disc, the root directory holds 21 files: PBPX_955.03, CORE.GT3, IOPRP224.IMG, 16...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disc files, containers and binary records | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="SYSTEM.CNF selects each release&#39;s boot ELF. On the North American v1.10 disc, the root directory holds 21 files: PBPX_955.03, CORE.GT3, IOPRP224.IMG, 16...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Disc files, containers and binary records","description":"SYSTEM.CNF selects each release's boot ELF. On the North American v1.10 disc, the root directory holds 21 files: PBPX_955.03, CORE.GT3, IOPRP224.IMG, 16...","url":"https://virtualonno.github.io/turismo3/book/formats.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Disc files, containers and binary records","item":"https://virtualonno.github.io/turismo3/book/formats.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 2. Disc files, containers and binary records</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 2</p>
+<h1 id="disc-files-containers-and-binary-records">Disc files, containers and binary records</h1>
+</header>
+<section class="chapter-lead">
+<p><code>SYSTEM.CNF</code> selects each release&#39;s boot ELF. On the North American v1.10 disc, the root directory
+holds 21 files: <code>PBPX_955.03</code>, <code>CORE.GT3</code>, <code>IOPRP224.IMG</code>, 16 IRX modules, <code>SYSTEM.CNF</code> and the
+3,876,222,976-byte volume <code>GT3.VOL</code>. Japanese and European disc root counts were not independently
+counted here. <code>GT3.VOL</code> is mounted by CORE after handoff and is separate from the boot ELF and
+<code>CORE.GT3</code>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#coregt3-container">CORE.GT3 container</a></li>
+<li><a href="#disc-volume-gt3vol-and-streaming-jobs">Disc volume (gt3.vol) and streaming jobs</a></li>
+<li><a href="#menu-page-directories-garage-saves-and-movie-queues">Menu page directories, garage saves and movie queues</a></li>
+<li><a href="#embedded-loader-and-core-payloads">Embedded loader and CORE payloads</a></li>
+<li><a href="#inflate-table-entries">Inflate table entries</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;2.&quot;;">
+<h2 id="coregt3-container">CORE.GT3 container</h2>
+<p><a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp">Boot::CoreImage</a> reads <code>CORE.GT3</code> as little-endian bytes. Its first two
+bytes hold a little-endian unsigned version number inspected by <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/disk_source.cpp#L39"><code>DiskSource::version()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/disk_source.cpp">disk_source.cpp</a>) and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp#L55"><code>MCardSource::version()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp">card_source.cpp</a>) before any inflation occurs (across all three
+retail discs, bytes <code>01 01</code> decode to <code>0x0101 = 257</code>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>On-disc offset</th><th class="align-right">Width</th><th>Field and use</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td class="align-right">2</td><td>Little-endian unsigned version probed by <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/disk_source.cpp#L39"><code>DiskSource::version()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/card_source.cpp#L55"><code>MCardSource::version()</code></a></td></tr>
+<tr><td>2</td><td class="align-right">4</td><td>Unpacked envelope allocation size (<code>unpacked.resize(read32(source-&gt;begin() + 2))</code>)</td></tr>
+<tr><td>6</td><td class="align-right">Remainder</td><td>Raw DEFLATE stream inflated via <code>GZIP::InflateBase::inflate(1)</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L27"><code>Boot::CoreImage::unpack()</code></a> parses two consecutive 16-bit length-prefixed cryptographic fields at
+the start of the inflated buffer:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Inflated envelope offset</th><th class="align-right">Width</th><th>Field name in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp"><code>src/loader/core.cpp</code></a></th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td class="align-right">2</td><td><code>modulusSize</code></td></tr>
+<tr><td>2</td><td class="align-right"><code>modulusSize</code></td><td><code>modulus</code></td></tr>
+<tr><td><code>2 + modulusSize</code></td><td class="align-right">2</td><td><code>signatureSize</code></td></tr>
+<tr><td><code>4 + modulusSize</code></td><td class="align-right"><code>signatureSize</code></td><td><code>signature</code></td></tr>
+<tr><td><code>4 + modulusSize + signatureSize</code></td><td class="align-right">Remaining bytes (<code>payloadSize</code>)</td><td><code>payload</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Verification and record loading are separate steps. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L65"><code>Boot::CoreImage::verify()</code></a> computes
+<code>modularPower(signature, publicExponent, modulus)</code> using the regional exponent from
+<a href="https://github.com/virtualonno/turismo3/blob/master/include/loader/core.h">loader/core.h</a> (<code>0x10001</code> JP, <code>0x101d1</code> US, <code>0x105b9</code> EU) and compares
+it against the 64-byte SHA-512 digest of <code>payload</code>. Only if <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L65"><code>verify()</code></a> succeeds does
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/loader/core.cpp#L74"><code>Boot::CoreImage::load()</code></a> copy records into EE memory:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Payload offset</th><th class="align-right">Width</th><th>Use</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td class="align-right">4</td><td>Record <code>count</code></td></tr>
+<tr><td>4</td><td class="align-right">4</td><td>Entry address (<code>entry</code>, <code>08 00 10 00</code> = <code>0x00100008</code>)</td></tr>
+<tr><td>8</td><td class="align-right">Variable</td><td><code>count</code> consecutive <code>(address: u32, size: u32, data[size])</code> records copied with <code>memcpy</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>No alignment rounding occurs between records: a 12-byte record beginning at payload offset 8 places
+its data at offset 16 and the next record header at offset 28. Loaded memory ranges live in the
+<a href="program-map.html">program map</a>; hashes of the packed file and loaded image live in
+<a href="build-identities.html">build identities</a>.</p>
+<h2 id="disc-volume-gt3vol-and-streaming-jobs">Disc volume (<code>gt3.vol</code>) and streaming jobs</h2>
+<p>CORE mounts <code>gt3.vol</code> as a sector-addressed RoFS archive via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L62"><code>openArchiveContext()</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L30"><code>mountArchive()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp">archive_io.cpp</a>). <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/archive_io.cpp#L119"><code>hasRoFSHeader()</code></a> probes
+the initial 64 bytes and reads whole 2,048-byte sectors using <code>(headerBytes + 2047) &gt;&gt; 11</code> (2,048
+bytes require 1 sector; 2,049 bytes require 2 sectors, or 4,096 bytes). <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L109"><code>loadWorkerMain()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp">load_requests.cpp</a>) opens each read on a <code>0x40000</code>-byte
+<code>pdipipe</code> and branches on <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/load_requests.cpp#L20"><code>LoadJob</code></a> flags: zero reads raw chunks of at most <code>0x40000</code> bytes, while
+nonzero feeds an 8,192-byte, 64-byte-aligned refill buffer into <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/gzip/inflate_loader.h#L44"><code>GZIP::InflateLoader</code></a>
+(<a href="systems--volume-and-streaming.html">volume and streaming</a>).</p>
+<h2 id="menu-page-directories-garage-saves-and-movie-queues">Menu page directories, garage saves and movie queues</h2>
+<ul>
+<li><strong>Menu pages:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp#L353"><code>gt2k_menu::loadControlPage()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/page_manager.cpp">page_manager.cpp</a>) loads a page directory and resolves the first resource path, whereas race menus select regional <code>.pmb</code> resources (<code>menu/JP/</code> in Japan, language-prefixed paths elsewhere) via <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_menu_page.cpp#L60"><code>loadRaceMenuPmb()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_menu_page.cpp">race_menu_page.cpp</a>).</li>
+<li><strong>Garage serialization:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp#L681"><code>SavedGarage::save()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/garage/game_status_obj.cpp">game_status_obj.cpp</a>) advances an output cursor through game status, car inventory, wheel inventory, licenses, records and championship grid state (<a href="systems--memory-card-and-garage-save.html">memory card and garage save</a>). In-memory record layouts do not by themselves establish the complete on-card container header.</li>
+<li><strong>Movie buffers:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L457"><code>createFrames()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L228"><code>createInput()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp">decoder_buffers.cpp</a>) size decoded frame queues to <code>width * height * 4</code> bytes per frame across 2 slots in Europe or 3 slots in Japan and North America, paired with scratchpad descriptors at <code>0x70002300</code> and <code>0x70002344</code> (<a href="systems--movie-playback.html">movie playback</a>).</li>
+</ul>
+<h2 id="embedded-loader-and-core-payloads">Embedded loader and CORE payloads</h2>
+<p>The startup picture is a complete gzip member through its 4-byte <code>ISIZE</code> trailer; the object
+immediately after it in <code>.data</code> is separate. Vector programs and the reflection model are extracted
+retail binary arrays (digests in <a href="build-identities.html#extracted-retail-content">build identities</a>);
+the <code>libkernl</code> Timer 3 alarm kernel patch images (<code>0x80076000</code> and <code>0x00082000</code>) are assembled
+directly into <code>.data</code> from
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libkernl/kpatch_alarm.S"><code>src/core/lib/libkernl/kpatch_alarm.S</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Payload</th><th>Loader VA (US / JP / EU)</th><th>CORE VA (US / JP / EU)</th><th class="align-right">Stored bytes</th></tr>
+</thead>
+<tbody>
+<tr><td>Startup picture (<code>.data</code>)</td><td><code>01027f38</code> / <code>01029938</code> / <code>01027f38</code></td><td>—</td><td class="align-right">48,475 / 49,371 / 46,774</td></tr>
+<tr><td>VU1 program (<code>.data</code>)</td><td><code>01034730</code> / <code>010364b0</code> / <code>010340b0</code></td><td><code>002f7440</code> / <code>002f3980</code> / <code>002f8a80</code></td><td class="align-right">15,784</td></tr>
+<tr><td>VU0 program (<code>.rdata</code>)</td><td><code>01040c00</code> / <code>01041180</code> / <code>01040580</code></td><td><code>00349600</code> / <code>00343900</code> / <code>0034af00</code></td><td class="align-right">920</td></tr>
+<tr><td>Reflection model <code>envmapModel</code> (<code>.data</code>)</td><td>—</td><td><code>00339540</code> / <code>00333840</code> / <code>0033ae80</code></td><td class="align-right">11,504</td></tr>
+<tr><td>Kernel patch <code>80076000</code> (<code>.data</code>, assembled)</td><td><code>0103d288</code> / <code>0103d5a8</code> / <code>0103cc08</code></td><td><code>00307a18</code> / <code>00302430</code> / <code>00309098</code></td><td class="align-right">1,856</td></tr>
+<tr><td>Kernel patch <code>00082000</code> (<code>.data</code>, assembled)</td><td><code>0103d9c8</code> / <code>0103dce8</code> / <code>0103d348</code></td><td><code>00308158</code> / <code>00302b70</code> / <code>003097d8</code></td><td class="align-right">32</td></tr>
+</tbody>
+</table>
+</div>
+<p>Stored VU byte sizes differ from DMA upload spans: <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/graphics/pgl_microcode.cpp#L5"><code>pglLoadMicrocode()</code></a> rounds the 15,784-byte
+VU1 array (1,973 eight-byte microinstructions) up to 16-byte DMA quadwords, transferring 1,974
+instruction units (15,792 bytes) across eight VIF <code>MPG</code> chunks
+(<a href="findings.html#vu1-upload-counts-exceed-the-stored-instruction-count-by-one">VU1 upload rounding</a>).
+The Japanese <code>80076000</code> kernel patch differs from the US/EU image only in the four alarm syscall
+numbers in <code>kpatch_entry_table</code> (<code>0x18</code>/<code>0x1e</code>/<code>0x19</code>/<code>0x1f</code> under SDK 2.2.2 vs.
+<code>0xfc</code>/<code>0xfe</code>/<code>0xfd</code>/<code>0xff</code> under SDK 2.2.4).</p>
+<h2 id="inflate-table-entries">Inflate table entries</h2>
+<p><a href="https://github.com/virtualonno/turismo3/blob/master/include/loader/inflate.h">include/loader/inflate.h</a> defines an eight-byte <code>Huft</code> entry holding
+a subtable pointer or literal/length value, a bit count and an operation tag, and reserves a
+1,536-entry <code>Huft</code> pool (<code>1,536 × 8 = 12,288</code> bytes, distinct from the remaining inflater state).
+In <a href="https://github.com/virtualonno/turismo3/blob/master/src/shared/gzip_inflate.cpp">gzip_inflate.cpp</a>, whole-entry structure copies replicate
+terminal entries across multiple code prefixes, reading the union&#39;s pointer bytes even when
+consumers read only the 16-bit value. The historical 32-frame memory traces in
+<a href="history.html#observed-loader-execution">observed loader execution</a> record those unaligned
+doubleword reads in both retail and rebuilt loaders.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="program-map.html">&larr; 1. Program map</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="history.html">3. Regional behavior &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

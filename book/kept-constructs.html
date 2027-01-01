@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kept compiler constructs | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/kept-constructs.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/kept-constructs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kept compiler constructs | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kept compiler constructs | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Kept compiler constructs","description":"The original's code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...","url":"https://virtualonno.github.io/turismo3/book/kept-constructs.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Kept compiler constructs","item":"https://virtualonno.github.io/turismo3/book/kept-constructs.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix E. Kept compiler constructs</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix E</p>
+<h1 id="kept-compiler-constructs">Kept compiler constructs</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;E.&quot;;">
+<p>The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no loop compiles alike. Each one below is in the source because the original&#39;s bytes need it; the first list says what each is and why, the second keeps the few whose cause is not established.</p>
+<p>2 constructs in 1 routines: 2 whose cause is established and 0 whose cause is not.</p>
+<h2 id="what-the-original-has-and-why">What the original has, and why</h2>
+<p>A statement or declaration that leaves no instruction of its own but decides which registers hold the routine&#39;s values or the order of its instructions. (2)</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp"><code>src/core/race/race_entry.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_entry.cpp#L508"><code>updateRaceEntrySound</code></a>: <code>split &amp;&amp; splitPlacement</code> (2 places) The splitPlacement guard is required for the original 1296-byte stack frame and both post-projection split branches in updateRaceEntrySound.</li>
+</ul>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="assembly.html">&larr; D. Assembly provenance</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="loader-instruction-witnesses.html">F. Loader instruction comparisons &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

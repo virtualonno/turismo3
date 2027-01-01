@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edition, language and physical units | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Compile-time video standards and runtime language selection are orthogonal mechanisms.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--edition-selection.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--edition-selection.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Edition, language and physical units | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Compile-time video standards and runtime language selection are orthogonal mechanisms.">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Edition, language and physical units | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Compile-time video standards and runtime language selection are orthogonal mechanisms.">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Edition, language and physical units","description":"Compile-time video standards and runtime language selection are orthogonal mechanisms.","url":"https://virtualonno.github.io/turismo3/book/systems--edition-selection.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Edition, language and physical units","item":"https://virtualonno.github.io/turismo3/book/systems--edition-selection.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 9. Edition, language and physical units</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 9</p>
+<h1 id="edition-language-and-physical-units">Edition, language and physical units</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;9.&quot;;">
+<p>Compile-time video standards and runtime language selection are orthogonal mechanisms. The
+compiled edition macro (<code>VERSION_JP</code>, <code>VERSION_US</code>, <code>VERSION_EU</code>) fixes the frame rate and screen
+height in <a href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/video_mode.h">video_mode.h</a>: PAL builds fix <code>VideoFrameRate = 50</code>
+and <code>VideoHeight = 512</code>, whereas NTSC builds fix <code>VideoFrameRate = 60</code> and <code>VideoHeight = 448</code>.
+Switching the runtime language index updates text catalogs, course asset directories and
+<code>RaceUnits</code> conversions without changing the compiled frame budget.</p>
+<h2 id="default-language-indices-and-startup-flow">Default language indices and startup flow</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L5"><code>LanguageInfo::LanguageInfo()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp">language_info.cpp</a>)
+initializes default language index <code>0</code> in Japan (<code>JP</code>), <code>1</code> in North America (<code>US</code>) and <code>2</code> in
+Europe (<code>BR</code>). Japan never invokes the language selection dispatch; North America runs with
+language <code>1</code>; Europe evaluates saved memory-card language in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/main.cpp">main.cpp</a>
+after <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/race_subsystem_init.cpp#L127"><code>startRaceModules()</code></a> and before the opening path, opening the five-language menu (indices
+2 through 6) when no saved language exists or a card load dialog fails.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 643.8 347" width="643.8" height="347" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 244.3 44 C 244.3 60 107.6 60 107.6 76 L 107.6 90.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 107.6 120.5 L 107.6 135 C 107.6 151 161.5 151 161.5 167" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 161.5 197 C 161.5 213 321.9 213 321.9 229" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 321.9 259 L 321.9 303" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 321.9 44 C 321.9 60 305.2 60 305.2 76 L 305.2 83.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 399.5 44 C 399.5 60 519.5 60 519.5 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 519.5 135 C 519.5 151 480.4 151 480.4 167" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="200.7" y="14" width="242.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="321.9" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="321.9">applyLanguageSelection: outside Japan</tspan></text>
+<rect x="31" y="90.5" width="153.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="107.6" y="109.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="107.6">setLanguage: store lang</tspan></text>
+<rect x="14" y="167" width="294.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="161.5" y="185.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="161.5">updateLanguagePaths: languageStride times lang</tspan></text>
+<rect x="165.2" y="229" width="313.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="321.9" y="247.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="321.9">findRealTimeTextEntry: binary search catalogue key</tspan></text>
+<rect x="238.6" y="303" width="166.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="321.9" y="321.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="321.9">Replace translations entry</tspan></text>
+<rect x="206.1" y="83.5" width="198.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="305.2" y="101.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="305.2">selectCourseDirectoryForIndex:</tspan><tspan x="305.2" dy="15">indices 3 through 6 select 4</tspan></text>
+<rect x="426.2" y="76" width="186.5" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="519.5" y="94.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="519.5">setRaceUnitsRegionForIndex:</tspan><tspan x="519.5" dy="15">indices 0 through 6</tspan><tspan x="519.5" dy="15">map to 1 through 7</tspan></text>
+<rect x="330.9" y="167" width="298.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="480.4" y="185.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="480.4">RaceUnits::setRegion: distance, power and torque</tspan></text>
+<rect x="265.7" y="272.5" width="112.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="321.9" y="284.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="321.9">found and nonempty</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="catalog-lookup-and-retention-semantics">Catalog lookup and retention semantics</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp#L60"><code>updateLanguagePaths()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp">message_catalog.cpp</a>) indexes
+<code>text/realtime.dat</code> using <code>languageStride * lang</code> and resolves every registered key with binary
+search in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp#L15"><code>findRealTimeTextEntry()</code></a>. An active translation pointer is replaced <strong>only</strong> when the
+key is found and its entry length is nonzero; built-in English strings are not restored between
+switches. Consequently, switching from a language with a nonempty translation to a block whose
+entry has length 0 preserves the previous language&#39;s string (see
+<a href="findings--regional-revisions.html#an-empty-translation-can-preserve-the-previous-language">empty translation retention</a>).</p>
+<h2 id="directory-and-unit-mapping">Directory and unit mapping</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L72"><code>applyLanguageSelection()</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp">race_units_dispatch.cpp</a>)
+routes the language index to both <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L12"><code>selectCourseDirectoryForIndex()</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L38"><code>setRaceUnitsRegionForIndex()</code></a>, which configures <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L12"><code>RaceUnits::setRegion()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp">race_units.cpp</a>):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Language index</th><th>Code</th><th class="align-right">Course directory ID</th><th class="align-right"><code>RaceUnits</code> region</th><th>Speed / distance</th><th>Power (<code>power()</code>)</th><th>Torque (<code>torque()</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">0</td><td><code>JP</code></td><td class="align-right">1 (<code>courses/JP</code>)</td><td class="align-right">1</td><td>km/h, km</td><td>PS (<code>× 1.0</code>)</td><td>kgf.m</td></tr>
+<tr><td class="align-right">1</td><td><code>US</code></td><td class="align-right">2 (<code>courses/US</code>)</td><td class="align-right">2</td><td>mph, miles</td><td>HP (<code>× 0.98619</code>)</td><td>ft.lb</td></tr>
+<tr><td class="align-right">2</td><td><code>BR</code></td><td class="align-right">3 (<code>courses/UK</code>)</td><td class="align-right">3</td><td>km/h, km</td><td>BHP (<code>× 0.98619</code>)</td><td>kgf.m</td></tr>
+<tr><td class="align-right">3</td><td><code>FR</code></td><td class="align-right">4 (<code>courses/EU</code>)</td><td class="align-right">4</td><td>km/h, km</td><td>CV (<code>× 0.98619</code>)</td><td>kgf.m</td></tr>
+<tr><td class="align-right">4</td><td><code>GR</code></td><td class="align-right">4 (<code>courses/EU</code>)</td><td class="align-right">5</td><td>km/h, km</td><td>PS (<code>× 1.0</code>)</td><td>kgf.m</td></tr>
+<tr><td class="align-right">5</td><td><code>IT</code></td><td class="align-right">4 (<code>courses/EU</code>)</td><td class="align-right">6</td><td>km/h, km</td><td>BHP (<code>× 0.98619</code>)</td><td>kgf.m</td></tr>
+<tr><td class="align-right">6</td><td><code>SP</code></td><td class="align-right">4 (<code>courses/EU</code>)</td><td class="align-right">7</td><td>km/h, km</td><td>BHP (<code>× 0.98619</code>)</td><td>kgf.m</td></tr>
+<tr><td class="align-right">Default / out of range</td><td>null</td><td class="align-right">unchanged</td><td class="align-right">0</td><td>km/h, km</td><td>kW</td><td>NM</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="offered-languages-and-synthetic-index-7">Offered languages and synthetic index 7</h2>
+<ul>
+<li><strong>Index 1 (American English):</strong> selects course directory 2 and <code>RaceUnits</code> region 2 (<code>mph</code>, <code>HP</code>, <code>ft.lb</code>). Converting 100 PS through <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L100"><code>RaceUnits::power()</code></a> yields <code>100 * 0.98619 = 98.619</code> HP.</li>
+<li><strong>Index 2 (British English):</strong> selects course directory 3 and <code>RaceUnits</code> region 3 (<code>km/h</code>, <code>BHP</code>, <code>kgf.m</code>). Converting 100 PS yields the identical numeric value <code>98.619</code> BHP while keeping metric distance and torque.</li>
+<li><strong>Synthetic index 7 (boundary input, not an offered menu choice):</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L12"><code>selectCourseDirectoryForIndex()</code></a>
+<p>leaves the course directory untouched, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L38"><code>setRaceUnitsRegionForIndex()</code></a> falls back to region 0
+(<code>km/h</code>, <code>kW</code>, <code>NM</code>), <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L14"><code>LanguageInfo::getCode()</code></a> returns null, and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L30"><code>isEuropean()</code></a> still returns</p>
+<ol>
+<li>Do not pass index 7 through unverified <code>text/realtime.dat</code> translation blocks.</li>
+</ol>
+</li>
+</ul>
+<p>For the separate showroom defect where measured torque calls <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L100"><code>RaceUnits::power()</code></a> while printing
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L67"><code>RaceUnits::torqueLabel()</code></a>, see
+<a href="findings--regional-revisions.html#showroom-measured-torque-takes-the-power-conversion-path">showroom measured torque</a>;
+for release-by-release text and catalog differences, see <a href="history.html#languages-units-and-files">regional behavior</a>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/system/video_mode.h"><code>include/core/system/video_mode.h</code></a>, <code>VideoFrameRate</code>, <code>VideoHeight</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp"><code>src/core/system/language_info.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L5"><code>LanguageInfo::LanguageInfo()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L14"><code>LanguageInfo::getCode()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/language_info.cpp#L50"><code>setLanguage()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp"><code>src/core/menu/message_catalog.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp#L60"><code>updateLanguagePaths()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/message_catalog.cpp#L15"><code>findRealTimeTextEntry()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp"><code>src/core/menu/race_units_dispatch.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L72"><code>applyLanguageSelection()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L12"><code>selectCourseDirectoryForIndex()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/race_units_dispatch.cpp#L38"><code>setRaceUnitsRegionForIndex()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp"><code>src/core/race/race_units.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L12"><code>RaceUnits::setRegion()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L100"><code>RaceUnits::power()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L48"><code>RaceUnits::speedLabel()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L56"><code>RaceUnits::powerLabel()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/race_units.cpp#L67"><code>RaceUnits::torqueLabel()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--memory-card-and-garage-save.html">&larr; 8. Card commands and saved records</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--pgl-gs-and-vector-units.html">10. Graphics paths and vector uploads &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPU playback, scratchpad and presentation | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="MPEG-2 movie decoding places its active hot structures inside Emotion Engine scratchpad RAM (0x70000000, 16 KiB) while storing compressed bitstream DMA...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--movie-playback.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--movie-playback.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IPU playback, scratchpad and presentation | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="MPEG-2 movie decoding places its active hot structures inside Emotion Engine scratchpad RAM (0x70000000, 16 KiB) while storing compressed bitstream DMA...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IPU playback, scratchpad and presentation | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="MPEG-2 movie decoding places its active hot structures inside Emotion Engine scratchpad RAM (0x70000000, 16 KiB) while storing compressed bitstream DMA...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"IPU playback, scratchpad and presentation","description":"MPEG-2 movie decoding places its active hot structures inside Emotion Engine scratchpad RAM (0x70000000, 16 KiB) while storing compressed bitstream DMA...","url":"https://virtualonno.github.io/turismo3/book/systems--movie-playback.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"IPU playback, scratchpad and presentation","item":"https://virtualonno.github.io/turismo3/book/systems--movie-playback.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 22. IPU playback, scratchpad and presentation</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 22</p>
+<h1 id="ipu-playback-scratchpad-and-presentation">IPU playback, scratchpad and presentation</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;22.&quot;;">
+<p>MPEG-2 movie decoding places its active hot structures inside Emotion Engine scratchpad RAM
+(<code>0x70000000</code>, 16 KiB) while storing compressed bitstream DMA rings, reference pictures and
+decoded RGBA frame queues in 128-byte-aligned main RAM
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp">decoder_buffers.cpp</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h">frame_queue.h</a>). Presentation and audio synchronization
+run on the GS field callback inside <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp">mpeg_surface.cpp</a> and
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/menu_movie_play.cpp">menu_movie_play.cpp</a>.</p>
+<h2 id="ee-scratchpad-and-main-ram-buffer-budgets">EE scratchpad and main-RAM buffer budgets</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Structure</th><th>Address or allocation rule</th><th>Edition difference</th></tr>
+</thead>
+<tbody>
+<tr><td>Decoder stack</td><td><code>0x70000000 + 0x0b00</code> (<code>0xc00</code> = 3,072 bytes)</td><td>Shared</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h#L33"><code>InputBuffer</code></a> descriptor</td><td><code>0x70000000 + 0x2300</code></td><td>Shared</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h#L45"><code>Decoder</code></a> state</td><td><code>0x70000000 + 0x2344</code></td><td>Shared</td></tr>
+<tr><td>Input bitstream buffer</td><td>64 × 16 KiB (JP/EU) or 32 × 16 KiB (US; 16 above 480 lines)</td><td>EU uses persistent <code>getDecoderBuffer(1, 2)</code></td></tr>
+<tr><td>Reference pictures (3 buffers)</td><td>128-byte aligned <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdistd_heap.cpp#L71"><code>memalign</code></a></td><td>EU uses persistent <code>getDecoderBuffer(3..5)</code></td></tr>
+<tr><td>Decoded <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h#L11"><code>FrameQueue</code></a> (<code>width * height * 4</code> per frame)</td><td>Capacity <code>2</code> in EU, <code>3</code> in JP and US</td><td>EU uses persistent <code>getDecoderBuffer(6)</code>; JP/US call <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/ipu_conversion.cpp#L15"><code>allocDmaBuffer()</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<p>Japan and North America allocate and free all seven DMA buffers around each movie session; Europe
+allocates them once through <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L634"><code>mpegInitEu()</code></a> and reuses them across movies.</p>
+<h2 id="decoding-queue-commit-and-presentation-flow">Decoding, queue commit and presentation flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 551 522" width="551" height="522" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 193.6 44 C 193.6 60 87.3 60 87.3 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 275.5 44 C 275.5 60 268.5 60 268.5 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 213.6 120 C 213.6 142 153.7 142 153.7 164" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 323.4 120 C 323.4 142 366.2 142 366.2 164" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.4 44 C 357.4 60 456.7 60 456.7 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 275.5 252 L 275.5 284" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 275.5 372 L 275.5 404" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 275.5 434 L 275.5 478" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="147.5" y="14" width="255.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275.5" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275.5">mpeg::createDecoder: state at 0x70002344</tspan></text>
+<rect x="14" y="76" width="146.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="87.3" y="94.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="87.3">createInput: descriptor</tspan><tspan x="87.3" dy="15">at 0x70002300</tspan></text>
+<rect x="182.7" y="76" width="171.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="268.5" y="94.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="268.5">createFrames: width times</tspan><tspan x="268.5" dy="15">height times 4 per frame</tspan></text>
+<rect x="73.9" y="164" width="159.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="153.7" y="182.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="153.7">getDecoderBuffer index 6</tspan></text>
+<rect x="255.4" y="164" width="221.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="366.2" y="182.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="366.2">allocDmaBuffer: 128-byte alignment</tspan></text>
+<rect x="376.3" y="76" width="160.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="456.7" y="94.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="456.7">runDecoder: clear queue,</tspan><tspan x="456.7" dy="15">startInput, decodeStream</tspan></text>
+<rect x="156.8" y="222" width="237.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275.5" y="240.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275.5">FrameQueue::commit: increment count</tspan></text>
+<rect x="145.5" y="284" width="260.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275.5" y="302.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275.5">Set queueFilled at capacity and wrap index</tspan></text>
+<rect x="211.2" y="342" width="128.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275.5" y="360.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275.5">MovieRender::draw</tspan></text>
+<rect x="153.6" y="404" width="243.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275.5" y="422.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275.5">loadGtmodeRenderAssets: active field 4</tspan></text>
+<rect x="166.1" y="478" width="218.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="275.5" y="496.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="275.5">pdimpeg::sendAudio on second RPC</tspan></text>
+<rect x="142.6" y="133.5" width="82.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="183.6" y="145.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="183.6">EU capacity 2</tspan></text>
+<rect x="287.9" y="133.5" width="113.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="344.8" y="145.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="344.8">JP or US capacity 3</tspan></text>
+<rect x="217.3" y="441" width="116.4" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="275.5" y="452.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="275.5">nonnegative active</tspan><tspan x="275.5" dy="13">frame outside Japan</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L535"><code>FrameQueue::commit()</code></a> locks <code>mutex</code>, increments <code>count</code>, sets <code>queueFilled = 1</code> the first time
+<code>count == capacity</code>, and wraps <code>index = (index + 1) % capacity</code>.</p>
+<h2 id="frame-queue-footprints-macroblock-saturation-and-audio-sync">Frame-queue footprints, macroblock saturation, and audio sync</h2>
+<h3 id="frame-queue-footprint-and-fill-boundary">Frame queue footprint and fill boundary</h3>
+<p>For a synthetic <code>640 × 448</code> RGBA movie frame, each frame occupies <code>640 * 448 * 4 = 1,146,880</code>
+bytes:</p>
+<ul>
+<li><strong>Europe (capacity 2):</strong> total queue storage is <code>2,293,760</code> bytes. Starting from <code>(count, index) = (0, 0)</code>, two <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L535"><code>FrameQueue::commit()</code></a> calls produce <code>(2, 0)</code> and set <code>queueFilled = 1</code>.</li>
+<li><strong>Japan and North America (capacity 3):</strong> total queue storage is <code>3,440,640</code> bytes. After two commits, <code>(count, index) = (2, 2)</code> and <code>queueFilled</code> remains <code>0</code> until the third commit.</li>
+</ul>
+<h3 id="macroblock-saturation-write_blocks">Macroblock saturation (<code>write_block.s</code>)</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/write_block.s#L10"><code>writeBlock__4mpegPUcPvi</code></a> (<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/write_block.s">write_block.s</a>) reads 768 bytes of
+signed 16-bit samples in <code>768 / 64 = 12</code> iterations and packs <code>12 * 32 = 384</code> clamped unsigned
+bytes into <code>[0, 255]</code>. On its prediction-add path:</p>
+<ul>
+<li>Prediction <code>250</code> plus residual <code>+10</code> sums to <code>260</code> and saturates to <code>255</code>.</li>
+<li>Prediction <code>4</code> plus residual <code>−7</code> sums to <code>−3</code> and saturates to <code>0</code>.</li>
+</ul>
+<h3 id="field-4-audio-synchronization-window-outside-japan">Field-4 audio synchronization window (outside Japan)</h3>
+<p>Outside Japan, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp#L20"><code>MpegSurface::open()</code></a> initializes <code>m_frame = -1</code>. On GS field 4,
+<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp#L162"><code>loadGtmodeRenderAssets()</code></a> reads <code>m_frame</code> and post-increments it, skipping <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_mpeg_rpc.cpp#L130"><code>pdimpeg::sendAudio()</code></a>
+(<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_mpeg_rpc.cpp">pdi_mpeg_rpc.cpp</a>) on the initial <code>−1</code>. On active
+nonnegative frames:</p>
+<ul>
+<li><strong>Europe (<code>40,000</code> µs/frame, margin <code>20,000</code> µs):</strong> frame <code>0</code> computes <code>start = 0</code>, skips subtracting <code>20,000</code> because <code>start &lt; margin</code>, and sends <code>[0, 60,000]</code> µs; frame <code>1</code> sends <code>[20,000, 100,000]</code> µs; frame <code>9</code> sends <code>[340,000, 420,000]</code> µs.</li>
+<li><strong>North America (margin <code>16,685</code> µs):</strong> frame <code>0</code> computes integer division <code>floor(2000000000 / 59933) + 16685 = 50,055</code> µs, sending <code>[0, 50,055]</code> µs.</li>
+</ul>
+<p>These bounds trace the EE RPC arguments rather than IOP playback latency (see
+<a href="findings--regional-revisions.html#movie-audio-starts-with-an-asymmetric-time-window">asymmetric movie audio window</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp"><code>src/core/movie/decoder_buffers.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L76"><code>mpeg::createDecoder()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L228"><code>mpeg::createInput()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L457"><code>mpeg::createFrames()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L535"><code>mpeg::FrameQueue::commit()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L143"><code>mpeg::runDecoder()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/decoder_buffers.cpp#L634"><code>mpegInitEu()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/movie/frame_queue.h"><code>include/core/movie/frame_queue.h</code></a>, <code>FrameCapacity</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/write_block.s"><code>src/core/movie/write_block.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/movie/write_block.s#L10"><code>writeBlock__4mpegPUcPvi</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/menu_movie_play.cpp"><code>src/core/menu/menu_movie_play.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/menu_movie_play.cpp#L148"><code>MovieRender::draw()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp"><code>src/core/menu/mpeg_surface.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp#L20"><code>MpegSurface::open()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/menu/mpeg_surface.cpp#L162"><code>loadGtmodeRenderAssets()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_mpeg_rpc.cpp"><code>src/core/system/pdi_mpeg_rpc.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/system/pdi_mpeg_rpc.cpp#L130"><code>pdimpeg::sendAudio()</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--awards-and-progression.html">&larr; 21. Award models, garage limits and championship draws</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="findings.html">23. Preservation findings &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Springs, tires and grip | Gran Turismo 3: A-Spec Technical Reference</title>
+<meta name="description" content="Each car stores four WheelState records mapped onto two axles by shifting the wheel index right one bit (wheel &gt;&gt; 1).">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/book/systems--wheel-load-and-wear.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/book/systems--wheel-load-and-wear.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Springs, tires and grip | Gran Turismo 3: A-Spec Technical Reference">
+<meta property="og:description" content="Each car stores four WheelState records mapped onto two axles by shifting the wheel index right one bit (wheel &gt;&gt; 1).">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Springs, tires and grip | Gran Turismo 3: A-Spec Technical Reference">
+<meta name="twitter:description" content="Each car stores four WheelState records mapped onto two axles by shifting the wheel index right one bit (wheel &gt;&gt; 1).">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Springs, tires and grip","description":"Each car stores four WheelState records mapped onto two axles by shifting the wheel index right one bit (wheel \u003e\u003e 1).","url":"https://virtualonno.github.io/turismo3/book/systems--wheel-load-and-wear.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 3: A-Spec","url":"https://virtualonno.github.io/turismo3/"},"image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","dateModified":"2027-01-01T20:16:35Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 3: A-Spec","item":"https://virtualonno.github.io/turismo3/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Springs, tires and grip","item":"https://virtualonno.github.io/turismo3/book/systems--wheel-load-and-wear.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 14. Springs, tires and grip</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 14</p>
+<h1 id="springs-tires-and-grip">Springs, tires and grip</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;14.&quot;;">
+<p>Each car stores four <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/car_physics.h#L26"><code>WheelState</code></a> records mapped onto two axles by shifting the wheel index right
+one bit (<code>wheel &gt;&gt; 1</code>). Vertical wheel load comes from suspension spring, damping and anti-roll
+equations in <a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp">suspension.cpp</a>, while longitudinal and lateral
+grip scale that load through tire wear curves (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h#L113"><code>FreshTireState</code></a> in
+<a href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h">dynamics_conductor.h</a>,
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp">tire_state.cpp</a>) and surface floors inside
+<a href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp">wheel_grip.cpp</a>.</p>
+<h2 id="suspension-and-wear-grip-flow">Suspension and wear-grip flow</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 566.6 370" width="566.6" height="370" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 108.1 58 C 108.1 80 117.8 80 117.8 102 L 117.8 109" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 224.5 58 C 224.5 80 334.4 80 334.4 102" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 385.3 58 C 385.3 80 499.9 80 499.9 102 L 499.9 109" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 499.9 139 L 499.9 146 C 499.9 168 303.3 168 303.3 190" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 303.3 220 L 303.3 264" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 303.3 294 C 303.3 310 406.7 310 406.7 326" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 334.4 146 C 334.4 168 87.9 168 87.9 190 L 87.9 220 C 87.9 242 115.4 242 115.4 264 L 115.4 294 C 115.4 310 159.9 310 159.9 326" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="75.3" y="14" width="181.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="166.3" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="166.3">CarStateSub::applySpring:</tspan><tspan x="166.3" dy="15">compare travel to upperLimit</tspan></text>
+<rect x="14" y="109" width="207.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="117.8" y="127.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="117.8">Zero load, return negative preload</tspan></text>
+<rect x="243.5" y="102" width="181.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="334.4" y="120.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="334.4">SuspensionParams::damping</tspan><tspan x="334.4" dy="15">then clamp load at zero</tspan></text>
+<rect x="279.3" y="14" width="212" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="385.3" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="385.3">initFreshTireState:</tspan><tspan x="385.3" dy="15">clearTenWords and validate limits</tspan></text>
+<rect x="447.2" y="109" width="105.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="499.9" y="127.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="499.9">FreshTireState</tspan></text>
+<rect x="118.9" y="190" width="368.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="303.3" y="208.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="303.3">applyWearGrip: disabled if maxWear zero or pitFlags AND 0x10</tspan></text>
+<rect x="146.4" y="264" width="313.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="303.3" y="282.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="303.3">Four wear multipliers floored by surfaceGrip index 11</tspan></text>
+<rect x="90.5" y="326" width="385.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="283.3" y="344.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="283.3">updateWheelGrip: load curve, wear, ride height, surface and angle</tspan></text>
+<rect x="92.9" y="71.5" width="40.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="112.9" y="83.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="112.9">above</tspan></text>
+<rect x="248.3" y="71.5" width="62.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="279.4" y="83.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="279.4">otherwise</tspan></text>
+<rect x="363.4" y="71.5" width="158.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="442.6" y="83.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="442.6">wear thresholds times 10000</tspan></text>
+<rect x="282.1" y="233.5" width="42.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="303.3" y="245.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="303.3">active</tspan></text>
+<rect x="177.5" y="159.5" width="67.2" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="211.1" y="171.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="211.1">wheel load</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp#L16"><code>initFreshTireState()</code></a> clears the 10-word <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h#L113"><code>FreshTireState</code></a> block (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp#L3"><code>clearTenWords()</code></a>), validates
+its threshold limits, and scales the preset wear breakpoints by 10,000. <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L13"><code>applyWearGrip()</code></a> exits
+immediately if <code>maxWear == 0</code> or pit flag <code>0x10</code> is set; otherwise it evaluates the piecewise wear
+curve, updates the signed progression code used for HUD tire temperature/wear display, and floors
+the multiplier against surface grip entry 11 before <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L58"><code>updateWheelGrip()</code></a> combines load curve, wear,
+ride height, surface and slip angle.</p>
+<h2 id="suspension-travel-stops-anti-roll-symmetry-and-tire-wear">Suspension travel stops, anti-roll symmetry, and tire wear</h2>
+<h3 id="full-extension-and-anti-roll-symmetry">Full extension and anti-roll symmetry</h3>
+<ol>
+<li><strong>Extension stop (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L102"><code>CarStateSub::applySpring()</code></a>):</strong> the early return triggers only on strict <code>travel &gt; upperLimit</code>. For <code>upperLimit = 1.0</code>, <code>travel = 1.25</code> and <code>preload = 40</code>, stored travel clamps to <code>1.0</code>, damper velocity and force zero out, spring force and return value equal <code>−40</code>, and wheel load is <code>0</code>. At exact <code>travel == 1.0</code>, the full spring and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L89"><code>SuspensionParams::damping()</code></a> equations still execute. At the compression stop, height clamps while velocity still subtracts the unclamped requested travel (see <a href="findings.html#full-suspension-extension-returns-negative-preload-with-zero-wheel-load">full extension return</a>).</li>
+<li><strong>Anti-roll (<a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L137"><code>antiRollForce()</code></a>):</strong> given left/right travel <code>0.25</code> and <code>0.75</code> with anti-roll coefficient <code>8</code>, the difference is <code>−0.5</code> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L137"><code>antiRollForce()</code></a> returns <code>-8 * 0.5^2 = -2</code>. Swapping left and right travels (<code>0.75</code> and <code>0.25</code>) negates the result to <code>+2</code>.</li>
+</ol>
+<h3 id="tire-wear-presets-progression-codes-and-surface-floors">Tire wear presets, progression codes and surface floors</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Signed wear coordinate</th><th class="align-right">Preset 1</th><th class="align-right">Preset 2</th><th class="align-right">Multiplier before floor</th><th class="align-right">Signed code</th></tr>
+</thead>
+<tbody>
+<tr><td>Synthetic below fresh (<code>initial - 1</code>)</td><td class="align-right">−20,001</td><td class="align-right">−20,001</td><td class="align-right"><code>1.00</code></td><td class="align-right"><code>−128</code></td></tr>
+<tr><td>Fresh start</td><td class="align-right">−20,000</td><td class="align-right">−20,000</td><td class="align-right"><code>0.94</code></td><td class="align-right"><code>−63</code></td></tr>
+<tr><td>Peak grip reached</td><td class="align-right">0</td><td class="align-right">0</td><td class="align-right"><code>1.00</code></td><td class="align-right"><code>0</code></td></tr>
+<tr><td>Warm plateau end</td><td class="align-right">80,000</td><td class="align-right">40,000</td><td class="align-right"><code>1.00</code></td><td class="align-right">—</td></tr>
+<tr><td>5% loss mark</td><td class="align-right">300,000</td><td class="align-right">150,000</td><td class="align-right"><code>0.95</code></td><td class="align-right"><code>64</code></td></tr>
+<tr><td>Maximum wear (30% loss)</td><td class="align-right">420,000</td><td class="align-right">210,000</td><td class="align-right"><code>0.70</code></td><td class="align-right"><code>127</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Trace preset 2 at wear coordinate <code>180,000</code> (halfway between worn <code>150,000</code> and maximum
+<code>210,000</code>, fraction <code>0.5</code>):</p>
+<ul>
+<li>Raw wear multiplier: <code>1 - 0.05 - 0.5 * (0.30 - 0.05) = 0.825</code>.</li>
+<li>Signed progression code: <code>int(0.5 * 63.9) + 64 = 31 + 64 = 95</code>.</li>
+<li>If surface grip index 11 is <code>0.90</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L13"><code>applyWearGrip()</code></a> raises the grip multiplier from <code>0.825</code> to <code>0.90</code> while leaving the signed progression code at <code>95</code>.</li>
+</ul>
+<p>For the synthetic below-range discontinuity at <code>−20,001</code> versus <code>−20,000</code>, see
+<a href="findings.html#a-tire-below-the-fresh-range-gets-a-different-grip-value-from-a-fresh-tire">below-range tire grip</a>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp"><code>src/core/race/suspension.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L102"><code>CarStateSub::applySpring()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L89"><code>SuspensionParams::damping()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/suspension.cpp#L137"><code>antiRollForce()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp"><code>src/core/race/battle_assist.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/battle_assist.cpp#L38"><code>configureRaceAssist()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp"><code>src/core/race/tire_state.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp#L3"><code>clearTenWords()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/tire_state.cpp#L16"><code>initFreshTireState()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp"><code>src/core/race/wheel_grip.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L13"><code>applyWearGrip()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/race/wheel_grip.cpp#L58"><code>updateWheelGrip()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h"><code>include/core/race/dynamics_conductor.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/include/core/race/dynamics_conductor.h#L113"><code>FreshTireState</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--engine-and-drivetrain.html">&larr; 13. Engine setup, drag and torque delivery</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--race-clock-and-rules.html">15. Race cadence, boost and lap records &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

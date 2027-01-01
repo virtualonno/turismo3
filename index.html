@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gran Turismo 3: A-Spec | matching decompilation and disassembly | PlayStation 2</title>
+<meta name="description" content="Gran Turismo 3: A-Spec (PS2) 100% matching decompilation and disassembly: Japan v1.01, USA v1.10, and Europe v2.00">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo3/">
+<meta property="og:url" content="https://virtualonno.github.io/turismo3/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gran Turismo 3: A-Spec | matching decompilation and disassembly | PlayStation 2">
+<meta property="og:description" content="Gran Turismo 3: A-Spec (PS2) 100% matching decompilation and disassembly: Japan v1.01, USA v1.10, and Europe v2.00">
+<meta property="og:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gran Turismo 3: A-Spec | matching decompilation and disassembly | PlayStation 2">
+<meta name="twitter:description" content="Gran Turismo 3: A-Spec (PS2) 100% matching decompilation and disassembly: Japan v1.01, USA v1.10, and Europe v2.00">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo3/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"Gran Turismo 3: A-Spec | matching decompilation and disassembly | PlayStation 2","description":"Gran Turismo 3: A-Spec (PS2) 100% matching decompilation and disassembly: Japan v1.01, USA v1.10, and Europe v2.00","url":"https://virtualonno.github.io/turismo3/","codeRepository":"https://github.com/virtualonno/turismo3","image":"https://virtualonno.github.io/turismo3/assets/social-preview.png","keywords":"gran-turismo-3, gt3, decomp, decompilation, matching-decompilation, reverse-engineering, playstation-2, ps2, emotion-engine, r5900, mips, cpp, c, game-preservation","dateModified":"2027-01-01T20:16:35Z"},{"@type":"WebSite","name":"Gran Turismo 3: A-Spec | matching decompilation and disassembly | PlayStation 2","url":"https://virtualonno.github.io/turismo3/"}]}</script>
+<link rel="stylesheet" href="book/style.css">
+</head>
+<body>
+<main class="page">
+<header class="maketitle">
+<h1 id="turismo-3">Gran Turismo 3: A-Spec</h1>
+<p class="doc-subtitle">Matching decompilation and disassembly &middot; PlayStation 2 &middot; 2027-01-01</p>
+<p class="doc-repo"><a href="https://github.com/virtualonno/turismo3">github.com/virtualonno/turismo3</a></p>
+<p class="doc-edition"><a href="book/complete.html">Single-page / print edition</a></p>
+</header>
+<section class="doc-preamble prose">
+<p>A matching decompilation and disassembly of <strong>Gran Turismo 3: A-Spec</strong> (<em>グランツーリスモ3 A-spec</em>, Polyphony Digital / Sony Computer Entertainment, 2001) for PlayStation 2. One source tree reproduces all 54 retail disc executables across three retail releases — Japan v1.01, North America v1.10, and Europe v2.00 — as 29 unique binaries covering all 6 Emotion Engine executables (3 boot ELFs + 3 loaded flat <code>CORE.GT3</code> images) and all 16 on-disc IOP <code>.IRX</code> drivers (23 unique regional binaries across 48 disc <code>.IRX</code> slots) in C++, C, MIPS R5900/VU0 and R3000A assembly, and VU0/VU1 microcode assembly, including the linked Sony PS2 SDK 2.2.2–2.2.4, <code>libgcc</code>/<code>libstdc++</code>, and <code>newlib</code> runtime modules.</p>
+</section>
+<nav class="toc" aria-label="Table of contents">
+<h2 id="contents">Contents</h2>
+<p class="toc-part">Reference</p>
+<ol class="toc-list">
+<li><a href="book/program-map.html"><span class="toc-title">Program map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">1</span></a></li>
+<li><a href="book/formats.html"><span class="toc-title">Disc files, containers and binary records</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">2</span></a></li>
+<li><a href="book/history.html"><span class="toc-title">Regional behavior</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">3</span></a></li>
+</ol>
+<p class="toc-part">Systems</p>
+<p class="toc-subpart">Platform and runtime</p>
+<ol class="toc-list">
+<li><a href="book/systems--boot-and-display.html"><span class="toc-title">Boot image selection and display</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">4</span></a></li>
+<li><a href="book/systems--volume-and-streaming.html"><span class="toc-title">Disc volumes and asset streaming</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">5</span></a></li>
+<li><a href="book/systems--allocation-and-lifetimes.html"><span class="toc-title">Arena ownership and free space</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">6</span></a></li>
+<li><a href="book/systems--controllers.html"><span class="toc-title">Pad negotiation and feedback</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">7</span></a></li>
+<li><a href="book/systems--memory-card-and-garage-save.html"><span class="toc-title">Card commands and saved records</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">8</span></a></li>
+<li><a href="book/systems--edition-selection.html"><span class="toc-title">Edition, language and physical units</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">9</span></a></li>
+</ol>
+<p class="toc-subpart">Rendering and environment</p>
+<ol class="toc-list">
+<li><a href="book/systems--pgl-gs-and-vector-units.html"><span class="toc-title">Graphics paths and vector uploads</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">10</span></a></li>
+<li><a href="book/systems--environment-maps.html"><span class="toc-title">Environment maps and reflection rendering</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">11</span></a></li>
+</ol>
+<p class="toc-subpart">Simulation, AI and rules</p>
+<ol class="toc-list">
+<li><a href="book/systems--course-and-collision.html"><span class="toc-title">Road samples, wall links and collision response</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">12</span></a></li>
+<li><a href="book/systems--engine-and-drivetrain.html"><span class="toc-title">Engine setup, drag and torque delivery</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">13</span></a></li>
+<li><a href="book/systems--wheel-load-and-wear.html"><span class="toc-title">Springs, tires and grip</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">14</span></a></li>
+<li><a href="book/systems--race-clock-and-rules.html"><span class="toc-title">Race cadence, boost and lap records</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">15</span></a></li>
+<li><a href="book/systems--driver-lines-and-pits.html"><span class="toc-title">Automatic driving, track limits and pits</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">16</span></a></li>
+<li><a href="book/systems--replay-camera-and-logger.html"><span class="toc-title">Replay images, camera distance and logger channels</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">17</span></a></li>
+</ol>
+<p class="toc-subpart">Audio and streaming</p>
+<ol class="toc-list">
+<li><a href="book/systems--car-sound.html"><span class="toc-title">Car instruments and SPU2 voice selection</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">18</span></a></li>
+<li><a href="book/systems--course-sound-and-streaming.html"><span class="toc-title">Course acoustics and the audio worker</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">19</span></a></li>
+</ol>
+<p class="toc-subpart">Menus, progression and media</p>
+<ol class="toc-list">
+<li><a href="book/systems--menu-pages-and-arcade.html"><span class="toc-title">Scripted pages, GT Mode and Arcade</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">20</span></a></li>
+<li><a href="book/systems--awards-and-progression.html"><span class="toc-title">Award models, garage limits and championship draws</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">21</span></a></li>
+<li><a href="book/systems--movie-playback.html"><span class="toc-title">IPU playback, scratchpad and presentation</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">22</span></a></li>
+</ol>
+<p class="toc-part">Investigations and findings</p>
+<ol class="toc-list">
+<li><a href="book/findings.html"><span class="toc-title">Preservation findings</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">23</span></a></li>
+<li><a href="book/findings--rng-and-prize-cars.html"><span class="toc-title">RNG, prize-car roulette, and reward draws</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">24</span></a></li>
+<li><a href="book/findings--regional-revisions.html"><span class="toc-title">Regional revision deltas (Japan v1.01, North America v1.10, Europe v2.00)</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">25</span></a></li>
+</ol>
+<p class="toc-part">Appendices</p>
+<ol class="toc-list">
+<li><a href="book/building.html"><span class="toc-title">Building and verifying the full-disc EE and IOP programs</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">A</span></a></li>
+<li><a href="book/build-identities.html"><span class="toc-title">Disc and executable identities</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">B</span></a></li>
+<li><a href="book/names.html"><span class="toc-title">Names and evidence</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">C</span></a></li>
+<li><a href="book/assembly.html"><span class="toc-title">Assembly provenance</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">D</span></a></li>
+<li><a href="book/kept-constructs.html"><span class="toc-title">Kept compiler constructs</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">E</span></a></li>
+<li><a href="book/loader-instruction-witnesses.html"><span class="toc-title">Loader instruction comparisons</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">F</span></a></li>
+</ol>
+<p class="toc-part">Index</p>
+<ol class="toc-list">
+<li><a href="book/index-symbols.html"><span class="toc-title">Symbol index</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">Idx</span></a></li>
+</ol>
+</nav>
+<section class="verification-ledger prose" aria-label="Verification">
+<h2>Verification</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Axis</th><th>Status</th><th>Measured scope</th></tr></thead>
+<tbody>
+<tr><td>Source matching</td><td class="ledger-status">verified</td><td>39,435 / 39,435 routines; 5,887,452 / 5,887,452 code bytes exact</td></tr>
+<tr><td>Linked-image parity</td><td class="ledger-status">verified</td><td>29 / 29 executables; 8,890,520 / 8,890,520 bytes identical</td></tr>
+<tr><td>Runtime parity</td><td class="ledger-status">verified</td><td>7 / 7 declared scenarios match retail in lockstep (3,220 steps compared)</td></tr>
+<tr><td>Symbol naming</td><td class="ledger-status">partial</td><td>38,878 / 39,435 routines; 1,788 / 1,802 data; 3,407 / 3,601 types named</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="figures" aria-label="Figures">
+<figure class="plate">
+<a href="assets/progress.png"><img src="assets/progress.png" alt="Matching progress" loading="eager"></a>
+<figcaption><strong>Figure 1:</strong> Matching progress.</figcaption>
+</figure>
+<figure class="plate">
+<a href="assets/naming.png"><img src="assets/naming.png" alt="Symbol naming" loading="lazy"></a>
+<figcaption><strong>Figure 2:</strong> Symbol naming.</figcaption>
+</figure>
+<p class="build-figures">Per-build figures: <a href="assets/builds/usa-v1.10/progress.png">usa-v1.10 · progress</a> &middot; <a href="assets/builds/japan-v1.01/progress.png">japan-v1.01 · progress</a> &middot; <a href="assets/builds/europe-v2.00/progress.png">europe-v2.00 · progress</a> &middot; <a href="assets/builds/usa-v1.10/naming.png">usa-v1.10 · naming</a> &middot; <a href="assets/builds/japan-v1.01/naming.png">japan-v1.01 · naming</a> &middot; <a href="assets/builds/europe-v2.00/naming.png">europe-v2.00 · naming</a></p>
+</section>
+<article class="prose doc-body">
+<h2 id="source-composition-and-verification">Source composition and verification</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Measure</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Executables reproduced byte-exactly</td><td><code>29/29</code> unique binaries covering all <code>54/54</code> retail disc executables: <code>6</code> EE (<code>SCPS_150.09</code>, <code>PBPX_955.03</code>, <code>SCES_502.94</code>, <code>CORE_JP</code>, <code>CORE_US</code>, <code>CORE_EU</code>) and <code>23</code> unique IOP <code>.IRX</code> binaries covering all <code>48</code> disc <code>.IRX</code> slots across Japan v1.01, North America v1.10, and Europe v2.00 (<code>7</code> Polyphony Digital + <code>9</code> Sony PS2 SDK modules; <code>9</code> byte-identical across all 3 releases, <code>7</code> unified with <code>-DVERSION_JP</code>)</td></tr>
+<tr><td>Exact routines across all 29 binaries</td><td><code>39,435 / 39,435</code> (<code>100%</code>: <code>36,944</code> EE + <code>2,491</code> IOP; <code>5,887,452 / 5,887,452</code> code bytes exact, <code>0</code> archive members, <code>0</code> differing bytes, <code>0</code> outside-routine bytes)</td></tr>
+<tr><td>Compiled C/C++ source units</td><td><code>1,087 / 1,145</code> (<code>94.9%</code>: <code>986</code> EE — <code>237</code> <code>.c</code>, <code>24</code> <code>.cc</code>, <code>725</code> <code>.cpp</code> — and <code>101</code> IOP <code>.c</code>)</td></tr>
+<tr><td>Retained game and PDI driver <code>.s</code>/<code>.S</code> units</td><td><code>13 / 1,145</code> (<code>11</code> EE game units with <code>0</code> numeric GPR operands + <code>2</code> IOP Polyphony Digital driver units <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/iop/pdi/libpdi/memcpy.s"><code>src/iop/pdi/libpdi/memcpy.s</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/iop/pdi/pdispu2/wait.s"><code>src/iop/pdi/pdispu2/wait.s</code></a>; every unit classified with binary witness in <a href="book/assembly.html">Assembly</a>)</td></tr>
+<tr><td>Sony SDK, newlib, and EE runtime <code>.s</code>/<code>.S</code> units</td><td><code>45 / 1,145</code> (listed separately in <a href="book/assembly.html">Assembly</a>, including the reviewed R5900 <code>libkernl</code> Timer 3 alarm kernel patch in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/core/lib/libkernl/kpatch_alarm.S"><code>src/core/lib/libkernl/kpatch_alarm.S</code></a>)</td></tr>
+<tr><td>VU0/VU1 microcode / synthetic <code>src/data/</code></td><td><code>0</code> data-only microcode assembly splits; <code>0</code> synthetic <code>src/data/</code> splits (VU0 and VU1 microprograms are assembled directly from reviewed <code>.vsm</code> sources in <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu0_microcode.vsm"><code>src/shared/vu0_microcode.vsm</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/src/shared/vu1_microcode.vsm"><code>src/shared/vu1_microcode.vsm</code></a> with <code>0</code> <code>.raw</code> instructions; the <code>libkernl</code> Timer 3 alarm kernel patch is assembled from source in <a href="book/assembly.html">Assembly</a>; the 16 IOP <code>.IRX</code> modules require <code>0</code> extracted retail binary payloads; only the regional startup images and reflection model remain extracted retail data in <a href="book/build-identities.html">Build identities</a>)</td></tr>
+<tr><td>Relocation shift check</td><td>Passes 256-byte shift across all <code>29/29</code> unique executables with all relocations resolved</td></tr>
+<tr><td>Runtime parity scope</td><td><code>7/7</code> EE lockstep scenarios (<code>3,220</code> steps) agree between rebuilt and retail executables: 180 frames each across all 3 boot loaders (<code>boot_usa_v1_10</code>, <code>boot_japan_v1_01</code>, <code>boot_europe_v2_00</code>), 60 frames each across all 3 flat <code>CORE.GT3</code> main game engines (<code>boot_core_usa_v1_10</code>, <code>boot_core_japan_v1_01</code>, <code>boot_core_europe_v2_00</code>) through full 16-module IOP initialization, and 2,500 frames of live Super Speedway 3D arcade racing on USA v1.10 (<code>arcade_race_3d_usa</code>, cold boot through menus into acceleration, analog steering sweeps, braking, and active 3D rendering; <code>4,102 / 36,944</code> live EE routines exercised); complete championships, regional race parity beyond USA v1.10, and standalone IOP emulation parity remain outside this runtime suite</td></tr>
+</tbody>
+</table>
+</div>
+<p>All 29 unique executables (covering all 54 retail disc executables) relink <strong>100% byte-exactly</strong> from compiled source objects and extracted retail inputs (<code>0</code> differing bytes, <code>0</code> outside-routine bytes, <code>0</code> prebuilt archive members). Matching proves the emitted bytes under the pinned Sony EE GCC <code>2.9-ee-991111-01</code> and IOP GCC <code>2.8.1</code> (Tool Chain 2.0) toolchains, not recovery of original source text or every identifier spelling: where the compiler does not uniquely decide a construct, the source is a reconstruction, and descriptive names are chosen where RTTI, strings, or published libraries do not supply them (<a href="book/names.html">Names</a>, <a href="book/kept-constructs.html">Compiler constructs</a>).</p>
+<h2 id="builds">Builds</h2>
+<h3 id="emotion-engine-executables-6--6">Emotion Engine executables (6 / 6)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Program</th><th>File</th><th>Disc serial</th><th>Region / release</th><th>Role</th><th class="align-right">Size (bytes)</th><th class="align-right">Routines</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>SCPS</code></td><td><code>SCPS_150.09</code></td><td><code>SCPS-15009</code></td><td>Japan v1.01 NTSC</td><td>Boot ELF</td><td class="align-right">276,244</td><td class="align-right">941</td><td class="cell-hash"><code>1e062b6f1a304f3920c259216841bd59de59187ff999b2ab2cdee89e7651eca2</code></td></tr>
+<tr><td><code>PBPX</code></td><td><code>PBPX_955.03</code></td><td><code>PBPX-95503</code></td><td>North America v1.10 NTSC</td><td>Boot ELF</td><td class="align-right">274,836</td><td class="align-right">913</td><td class="cell-hash"><code>00a9bec4b54ff2557c3f362de935d4416456f6a979bcd15db94ca500720c7d3b</code></td></tr>
+<tr><td><code>SCES</code></td><td><code>SCES_502.94</code></td><td><code>SCES-50294</code></td><td>Europe v2.00 PAL</td><td>Boot ELF</td><td class="align-right">273,172</td><td class="align-right">913</td><td class="cell-hash"><code>1d3a9010cda8f7b483b376ae6cfe08192f966246bfe2447024c1112f4219d8ee</code></td></tr>
+<tr><td><code>CORE_JP</code></td><td><code>CORE.GT3.bin</code></td><td><code>SCPS-15009</code></td><td>Japan v1.01 NTSC</td><td>Loaded CORE image</td><td class="align-right">2,413,379</td><td class="align-right">11,319</td><td class="cell-hash"><code>c6751d29f32ba9f87372fd75b54573c1f9686727e423375ea01ed1de6dd98536</code></td></tr>
+<tr><td><code>CORE_US</code></td><td><code>CORE.GT3.bin</code></td><td><code>PBPX-95503</code></td><td>North America v1.10 NTSC</td><td>Loaded CORE image</td><td class="align-right">2,437,603</td><td class="align-right">11,414</td><td class="cell-hash"><code>e7a00af1e924711e2441c9c0c00ad3a1f4b3f8b251cafac644a94d059abf3645</code></td></tr>
+<tr><td><code>CORE_EU</code></td><td><code>CORE.GT3.bin</code></td><td><code>SCES-50294</code></td><td>Europe v2.00 PAL</td><td>Loaded CORE image</td><td class="align-right">2,444,163</td><td class="align-right">11,444</td><td class="cell-hash"><code>5c685f61acc0033003ca70ea3d5bcf87e86d0b61a4ebbb99c1376596a0649ade</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="iop-irx-modules-23-unique-binaries--48-disc-slots">IOP <code>.IRX</code> modules (23 unique binaries / 48 disc slots)</h3>
+<p>All 16 on-disc <code>.IRX</code> modules are byte-identical between North America v1.10 and Europe v2.00; 9 are byte-identical across all three releases (<code>PADMAN</code>, <code>LIBSD</code>, <code>PDI1394</code>, <code>LIBPDI</code>, <code>MTAPMAN</code>, <code>PDICDVD</code>, <code>SIO2MAN</code>, <code>MEM2MB</code>, <code>MEMCLEAR</code>), and 7 diverge in Japan v1.01 (<code>ILINK</code>, <code>MCMAN</code>, <code>USBD</code>, <code>PDISPU2</code>, <code>PDIUSB</code>, <code>PDISTR</code>, <code>MCSERV</code>, built from the same source tree via <code>-DVERSION_JP</code>). Every module&#39;s per-release size and SHA-256 digest are pinned in <a href="book/build-identities.html#iop-relocatable-modules-irx">Build identities</a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Module group</th><th>Modules</th><th class="align-right">Unique binaries / disc slots</th><th class="align-right">Exact routines</th></tr>
+</thead>
+<tbody>
+<tr><td>7 Polyphony Digital IOP <code>.IRX</code> drivers</td><td><code>LIBPDI</code>, <code>PDICDVD</code>, <code>PDI1394</code>, <code>PDISPU2</code>, <code>PDIUSB</code>, <code>PDISTR</code>, <code>MEMCLEAR</code></td><td class="align-right">10 / 21</td><td class="align-right">606</td></tr>
+<tr><td>9 Sony PS2 SDK IOP <code>.IRX</code> drivers</td><td><code>ILINK</code>, <code>MCMAN</code>, <code>PADMAN</code>, <code>USBD</code>, <code>LIBSD</code>, <code>MTAPMAN</code>, <code>MCSERV</code>, <code>SIO2MAN</code>, <code>MEM2MB</code></td><td class="align-right">13 / 27</td><td class="align-right">1,885</td></tr>
+<tr><td><strong>IOP total</strong></td><td><strong>All 16 on-disc <code>.IRX</code> modules</strong></td><td class="align-right"><strong>23 / 48</strong></td><td class="align-right"><strong>2,491</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>Each boot loader enters at <code>0x01000008</code>, shows its startup sequence on GS page <code>0x50000</code>, selects and RSA/SHA-512-verifies <code>CORE.GT3</code>, inflates and copies its flat load records into lower Emotion Engine RAM starting at <code>0x00100000</code>, shuts down its devices, and hands control to CORE at <code>0x00100008</code> through <code>_ExecPS2</code> with <code>&quot;hot&quot;</code> in <code>argv</code>. CORE loads its 16 IOP <code>.IRX</code> drivers, mounts <code>gt3.vol</code>, and drives race physics, AI, vehicle and course sound, PGL/GS/VU graphics, menus, garage and progression state, movie playback, controllers, i.LINK, memory cards, and the linked Sony runtime libraries. Conditional source blocks express only evidenced regional differences; an <code>#else</code> arm does not denote a fixed default region.</p>
+<p>All 6 Emotion Engine executables and all 16 on-disc <code>.IRX</code> modules are reconstructed byte-exact from source. Disc archives (<code>GT3.VOL</code>), IOP replacement images (<code>IOPRP222.IMG</code>/<code>IOPRP224.IMG</code>), courses, cars, movies, and extracted retail binary payloads remain on the reader&#39;s own media and are excluded from this repository. Run <code>sh build.sh --help</code> (using <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/config/gt3/assets.tsv"><code>config/gt3/assets.tsv</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo3/blob/master/config/gt3/builds.tsv"><code>config/gt3/builds.tsv</code></a>, and the per-unit tables under <code>config/gt3/</code>) to reproduce both EE ELFs/<code>CORE.GT3</code> images and all 23 unique IOP <code>.IRX</code> binaries from reader-supplied <code>ee-gcc 2.9-ee-991111-01</code> and <code>iop-gcc 2.8.1</code> (Tool Chain 2.0) binaries and SDK headers; see <a href="book/building.html">Build and verification</a> and <a href="book/build-identities.html">Build identities</a> for standalone inputs, SHA-256 digests, period compiler recipes, and linker layout rules. <code>.github/workflows/verify.yml</code> publishes the committed objdiff match reports from verified local builds without compiling in CI.</p>
+<h2 id="technical-book--documentation">Technical Book &amp; Documentation</h2>
+<p>The book traces control from the boot ELF handoff through every CORE subsystem alongside 38 source-verified and emulator-backed preservation findings, dedicated RNG/prize-car and regional revision dossiers, and full cross-edition behavior tables.</p>
+<ul>
+<li><a href="book/program-map.html">Program map</a></li>
+<li><a href="book/building.html">Build and verification</a></li>
+<li><a href="book/build-identities.html">Build identities</a></li>
+<li><a href="book/formats.html">Formats</a></li>
+<li><a href="book/history.html">Regional behavior</a></li>
+<li><a href="book/findings.html">Preservation findings</a>
+<ul>
+<li><a href="book/findings--rng-and-prize-cars.html">RNG, prize-car roulette, and reward draws</a></li>
+<li><a href="book/findings--regional-revisions.html">Regional revision deltas (Japan v1.01, North America v1.10, Europe v2.00)</a></li>
+</ul>
+</li>
+<li><a href="book/names.html">Names</a></li>
+<li><a href="book/assembly.html">Assembly</a></li>
+<li><a href="book/kept-constructs.html">Compiler constructs</a></li>
+<li><a href="book/loader-instruction-witnesses.html">Loader instruction comparisons</a></li>
+</ul>
+<h3 id="subsystem-chapters">Subsystem chapters</h3>
+<ul>
+<li><a href="book/systems--boot-and-display.html">Boot and display</a></li>
+<li><a href="book/systems--volume-and-streaming.html">Volume and streaming</a></li>
+<li><a href="book/systems--allocation-and-lifetimes.html">Allocation and lifetimes</a></li>
+<li><a href="book/systems--controllers.html">Controllers and link</a></li>
+<li><a href="book/systems--memory-card-and-garage-save.html">Memory card and garage save</a></li>
+<li><a href="book/systems--edition-selection.html">Edition selection</a></li>
+<li><a href="book/systems--pgl-gs-and-vector-units.html">PGL, GS and vector units</a></li>
+<li><a href="book/systems--environment-maps.html">Environment maps</a></li>
+<li><a href="book/systems--course-and-collision.html">Course and collision</a></li>
+<li><a href="book/systems--engine-and-drivetrain.html">Engine and drivetrain</a></li>
+<li><a href="book/systems--wheel-load-and-wear.html">Wheel load and wear</a></li>
+<li><a href="book/systems--race-clock-and-rules.html">Race clock and rules</a></li>
+<li><a href="book/systems--driver-lines-and-pits.html">Driver lines and pits</a></li>
+<li><a href="book/systems--replay-camera-and-logger.html">Replay, camera and logger</a></li>
+<li><a href="book/systems--car-sound.html">Car sound</a></li>
+<li><a href="book/systems--course-sound-and-streaming.html">Course sound and streaming</a></li>
+<li><a href="book/systems--menu-pages-and-arcade.html">Menu pages and arcade</a></li>
+<li><a href="book/systems--awards-and-progression.html">Awards and progression</a></li>
+<li><a href="book/systems--movie-playback.html">Movie playback</a></li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>Original software: <strong>Gran Turismo 3: A-Spec</strong> © 2001 Sony Computer Entertainment, developed by Polyphony Digital. No retail disc images, executables, Sony SDK archives, or compiler binaries are in this repository; original software and Sony&#39;s PlayStation SDK remain their respective owners&#39;.</p>
+<p>The material authored here (reconstructed source text, names, comments, documentation, and build configuration) is licensed under both the Viral Public License (<a href="https://github.com/virtualonno/turismo3/blob/master/LICENSE-VPL">LICENSE-VPL</a>) and the Source Seppuku License (<a href="https://github.com/virtualonno/turismo3/blob/master/LICENSE-SSL">LICENSE-SSL</a>). That grant covers only what is authored here; the original software and Sony&#39;s PlayStation SDK remain their respective owners&#39;.</p>
+</article>
+</main>
+</body>
+</html>
