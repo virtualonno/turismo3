@@ -152,7 +152,7 @@ All three retail boot loaders render visibly distinct disclaimer screens: Japan 
 Basis: source, build-diff, runtime
 Builds: japan-v1.01; usa-v1.10; europe-v2.00
 Proof: `include/gt3/edition.h`, `GT3_STARTUP_IMAGE_SCEI`, `GT3_STARTUP_IMAGE_SCEE`, `GT3_PAL_VIDEO`; `include/core/system/video_mode.h`, `VideoHeight`; `src/loader/splash.cpp`, `Boot::displayThread()`, `Boot::drawSlide()`, `slides`.
-Figure: (a) gt3-boot-jp-f149; (b) gt3-boot-us-f149; (c) gt3-boot-eu-f123
+Figure: (a) gt3-boot-jp-frame149; (b) gt3-boot-us-frame149; (c) gt3-boot-eu-frame123
 
 ### Movie audio starts with an asymmetric time window
 

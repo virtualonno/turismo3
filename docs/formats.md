@@ -3,7 +3,7 @@
 `SYSTEM.CNF` selects each release's boot ELF. On the North American v1.10 disc, the root directory
 holds 21 files: `PBPX_955.03`, `CORE.GT3`, `IOPRP224.IMG`, 16 IRX modules, `SYSTEM.CNF` and the
 3,876,222,976-byte volume `GT3.VOL`. Japanese and European disc root counts were not independently
-censused here. `GT3.VOL` is mounted by CORE after handoff and is separate from the boot ELF and
+counted here. `GT3.VOL` is mounted by CORE after handoff and is separate from the boot ELF and
 `CORE.GT3`.
 
 ## CORE.GT3 container
@@ -11,8 +11,8 @@ censused here. `GT3.VOL` is mounted by CORE after handoff and is separate from t
 [Boot::CoreImage](../src/loader/core.cpp) reads `CORE.GT3` as little-endian bytes. Its first two
 bytes hold a little-endian unsigned version number inspected by `DiskSource::version()`
 ([disk_source.cpp](../src/loader/disk_source.cpp)) and `MCardSource::version()`
-([card_source.cpp](../src/loader/card_source.cpp)) before any inflation occurs (for example,
-bytes `03 01` decode to `0x0103 = 259`).
+([card_source.cpp](../src/loader/card_source.cpp)) before any inflation occurs (across all three
+retail discs, bytes `01 01` decode to `0x0101 = 257`).
 
 | On-disc offset | Width | Field and use |
 | --- | ---: | --- |

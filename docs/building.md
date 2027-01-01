@@ -161,11 +161,14 @@ Three distinct comparison layers establish different properties:
    byte-exact covering all `54/54` disc executables, `0` differing bytes), and verifies that
    shifting all 29 images by `256` bytes resolves every relocation cleanly.
 3. **Bounded runtime comparison:** executes original and rebuilt EE executables under the same disc,
-   video standard, cache configuration and step cap (180 frames across all three boot loaders —
-   `boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00` — and 60 frames across all three flat
-   `CORE.GT3` main game engines — `boot_core_usa_v1_10`, `boot_core_japan_v1_01`,
-   `boot_core_europe_v2_00`), comparing program counter, display hash, graphics counters, module
-   loads, console log, dirty memory and memory diagnostics (`6/6` EE lockstep parity). Recorded runs
-   exercise `2,017` live routines through full 16-module IOP initialization across all six EE
-   executables; gameplay beyond startup and standalone IOP emulation parity remain outside this
-   runtime suite (see [observed loader execution](history.md#observed-loader-execution)).
+   video standard, cache configuration and step cap — 180 frames across all three boot loaders
+   (`boot_usa_v1_10`, `boot_japan_v1_01`, `boot_europe_v2_00`), 60 frames across all three flat
+   `CORE.GT3` main game engines (`boot_core_usa_v1_10`, `boot_core_japan_v1_01`,
+   `boot_core_europe_v2_00`), and 2,500 frames of live Super Speedway 3D arcade racing on USA v1.10
+   (`arcade_race_3d_usa`, cold boot through menus into launch, analog steering sweeps, braking, and
+   active 3D rendering) — comparing program counter, display hash, graphics counters, module loads,
+   console log, dirty memory and memory diagnostics (`7/7` EE lockstep parity, `3,220` steps).
+   Recorded runs exercise `4,102 / 36,944` live EE routines through full 16-module IOP
+   initialization and live 3D racing; complete championships, regional race parity beyond USA
+   v1.10, and standalone IOP emulation parity remain outside this runtime suite (see
+   [observed loader execution](history.md#observed-loader-execution)).

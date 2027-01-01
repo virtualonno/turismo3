@@ -102,15 +102,16 @@ modules require zero extracted retail binary payloads.
 
 ## Tool Chain 2.0 binaries and reference archives
 
-The EE C and C++ drivers share the `ee-gcc` executable, while `ee-as` is checked independently. All
-16 IOP `.IRX` modules build under the paired Sony DTL-S13010 Tool Chain 2.0 `iop-gcc 2.8.1`
-compiler and `iop-as` assembler. The four EE Tool Chain 2.0 static archives below are reference
-libraries used for comparison and archive resolution; listing a reference archive does not establish
-which individual members each executable links.
+The EE C and C++ drivers share the Sony DTL-S13010 `ee-gcc` compiler driver ELF (179,540 bytes;
+staged as `ee-gcc.bin` beside a Linux `ld-2.3.6.so` launcher script on modern hosts), while `ee-as`
+is checked independently. All 16 IOP `.IRX` modules build under the paired Sony DTL-S13010 Tool
+Chain 2.0 `iop-gcc 2.8.1` compiler and `iop-as` assembler. The four EE Tool Chain 2.0 static
+archives below are reference libraries used for comparison and archive resolution; listing a
+reference archive does not establish which individual members each executable links.
 
 | File | Role | SHA-256 |
 | --- | --- | --- |
-| `ee-gcc` (DTL-S13010, `2.9-ee-991111-01`) | EE C and C++ compiler driver | `56207e4adb2723fbad10d5c55d1787a842b90deb590d0eb3c204118a2d167ecd` |
+| `ee-gcc` / `ee-gcc.bin` (DTL-S13010, `2.9-ee-991111-01`, 179,540 B ELF) | EE C and C++ compiler driver ELF | `6a62eab1ed09fb36e14d2b11e3aa60e9fb659fc11789d983d6b37504a85a673e` |
 | `ee-as` (Tool Chain 2.0) | R5900 assembler | `cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03` |
 | `iop-gcc` (DTL-S13010, `2.8.1`) | IOP MIPS I R3000A C compiler driver | `dc6d434b0683035cd5b1f8df6ed0746bfba57b59fd44a04dc8044c83112e8686` |
 | `iop-as` (Tool Chain 2.0) | MIPS I R3000A assembler | `1886a69827cd1f6aaef4b2514def6ee8e1c7a0725dd076851d519e8028531243` |
