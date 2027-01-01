@@ -1,5 +1,4 @@
 #include <eetypes.h>
-#include "gt3/compiler.h"
 #include "core/camera/shot_bank.h"
 #include "core/camera/shot_car.h"
 #include "core/camera/shot_state.h"
@@ -48,7 +47,7 @@ EnvmapCameraState *initEnvmapCamera(EnvmapCameraState *camera) {
 }
 }
 
-void applyEnvmapCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+void applyEnvmapCameraMatrix(unsigned int camera, unsigned long, u_long128) {
     pglMultiplyMatrix(reinterpret_cast<const EnvmapView *>(camera)->matrix);
 }
 

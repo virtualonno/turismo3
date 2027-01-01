@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
 #include "core/race/dynamics_conductor_modes.h"
@@ -132,11 +131,11 @@ extern "C" void stepLicenseCars(DynamicsConductor *race) {
 
 int menuStubReturnThreeOne(void) { return 3; }
 
-ee_u64 licenseConductorModeId(void) {
+unsigned long licenseConductorModeId(void) {
     return 2;
 }
 
-ee_u64 licenseConductorRuleFlag(void) {
+unsigned long licenseConductorRuleFlag(void) {
     return 1;
 }
 

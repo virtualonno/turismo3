@@ -10,7 +10,7 @@ struct ResultPanelIndex {
     int index;
 };
 
-inline ee_u64 resultPanelIndex(unsigned int panel) {
+inline unsigned long resultPanelIndex(unsigned int panel) {
     return ((ResultPanelIndex *)panel)->index;
 }
 

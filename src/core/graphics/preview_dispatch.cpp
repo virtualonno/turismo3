@@ -3,7 +3,6 @@
 #include "core/graphics/pgl.h"
 #include "core/menu/page_manager.h"
 #include "core/system/video_mode.h"
-#include "gt3/compiler.h"
 
 __asm__(".section .data\n"
         ".balign 16\n"

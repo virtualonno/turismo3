@@ -12,7 +12,6 @@
 enum { solitaireStatusOffset = GT3_SOLITAIRE_STATUS_OFFSET };
 
 #ifdef RACE_SOLITAIRE_OWNER
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "game/RaceSolitaireInformation.h"
 
@@ -110,20 +109,20 @@ inline void SolitaireState::setStatus(int value) {
 
 // Regional overlay status accessors read the edition-specific state slot.
 #if GT3_REPLAY_FULL_CAR_SETTINGS
-inline ee_u64 examinationOverlayCounterEu(unsigned int param_0) {
+inline unsigned long examinationOverlayCounterEu(unsigned int param_0) {
     return ((RaceOverlayCounter *)param_0)->count;
 }
 #elif GT3_REPLAY_GHOST_TRANSMISSION
-inline ee_u64 solitaireOverlayStateUs(unsigned int param_0) {
+inline unsigned long solitaireOverlayStateUs(unsigned int param_0) {
     return ((RaceOverlayState *)param_0)->state;
 }
 #else
-inline ee_u64 solitaireRaceFlagJp(unsigned int param_0) {
+inline unsigned long solitaireRaceFlagJp(unsigned int param_0) {
     return ((SolitaireRaceFlag *)param_0)->flag;
 }
 #endif
 
-inline ee_u64 solitaireDisplayBase(unsigned int param_0) {
+inline unsigned long solitaireDisplayBase(unsigned int param_0) {
     return (int)(param_0 + 0xc8c0);
 }
 #endif

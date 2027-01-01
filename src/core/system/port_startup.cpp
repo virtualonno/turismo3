@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "gt3/edition_manifest.h"
 #include "core/garage/garage_records.h"
 #include "core/garage/garage_car_list.h"
@@ -126,8 +125,8 @@ int resumePortTransfer() {
     return 1;
 }
 
-ee_u64 isPortResyncPending(void) {
-    return (ee_s64)portResyncReady ^ 1;
+unsigned long isPortResyncPending(void) {
+    return (long)portResyncReady ^ 1;
 }
 
 int connectionState() {
@@ -138,7 +137,7 @@ void requestPortStop() {
     pendingPortCommand = 0x81;
 }
 
-ee_u64 isPortCommandComplete(void) {
+unsigned long isPortCommandComplete(void) {
     return portCommandState == 129;
 }
 
@@ -368,11 +367,11 @@ PortFlags *mappedPortFlags(int port) {
     return 0;
 }
 
-ee_u64 isPortInPrimaryGroup(unsigned int param_0) {
+unsigned long isPortInPrimaryGroup(unsigned int param_0) {
     return activePortMap->groupAt(param_0) == 1;
 }
 
-ee_u64 isPortInSecondaryGroup(unsigned int param_0) {
+unsigned long isPortInSecondaryGroup(unsigned int param_0) {
     return activePortMap->groupAt(param_0) == 2;
 }
 

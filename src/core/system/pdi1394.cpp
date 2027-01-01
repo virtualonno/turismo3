@@ -1,6 +1,5 @@
 #define PDI1394_IMPLEMENTATION
 #pragma implementation "link_protocol.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/menu/page_manager.h"
 #include "core/system/link_client.h"
@@ -30,7 +29,7 @@ struct LinkProtocolView {
     int nodes[8], groups[8];
 };
 
-ee_u64 linkNodeMatchesGroup(unsigned int linkAddr, unsigned int nodeIndex, ee_u64 group);
+unsigned long linkNodeMatchesGroup(unsigned int linkAddr, unsigned int nodeIndex, unsigned long group);
 void beginLinkPacket(unsigned int linkAddr, unsigned int packetType);
 void sortNodes(int *nodes, unsigned char *ids, int count);
 int nodeIdGreater(const unsigned char *a, const unsigned char *b, int size);
@@ -105,12 +104,12 @@ int pdi1394::getLocalGroup() const {
     return localGroup;
 }
 
-ee_u64 linkNodeMatchesGroup(unsigned int linkAddr, unsigned int nodeIndex, ee_u64 group) {
+unsigned long linkNodeMatchesGroup(unsigned int linkAddr, unsigned int nodeIndex, unsigned long group) {
     int nodeGroup = reinterpret_cast<const LinkProtocolView *>(linkAddr)->groups[nodeIndex];
     if (group == 3) {
-        return (ee_u64)(int)((unsigned int)nodeGroup - 1) < 2;
+        return (unsigned long)(int)((unsigned int)nodeGroup - 1) < 2;
     }
-    return (ee_u64)nodeGroup == group;
+    return (unsigned long)nodeGroup == group;
 }
 
 void pdi1394::sendGroup(int group) {

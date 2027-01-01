@@ -10,8 +10,6 @@
 
 #include "core/garage/setting_archive.h"
 
-#include "gt3/compiler.h"
-
 #include "gt3/edition.h"
 
 RaceModeDatabase::RaceModeDatabase() : modes(0), details(0), mode(0), detail(0) {}

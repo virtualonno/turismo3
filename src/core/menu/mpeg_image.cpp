@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/menu/anchored_quad.h"
 #include "gt3/edition.h"
 #include "core/menu/mpeg_image_ops.h"

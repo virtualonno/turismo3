@@ -23,7 +23,6 @@
 #include "core/system/video_mode.h"
 #include "core/system/virtual_slot.h"
 #include "game/RaceOrganization.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "logger_graph_controls.h"
 #include "logger_session.h"

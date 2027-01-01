@@ -1,6 +1,5 @@
 #include "gt3/edition.h"
 #if GT3_MULTIPLAYER_CONDUCTOR
-#include "gt3/compiler.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
 #include "core/race/dynamics_conductor_modes.h"
@@ -20,7 +19,7 @@ void applyCarOptions(DynamicsConductor *, int, int *, int *, int *, int *);
 
 DynamicsConductorBattleMP::DynamicsConductorBattleMP() {}
 
-ee_u64 battleMpCourseMode(unsigned int param_0) {
+unsigned long battleMpCourseMode(unsigned int param_0) {
     return (int)*(unsigned int *)(*(unsigned char **)(unsigned char *)(unsigned int)param_0 + 8);
 }
 
@@ -71,7 +70,7 @@ extern "C" void battleMPUpdatePits(DynamicsConductor *race) {
     race->updatePits();
 }
 
-ee_u64 battleMpFinishFlag(unsigned int param_0) {
+unsigned long battleMpFinishFlag(unsigned int param_0) {
     return *(unsigned char *)(unsigned char *)(param_0 + 0xe362);
 }
 

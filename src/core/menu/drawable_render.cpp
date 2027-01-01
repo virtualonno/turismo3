@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/graphics/pgl.h"
 #include "core/graphics/surface.h"
 #include "core/menu/anchored_quad.h"
@@ -367,7 +366,7 @@ float anchoredItemDepth(unsigned int item) {
     return reinterpret_cast<AnchoredItemView *>(item)->depth;
 }
 
-ee_u64 anchoredItemFlags(unsigned int item) {
+unsigned long anchoredItemFlags(unsigned int item) {
     return (int)reinterpret_cast<AnchoredItemView *>(item)->flags;
 }
 

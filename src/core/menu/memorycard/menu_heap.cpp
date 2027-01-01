@@ -9,7 +9,6 @@
 #include "core/garage/garage_car_list.h"
 #include "core/menu/memorycard_control_type.h"
 #include "core/menu/memorycard/layer.h"
-#include "gt3/compiler.h"
 #include "core/menu/object.h"
 #include "core/system/video_mode.h"
 #include "core/system/virtual_slot.h"
@@ -225,7 +224,7 @@ struct MenuItemSlotState {
     unsigned int value;
 };
 
-ee_u64 memorycardLayerMenuItemDefaultFlag(void) {
+unsigned long memorycardLayerMenuItemDefaultFlag(void) {
     return 1;
 }
 

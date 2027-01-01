@@ -302,7 +302,7 @@ void RaceBarMeter::draw(void *ctx, int carIndex) {
 }
 
 struct MeterTextureRegisters {
-    ee_u64 tex0, tex1;
+    u_long tex0, tex1;
 };
 
 struct MeterTextureBinding {
@@ -316,11 +316,11 @@ struct MeterTextureSlot {
 };
 
 // Reset MMIN and MTBA when binding the bar texture.
-ee_u64 raceBarMeterBindTexEnv(unsigned int meter, unsigned int environment) {
+u_long raceBarMeterBindTexEnv(unsigned int meter, unsigned int environment) {
     MeterTextureBinding *texture = reinterpret_cast<MeterTextureBinding *>(environment);
     MeterTextureRegisters *registers = texture->registers;
     reinterpret_cast<MeterTextureSlot *>(meter)->texture = texture;
-    ee_u64 tex1 = registers->tex1 & ~0x1e0UL;
+    u_long tex1 = registers->tex1 & ~0x1e0UL;
     registers->tex1 = tex1;
     return tex1;
 }

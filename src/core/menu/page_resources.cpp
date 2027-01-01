@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/menu/find_named.h"
 #include "core/menu/item_state.h"
 #include "core/menu/object.h"
@@ -262,7 +261,7 @@ void *PageResources::findItem(const char *name) const {
 
 } // namespace gt2k_menu
 
-ee_u64 findPageChildItem(unsigned int resources) {
+unsigned long findPageChildItem(unsigned int resources) {
     gt2k_menu::ResourcePage *page = static_cast<gt2k_menu::ResourcePage *>(
         reinterpret_cast<gt2k_menu::PageResources *>(resources)->page);
     if (page == 0) {

@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/matrix_shot.h"
 #include "core/camera/rotation_damper.h"
@@ -114,9 +113,9 @@ void MatrixShot::start(ShotState *, float seconds) {
     stopped = 0;
 }
 
-ee_u64 advanceMatrixShotTrigger(unsigned int cameraPtr) {
+unsigned long advanceMatrixShotTrigger(unsigned int cameraPtr) {
     MatrixShotTriggerState *trigger = reinterpret_cast<MatrixShotTriggerState *>(cameraPtr);
-    bool active = (ee_s64)(signed char)trigger->stage < 1;
+    bool active = (long)(signed char)trigger->stage < 1;
     unsigned char stage = trigger->stage;
     if (!active) {
         return 0;
@@ -255,7 +254,7 @@ int matrixCameraReturnThree(void) { return 3; }
 
 int matrixCameraReturnBufSize(void) { return 16384; }
 
-ee_u64 matrixCameraChangeReason(void) {
+unsigned long matrixCameraChangeReason(void) {
     return 0;
 }
 
@@ -267,11 +266,11 @@ extern "C" void applyMatrixFrustum(ZoomProjection *camera, const float *frustum)
     applyZoom(camera, frustum);
 }
 
-void applyMatrixCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+void applyMatrixCameraMatrix(unsigned int camera, unsigned long, uint128_t) {
     pglMultiplyMatrix(reinterpret_cast<const MatrixShot *>(camera)->matrix);
 }
 
-ee_u64 matrixCameraTriggerState(unsigned int camera) {
+unsigned long matrixCameraTriggerState(unsigned int camera) {
     return reinterpret_cast<const MatrixShot *>(camera)->stopped;
 }
 
@@ -283,19 +282,19 @@ float matrixCameraWeight(void) {
     return 1.0f;
 }
 
-ee_u64 matrixCameraCanCut(void) {
+unsigned long matrixCameraCanCut(void) {
     return 0;
 }
 
-ee_u64 matrixCameraInTransition(void) {
+unsigned long matrixCameraInTransition(void) {
     return 1;
 }
 
-ee_u64 matrixCameraIsVisible(void) {
+unsigned long matrixCameraIsVisible(void) {
     return 1;
 }
 
-ee_u64 matrixCameraIsActive(void) {
+unsigned long matrixCameraIsActive(void) {
     return 1;
 }
 

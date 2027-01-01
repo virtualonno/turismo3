@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/camera_motion.h"
 #include "core/camera/onboard_camera.h"
 #include "core/camera/onboard_view.h"
@@ -451,7 +450,7 @@ extern "C" void applyShotFrustum(ZoomProjection *camera, const float *frustum) {
     applyZoom(camera, frustum);
 }
 
-void applyOnBoardCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+void applyOnBoardCameraMatrix(unsigned int camera, unsigned long, uint128_t) {
     pglMultiplyMatrix(reinterpret_cast<const OnBoardCamera *>(camera)->transform);
 }
 
@@ -467,7 +466,7 @@ void CameraSelector::selectPair(int value) {
     select(value);
 }
 
-ee_u64 onBoardCameraShotCount(unsigned int camera) {
+unsigned long onBoardCameraShotCount(unsigned int camera) {
     return reinterpret_cast<const OnBoardCamera *>(camera)->sequence->scene->list->count;
 }
 
@@ -697,7 +696,7 @@ void selectOnBoardCameraView(unsigned int camera, unsigned int index) {
     findNextTrackShot(reinterpret_cast<TrackShotCamera *>(camera), 0, 0);
 }
 
-ee_u64 onBoardCameraIsShotBlocked(void) {
+unsigned long onBoardCameraIsShotBlocked(void) {
     return 0;
 }
 
@@ -746,15 +745,15 @@ float onBoardCameraWeight(void) {
     return 0.0f;
 }
 
-ee_u64 onBoardCameraCanCut(unsigned int camera) {
+unsigned long onBoardCameraCanCut(unsigned int camera) {
     return ((const OnBoardCameraState *)camera)->canCut;
 }
 
-ee_u64 onBoardCameraInTransition(void) {
+unsigned long onBoardCameraInTransition(void) {
     return 1;
 }
 
-ee_u64 onBoardCameraIsVisible(void) {
+unsigned long onBoardCameraIsVisible(void) {
     return 1;
 }
 
@@ -762,7 +761,7 @@ unsigned long cameraStubReturnZeroTwo(void) { return 0; }
 
 unsigned long cameraStubReturnZeroThree(void) { return 0; }
 
-ee_u64 onBoardCameraSelectedIndex(unsigned int camera) {
+unsigned long onBoardCameraSelectedIndex(unsigned int camera) {
     return ((const OnBoardCameraState *)camera)->index;
 }
 
@@ -770,11 +769,11 @@ void setOnBoardCameraFlag(unsigned int camera, unsigned int enabled) {
     ((OnBoardCameraState *)camera)->flag = enabled;
 }
 
-ee_u64 onBoardCameraFlag(unsigned int camera) {
+unsigned long onBoardCameraFlag(unsigned int camera) {
     return ((const OnBoardCameraState *)camera)->flag;
 }
 
-ee_u64 onBoardCameraTarget(unsigned int camera) {
+unsigned long onBoardCameraTarget(unsigned int camera) {
     return ((const OnBoardCameraState *)camera)->target;
 }
 

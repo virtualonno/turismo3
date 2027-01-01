@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/system/heap_operations.h"
 #include "loader/inflate.h"
 #include "core/menu/anchored_quad.h"
@@ -270,7 +269,7 @@ void setWidgetColorIndex(unsigned int image, unsigned int textures) {
     return;
 }
 
-ee_u64 widgetColorIndex(unsigned int image) {
+unsigned long widgetColorIndex(unsigned int image) {
     return reinterpret_cast<int>(reinterpret_cast<const MenuImage *>(image)->textures);
 }
 

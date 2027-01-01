@@ -1,7 +1,6 @@
 #ifdef __GNUG__
 #pragma implementation "RaceTireModel.h"
 #endif
-#include "gt3/compiler.h"
 #include "ps2_hw.h"
 #include "core/graphics/surface.h"
 #include "core/graphics/ee_math.h"

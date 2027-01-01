@@ -4,7 +4,6 @@
 #define GT3_EMIT_RACE_PS2_BASE_RTTI
 #include <float.h>
 #include "ee_hw.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/camera/shot_bank.h"
 #include "core/graphics/flare.h"
@@ -599,7 +598,7 @@ float raceStatsFloatAt(unsigned int music, unsigned int cue) {
     return reinterpret_cast<const RacePlayback *>(music)->delays[cue];
 }
 
-ee_u64 raceStatsWordAt(unsigned int music, unsigned int cue) {
+unsigned long raceStatsWordAt(unsigned int music, unsigned int cue) {
     return reinterpret_cast<const RacePlayback *>(music)->triggered[cue];
 }
 
@@ -680,23 +679,23 @@ void stopRaceMusicIfNeeded(void *music) {
     reinterpret_cast<RaceMusic *>(music)->reset(1.0f);
 }
 
-ee_u64 racePs2StatsWord97c0(unsigned int race) {
+unsigned long racePs2StatsWord97c0(unsigned int race) {
     return reinterpret_cast<const ConsoleRace *>(race)->stopRequested;
 }
 
-ee_u64 racePs2ParticlePoolPtr(unsigned int race) {
+unsigned long racePs2ParticlePoolPtr(unsigned int race) {
     return (int)reinterpret_cast<ConsoleRace *>(race)->flare;
 }
 
-ee_u64 racePs2InputOffsetBca4(unsigned int race) {
+unsigned long racePs2InputOffsetBca4(unsigned int race) {
     return (int)reinterpret_cast<ConsoleRace *>(race)->bodies;
 }
 
-ee_u64 racePs2InputOffsetBc90(unsigned int race) {
+unsigned long racePs2InputOffsetBc90(unsigned int race) {
     return (int)&reinterpret_cast<ConsoleRace *>(race)->sparks;
 }
 
-ee_u64 racePs2InputOffsetBc30(unsigned int race) {
+unsigned long racePs2InputOffsetBc30(unsigned int race) {
     return (int)&reinterpret_cast<ConsoleRace *>(race)->particles;
 }
 

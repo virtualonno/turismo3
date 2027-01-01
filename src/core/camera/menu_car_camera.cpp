@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/menu_car_camera.h"
 #include "core/camera/showroom_camera.h"
 #include "core/camera/zoom_projection.h"
@@ -350,7 +349,7 @@ void MenuCarCamera::updateOrbit() {
     trackTarget(rotation.y, rotationMotion[1], rotationMotion[2], rotationMotion[3]);
 }
 
-ee_u64 menuCarCameraTargetPtr(unsigned int camera) {
+unsigned long menuCarCameraTargetPtr(unsigned int camera) {
     return (int)&reinterpret_cast<MenuCarCamera *>(camera)->angles.y;
 }
 
@@ -358,7 +357,7 @@ float menuCarCameraTargetZ(unsigned int camera) {
     return reinterpret_cast<const MenuCarCamera *>(camera)->angles.y.position;
 }
 
-ee_u64 menuCarCameraMode(unsigned int camera) {
+unsigned long menuCarCameraMode(unsigned int camera) {
     return reinterpret_cast<const MenuCarCamera *>(camera)->mode;
 }
 
@@ -398,11 +397,11 @@ unsigned long cameraOffsetAddr88(unsigned int camera) {
     return (unsigned long)(long)(int)&reinterpret_cast<MenuCarCamera *>(camera)->target.z;
 }
 
-ee_u64 menuCarCameraFocusPtr(unsigned int camera) {
+unsigned long menuCarCameraFocusPtr(unsigned int camera) {
     return (int)&reinterpret_cast<MenuCarCamera *>(camera)->target.y;
 }
 
-ee_u64 menuCarCameraEyePtr(unsigned int camera) {
+unsigned long menuCarCameraEyePtr(unsigned int camera) {
     return (int)&reinterpret_cast<MenuCarCamera *>(camera)->target.x;
 }
 

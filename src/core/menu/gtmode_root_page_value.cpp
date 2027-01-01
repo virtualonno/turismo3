@@ -2,7 +2,6 @@
 #include "core/garage/tuning_garage.h"
 #include "core/menu/menu_entry.h"
 #include "core/menu/records_menu_arg.h"
-#include "gt3/compiler.h"
 #include <string.h>
 #include "core/menu/operator_base.h"
 #include "core/menu/smart_index_double_range.h"
@@ -16,7 +15,7 @@ struct ArcadeStateValue {
     int value;
 };
 
-ee_u64 gtmodeRootPageValue(unsigned int param_0) {
+unsigned long gtmodeRootPageValue(unsigned int param_0) {
     return ((ArcadeStateValue *)param_0)->value;
 }
 

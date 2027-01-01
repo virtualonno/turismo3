@@ -1,6 +1,5 @@
 #include <stdlib.h>
 #include <string.h>
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/garage/garage_car_info.h"
 #include "core/menu/operator_base.h"
@@ -735,11 +734,11 @@ void destroyGarageButtonList(void *obj, int flags) {
     }
 }
 
-ee_u64 garageButtonSortHolder(unsigned int objectAddr) {
+unsigned long garageButtonSortHolder(unsigned int objectAddr) {
     return (int)*(unsigned int *)(unsigned char *)(objectAddr + 948);
 }
 
-ee_u64 garageButtonIndex(unsigned int objectAddr) {
+unsigned long garageButtonIndex(unsigned int objectAddr) {
     return (int)*(unsigned int *)(unsigned char *)(objectAddr + 356);
 }
 

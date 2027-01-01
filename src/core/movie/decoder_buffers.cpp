@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/movie/picture.h"
 #include "core/movie/input_dma.h"
@@ -125,11 +124,11 @@ int startSequence(Decoder *decoder, const int *size) {
 
 } // namespace mpeg
 
-ee_u64 mpegPlayerPosition(unsigned int param_0) {
+unsigned long mpegPlayerPosition(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 24);
 }
 
-ee_u64 mpegPlayerFrameCount(unsigned int param_0) {
+unsigned long mpegPlayerFrameCount(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 28);
 }
 

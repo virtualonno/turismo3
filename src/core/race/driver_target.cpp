@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/race/r5900_math.h"
 #include "core/race/solitaire_layout.h"
@@ -30,8 +29,8 @@ int conductorIsLinkedCourse(unsigned race);
 float brakingMargin(DriverLine *) __asm__("driverLineBrakingMargin__Fv");
 int wrapLinePoint(int point, int count) __asm__("driverLineWrapPointIndex__FUlUl");
 
-ee_u64 driverLineWrapPointIndex(ee_u64 param_0, ee_u64 param_1) {
-    ee_u64 val_1;
+unsigned long driverLineWrapPointIndex(unsigned long param_0, unsigned long param_1) {
+    unsigned long val_1;
 
     val_1 = param_0;
     return val_1 != param_1 ? val_1 : 0;

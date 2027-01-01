@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
 #include "core/race/dynamics_conductor.h"
@@ -6,7 +5,7 @@
 #include <string.h>
 
 int isInMainRunLineRange(CourseLineAccessor *self, float dist, int margin);
-extern ee_u64 conductorCountdownFrames(unsigned int conductor);
+extern unsigned long conductorCountdownFrames(unsigned int conductor);
 extern "C" void updatePitSlotsFrom(DynamicsConductor *race, int first);
 
 int DynamicsConductor::carInPosition(int rank) const {
@@ -131,7 +130,7 @@ int normalizeCarGap(DynamicsConductor *race, int first, int second, float *dista
     return laps;
 }
 
-ee_u64 conductorHasActiveRace(void) {
+unsigned long conductorHasActiveRace(void) {
     return 1;
 }
 
@@ -141,17 +140,17 @@ unsigned long menuStubZeroB(void) { return 0; }
 
 unsigned long menuStubZeroC(void) { return 0; }
 
-ee_u64 conductorRaceFinishedFlag(unsigned int conductor) {
+unsigned long conductorRaceFinishedFlag(unsigned int conductor) {
     return reinterpret_cast<const DynamicsConductor *>(conductor)->isReplay;
 }
 
-ee_u64 conductorDefaultPenalty(void) {
+unsigned long conductorDefaultPenalty(void) {
     return 0;
 }
 
-ee_u64 conductorHasRaceSession(unsigned int conductor) {
-    ee_u64 remaining = conductorCountdownFrames(conductor);
-    return (ee_s64)remaining > 0;
+unsigned long conductorHasRaceSession(unsigned int conductor) {
+    unsigned long remaining = conductorCountdownFrames(conductor);
+    return (long)remaining > 0;
 }
 
 int menuStubNegOne(void) { return -1; }
@@ -186,7 +185,7 @@ RaceLimits *conductorLimitsPtr(unsigned int conductor) {
     return &((DynamicsConductor *)conductor)->limits;
 }
 
-ee_u64 conductorTimingStatePtr(unsigned int conductor) {
+unsigned long conductorTimingStatePtr(unsigned int conductor) {
     return reinterpret_cast<int>(reinterpret_cast<DynamicsConductor *>(conductor)->pairHistory);
 }
 
@@ -241,7 +240,7 @@ PitLane *conductorPitLanePtr(unsigned int conductor) {
     return &((DynamicsConductor *)conductor)->pitLane;
 }
 
-ee_u64 conductorDefaultResult(void) {
+unsigned long conductorDefaultResult(void) {
     return 0;
 }
 
@@ -263,7 +262,7 @@ struct ConductorEntryHeaderView {
 };
 
 #if GT3_MULTIPLAYER_CONDUCTOR
-ee_u64 conductorEntryHeaderPtr(unsigned int conductor) {
+unsigned long conductorEntryHeaderPtr(unsigned int conductor) {
     return reinterpret_cast<int>(reinterpret_cast<ConductorEntryHeaderView *>(conductor)->entryHeader);
 }
 #endif

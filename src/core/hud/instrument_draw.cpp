@@ -20,7 +20,6 @@
 #include "core/system/virtual_slot.h"
 #include "display_object_lifetime.h"
 #include "display_text_format.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "instrument_text.h"
 #include "notice_label.h"

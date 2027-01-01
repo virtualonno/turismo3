@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/graphics/ee_math.h"
 #include "core/ai/course_line.h"
 #include "core/race/dynamics_conductor.h"
@@ -92,17 +91,17 @@ void resetCarControlLine(CarControl *control, int line) {
     resetIndexPair(reinterpret_cast<signed char *>(control));
 }
 
-ee_u64 driverLineIsPitMode(unsigned int driverLine) {
+unsigned long driverLineIsPitMode(unsigned int driverLine) {
     return reinterpret_cast<const DriverLine *>(driverLine)->index == 4;
 }
 
-ee_u64 driverLineRunPointCount(unsigned int driverLine, unsigned int runIndex) {
+unsigned long driverLineRunPointCount(unsigned int driverLine, unsigned int runIndex) {
     const CourseLineAccessor *accessor =
         reinterpret_cast<const CourseLineAccessor *>(reinterpret_cast<const DriverLine *>(driverLine)->lane);
     return accessor->courseLines->lines[runIndex]->count;
 }
 
-ee_u64 driverLineRunPoints(unsigned int driverLine, unsigned int runIndex) {
+unsigned long driverLineRunPoints(unsigned int driverLine, unsigned int runIndex) {
     const CourseLineAccessor *accessor =
         reinterpret_cast<const CourseLineAccessor *>(reinterpret_cast<const DriverLine *>(driverLine)->lane);
     return reinterpret_cast<int>(accessor->courseLines->lines[runIndex]->points);

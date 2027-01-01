@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
 #include "core/race/race_display_event_types.h"
@@ -73,15 +72,15 @@ extern "C" void singlePlayerUpdatePits(DynamicsConductor *race) {
     race->updatePits();
 }
 
-ee_u64 singlePlayerFinishFlag(unsigned int conductor) {
+unsigned long singlePlayerFinishFlag(unsigned int conductor) {
     return reinterpret_cast<const DynamicsConductor *>(conductor)->limits.battleFinishFlag;
 }
 
-ee_u64 singlePlayerModeFlagA(void) {
+unsigned long singlePlayerModeFlagA(void) {
     return 1;
 }
 
-ee_u64 singlePlayerModeFlagB(void) {
+unsigned long singlePlayerModeFlagB(void) {
     return 1;
 }
 

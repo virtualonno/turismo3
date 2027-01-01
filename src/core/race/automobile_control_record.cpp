@@ -2,7 +2,6 @@
 #pragma implementation "race_input.h"
 #endif
 #define GT3_AUTOMOBILE_CONTROL_RECORD_OWNER
-#include "gt3/compiler.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/race/ghost_view.h"
 #include "core/race/race_entry.h"
@@ -480,7 +479,7 @@ int resetSolitaireReplayBuffer(void *buffer, int) {
     return size;
 }
 
-ee_u64 hasGhostRecordData(unsigned int streamPtr) {
+unsigned long hasGhostRecordData(unsigned int streamPtr) {
     return *reinterpret_cast<unsigned char * const *>(streamPtr) != 0;
 }
 
@@ -545,7 +544,7 @@ void GhostRecordSlot::read(void *input) {
     buffer.read(input);
 }
 
-ee_u64 controlRecordCursor(unsigned int slotPtr) {
+unsigned long controlRecordCursor(unsigned int slotPtr) {
     return reinterpret_cast<const GhostRecordSlot *>(slotPtr)->initialized;
 }
 

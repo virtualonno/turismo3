@@ -112,7 +112,7 @@ inline void RaceDisplay::setDisplayState(int value) {
     displayState = value;
 }
 
-inline ee_u64 raceDisplayReplayObject(unsigned int param_0) {
+inline unsigned long raceDisplayReplayObject(unsigned int param_0) {
     return (int)(param_0 + 0xa3fc);
 }
 #else

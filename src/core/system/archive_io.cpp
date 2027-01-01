@@ -1,5 +1,4 @@
 #include "ee_hw.h"
-#include "gt3/compiler.h"
 #include "core/system/database_io.h"
 #include "core/system/host_file.h"
 #include "core/system/rofs.h"

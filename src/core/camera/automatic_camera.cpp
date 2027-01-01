@@ -1,5 +1,4 @@
 #include <eetypes.h>
-#include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/automatic_camera_state.h"
 #include "core/camera/variable_camera_base.h"
@@ -237,9 +236,9 @@ bool AutomaticShot::placeBeside(MapCar *car, RaceCourse *track, float) {
     return !failed;
 }
 
-ee_u64 claimAutomaticCameraActive(unsigned int camera) {
+unsigned long claimAutomaticCameraActive(unsigned int camera) {
     VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
-    ee_u64 claimed;
+    unsigned long claimed;
 
     if (state->active != 0) {
         claimed = 1;
@@ -252,7 +251,7 @@ ee_u64 claimAutomaticCameraActive(unsigned int camera) {
 
 int cameraReplayReturnThree(void) { return 3; }
 
-ee_u64 automaticCameraFlags(unsigned int camera) {
+unsigned long automaticCameraFlags(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
 
@@ -260,7 +259,7 @@ extern "C" void applyAutomaticFrustum(ZoomProjection *camera, const float *frust
     applyZoom(camera, frustum);
 }
 
-void applyAutomaticCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+void applyAutomaticCameraMatrix(unsigned int camera, unsigned long, u_long128) {
     pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
@@ -270,11 +269,11 @@ float automaticCameraWeight(void) {
 
 unsigned long cameraReplayNoValue(void) { return 0; }
 
-ee_u64 automaticCameraInTransition(void) {
+unsigned long automaticCameraInTransition(void) {
     return 1;
 }
 
-ee_u64 automaticCameraIsVisible(void) {
+unsigned long automaticCameraIsVisible(void) {
     return 1;
 }
 

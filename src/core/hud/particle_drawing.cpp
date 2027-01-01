@@ -9,7 +9,6 @@
 #include "core/system/pdistd_heap.h"
 #include "core/system/virtual_slot.h"
 #include "core/system/vu0_random.h"
-#include "gt3/compiler.h"
 #include "core/system/rtti_runtime.h"
 
 extern "C" {
@@ -119,7 +118,7 @@ static const SurfaceDebris surfaceDebris[7] = {
 
 void drawParticleSegment(float *start, float *end, float width, unsigned int color);
 unsigned int particleTrailColor(ParticleTrail *trail);
-ee_u64 allocParticleNode(unsigned int rendererAddr);
+unsigned long allocParticleNode(unsigned int rendererAddr);
 
 extern "C" void initializeTrail__FUlPfT1ffT1fi(TrailRecord *trail, float *position, float *velocity, float mass,
                                                 float radius, float *plane, float lifetime, int type) {
@@ -424,7 +423,7 @@ void emitSparks(ParticleRenderer *renderer, float *position, float *direction, f
     }
 }
 
-ee_u64 allocParticleNode(unsigned int rendererAddr) {
+unsigned long allocParticleNode(unsigned int rendererAddr) {
     ParticleRenderer *renderer = reinterpret_cast<ParticleRenderer *>(rendererAddr);
     Particle *node = static_cast<Particle *>(renderer->freeList);
     if (!node) {

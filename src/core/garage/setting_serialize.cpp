@@ -4,7 +4,6 @@
 #include "core/garage/setting_archive.h"
 #include "core/system/class_info_storage.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/system/rtti_runtime.h"
 
@@ -206,13 +205,13 @@ void registerSetting() {
     new (&g_settingClassInfo) Serialize::ClassInfo(settingClassName, &settingOps);
 }
 
-void setSettingSerializeTimestamp(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 496) = param_1;
+void setSettingSerializeTimestamp(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 496) = param_1;
     return;
 }
 
-ee_u64 settingSerializeTimestamp(unsigned int param_0) {
-    return *(ee_u64 *)(unsigned char *)(param_0 + 496);
+unsigned long settingSerializeTimestamp(unsigned int param_0) {
+    return *(unsigned long *)(unsigned char *)(param_0 + 496);
 }
 
 void SettingArchive::assign(const CarEquipmentState *car) {

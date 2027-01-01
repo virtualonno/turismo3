@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_bindings.h"
 #include "core/race/preset_race.h"
@@ -211,7 +210,7 @@ void RaceInformation::resetGridSeed() {
 
 extern "C" void *identityRaceInformation(void *player) { return player; }
 
-ee_u64 raceInfoSlotOptions(unsigned int info) {
+unsigned long raceInfoSlotOptions(unsigned int info) {
     return (int)((RaceInfoSlotConfig *)info)->options;
 }
 

@@ -13,7 +13,6 @@
 #include "core/race/race_entry.h"
 #include "core/race/race_units.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_bindings.h"
 #include <string.h>

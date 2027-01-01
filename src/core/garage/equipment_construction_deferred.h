@@ -27,7 +27,7 @@ inline int equipmentCarRecordValue246(const void *parts) {
     return equipmentCarRecord(parts)->rawF6;
 }
 
-inline ee_u64 equipmentSaveTag(unsigned int param_0) {
+inline unsigned long equipmentSaveTag(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 480);
 }
 
@@ -36,11 +36,11 @@ inline void setEquipmentSaveTag(unsigned int param_0, unsigned int param_1) {
     return;
 }
 
-inline ee_u64 carEquipmentsPackedSize(void) {
+inline unsigned long carEquipmentsPackedSize(void) {
     return 464;
 }
 
-inline ee_u64 equipmentConditionFlags(unsigned int param_0) {
+inline unsigned long equipmentConditionFlags(unsigned int param_0) {
     return *(unsigned short *)(unsigned char *)(param_0 + 18);
 }
 
@@ -49,7 +49,7 @@ inline void setEquipmentConditionFlags(unsigned int param_0, unsigned int param_
     return;
 }
 
-inline ee_u64 equipmentHeaderFlags(unsigned int param_0) {
+inline unsigned long equipmentHeaderFlags(unsigned int param_0) {
     return *(unsigned short *)(unsigned char *)(param_0 + 16);
 }
 
@@ -105,7 +105,7 @@ inline int carWidth(const void *parts) {
 
 #endif
 
-inline ee_u64 equipmentHasSpecialFlag(unsigned int param_0) {
+inline unsigned long equipmentHasSpecialFlag(unsigned int param_0) {
     return equipmentCarFlags((const void *)param_0) & 1;
 }
 
@@ -117,100 +117,100 @@ inline int equipmentCarFlag2(const void *parts) {
     return (equipmentCarFlags(parts) >> 2) & 1;
 }
 
-inline ee_u64 equipmentPaintId(unsigned int param_0) {
+inline unsigned long equipmentPaintId(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 8);
 }
 
-inline ee_u64 equipmentColorIndex(unsigned int param_0) {
+inline unsigned long equipmentColorIndex(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 12);
 }
 
-inline ee_u64 equipmentCarId(unsigned int param_0) {
-    return *(ee_u64 *)(unsigned char *)(unsigned int)param_0;
+inline unsigned long equipmentCarId(unsigned int param_0) {
+    return *(unsigned long *)(unsigned char *)(unsigned int)param_0;
 }
 
-inline void setEquipmentPartId24(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 24) = param_1;
+inline void setEquipmentPartId24(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 24) = param_1;
     return;
 }
 
-inline void setEquipmentPartId40(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 40) = param_1;
+inline void setEquipmentPartId40(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 40) = param_1;
     return;
 }
 
-inline void setEquipmentPartId48(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 48) = param_1;
+inline void setEquipmentPartId48(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 48) = param_1;
     return;
 }
 
-inline void setEquipmentPartId88(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 88) = param_1;
+inline void setEquipmentPartId88(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 88) = param_1;
     return;
 }
 
-inline void setEquipmentPartId96(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 96) = param_1;
+inline void setEquipmentPartId96(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 96) = param_1;
     return;
 }
 
-inline void setEquipmentPartId112(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 112) = param_1;
+inline void setEquipmentPartId112(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 112) = param_1;
     return;
 }
 
-inline void setEquipmentPartId128(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 128) = param_1;
+inline void setEquipmentPartId128(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 128) = param_1;
     return;
 }
 
-inline void setEquipmentPartId136(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 136) = param_1;
+inline void setEquipmentPartId136(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 136) = param_1;
     return;
 }
 
-inline void setEquipmentPartId144(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 144) = param_1;
+inline void setEquipmentPartId144(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 144) = param_1;
     return;
 }
 
-inline void setEquipmentPartId152(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 152) = param_1;
+inline void setEquipmentPartId152(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 152) = param_1;
     return;
 }
 
-inline void setEquipmentPartId176(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 176) = param_1;
+inline void setEquipmentPartId176(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 176) = param_1;
     return;
 }
 
-inline void setEquipmentPartId184(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 184) = param_1;
+inline void setEquipmentPartId184(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 184) = param_1;
     return;
 }
 
-inline void setEquipmentPartId192(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 192) = param_1;
+inline void setEquipmentPartId192(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 192) = param_1;
     return;
 }
 
-inline void setEquipmentPartId200(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 200) = param_1;
+inline void setEquipmentPartId200(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 200) = param_1;
     return;
 }
 
-inline void setEquipmentPartId208(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 208) = param_1;
+inline void setEquipmentPartId208(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 208) = param_1;
     return;
 }
 
-inline void setEquipmentWheelPartId(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 232) = param_1;
+inline void setEquipmentWheelPartId(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 232) = param_1;
     return;
 }
 
 inline void clearEquipmentWheelSlot(unsigned int param_0) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 232) = 0;
+    *(unsigned long *)(unsigned char *)(param_0 + 232) = 0;
     return;
 }
 
@@ -220,14 +220,14 @@ inline void resetEquipmentPair(unsigned long *car, unsigned long key) {
     car[20] = key;
 }
 
-inline void installEquipmentLsd(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 80) = param_1;
+inline void installEquipmentLsd(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 80) = param_1;
     loadLsdDefaultSettings((EntryCarSpec *)param_0);
     return;
 }
 
-inline void installEquipmentSuspension(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 72) = param_1;
+inline void installEquipmentSuspension(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 72) = param_1;
     loadSuspensionDefaultSettings((EntryCarSpec *)param_0);
     return;
 }
@@ -238,38 +238,38 @@ inline void installTurbine(EntryOptions *car, unsigned long key) {
     loadTurbineDefaultSettings(reinterpret_cast<EntryCarSpec *>(car));
 }
 
-inline void installEquipmentCenterDiff(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 120) = param_1;
+inline void installEquipmentCenterDiff(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 120) = param_1;
     resetAeroDownforceSettings((EntryCarSpec *)param_0);
     return;
 }
 
-inline void installEquipmentBrakeController(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 32) = param_1;
+inline void installEquipmentBrakeController(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 32) = param_1;
     resetBrakeControllerSettings((EntryCarSpec *)param_0);
     return;
 }
 
-inline void installEquipmentGearbox(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 64) = param_1;
+inline void installEquipmentGearbox(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 64) = param_1;
     loadGearboxSettings((EntryCarSpec *)param_0);
     return;
 }
 
-inline void installEquipmentAero(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 56) = param_1;
+inline void installEquipmentAero(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 56) = param_1;
     resetCenterDiffSettings((EntryCarSpec *)param_0);
     return;
 }
 
-inline void installEquipmentFrontTire(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 216) = param_1;
+inline void installEquipmentFrontTire(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 216) = param_1;
     loadStabilityControlDefaultSettings((EntryCarSpec *)param_0);
     return;
 }
 
-inline void installEquipmentRearTire(unsigned int param_0, ee_u64 param_1) {
-    *(ee_u64 *)(unsigned char *)(param_0 + 224) = param_1;
+inline void installEquipmentRearTire(unsigned int param_0, unsigned long param_1) {
+    *(unsigned long *)(unsigned char *)(param_0 + 224) = param_1;
     loadTractionControlDefaultSettings((EntryCarSpec *)param_0);
     return;
 }
@@ -552,15 +552,15 @@ inline int gearSettingsValue17(const void *parts) {
     return gearSettings(parts)->gearCount;
 }
 
-inline ee_u64 equipmentGearRatioAt(unsigned int param_0, unsigned int param_1) {
+inline unsigned long equipmentGearRatioAt(unsigned int param_0, unsigned int param_1) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + (param_1 << 2) + 240);
 }
 
-inline ee_u64 equipmentAutoGearLevel(unsigned int param_0) {
+inline unsigned long equipmentAutoGearLevel(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 272);
 }
 
-inline ee_u64 equipmentFinalDriveRatio(unsigned int param_0) {
+inline unsigned long equipmentFinalDriveRatio(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 276);
 }
 
@@ -568,155 +568,155 @@ inline int gearSettingsValue40(const void *parts) {
     return gearSettings(parts)->ratiosFollowSpeed;
 }
 
-inline ee_u64 equipmentSettingAt428(unsigned int param_0) {
+inline unsigned long equipmentSettingAt428(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 428);
 }
 
-inline ee_u64 equipmentSettingAt280(unsigned int param_0) {
+inline unsigned long equipmentSettingAt280(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 280);
 }
 
-inline ee_u64 equipmentSettingAt284(unsigned int param_0) {
+inline unsigned long equipmentSettingAt284(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 284);
 }
 
-inline ee_u64 equipmentSettingAt288(unsigned int param_0) {
+inline unsigned long equipmentSettingAt288(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 288);
 }
 
-inline ee_u64 equipmentSettingAt292(unsigned int param_0) {
+inline unsigned long equipmentSettingAt292(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 292);
 }
 
-inline ee_u64 equipmentSettingAt296(unsigned int param_0) {
+inline unsigned long equipmentSettingAt296(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 296);
 }
 
-inline ee_u64 equipmentSettingAt300(unsigned int param_0) {
+inline unsigned long equipmentSettingAt300(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 300);
 }
 
-inline ee_u64 equipmentSettingAt304(unsigned int param_0) {
+inline unsigned long equipmentSettingAt304(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 304);
 }
 
-inline ee_u64 equipmentSettingAt308(unsigned int param_0) {
+inline unsigned long equipmentSettingAt308(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 308);
 }
 
-inline ee_u64 equipmentSettingAt312(unsigned int param_0) {
+inline unsigned long equipmentSettingAt312(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 312);
 }
 
-inline ee_u64 equipmentSettingAt316(unsigned int param_0) {
+inline unsigned long equipmentSettingAt316(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 316);
 }
 
-inline ee_u64 equipmentSettingAt320(unsigned int param_0) {
+inline unsigned long equipmentSettingAt320(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 320);
 }
 
-inline ee_u64 equipmentSettingAt364(unsigned int param_0) {
+inline unsigned long equipmentSettingAt364(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 364);
 }
 
-inline ee_u64 equipmentSettingAt368(unsigned int param_0) {
+inline unsigned long equipmentSettingAt368(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 368);
 }
 
-inline ee_u64 equipmentSettingAt372(unsigned int param_0) {
+inline unsigned long equipmentSettingAt372(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 372);
 }
 
-inline ee_u64 equipmentSettingAt376(unsigned int param_0) {
+inline unsigned long equipmentSettingAt376(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 376);
 }
 
-inline ee_u64 equipmentSettingAt380(unsigned int param_0) {
+inline unsigned long equipmentSettingAt380(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 380);
 }
 
-inline ee_u64 equipmentSettingAt384(unsigned int param_0) {
+inline unsigned long equipmentSettingAt384(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 384);
 }
 
-inline ee_u64 equipmentSettingAt388(unsigned int param_0) {
+inline unsigned long equipmentSettingAt388(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 388);
 }
 
-inline ee_u64 equipmentSettingAt392(unsigned int param_0) {
+inline unsigned long equipmentSettingAt392(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 392);
 }
 
-inline ee_u64 equipmentSettingAt324(unsigned int param_0) {
+inline unsigned long equipmentSettingAt324(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 324);
 }
 
-inline ee_u64 equipmentSettingAt328(unsigned int param_0) {
+inline unsigned long equipmentSettingAt328(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 328);
 }
 
-inline ee_u64 equipmentSettingAt340(unsigned int param_0) {
+inline unsigned long equipmentSettingAt340(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 340);
 }
 
-inline ee_u64 equipmentSettingAt344(unsigned int param_0) {
+inline unsigned long equipmentSettingAt344(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 344);
 }
 
-inline ee_u64 equipmentSettingAt332(unsigned int param_0) {
+inline unsigned long equipmentSettingAt332(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 332);
 }
 
-inline ee_u64 equipmentSettingAt336(unsigned int param_0) {
+inline unsigned long equipmentSettingAt336(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 336);
 }
 
-inline ee_u64 equipmentSettingAt348(unsigned int param_0) {
+inline unsigned long equipmentSettingAt348(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 348);
 }
 
-inline ee_u64 equipmentSettingAt352(unsigned int param_0) {
+inline unsigned long equipmentSettingAt352(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 352);
 }
 
-inline ee_u64 equipmentSettingAt396(unsigned int param_0) {
+inline unsigned long equipmentSettingAt396(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 396);
 }
 
-inline ee_u64 equipmentSettingAt400(unsigned int param_0) {
+inline unsigned long equipmentSettingAt400(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 400);
 }
 
-inline ee_u64 equipmentSettingAt404(unsigned int param_0) {
+inline unsigned long equipmentSettingAt404(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 404);
 }
 
-inline ee_u64 equipmentSettingAt412(unsigned int param_0) {
+inline unsigned long equipmentSettingAt412(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 412);
 }
 
-inline ee_u64 equipmentSettingAt420(unsigned int param_0) {
+inline unsigned long equipmentSettingAt420(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 420);
 }
 
-inline ee_u64 equipmentSettingAt408(unsigned int param_0) {
+inline unsigned long equipmentSettingAt408(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 408);
 }
 
-inline ee_u64 equipmentSettingAt416(unsigned int param_0) {
+inline unsigned long equipmentSettingAt416(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 416);
 }
 
-inline ee_u64 equipmentSettingAt424(unsigned int param_0) {
+inline unsigned long equipmentSettingAt424(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 424);
 }
 
-inline ee_u64 equipmentSettingAt432(unsigned int param_0) {
+inline unsigned long equipmentSettingAt432(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 432);
 }
 
-inline ee_u64 equipmentSettingAt444(unsigned int param_0) {
+inline unsigned long equipmentSettingAt444(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 444);
 }
 

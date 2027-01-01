@@ -6,7 +6,6 @@
 #endif
 
 #ifdef RAW_LIST_OWNER
-#include "gt3/compiler.h"
 #endif
 
 namespace gt2k_menu {
@@ -38,21 +37,21 @@ public:
 
 #ifdef RAW_LIST_OWNER
 struct RawListItemDeferred {
-    static ee_u64 rawListScrollX(unsigned int list) __asm__("rawListScrollX__FUi");
-    static ee_u64 rawListScrollY(unsigned int list) __asm__("rawListScrollY__FUi");
+    static unsigned long rawListScrollX(unsigned int list) __asm__("rawListScrollX__FUi");
+    static unsigned long rawListScrollY(unsigned int list) __asm__("rawListScrollY__FUi");
     static void setRawListScrollX(unsigned int list, unsigned int value) __asm__("setRawListScrollX__FUiUi");
     static void setRawListScrollY(unsigned int list, unsigned int value) __asm__("setRawListScrollY__FUiUi");
-    static ee_u64 rawListCellWidth(unsigned int list) __asm__("rawListCellWidth__FUi");
-    static ee_u64 rawListCellHeight(unsigned int list) __asm__("rawListCellHeight__FUi");
+    static unsigned long rawListCellWidth(unsigned int list) __asm__("rawListCellWidth__FUi");
+    static unsigned long rawListCellHeight(unsigned int list) __asm__("rawListCellHeight__FUi");
     static void setRawListVisibleCount(unsigned int list, unsigned int count)
         __asm__("setRawListVisibleCount__FUiUi");
 };
 
-inline ee_u64 RawListItemDeferred::rawListScrollX(unsigned int list) {
+inline unsigned long RawListItemDeferred::rawListScrollX(unsigned int list) {
     return (int)*(unsigned int *)(unsigned char *)(list + 496);
 }
 
-inline ee_u64 RawListItemDeferred::rawListScrollY(unsigned int list) {
+inline unsigned long RawListItemDeferred::rawListScrollY(unsigned int list) {
     return (int)*(unsigned int *)(unsigned char *)(list + 500);
 }
 
@@ -64,11 +63,11 @@ inline void RawListItemDeferred::setRawListScrollY(unsigned int list, unsigned i
     *(unsigned int *)(unsigned char *)(list + 500) = value;
 }
 
-inline ee_u64 RawListItemDeferred::rawListCellWidth(unsigned int list) {
+inline unsigned long RawListItemDeferred::rawListCellWidth(unsigned int list) {
     return (int)*(unsigned int *)(unsigned char *)(list + 488);
 }
 
-inline ee_u64 RawListItemDeferred::rawListCellHeight(unsigned int list) {
+inline unsigned long RawListItemDeferred::rawListCellHeight(unsigned int list) {
     return (int)*(unsigned int *)(unsigned char *)(list + 492);
 }
 
@@ -156,10 +155,10 @@ public:
 
 #ifdef RAW_LIST_OWNER
 struct RawListDeferred {
-    static ee_u64 rawListFocusMode(unsigned int list) __asm__("rawListFocusMode__FUi");
+    static unsigned long rawListFocusMode(unsigned int list) __asm__("rawListFocusMode__FUi");
     static void setRawListScrollStep(unsigned int list, unsigned int step) __asm__("setRawListScrollStep__FUiUi");
     static void setRawListScrollLimit(unsigned int list, unsigned int limit) __asm__("setRawListScrollLimit__FUiUi");
-    static ee_u64 rawListItemStride(unsigned int list) __asm__("rawListItemStride__FUi");
+    static unsigned long rawListItemStride(unsigned int list) __asm__("rawListItemStride__FUi");
     static void setRawListAnimation(unsigned int list, unsigned int value) __asm__("setRawListAnimation__FUiUi");
     static void setRawListRowCount(unsigned int list, unsigned int rows) __asm__("setRawListRowCount__FUiUi");
     static void setRawListColumnCount(unsigned int list, unsigned int columns) __asm__("setRawListColumnCount__FUiUi");
@@ -169,7 +168,7 @@ struct RawListDeferred {
     static void setRawListMarginBottom(unsigned int list, float margin) __asm__("setRawListMarginBottom__FUif");
 };
 
-inline ee_u64 RawListDeferred::rawListFocusMode(unsigned int list) {
+inline unsigned long RawListDeferred::rawListFocusMode(unsigned int list) {
     return (int)*(unsigned int *)(unsigned char *)(list + 528);
 }
 
@@ -185,7 +184,7 @@ inline int RawList::itemIndex(RawListItem *item) const {
     return indexOf(item);
 }
 
-inline ee_u64 RawListDeferred::rawListItemStride(unsigned int list) {
+inline unsigned long RawListDeferred::rawListItemStride(unsigned int list) {
     return (int)*(unsigned int *)(unsigned char *)(list + 532);
 }
 

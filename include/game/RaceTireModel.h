@@ -8,7 +8,6 @@
 #include "game/RaceTirePacket.h"
 
 #ifdef RACE_TIRE_MODEL_OWNER
-#include "gt3/compiler.h"
 #include "core/graphics/tire_resources.h"
 
 extern TireResources *tireResources;
@@ -25,7 +24,7 @@ static inline int tireProfileVisible(const TireOwner *owner) {
 struct RaceTireModelPostDeferred {
     static void setRaceTireModelWheelSlot(unsigned int param_0, unsigned int param_1)
         __asm__("setRaceTireModelWheelSlot__FUiUi");
-    static ee_u64 raceTireModelWheelSlot(unsigned int param_0)
+    static unsigned long raceTireModelWheelSlot(unsigned int param_0)
         __asm__("raceTireModelWheelSlot__FUi");
 };
 
@@ -33,7 +32,7 @@ inline void RaceTireModelPostDeferred::setRaceTireModelWheelSlot(unsigned int pa
     *(unsigned int *)(unsigned char *)(param_0 + 72) = param_1;
 }
 
-inline ee_u64 RaceTireModelPostDeferred::raceTireModelWheelSlot(unsigned int param_0) {
+inline unsigned long RaceTireModelPostDeferred::raceTireModelWheelSlot(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 72);
 }
 #endif
@@ -52,18 +51,18 @@ struct RaceTireModel : TireModelBase {
 #ifdef RACE_TIRE_MODEL_OWNER
 struct RaceTireModelPreDeferred {
     static int tireProfileEnabled(const TireOwner *owner) __asm__("tireProfileEnabled__FPC9TireOwner");
-    static ee_u64 raceTireModelPacketPtr(unsigned int param_0) __asm__("raceTireModelPacketPtr__FUi");
+    static unsigned long raceTireModelPacketPtr(unsigned int param_0) __asm__("raceTireModelPacketPtr__FUi");
     static void useTireTexture(const TireModelState *state) __asm__("useTireTexture__FPC14TireModelState");
     static void useTireVariantTexture(const TireModelState *state) __asm__("useTireVariantTexture__FPC14TireModelState");
     static void useCommonTireTexture() __asm__("useCommonTireTexture__Fv");
-    static ee_u64 raceTireHasWearFlag(unsigned int param_0) __asm__("raceTireHasWearFlag__FUi");
+    static unsigned long raceTireHasWearFlag(unsigned int param_0) __asm__("raceTireHasWearFlag__FUi");
 };
 
 inline int RaceTireModelPreDeferred::tireProfileEnabled(const TireOwner *owner) {
     return tireProfileVisible(owner);
 }
 
-inline ee_u64 RaceTireModelPreDeferred::raceTireModelPacketPtr(unsigned int param_0) {
+inline unsigned long RaceTireModelPreDeferred::raceTireModelPacketPtr(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 128);
 }
 
@@ -91,11 +90,11 @@ inline int TireModelState::hasVariant() const {
     return variantIndex >= 0;
 }
 
-inline ee_u64 RaceTireModelPreDeferred::raceTireHasWearFlag(unsigned int param_0) {
+inline unsigned long RaceTireModelPreDeferred::raceTireHasWearFlag(unsigned int param_0) {
     unsigned int val_1;
 
     val_1 = *(unsigned int *)(unsigned char *)(param_0 + 376) << 4;
-    return (ee_u64)*(unsigned int *)(unsigned char *)(val_1 + *(unsigned int *)((unsigned char *)tireResources + 32)) & 1;
+    return (unsigned long)*(unsigned int *)(unsigned char *)(val_1 + *(unsigned int *)((unsigned char *)tireResources + 32)) & 1;
 }
 #endif
 

@@ -1,7 +1,6 @@
 #ifdef __GNUG__
 #pragma implementation "race_allocation.h"
 #endif
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/camera/shot_bank.h"
@@ -225,11 +224,11 @@ void race_single_player_dtor(void *racePtr, int flags) {
 
 void *SinglePlayerState::settings() { return data; }
 
-ee_u64 singlePlayerModeSlotOrInput(unsigned int race, ee_u64 slotId) {
-    ee_u64 result;
+unsigned long singlePlayerModeSlotOrInput(unsigned int race, unsigned long slotId) {
+    unsigned long result;
 
     if (slotId == 256) {
-        result = (ee_u64)(int)(race + displayedModeSize);
+        result = (unsigned long)(int)(race + displayedModeSize);
     } else {
         result = getDefaultRaceInput();
     }

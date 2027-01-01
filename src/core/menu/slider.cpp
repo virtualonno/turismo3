@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/menu/operator_base.h"
 #include "core/menu/operator_list.h"
 #include "core/menu/car_goods_button_list.h"
@@ -245,11 +244,11 @@ int SliderLayout::hasRange() const {
 
 } // namespace gt2k_menu
 
-ee_u64 pageButtonListField1164Ptr(unsigned int slider) {
+unsigned long pageButtonListField1164Ptr(unsigned int slider) {
     return reinterpret_cast<int>(&reinterpret_cast<gt2k_menu::SliderLayout *>(slider)->index);
 }
 
-ee_u64 pageButtonListField1164(unsigned int slider) {
+unsigned long pageButtonListField1164(unsigned int slider) {
     return *reinterpret_cast<const int *>(&reinterpret_cast<const gt2k_menu::SliderLayout *>(slider)->index);
 }
 

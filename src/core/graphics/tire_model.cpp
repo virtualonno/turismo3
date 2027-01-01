@@ -1,5 +1,4 @@
 #pragma implementation "tire_model.h"
-#include "gt3/compiler.h"
 #include "ps2_hw.h"
 #include "core/graphics/ee_math.h"
 #include "core/graphics/model_resource.h"
@@ -9,7 +8,6 @@
 #include "core/graphics/tire_model.h"
 #include "core/graphics/vram.h"
 #include "core/system/pdistd_print_format.h"
-
 
 void WheelAsset::fixup() {
     unsigned delta = (unsigned)this - base;
@@ -184,8 +182,8 @@ extern "C" void drawWheelInstance(TireModelBase *instance) {
     layout->resource->draw(axle);
 }
 
-ee_u64 tireModelHasReflectionFlag(unsigned int model) {
-    return (ee_u64)(unsigned int)(reinterpret_cast<const TireModelBase *>(model)->tire.shape->flags >> 1) & 1;
+unsigned long tireModelHasReflectionFlag(unsigned int model) {
+    return (unsigned long)(unsigned int)(reinterpret_cast<const TireModelBase *>(model)->tire.shape->flags >> 1) & 1;
 }
 
 int TireModelBase::modelOffset() const {

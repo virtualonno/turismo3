@@ -1,28 +1,27 @@
 #include <new>
-#include "gt3/compiler.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/system/unit_arena_64.h"
 
 struct CourseLineAccessor;
 int isInMainRunLineRange(CourseLineAccessor *self, float dist, int margin);
 
-ee_u64 conductorBattleNoOpponent(void) {
+unsigned long conductorBattleNoOpponent(void) {
     return 0;
 }
 
-ee_u64 conductorBattleNoPosition(void) {
+unsigned long conductorBattleNoPosition(void) {
     return 0;
 }
 
-ee_u64 conductorBattleNoContact(void) {
+unsigned long conductorBattleNoContact(void) {
     return 0;
 }
 
-ee_u64 conductorBattleNoTarget(void) {
+unsigned long conductorBattleNoTarget(void) {
     return 0;
 }
 
-ee_u64 conductorBattleReturnOne(void) {
+unsigned long conductorBattleReturnOne(void) {
     return 1;
 }
 

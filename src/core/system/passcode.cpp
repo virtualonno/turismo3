@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/record_block.h"
 #include "core/system/clock_words.h"
 #include "core/system/passcode.h"
@@ -168,7 +167,7 @@ int PasscodeRecord::operator==(const PasscodeRecord &o) const {
            fields[9] == o.fields[9];
 }
 
-ee_u64 passcodeCheckEnabled(void) {
+unsigned long passcodeCheckEnabled(void) {
     return 1;
 }
 

@@ -5,7 +5,6 @@
 #include "core/graphics/texture_directory.h"
 #include "core/hud/back_panel.h"
 #include "core/hud/race_display_object.h"
-#include "gt3/compiler.h"
 #include "core/system/rtti_runtime.h"
 
 extern "C" {
@@ -45,7 +44,7 @@ RaceDisplayObjectBase::~RaceDisplayObjectBase() {
     RaceDisplayObjectBase::v03();
 }
 
-ee_u64 RaceDisplayObjectBase::v02() {
+unsigned long RaceDisplayObjectBase::v02() {
     return 0;
 }
 
@@ -112,31 +111,31 @@ void raceDisplayObjectSetTextureSet(unsigned int object, unsigned int textureSet
     reinterpret_cast<RaceDisplayObjectBase *>(object)->textureSet = static_cast<int>(textureSet);
 }
 
-ee_u64 raceDisplayObjectAlignY(unsigned int object) {
+unsigned long raceDisplayObjectAlignY(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->alignY;
 }
 
-ee_u64 raceDisplayObjectAlignX(unsigned int object) {
+unsigned long raceDisplayObjectAlignX(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->alignX;
 }
 
-ee_u64 raceDisplayObjectHeight(unsigned int object) {
+unsigned long raceDisplayObjectHeight(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->h;
 }
 
-ee_u64 raceDisplayObjectWidth(unsigned int object) {
+unsigned long raceDisplayObjectWidth(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->w;
 }
 
-ee_u64 raceDisplayObjectY(unsigned int object) {
+unsigned long raceDisplayObjectY(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->y;
 }
 
-ee_u64 raceDisplayObjectX(unsigned int object) {
+unsigned long raceDisplayObjectX(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->x;
 }
 
-ee_u64 raceDisplayObjectVisible(unsigned int object) {
+unsigned long raceDisplayObjectVisible(unsigned int object) {
     return reinterpret_cast<RaceDisplayObjectBase *>(object)->visible;
 }
 

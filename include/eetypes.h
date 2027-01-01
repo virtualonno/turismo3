@@ -6,11 +6,7 @@
 typedef unsigned char u_char;
 typedef unsigned short u_short;
 typedef unsigned int u_int;
-#if defined(__SIZEOF_LONG__) && __SIZEOF_LONG__ == 4
-typedef unsigned long long u_long;
-#else
 typedef unsigned long u_long;
-#endif
 #endif
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));

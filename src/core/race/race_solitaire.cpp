@@ -3,7 +3,6 @@
 #endif
 #include <new>
 #include <string.h>
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/graphics/surface.h"
@@ -484,15 +483,15 @@ void resetSolitaireGhost(void *obj) {
 }
 
 #if GT3_REPLAY_FULL_CAR_SETTINGS
-ee_u64 solitaireMenuMemoryEu(unsigned int race) {
+unsigned long solitaireMenuMemoryEu(unsigned int race) {
     return reinterpret_cast<int>(&reinterpret_cast<SolitaireGhostState *>(race)->view);
 }
 #elif GT3_REPLAY_GHOST_TRANSMISSION
-ee_u64 solitaireMenuMemoryUs(unsigned int race) {
+unsigned long solitaireMenuMemoryUs(unsigned int race) {
     return reinterpret_cast<int>(&reinterpret_cast<SolitaireGhostState *>(race)->view);
 }
 #else
-ee_u64 solitaireMenuMemoryJp(unsigned int race) {
+unsigned long solitaireMenuMemoryJp(unsigned int race) {
     return reinterpret_cast<int>(&reinterpret_cast<SolitaireGhostState *>(race)->view);
 }
 #endif

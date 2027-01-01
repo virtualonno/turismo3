@@ -5,8 +5,6 @@
 #pragma interface
 #endif
 
-#include "gt3/compiler.h"
-
 class RaceDisplay;
 
 class RaceDisplayObjectBase {
@@ -39,7 +37,7 @@ public:
     }
 #endif
     void setTexture(const char *name) __asm__("selectHudTexture__FP14HudTextureSlotPCc");
-    virtual ee_u64 v02();
+    virtual unsigned long v02();
     virtual void v03();
     virtual void advance() __asm__("v04__21RaceDisplayObjectBase");
     virtual void v05();

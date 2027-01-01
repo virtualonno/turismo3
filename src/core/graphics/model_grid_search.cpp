@@ -1,6 +1,5 @@
 #include "core/graphics/model_grid_search.h"
 #include "ee_hw.h"
-#include "gt3/compiler.h"
 #include <float.h>
 
 void ModelGridSearch::fixup() {
@@ -61,7 +60,7 @@ unsigned char *ModelGridSearch::find(float x, float y, float z) {
     return reinterpret_cast<unsigned char *>(best);
 }
 
-ee_u64 modelTrackEntryAt(unsigned int param_0, unsigned int param_1) {
+unsigned long modelTrackEntryAt(unsigned int param_0, unsigned int param_1) {
     return (int)(*(unsigned int *)(unsigned char *)(param_0 + 52) + (param_1 << 4));
 }
 

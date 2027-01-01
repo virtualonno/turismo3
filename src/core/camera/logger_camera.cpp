@@ -1,5 +1,4 @@
 #include <eetypes.h>
-#include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/variable_camera_base.h"
 #include "core/camera/zoom_projection.h"
@@ -92,11 +91,11 @@ int FollowCamera::update(ShotRace *, CameraInput *input, ShotState *shot) {
     return 1;
 }
 
-ee_u64 loggerCameraMode(void) {
+unsigned long loggerCameraMode(void) {
     return 2;
 }
 
-ee_u64 loggerCameraFlags(unsigned int camera) {
+unsigned long loggerCameraFlags(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
 
@@ -107,7 +106,7 @@ extern "C" void applyLoggerCameraFrustum(void *camera, float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), state->zoom[0]);
 }
 
-void applyLoggerCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+void applyLoggerCameraMatrix(unsigned int camera, unsigned long, u_long128) {
     pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
@@ -117,23 +116,23 @@ float loggerCameraWeight(void) {
 
 unsigned long cameraStubReturnZeroFour ( void ) { return 0 ; }
 
-ee_u64 loggerCameraInTransition(void) {
+unsigned long loggerCameraInTransition(void) {
     return 1;
 }
 
-ee_u64 loggerCameraIsVisible(void) {
+unsigned long loggerCameraIsVisible(void) {
     return 1;
 }
 
-ee_u64 loggerCameraIsOutside(void) {
+unsigned long loggerCameraIsOutside(void) {
     return 0;
 }
 
-ee_u64 loggerCameraChangeReason(void) {
+unsigned long loggerCameraChangeReason(void) {
     return 0;
 }
 
-ee_u64 loggerCameraIsActive(void) {
+unsigned long loggerCameraIsActive(void) {
     return 1;
 }
 

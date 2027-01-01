@@ -24,7 +24,6 @@
 #include "core/hud/race_messages.h"
 #include "core/hud/race_meter.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "display_object_lifetime.h"
 
@@ -58,7 +57,6 @@ void raceDisplaySetOptionEnabledJp(RaceDisplay *display, bool value) __asm__("ra
 #include "core/system/pdistd_print_format.h"
 #include "core/system/video_mode.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "display_object_lifetime.h"

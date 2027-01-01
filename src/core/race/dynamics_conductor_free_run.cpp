@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
 #include "core/race/race_camera_base.h"

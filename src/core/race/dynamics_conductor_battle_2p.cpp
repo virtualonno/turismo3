@@ -1,6 +1,5 @@
 #include "gt3/edition.h"
 #include <new>
-#include "gt3/compiler.h"
 #define GT3_EMIT_RACE_DISPLAY_BASE_RTTI
 #if !GT3_MULTIPLAYER_CONDUCTOR
 #include "core/menu/operator_base.h"
@@ -66,7 +65,7 @@ struct BattleRaceParamsView {
     int parameters[4];
 };
 
-ee_u64 battle2pCourseMode(unsigned int conductor) {
+unsigned long battle2pCourseMode(unsigned int conductor) {
     const BattleRaceParamsView *race =
         reinterpret_cast<const BattleRaceParamsView *>(reinterpret_cast<const DynamicsConductor *>(conductor)->race);
     return race->parameters[0];
@@ -145,7 +144,7 @@ extern "C" void battle2PUpdatePits(DynamicsConductor *race) {
     race->updatePits();
 }
 
-ee_u64 battle2pFinishFlag(unsigned int conductor) {
+unsigned long battle2pFinishFlag(unsigned int conductor) {
     return reinterpret_cast<const DynamicsConductor *>(conductor)->limits.battleFinishFlag;
 }
 

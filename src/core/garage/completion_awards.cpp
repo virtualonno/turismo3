@@ -1,5 +1,4 @@
 #include <string.h>
-#include "gt3/compiler.h"
 #include "core/garage/award_list.h"
 #include "core/garage/award_race.h"
 #include "core/garage/award_result.h"
@@ -107,7 +106,7 @@ const char *awardReasonName(signed char reason) {
     }
 }
 
-ee_u64 isValidAwardReason(ee_u64 reason) {
+unsigned long isValidAwardReason(unsigned long reason) {
     return (reason & 255) < 23;
 }
 
@@ -473,14 +472,14 @@ AwardList *collectAwards(AwardList *list, const char *code, int place) {
 
 }
 
-ee_u64 awardListSize(unsigned int listAddr) {
+unsigned long awardListSize(unsigned int listAddr) {
     return reinterpret_cast<const AwardList *>(listAddr)->count;
 }
 
-ee_u64 awardListKey(unsigned int listAddr, unsigned int index) {
+unsigned long awardListKey(unsigned int listAddr, unsigned int index) {
     return reinterpret_cast<int>(reinterpret_cast<const AwardList *>(listAddr)->keys[index]);
 }
 
-ee_u64 awardListReason(unsigned int listAddr, unsigned int index) {
+unsigned long awardListReason(unsigned int listAddr, unsigned int index) {
     return reinterpret_cast<const AwardList *>(listAddr)->reasons[index];
 }

@@ -9,7 +9,6 @@
 #include "core/graphics/vram.h"
 #include "core/system/pdistd_heap.h"
 #include "core/system/video_mode.h"
-#include "gt3/compiler.h"
 
 struct DatabaseIoContext;
 extern DatabaseIoContext databaseIoContext;
@@ -147,11 +146,11 @@ void setPrizeModelFlagA(unsigned int prize, unsigned int active) {
     reinterpret_cast<PrizeBase *>(prize)->active = active;
 }
 
-ee_u64 prizeModelFlagB(unsigned int prize) {
+unsigned long prizeModelFlagB(unsigned int prize) {
     return reinterpret_cast<const PrizeBase *>(prize)->visible;
 }
 
-ee_u64 prizeModelFlagA(unsigned int prize) {
+unsigned long prizeModelFlagA(unsigned int prize) {
     return reinterpret_cast<const PrizeBase *>(prize)->active;
 }
 

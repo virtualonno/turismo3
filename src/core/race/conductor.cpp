@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "ee_hw.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/race/grid_entry.h"
@@ -59,7 +58,7 @@ void initSurfaceCoeffs(SurfaceHolder *holder);
 void loadBattleGaps(BattleGapSettings *settings, int enabled);
 void resetSectorHistory(DynamicsConductor *race);
 void resetPairHistory(RacePairHistory *history);
-ee_u64 conductorIsLinkedCourse(unsigned int self);
+unsigned long conductorIsLinkedCourse(unsigned int self);
 void clearConductorSectorMetrics(unsigned int conductor);
 void clearConductorGapMetrics(unsigned int conductor);
 void clearConductorGaps(unsigned int conductor);
@@ -128,7 +127,7 @@ CarPhysics *DynamicsConductor::carAt(int index) { return &cars[index]; }
 
 int DynamicsConductor::unlimitedLaps() { RaceLimits *p = &limits; return p->laps == 0; }
 
-ee_u64 conductorCountdownFrames(unsigned int conductor) {
+unsigned long conductorCountdownFrames(unsigned int conductor) {
     return reinterpret_cast<const RaceOrganization *>(
         reinterpret_cast<const DynamicsConductor *>(conductor)->race)->framesToStart();
 }
@@ -209,13 +208,13 @@ int DynamicsConductor::getCourseIndex() {
     return courseIndex;
 }
 
-ee_u64 conductorIsLinkedCourse(unsigned int conductor) {
-    ee_u64 courseIndex = reinterpret_cast<DynamicsConductor *>(conductor)->getCourseIndex();
+unsigned long conductorIsLinkedCourse(unsigned int conductor) {
+    unsigned long courseIndex = reinterpret_cast<DynamicsConductor *>(conductor)->getCourseIndex();
     return courseIndex == 2;
 }
 
-ee_u64 conductorIsCourseIndexOne(unsigned int conductor) {
-    ee_u64 courseIndex = reinterpret_cast<DynamicsConductor *>(conductor)->getCourseIndex();
+unsigned long conductorIsCourseIndexOne(unsigned int conductor) {
+    unsigned long courseIndex = reinterpret_cast<DynamicsConductor *>(conductor)->getCourseIndex();
     return courseIndex == 1;
 }
 
@@ -380,7 +379,7 @@ void attachRaceLimits(DynamicsConductor *race, RaceFreeRun *state) {
 
 }
 
-ee_u64 conductorTrackDefaultZero(void) {
+unsigned long conductorTrackDefaultZero(void) {
     return 0;
 }
 

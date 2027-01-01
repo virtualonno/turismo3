@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/garage/car_color_database.h"
 #include "core/race/grid_setup.h"
 #include "core/race/race_entry.h"
@@ -105,8 +104,8 @@ void prepareGTGrid(GridSetupInfo *info, RaceOrganization *org) {
     preparePlayerGrid(info, org);
 }
 
-void copyRaceCourseEntryEquipment(unsigned int info, ee_u64 sourceEquipment) {
-    copyCarEquipmentState((ee_u64)(int)reinterpret_cast<GtModeInfo *>(info)->equipment, sourceEquipment);
+void copyRaceCourseEntryEquipment(unsigned int info, unsigned long sourceEquipment) {
+    copyCarEquipmentState((unsigned long)(int)reinterpret_cast<GtModeInfo *>(info)->equipment, sourceEquipment);
 }
 
 void RaceGTmodeInformation::selectCar(unsigned long id) {
@@ -114,7 +113,7 @@ void RaceGTmodeInformation::selectCar(unsigned long id) {
     car.setColorId(g_carColorDatabase.getColorId(car.carId(), 0));
 }
 
-ee_u64 courseWord92(unsigned int info) {
+unsigned long courseWord92(unsigned int info) {
     return reinterpret_cast<const GtModeInfo *>(info)->options[1];
 }
 
@@ -122,7 +121,7 @@ void setCourseWord92(unsigned int info, unsigned int value) {
     reinterpret_cast<GtModeInfo *>(info)->options[1] = value;
 }
 
-ee_u64 courseWord88(unsigned int info) {
+unsigned long courseWord88(unsigned int info) {
     return reinterpret_cast<const GtModeInfo *>(info)->options[0];
 }
 

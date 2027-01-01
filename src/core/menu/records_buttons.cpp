@@ -10,7 +10,6 @@
 #include "core/menu/records_menu_arg_type.h"
 #include "core/menu/records_control_type.h"
 #include "core/menu/car_goods_button_list.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/menu/item_state.h"
 #include "core/menu/offset_text.h"
@@ -247,10 +246,10 @@ struct RecordSectionState {
     unsigned char entries[4];
 };
 
-ee_u64 recordSectionEntries(unsigned int section) {
+unsigned long recordSectionEntries(unsigned int section) {
     return (int)((RecordSectionState *)section)->entries;
 }
 
-ee_u64 recordSectionCount(unsigned int section) {
+unsigned long recordSectionCount(unsigned int section) {
     return ((RecordSectionState *)section)->count;
 }

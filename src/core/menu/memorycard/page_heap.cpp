@@ -6,7 +6,6 @@
 #include "core/menu/page_curves.h"
 #include "core/menu/page_manager.h"
 #include "core/system/pdistd_allocator.h"
-#include "gt3/compiler.h"
 #include "core/race/r5900_math.h"
 #include "core/graphics/pgl_packet.h"
 #include "core/graphics/pgl_buffer.h"
@@ -316,7 +315,7 @@ extern "C" void clearCardIconModel(int index)
     }
 }
 
-ee_u64 activeMemorycardPage(unsigned int index) {
+unsigned long activeMemorycardPage(unsigned int index) {
     if (pageFlags[index])
         return (int)activePages[index];
     return 0;

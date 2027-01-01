@@ -2,7 +2,6 @@
 #pragma implementation "race_allocation.h"
 #endif
 #include <new>
-#include "gt3/compiler.h"
 #include "core/garage/car_color_database.h"
 #include "core/race/race_information_slots.h"
 #include "core/race/race_mode_registry.h"

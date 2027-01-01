@@ -3,7 +3,6 @@
 #endif
 #include <string.h>
 #include <new>
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "ps2_hw.h"
 #include "core/camera/battle_focus.h"

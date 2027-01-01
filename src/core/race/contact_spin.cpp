@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/race/course_wall.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/race/pit_body_layout.h"
@@ -330,7 +329,7 @@ int pitSlotExitIndex(unsigned int slot) {
     return reinterpret_cast<PitSlot *>(slot)->hitCar;
 }
 
-ee_u64 pitSlotIsBlocked(void) {
+unsigned long pitSlotIsBlocked(void) {
     return 0;
 }
 

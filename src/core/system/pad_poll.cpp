@@ -1,5 +1,4 @@
 #include "ee_hw.h"
-#include "gt3/compiler.h"
 #include "core/system/control_registry.h"
 #include "core/system/pad_worker.h"
 #include "core/system/pdi_client_rpc.h"

@@ -2,7 +2,6 @@
 #pragma implementation "split_battle_info.h"
 #endif
 #include <new>
-#include "gt3/compiler.h"
 #include "core/camera/shot_bank.h"
 #include "core/graphics/surface.h"
 #include "core/menu/operator_base.h"
@@ -451,7 +450,7 @@ void updateSplitBattleOverlay(void *race) {
     setResultArcadeIcons(reinterpret_cast<unsigned int>(r + 0x29220), reinterpret_cast<unsigned int>(overlay));
 }
 
-ee_u64 splitBattleModeSlotPtr(unsigned int race) {
+unsigned long splitBattleModeSlotPtr(unsigned int race) {
     return reinterpret_cast<int>(reinterpret_cast<SplitBattleRaceLayout *>(race)->entrySlots[0]);
 }
 
@@ -569,7 +568,7 @@ void SplitBattle::draw(Surface *target) {
     drawMessages(target);
 }
 
-void drawSplitBattleActiveDisplay(unsigned int race, ee_u64 surface, ee_u64 flags) {
+void drawSplitBattleActiveDisplay(unsigned int race, unsigned long surface, unsigned long flags) {
     drawSplitDisplayActive(
         reinterpret_cast<unsigned int>(&reinterpret_cast<SplitScene *>(race)->display),
         surface, flags);

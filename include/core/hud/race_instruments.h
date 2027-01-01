@@ -170,7 +170,7 @@ public:
     void setColor(int value);
     void setOffset(float x, float y);
     void setFade(int intervals);
-    ee_u64 isFinished() const __asm__("isMonitorFloat18AtLeast1c__FUi");
+    unsigned long isFinished() const __asm__("isMonitorFloat18AtLeast1c__FUi");
 };
 
 inline void RaceMessageDisplay::clear() { show("", -1.0f, 0.0f); }
@@ -186,7 +186,7 @@ inline void RaceMessageDisplay::setOffset(float x, float y) {
 inline void RaceMessageDisplay::setFade(int intervals) {
     fadeFrames = intervals * HudNoticeFadeFrames;
 }
-inline ee_u64 RaceMessageDisplay::isFinished() const {
+inline unsigned long RaceMessageDisplay::isFinished() const {
     float current = elapsed;
     return duration <= current ? 1 : 0;
 }
@@ -326,7 +326,7 @@ public:
     void setCarIndex(int iconAddress);
     void setTiming(float seconds, float delay);
     void setFade(int intervals);
-    ee_u64 isFinished() const __asm__("isReplayModeDisplayTimerDone__FUi");
+    unsigned long isFinished() const __asm__("isReplayModeDisplayTimerDone__FUi");
 };
 
 inline void RaceCarIconDisplay::setCarIndex(int iconAddress) {
@@ -339,7 +339,7 @@ inline void RaceCarIconDisplay::setTiming(float seconds, float delay) {
 inline void RaceCarIconDisplay::setFade(int intervals) {
     fadeFrames = intervals * HudNoticeFadeFrames;
 }
-inline ee_u64 RaceCarIconDisplay::isFinished() const {
+inline unsigned long RaceCarIconDisplay::isFinished() const {
     float current = elapsed;
     return duration <= current ? 1 : 0;
 }

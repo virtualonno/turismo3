@@ -3,7 +3,6 @@
 #endif
 #define GT3_TRANSITIVE_OWNER 1
 #define GT3_EMIT_SMART_INDEX_VTABLE
-#include "gt3/compiler.h"
 #include "core/menu/menu_vtable_slots.h"
 #include "core/menu/operator_base.h"
 #include "core/menu/operator_list.h"
@@ -497,7 +496,7 @@ const void *ButtonList::selectedPage() {
 
 } // namespace gt2k_menu
 
-ee_u64 buttonListVirtualHead(unsigned int param_0) {
+unsigned long buttonListVirtualHead(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 208);
 }
 

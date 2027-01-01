@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/graphics/surface.h"
@@ -267,7 +266,7 @@ unsigned int decrementTimeTrialExamTimer(unsigned int message) {
     TimeTrialExamMessage *exam = reinterpret_cast<TimeTrialExamMessage *>(message);
     int remaining = exam->timer - 1;
     exam->timer = remaining;
-    return static_cast<ee_u64>(remaining);
+    return static_cast<unsigned long>(remaining);
 }
 
 void TimeTrialExamMessage::renderFailure(TimeTrialRenderContext *ctx) {
@@ -422,7 +421,7 @@ extern "C" void initializeTrialDisplay(char *display) {
 #if GT3_REVISED_HUD_EVENTS
 void TimeTrialDisplayState::setInput(void *value) { status.input = value; }
 
-ee_u64 raceDisplayToggleEnabled(unsigned int display) {
+unsigned long raceDisplayToggleEnabled(unsigned int display) {
     return reinterpret_cast<const RaceDisplayToggle *>(display)->enabled;
 }
 
@@ -437,7 +436,7 @@ void displayChannelSetMode(unsigned int display, unsigned int mode) {
     reinterpret_cast<DisplayChannelFlags *>(display)->mode = mode;
 }
 
-ee_u64 displayChannelFlag1(unsigned int display) {
+unsigned long displayChannelFlag1(unsigned int display) {
     return reinterpret_cast<const DisplayChannelFlags *>(display)->flags[1];
 }
 
@@ -452,7 +451,7 @@ void displayChannelSetFlag1(unsigned int display, unsigned int value) {
     reinterpret_cast<DisplayChannelFlags *>(display)->flags[1] = value;
 }
 
-ee_u64 displayChannelFlagAt(unsigned int display, unsigned int index) {
+unsigned long displayChannelFlagAt(unsigned int display, unsigned int index) {
     return reinterpret_cast<const DisplayChannelFlags *>(display)->flags[index];
 }
 #endif

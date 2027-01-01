@@ -24,7 +24,6 @@
 #include "core/system/pdistd_heap.h"
 #include "core/system/video_mode.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/system/rtti_runtime.h"
 #include "core/menu/operator_base.h"
@@ -822,11 +821,11 @@ void setArcadeSelectStateB3a30(unsigned int control, unsigned int level) {
         static_cast<gt2k_menu::ArcadeLevel>(level));
 }
 
-ee_u64 getArcadeSelectStateB3a30(unsigned int control) {
+unsigned long getArcadeSelectStateB3a30(unsigned int control) {
     return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->level());
 }
 
-ee_u64 getArcadeSelectStateB3a2c(unsigned int control) {
+unsigned long getArcadeSelectStateB3a2c(unsigned int control) {
     return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->mode());
 }
 
@@ -840,11 +839,11 @@ void setArcadeSelectField3a10Jp(unsigned int control, unsigned int level) {
         static_cast<gt2k_menu::ArcadeLevel>(level));
 }
 
-ee_u64 arcadeSelectField3a10Jp(unsigned int control) {
+unsigned long arcadeSelectField3a10Jp(unsigned int control) {
     return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->level());
 }
 
-ee_u64 arcadeSelectField3a0cJp(unsigned int control) {
+unsigned long arcadeSelectField3a0cJp(unsigned int control) {
     return static_cast<int>(reinterpret_cast<const gt2k_menu::IpicControl *>(control)->mode());
 }
 #endif

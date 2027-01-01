@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/race/pit_events.h"
 #include "core/race/race_event_ids.h"
@@ -27,7 +26,7 @@ struct RaceSessionTimingView {
     unsigned int bestLapTime;
 };
 
-ee_u64 conductorFinishPhase(unsigned int conductor) {
+unsigned long conductorFinishPhase(unsigned int conductor) {
     return reinterpret_cast<const DynamicsConductor *>(conductor)->limits.finishOption;
 }
 
@@ -101,7 +100,7 @@ extern "C" void finishRaceLap(DynamicsConductor *race, int index, int lap, int,
     state->lapStartTime = time;
 }
 
-ee_u64 conductorGhostDefaultFlag(void) {
+unsigned long conductorGhostDefaultFlag(void) {
     return 0;
 }
 

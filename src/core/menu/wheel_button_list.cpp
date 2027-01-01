@@ -1,7 +1,6 @@
 #ifdef __GNUG__
 #pragma implementation "wheel_button_list_deferred.h"
 #endif
-#include "gt3/compiler.h"
 #include "core/camera/menu_car_camera.h"
 #include "core/garage/garage_entries.h"
 #include "core/garage/tuning_garage.h"

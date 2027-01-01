@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/camera_motion.h"
 #include "core/camera/rotation_damper.h"
 #include "core/camera/shot_car.h"
@@ -16,7 +15,6 @@
 #include "core/system/unit_arena_64.h"
 #include "core/race/race_camera_base.h"
 #include "core/system/rtti_runtime.h"
-
 
 #define degrees(radians) ((radians) * 57.29578f)
 #define metresPerSecond(kmh) ((kmh) * 1000.0f / 3600.0f)
@@ -216,7 +214,7 @@ int cameraStubReturnThreeThree ( void ) { return 3 ; }
 
 int cameraStubReturnBufSize ( void ) { return 16384 ; }
 
-ee_u64 zoomupCameraChangeReason(void) {
+unsigned long zoomupCameraChangeReason(void) {
     return 0;
 }
 
@@ -233,7 +231,7 @@ extern "C" void applyZoomupFrustum(ZoomProjection *camera, const float *frustum)
 typedef unsigned int uint128_t __attribute__((mode(TI)));
 #endif
 
-void applyZoomupCameraMatrix(unsigned int param_0, ee_u64 param_1, uint128_t param_2) {
+void applyZoomupCameraMatrix(unsigned int param_0, unsigned long param_1, uint128_t param_2) {
     pglMultiplyMatrix((const float *)(param_0 + 64));
     return;
 }
@@ -242,19 +240,19 @@ float zoomupCameraWeight(void) {
     return 1.0f;
 }
 
-ee_u64 zoomupCameraCanCut(void) {
+unsigned long zoomupCameraCanCut(void) {
     return 0;
 }
 
-ee_u64 zoomupCameraInTransition(void) {
+unsigned long zoomupCameraInTransition(void) {
     return 1;
 }
 
-ee_u64 zoomupCameraIsVisible(void) {
+unsigned long zoomupCameraIsVisible(void) {
     return 1;
 }
 
-ee_u64 zoomupCameraIsActive(void) {
+unsigned long zoomupCameraIsActive(void) {
     return 1;
 }
 

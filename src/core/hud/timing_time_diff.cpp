@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/hud/race_lap_time.h"
@@ -258,7 +257,7 @@ __asm__(".comm __ti23RaceDisplayLapDiffEvent,12,8");
 // Retail JP omits RaceDisplayGeneralTimeEvent; US and EU emit it in differing RTTI orders.
 #if !GT3_GENERAL_TIME_EVENT
 
-ee_u64 raceDisplayLapDiffKind(void) {
+unsigned long raceDisplayLapDiffKind(void) {
     return 15;
 }
 
@@ -270,7 +269,7 @@ extern "C" void *timingLapDiffEventType() {
     return timingLapDiffTypeStorage;
 }
 
-ee_u64 raceDisplayTimeDiffKind(void) {
+unsigned long raceDisplayTimeDiffKind(void) {
     return 14;
 }
 
@@ -284,7 +283,7 @@ extern "C" void *timingTimeDiffType() {
 
 #elif !GT3_RTTI_TIMING_SPLIT_GENERAL
 
-ee_u64 raceDisplayTimeDiffKind(void) {
+unsigned long raceDisplayTimeDiffKind(void) {
     return 14;
 }
 
@@ -296,7 +295,7 @@ extern "C" void *timingGeneralTimeEventType() {
     return timingGeneralTimeTypeStorage;
 }
 
-ee_u64 raceDisplayGeneralTimeKind(void) {
+unsigned long raceDisplayGeneralTimeKind(void) {
     return 16;
 }
 
@@ -308,7 +307,7 @@ extern "C" void *timingLapDiffEventType() {
     return timingLapDiffTypeStorage;
 }
 
-ee_u64 raceDisplayLapDiffKind(void) {
+unsigned long raceDisplayLapDiffKind(void) {
     return 15;
 }
 
@@ -322,7 +321,7 @@ extern "C" void *timingTimeDiffType() {
 
 #else
 
-ee_u64 raceDisplayTimeDiffKind(void) {
+unsigned long raceDisplayTimeDiffKind(void) {
     return 14;
 }
 
@@ -334,7 +333,7 @@ extern "C" void *timingTimeDiffType() {
     return raceDisplayTimeDiffEventType;
 }
 
-ee_u64 raceDisplayGeneralTimeKind(void) {
+unsigned long raceDisplayGeneralTimeKind(void) {
     return 16;
 }
 
@@ -346,7 +345,7 @@ extern "C" void *timingLapDiffEventType() {
     return timingLapDiffTypeStorage;
 }
 
-ee_u64 raceDisplayLapDiffKind(void) {
+unsigned long raceDisplayLapDiffKind(void) {
     return 15;
 }
 

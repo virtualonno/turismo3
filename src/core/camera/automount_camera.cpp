@@ -1,5 +1,4 @@
 #include <eetypes.h>
-#include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/lap_shot.h"
 #include "core/camera/rotation_damper.h"
@@ -145,11 +144,11 @@ int LapShot::update(ShotRace *race, void *, ShotState *shot) {
 
 int cameraStubReturnThreeTwo ( void ) { return 3 ; }
 
-ee_u64 automountCameraFlags(unsigned int camera) {
+unsigned long automountCameraFlags(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
 
-ee_u64 automountCameraChangeReason(unsigned int camera) {
+unsigned long automountCameraChangeReason(unsigned int camera) {
     return reinterpret_cast<const LapShot *>(camera)->inCameraRange == 0 ? 0 : 2;
 }
 
@@ -164,7 +163,7 @@ extern "C" void applyAutomountCameraFrustum(void *camera, float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), state->zoom[0]);
 }
 
-void applyAutomountCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+void applyAutomountCameraMatrix(unsigned int camera, unsigned long, u_long128) {
     pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
@@ -172,19 +171,19 @@ float automountCameraWeight(void) {
     return 0.0f;
 }
 
-ee_u64 automountCameraCanCut(void) {
+unsigned long automountCameraCanCut(void) {
     return 0;
 }
 
-ee_u64 automountCameraInTransition(void) {
+unsigned long automountCameraInTransition(void) {
     return 1;
 }
 
-ee_u64 automountCameraIsVisible(void) {
+unsigned long automountCameraIsVisible(void) {
     return 1;
 }
 
-ee_u64 automountCameraIsActive(void) {
+unsigned long automountCameraIsActive(void) {
     return 0;
 }
 

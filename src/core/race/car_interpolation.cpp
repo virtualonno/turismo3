@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/race/map_car.h"
 #include "core/race/dynamics_conductor.h"
 #include <string.h>
@@ -62,7 +61,7 @@ extern "C" int getLapCount(CarPhysics *car) {
     return lap;
 }
 
-ee_u64 carIsInactive(unsigned int car) {
+unsigned long carIsInactive(unsigned int car) {
     return reinterpret_cast<CarPhysics *>(car)->state.isAiEntry != 0;
 }
 

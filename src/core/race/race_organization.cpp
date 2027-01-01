@@ -3,7 +3,6 @@
 #endif
 #include <new>
 #include <string.h>
-#include "gt3/compiler.h"
 #include "core/race/driver_options.h"
 #include "core/race/dynamics_conductor.h"
 #include "core/race/race_event_ids.h"
@@ -494,7 +493,7 @@ extern "C" void refreshRacePageModel(char *pageObj) {
     raceEntryUpdateModel__FP12RaceEntryCar(entries->at(0));
 }
 
-ee_u64 countLicenseGrades(void) {
+unsigned long countLicenseGrades(void) {
     return 5;
 }
 

@@ -1,6 +1,5 @@
 #define GT3_MENU_CONTROL_OUT_OF_LINE
 #include "core/menu/control_base.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 
 extern unsigned char steeringCurve[];
@@ -152,7 +151,7 @@ void MenuControl::finishFrame() {
 
 } // namespace gt2k_menu
 
-ee_u64 menuControlSelectUpOrLeft(unsigned int input, ee_u64 horizontal) {
+unsigned long menuControlSelectUpOrLeft(unsigned int input, unsigned long horizontal) {
     const gt2k_menu::MenuControl *ctrl = reinterpret_cast<const gt2k_menu::MenuControl *>(input);
     if (horizontal == 0) {
         return ctrl->up;
@@ -160,7 +159,7 @@ ee_u64 menuControlSelectUpOrLeft(unsigned int input, ee_u64 horizontal) {
     return ctrl->left;
 }
 
-ee_u64 menuControlSelectDownOrRight(unsigned int input, ee_u64 horizontal) {
+unsigned long menuControlSelectDownOrRight(unsigned int input, unsigned long horizontal) {
     const gt2k_menu::MenuControl *ctrl = reinterpret_cast<const gt2k_menu::MenuControl *>(input);
     if (horizontal == 0) {
         return ctrl->down;
@@ -172,35 +171,35 @@ extern "C" int menuControlHasNavigationInput(gt2k_menu::MenuControl *ctrl) {
     return ctrl->up || ctrl->down || ctrl->left || ctrl->right || ctrl->decide || ctrl->cancel;
 }
 
-ee_u64 menuControlDirPressedRight(unsigned int control) {
+unsigned long menuControlDirPressedRight(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[7];
 }
 
-ee_u64 menuControlDirPressedLeft(unsigned int control) {
+unsigned long menuControlDirPressedLeft(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[6];
 }
 
-ee_u64 menuControlDirPressedDown(unsigned int control) {
+unsigned long menuControlDirPressedDown(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[5];
 }
 
-ee_u64 menuControlDirPressedUp(unsigned int control) {
+unsigned long menuControlDirPressedUp(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[4];
 }
 
-ee_u64 menuControlDirPressedDownRight(unsigned int control) {
+unsigned long menuControlDirPressedDownRight(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[3];
 }
 
-ee_u64 menuControlDirPressedDownLeft(unsigned int control) {
+unsigned long menuControlDirPressedDownLeft(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[2];
 }
 
-ee_u64 menuControlDirPressedUpRight(unsigned int control) {
+unsigned long menuControlDirPressedUpRight(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[1];
 }
 
-ee_u64 menuControlDirPressedUpLeft(unsigned int control) {
+unsigned long menuControlDirPressedUpLeft(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->directionPressed[0];
 }
 
@@ -221,27 +220,27 @@ void setMenuControlDecideMask(unsigned int control, unsigned int mask) {
 }
 #endif
 
-ee_u64 menuControlAction(unsigned int control) {
+unsigned long menuControlAction(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->action;
 }
 
-ee_u64 menuControlHardRight(unsigned int control) {
+unsigned long menuControlHardRight(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->hardRight;
 }
 
-ee_u64 menuControlHardLeft(unsigned int control) {
+unsigned long menuControlHardLeft(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->hardLeft;
 }
 
-ee_u64 menuControlHardDown(unsigned int control) {
+unsigned long menuControlHardDown(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->hardDown;
 }
 
-ee_u64 menuControlHardUp(unsigned int control) {
+unsigned long menuControlHardUp(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->hardUp;
 }
 
-ee_u64 menuControlCancel(unsigned int control) {
+unsigned long menuControlCancel(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->cancel;
 }
 
@@ -253,35 +252,35 @@ int MenuControl::isDecided() const {
 
 } // namespace gt2k_menu
 
-ee_u64 menuControlR2(unsigned int control) {
+unsigned long menuControlR2(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->r2;
 }
 
-ee_u64 menuControlL2(unsigned int control) {
+unsigned long menuControlL2(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->l2;
 }
 
-ee_u64 menuControlR1(unsigned int control) {
+unsigned long menuControlR1(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->r1;
 }
 
-ee_u64 menuControlL1(unsigned int control) {
+unsigned long menuControlL1(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->l1;
 }
 
-ee_u64 menuControlRight(unsigned int control) {
+unsigned long menuControlRight(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->right;
 }
 
-ee_u64 menuControlLeft(unsigned int control) {
+unsigned long menuControlLeft(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->left;
 }
 
-ee_u64 menuControlDown(unsigned int control) {
+unsigned long menuControlDown(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->down;
 }
 
-ee_u64 menuControlUp(unsigned int control) {
+unsigned long menuControlUp(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::MenuControl *>(control)->up;
 }
 

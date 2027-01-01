@@ -12,7 +12,6 @@
 #include "core/menu/page_resources.h"
 #include "core/menu/pointer.h"
 #include "core/system/video_mode.h"
-#include "gt3/compiler.h"
 #include "button_deferred.h"
 
 static const int animationFrames = VideoFrameRate / 2;
@@ -280,7 +279,7 @@ void setCarGoodsVisible(unsigned int param_0, unsigned int param_1) {
 extern "C" void menuButtonBind(void) {
 }
 
-ee_u64 onCarGoodsPad(void) {
+unsigned long onCarGoodsPad(void) {
     return 1;
 }
 

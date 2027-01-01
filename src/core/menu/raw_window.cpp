@@ -1,7 +1,6 @@
 #include "core/menu/operator_base.h"
 #include "core/menu/smart_index_double_range.h"
 #include "core/menu/operator_list.h"
-#include "gt3/compiler.h"
 #include "core/graphics/pgl.h"
 #include "core/menu/focus_window.h"
 #include "core/menu/garage_panel_entries.h"
@@ -816,7 +815,7 @@ void applyRawWindowHiddenColors(RawWindow *window, const char *name) {
 
 } // namespace gt2k_menu
 
-ee_u64 rawWindowShown(unsigned int window) {
+unsigned long rawWindowShown(unsigned int window) {
     return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->shown;
 }
 
@@ -949,15 +948,15 @@ void setWordField272(unsigned int window, unsigned int name) {
     return;
 }
 
-ee_u64 rawWindowStateWord(unsigned int window) {
+unsigned long rawWindowStateWord(unsigned int window) {
     return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->windowName);
 }
 
-ee_u64 rawWindowActiveChild(unsigned int window) {
+unsigned long rawWindowActiveChild(unsigned int window) {
     return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->activeState;
 }
 
-ee_u64 rawWindowParentPtr(unsigned int window) {
+unsigned long rawWindowParentPtr(unsigned int window) {
     return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->lastNotifySender);
 }
 
@@ -995,11 +994,11 @@ void setWordField268(unsigned int window, unsigned int layoutDef) {
     return;
 }
 
-ee_u64 rawWindowEventMask(unsigned int window) {
+unsigned long rawWindowEventMask(unsigned int window) {
     return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->layoutDef);
 }
 
-ee_u64 rawWindowFocusOrder(unsigned int window) {
+unsigned long rawWindowFocusOrder(unsigned int window) {
     return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->windowDef);
 }
 
@@ -1036,7 +1035,7 @@ void setRawWindowTag(unsigned int window, unsigned int propagateFlag) {
     return;
 }
 
-ee_u64 rawWindowUserFlags(unsigned int window) {
+unsigned long rawWindowUserFlags(unsigned int window) {
     return reinterpret_cast<int>(reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->focusImage);
 }
 
@@ -1045,7 +1044,7 @@ void setRawWindowUserFlags(unsigned int window, unsigned int focusImage) {
     return;
 }
 
-ee_u64 rawWindowUserParam(unsigned int window) {
+unsigned long rawWindowUserParam(unsigned int window) {
     return reinterpret_cast<const gt2k_menu::RawWindowTreeView *>(window)->focus;
 }
 

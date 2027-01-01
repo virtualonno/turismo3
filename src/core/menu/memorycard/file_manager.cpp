@@ -7,7 +7,6 @@
 #include "core/menu/page_manager.h"
 #include "core/save/memory_card.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include <eekernel.h>
 #include <stddef.h>
@@ -1225,7 +1224,7 @@ void fileManagerBaseRequestIdleJp(void) {}
 void fileManagerBaseResetDirectoryJp(void) {}
 }
 
-ee_u64 fileManagerBaseResult(void) {
+unsigned long fileManagerBaseResult(void) {
     return 0;
 }
 #else
@@ -1243,7 +1242,7 @@ int fileManagerBaseScanPhase() { return 0; }
 } // namespace gt2k_menu
 
 #if !GT3_SAVED_GAME_RESUME
-ee_u64 fileManagerBaseStatus(void) {
+unsigned long fileManagerBaseStatus(void) {
     return 1;
 }
 #endif
@@ -1256,11 +1255,11 @@ int fileManagerBaseIsPS2Card() { return 1; }
 } // namespace gt2k_menu
 
 #if !GT3_SAVED_GAME_RESUME
-ee_u64 fileManagerBasePortJp(void) {
+unsigned long fileManagerBasePortJp(void) {
     return 0;
 }
 #else
-ee_u64 fileManagerBasePort(void) {
+unsigned long fileManagerBasePort(void) {
     return 0;
 }
 #endif

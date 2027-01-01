@@ -2,7 +2,6 @@
 #include "core/system/database_io.h"
 #include "core/system/pdistd_heap.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition_manifest.h"
 #include <string.h>
 #include "core/system/rtti_runtime.h"
@@ -226,7 +225,6 @@ int copyDatabaseView(void *view, const RegulationDatabase *database) {
     return 1;
 }
 
-
 extern "C" void *findCarDatabaseRecord(const void *db, int tableIndex, unsigned long key) {
     int idx = findDatabaseKeyIndex(carDatabaseTable(db, tableIndex), key);
     if (idx == -1) {
@@ -242,21 +240,21 @@ extern "C" int carDatabaseIndex(const void *db, int tableIndex, unsigned long ke
     return findDatabaseKeyIndex(carDatabaseTable(db, tableIndex), key);
 }
 
-ee_u64 usesHundredfoldCredits(void) {
+unsigned long usesHundredfoldCredits(void) {
     return languageInfo == 0;
 }
 
 #if GT3_REGION_HIDDEN_CARS
-ee_u64 usesUsLanguage(void) {
+unsigned long usesUsLanguage(void) {
     return languageInfo == 1;
 }
 
 #if !GT3_MULTI_LANGUAGE_BOOT
-ee_u64 usesBritishLanguage(void) {
+unsigned long usesBritishLanguage(void) {
     return languageInfo == 2;
 }
 #else
-ee_u64 usesBritishLanguageEu(const void *) {
+unsigned long usesBritishLanguageEu(const void *) {
     return languageInfo == 2;
 }
 #endif
@@ -319,15 +317,15 @@ extern "C" void initGlobalRegulationDatabase(void) {
 extern "C" void coreEmptyHookTwelve(void) {
 }
 
-ee_u64 stringsTableEntryOffset(unsigned int holder, unsigned int index) {
+unsigned long stringsTableEntryOffset(unsigned int holder, unsigned int index) {
     return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->offsets[index];
 }
 
-ee_u64 stringsTableDataSize(unsigned int holder) {
+unsigned long stringsTableDataSize(unsigned int holder) {
     return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->dataSize;
 }
 
-ee_u64 stringsTableEntryCount(unsigned int holder) {
+unsigned long stringsTableEntryCount(unsigned int holder) {
     return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->entryCount;
 }
 
@@ -351,7 +349,7 @@ extern "C" const char *carDatabaseNameAt(void *db, int index) {
     return stringsTableEntryAt(table, index);
 }
 
-ee_u64 carDatabaseHeaderWord(unsigned int holder) {
+unsigned long carDatabaseHeaderWord(unsigned int holder) {
     return (int)reinterpret_cast<StringsTableHolder *>(holder)->header->version;
 }
 
@@ -383,11 +381,11 @@ extern "C" void *__tf11CarDataBase() {
     return __ti11CarDataBase;
 }
 
-ee_u64 dataBlockFlags(unsigned int block) {
+unsigned long dataBlockFlags(unsigned int block) {
     return (int)reinterpret_cast<const StringsDatabaseHeader *>(block)->flags;
 }
 
-ee_u64 dataBlockNamesPtr(unsigned int block) {
+unsigned long dataBlockNamesPtr(unsigned int block) {
     return reinterpret_cast<int>(reinterpret_cast<const StringsDatabaseHeader *>(block)->names);
 }
 
@@ -414,23 +412,23 @@ extern "C" void *dataTableRecordAt(void *table, int index) {
     return entries + stride * index;
 }
 
-ee_u64 dataTableRowCount(unsigned int table) {
+unsigned long dataTableRowCount(unsigned int table) {
     return reinterpret_cast<const DataTableHeader *>(table)->rowCount;
 }
 
-ee_u64 dataTableRowStride(unsigned int table) {
+unsigned long dataTableRowStride(unsigned int table) {
     return reinterpret_cast<const DataTableHeader *>(table)->rowStride;
 }
 
-ee_u64 dataTableElementStride(unsigned int table) {
+unsigned long dataTableElementStride(unsigned int table) {
     return reinterpret_cast<const DataTableHeader *>(table)->rowStride;
 }
 
-ee_u64 dataTableHeaderWord12(unsigned int table) {
+unsigned long dataTableHeaderWord12(unsigned int table) {
     return (int)reinterpret_cast<const DataTableHeader *>(table)->flags;
 }
 
-ee_u64 dataTableFormatTag(unsigned int table) {
+unsigned long dataTableFormatTag(unsigned int table) {
     return reinterpret_cast<const DataTableHeader *>(table)->formatTag;
 }
 

@@ -3,7 +3,6 @@
 #endif
 #include <math.h>
 #include <string.h>
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/camera/camera_battle_watcher.h"
 #include "core/camera/shot_bank.h"
@@ -792,7 +791,7 @@ int RaceEntryBase::add(RaceEntryCar *entry) {
     return count++;
 }
 
-ee_u64 raceEntryBaseReady(void) {
+unsigned long raceEntryBaseReady(void) {
     return 1;
 }
 
@@ -855,23 +854,23 @@ void RaceEntryBase::sortByRank() {
     }
 }
 
-ee_u64 entryPtrTableAt(unsigned int list, unsigned int index) {
+unsigned long entryPtrTableAt(unsigned int list, unsigned int index) {
     return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->entries[index]);
 }
 
-ee_u64 entryCarPtr(unsigned int list) {
+unsigned long entryCarPtr(unsigned int list) {
     return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->trailer);
 }
 
-ee_u64 entryWord20(unsigned int list) {
+unsigned long entryWord20(unsigned int list) {
     return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->leader);
 }
 
-ee_u64 entryWord16(unsigned int list) {
+unsigned long entryWord16(unsigned int list) {
     return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->last);
 }
 
-ee_u64 entryWord12(unsigned int list) {
+unsigned long entryWord12(unsigned int list) {
     return reinterpret_cast<int>(reinterpret_cast<const RaceEntryBaseView *>(list)->first);
 }
 
@@ -901,15 +900,15 @@ void RaceEntryCar::copyGridData(const EntryGridData *settings) {
     gridSettings = *settings;
 }
 
-ee_u64 entryOffset2104(unsigned int entry) {
+unsigned long entryOffset2104(unsigned int entry) {
     return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->gridSettings);
 }
 
-ee_u64 entryOffset2138(unsigned int entry) {
+unsigned long entryOffset2138(unsigned int entry) {
     return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->date);
 }
 
-ee_u64 entryOffset2124(unsigned int entry) {
+unsigned long entryOffset2124(unsigned int entry) {
     return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->comment);
 }
 
@@ -923,7 +922,7 @@ extern "C" void setEntryPlayerSlot(char *entry, int slot) {
     ((RaceEntryPlayerSlotView *)player)->slot = slot;
 }
 
-ee_u64 entryWord20dc(unsigned int entry) {
+unsigned long entryWord20dc(unsigned int entry) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->ghost);
 }
 
@@ -939,7 +938,7 @@ void startEntryCarSound(unsigned int entry) {
     reinterpret_cast<CarSound *>(reinterpret_cast<RaceEntryCarView *>(entry)->sound)->start();
 }
 
-ee_u64 entryCarSound(unsigned int entry) {
+unsigned long entryCarSound(unsigned int entry) {
     return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->sound);
 }
 
@@ -947,19 +946,19 @@ void setEntryActivityEnabled(unsigned int entry, unsigned int enabled) {
     reinterpret_cast<RaceEntryCarView *>(entry)->activityEnabled = enabled;
 }
 
-ee_u64 entryActivityEnabled(unsigned int entry) {
+unsigned long entryActivityEnabled(unsigned int entry) {
     return reinterpret_cast<const RaceEntryCarView *>(entry)->activityEnabled;
 }
 
-ee_u64 entryOffset11fc(unsigned int entry) {
+unsigned long entryOffset11fc(unsigned int entry) {
     return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->activityModel);
 }
 
-ee_u64 entryPtr11f8Field4(unsigned int entry) {
+unsigned long entryPtr11f8Field4(unsigned int entry) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->activityBuffer->value);
 }
 
-ee_u64 entryPtr11f8(unsigned int entry) {
+unsigned long entryPtr11f8(unsigned int entry) {
     return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->activityBuffer);
 }
 
@@ -967,39 +966,39 @@ void setEntryWord11f4(unsigned int entry, unsigned int totalTime) {
     reinterpret_cast<RaceEntryCarView *>(entry)->totalTime = totalTime;
 }
 
-ee_u64 entryWord11f4(unsigned int entry) {
+unsigned long entryWord11f4(unsigned int entry) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->totalTime);
 }
 
-ee_u64 entrySectors11c8(unsigned int entry) {
+unsigned long entrySectors11c8(unsigned int entry) {
     return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->bestSectors);
 }
 
-ee_u64 entrySectors11dc(unsigned int entry) {
+unsigned long entrySectors11dc(unsigned int entry) {
     return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->sectors);
 }
 
-ee_u64 entryWord11ec(unsigned int entry) {
+unsigned long entryWord11ec(unsigned int entry) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->sectors.lap);
 }
 
-ee_u64 entrySector11dcAt(unsigned int entry, unsigned int sector) {
+unsigned long entrySector11dcAt(unsigned int entry, unsigned int sector) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->sectors.sector[sector]);
 }
 
-ee_u64 entryWord11d8(unsigned int entry) {
+unsigned long entryWord11d8(unsigned int entry) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->bestSectors.lap);
 }
 
-ee_u64 entrySector11c8At(unsigned int entry, unsigned int sector) {
+unsigned long entrySector11c8At(unsigned int entry, unsigned int sector) {
     return static_cast<int>(reinterpret_cast<const RaceEntryCarView *>(entry)->bestSectors.sector[sector]);
 }
 
-ee_u64 entryOffset11f0(unsigned int entry) {
+unsigned long entryOffset11f0(unsigned int entry) {
     return reinterpret_cast<int>(&reinterpret_cast<RaceEntryCarView *>(entry)->bestLap);
 }
 
-ee_u64 entryLapTime(unsigned int entry) {
+unsigned long entryLapTime(unsigned int entry) {
     return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->lapTime);
 }
 
@@ -1015,7 +1014,7 @@ unsigned long RaceEntryCar::carId() const {
     return spec.carId();
 }
 
-ee_u64 entryEquipment(unsigned int entry) {
+unsigned long entryEquipment(unsigned int entry) {
     return reinterpret_cast<int>(reinterpret_cast<RaceEntryCarView *>(entry)->spec);
 }
 

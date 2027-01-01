@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/race/car_physics.h"
 #include "core/race/wheel_contacts.h"
 #include "core/system/unit_arena_64.h"

@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/onboard_camera.h"
 #include "core/camera/onboard_view.h"
 #include "core/camera/return_spring.h"
@@ -563,7 +562,7 @@ int ShotSelection::resolvedMode() {
     return result;
 }
 
-ee_u64 designerCameraFlags(unsigned int camera) {
+unsigned long designerCameraFlags(unsigned int camera) {
     return reinterpret_cast<const DesignerMotion *>(camera)->depthFlags;
 }
 
@@ -584,11 +583,11 @@ int ShotSelection::selectedIndex() {
     return result;
 }
 
-ee_u64 designerCameraIsStandardShot(unsigned int camera) {
+unsigned long designerCameraIsStandardShot(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->shotMode != 3;
 }
 
-ee_u64 designerCameraHasNoShot(unsigned int camera) {
+unsigned long designerCameraHasNoShot(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->shotMode == 0;
 }
 
@@ -647,8 +646,8 @@ int designerShotChange(DesignerView *view, void *target, int kind) {
     return reason;
 }
 
-ee_u64 designerCameraTimerExpired(unsigned int camera) {
-    return (ee_s64)reinterpret_cast<const DesignerView *>(camera)->holdFrames < 1;
+unsigned long designerCameraTimerExpired(unsigned int camera) {
+    return (long)reinterpret_cast<const DesignerView *>(camera)->holdFrames < 1;
 }
 
 int ShotSelection::outside(int car, ShotSample *sample) {
@@ -664,7 +663,7 @@ int ShotSelection::outside(int car, ShotSample *sample) {
     return result;
 }
 
-ee_u64 designerCameraCutFlag(unsigned int camera) {
+unsigned long designerCameraCutFlag(unsigned int camera) {
     return reinterpret_cast<const DesignerMotion *>(camera)->restarted;
 }
 
@@ -700,7 +699,7 @@ void applyOnBoardFrustum(ZoomProjection *camera, const float *p) {
     applyCameraMipmapLod(camera, camera->zoom);
 }
 
-void applyDesignerCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+void applyDesignerCameraMatrix(unsigned int camera, unsigned long, uint128_t) {
     pglMultiplyMatrix(reinterpret_cast<const DesignerMotion *>(camera)->transform);
 }
 
@@ -726,27 +725,27 @@ void ShotSelection::setOverride(float value) {
     overrideValue = value;
 }
 
-ee_u64 designerCameraShotKind(unsigned int camera) {
+unsigned long designerCameraShotKind(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->shotMode;
 }
 
-ee_u64 designerCameraShotFlags(unsigned int camera) {
+unsigned long designerCameraShotFlags(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->index;
 }
 
-ee_u64 designerCameraCoursePtr(unsigned int camera) {
+unsigned long designerCameraCoursePtr(unsigned int camera) {
     return (int)reinterpret_cast<const DesignerView *>(camera)->shot;
 }
 
-ee_u64 designerCameraSubFlag(unsigned int camera) {
+unsigned long designerCameraSubFlag(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->locked;
 }
 
-ee_u64 designerCameraCanCut(void) {
+unsigned long designerCameraCanCut(void) {
     return 0;
 }
 
-ee_u64 designerCameraTransitionFlag(unsigned int camera) {
+unsigned long designerCameraTransitionFlag(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->forced;
 }
 
@@ -754,7 +753,7 @@ int ShotSelection::inTransition() const {
     return transition != 0;
 }
 
-ee_u64 designerCameraShotIndex(unsigned int camera) {
+unsigned long designerCameraShotIndex(unsigned int camera) {
     return reinterpret_cast<const DesignerView *>(camera)->target;
 }
 

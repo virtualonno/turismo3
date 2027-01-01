@@ -1,5 +1,4 @@
 #include <new>
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/hud/examination_display_common.h"
@@ -176,7 +175,7 @@ void destroyFreeRunInfo(RaceInfoHeader *object, int flags) {
     destroySolitaireInfo(object, flags);
 }
 
-ee_u64 freeRunEntryLimit(void) {
+unsigned long freeRunEntryLimit(void) {
     return 2;
 }
 

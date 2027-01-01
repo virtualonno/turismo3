@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
@@ -161,7 +160,7 @@ int DynamicsConductorFreePractice::v35() {
 extern "C" void menuEmptyHookThree(void) {
 }
 
-ee_u64 freePracticeConductorFlagB(void) {
+unsigned long freePracticeConductorFlagB(void) {
     return 1;
 }
 
@@ -169,11 +168,11 @@ extern "C" void practiceUpdatePits(DynamicsConductor *race) {
     race->updatePits();
 }
 
-ee_u64 freePracticeConductorFlagC(void) {
+unsigned long freePracticeConductorFlagC(void) {
     return 0;
 }
 
-ee_u64 freePracticeConductorFlagD(void) {
+unsigned long freePracticeConductorFlagD(void) {
     return 1;
 }
 

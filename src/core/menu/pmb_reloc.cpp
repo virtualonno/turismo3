@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/graphics/model_resource.h"
 
 struct PmbRelocEntry {
@@ -12,7 +11,7 @@ unsigned int relocatePmbImage(unsigned int param_0, unsigned int param_1) {
     val_1 = (struct PmbRelocEntry *)param_1;
     val_2 = val_1->offset;
     val_1->offset = param_0 + val_2;
-    return (ee_u64)val_2;
+    return (unsigned long)val_2;
 }
 
 struct PmbSub8 {

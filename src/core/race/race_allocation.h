@@ -88,13 +88,12 @@ inline const void *SinglePlayerState::settings() const {
 
 #if defined(RACE_ARCADE_DEMO_OWNER) && !defined(GT3_RACE_ARCADE_DEMO_DEFERRED)
 #define GT3_RACE_ARCADE_DEMO_DEFERRED
-#include "gt3/compiler.h"
 
 struct RaceArcadeDemo;
 
 struct ArcadeDemoResultView {
     unsigned char pad_0[600];
-    ee_u64 resultId;
+    unsigned long resultId;
     unsigned int resultCode;
 };
 
@@ -124,7 +123,7 @@ inline void *RaceArcadeDemoDeferred::infoTypeInfo() {
     return raceArcadeDemoInfoTypeInfoObj;
 }
 
-inline void setArcadeDemoResultId(unsigned int param_0, ee_u64 param_1) {
+inline void setArcadeDemoResultId(unsigned int param_0, unsigned long param_1) {
     reinterpret_cast<ArcadeDemoResultView *>(param_0)->resultId = param_1;
 }
 
@@ -173,7 +172,7 @@ inline void *RaceChampionshipDeferred::infoTypeInfo() {
     return raceChampionshipInfoTypeInfoObj;
 }
 
-inline ee_u64 courseWord656(unsigned int param_0) {
+inline unsigned long courseWord656(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 656);
 }
 
@@ -181,11 +180,11 @@ inline void setCourseWord656(unsigned int param_0, unsigned int param_1) {
     *(unsigned int *)(unsigned char *)(param_0 + 656) = param_1;
 }
 
-inline ee_u64 courseOffset584(unsigned int param_0) {
+inline unsigned long courseOffset584(unsigned int param_0) {
     return (int)(param_0 + 584);
 }
 
-inline ee_u64 courseOffset616(unsigned int param_0) {
+inline unsigned long courseOffset616(unsigned int param_0) {
     return (int)(param_0 + 616);
 }
 
@@ -193,7 +192,7 @@ inline int ChampionshipProgress::atEnd() const {
     return current >= limit;
 }
 
-inline ee_u64 courseWord648(unsigned int param_0) {
+inline unsigned long courseWord648(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 648);
 }
 
@@ -233,7 +232,7 @@ inline void raceSetWord4(unsigned int race, unsigned int org) {
     reinterpret_cast<RacePs2BaseFieldView *>(race)->org = reinterpret_cast<RacePs2OrgCourseView *>(org);
 }
 
-inline ee_u64 raceWord4(unsigned int race) {
+inline unsigned long raceWord4(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->org;
 }
 
@@ -241,23 +240,23 @@ inline void setRaceWord8(unsigned int race, unsigned int dynamics) {
     reinterpret_cast<RacePs2BaseFieldView *>(race)->dynamics = dynamics;
 }
 
-inline ee_u64 raceWord8(unsigned int race) {
+inline unsigned long raceWord8(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->dynamics;
 }
 
-inline ee_u64 racePtr4Ptr56(unsigned int race) {
+inline unsigned long racePtr4Ptr56(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->org->courseSlot;
 }
 
-inline ee_u64 racePtr4Ptr56Word0(unsigned int race) {
+inline unsigned long racePtr4Ptr56Word0(unsigned int race) {
     return (int)*reinterpret_cast<RacePs2BaseFieldView *>(race)->org->courseSlot;
 }
 
-inline ee_u64 racePtr4Ptr56Word128(unsigned int race) {
+inline unsigned long racePtr4Ptr56Word128(unsigned int race) {
     return (int)(*reinterpret_cast<RacePs2BaseFieldView *>(race)->org->courseSlot)->lights;
 }
 
-inline ee_u64 raceWordC(unsigned int race) {
+inline unsigned long raceWordC(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->bgm;
 }
 
@@ -265,11 +264,11 @@ inline void RaceModeState::setMode(int value) {
     mode = value;
 }
 
-inline ee_u64 racePs2Word9784(unsigned int race) {
+inline unsigned long racePs2Word9784(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->mode;
 }
 
-inline ee_u64 racePs2Word9788(unsigned int race) {
+inline unsigned long racePs2Word9788(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->audioMode;
 }
 
@@ -277,7 +276,7 @@ inline void RaceModeState::setOption(int value) {
     option = value;
 }
 
-inline ee_u64 racePs2Word978c(unsigned int race) {
+inline unsigned long racePs2Word978c(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->active;
 }
 
@@ -285,11 +284,11 @@ inline void RaceModeState::setStatus(int value) {
     status = value;
 }
 
-inline ee_u64 racePs2Word9790(unsigned int race) {
+inline unsigned long racePs2Word9790(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->paused;
 }
 
-inline ee_u64 racePs2Word9794(unsigned int race) {
+inline unsigned long racePs2Word9794(unsigned int race) {
     return (int)reinterpret_cast<RacePs2BaseFieldView *>(race)->finished;
 }
 #endif
@@ -308,11 +307,11 @@ inline int ghostEntryIsEnabled(unsigned int entry) {
     return ((GhostEntry *)entry)->enabled;
 }
 
-inline ee_u64 raceInputNodeIndex(unsigned int param_0) {
+inline unsigned long raceInputNodeIndex(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 320);
 }
 
-inline ee_u64 raceInputSlotCount(unsigned int param_0) {
+inline unsigned long raceInputSlotCount(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 304);
 }
 
@@ -320,7 +319,7 @@ inline void setRaceInputPortHandle(unsigned int param_0, unsigned int param_1) {
     reinterpret_cast<unsigned int *>(param_0)[50] = param_1;
 }
 
-inline ee_u64 raceInputPortHandle(unsigned int param_0) {
+inline unsigned long raceInputPortHandle(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 200);
 }
 
@@ -329,7 +328,7 @@ inline void setRaceInputLinkPeer(unsigned int param_0, unsigned int param_1) {
     return;
 }
 
-inline ee_u64 raceInputLinkPeer(unsigned int param_0) {
+inline unsigned long raceInputLinkPeer(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 312);
 }
 
@@ -343,7 +342,7 @@ inline void setRaceInputNodeMask(unsigned int param_0, unsigned int param_1) {
     return;
 }
 
-inline ee_u64 raceInputControlStatePtr(unsigned int param_0) {
+inline unsigned long raceInputControlStatePtr(unsigned int param_0) {
     return (int)(param_0 + 196);
 }
 
@@ -372,16 +371,16 @@ inline void finishRaceInputGhost(unsigned int param_0) {
     return;
 }
 
-inline ee_u64 raceInputReplayState(unsigned int param_0) {
+inline unsigned long raceInputReplayState(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 244);
 }
 
-inline ee_u64 raceInputReplayFlags(unsigned int param_0) {
+inline unsigned long raceInputReplayFlags(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 252);
 }
 
-inline ee_u64 raceInputGhostLength(unsigned int param_0) {
-    ee_u64 val_1;
+inline unsigned long raceInputGhostLength(unsigned int param_0) {
+    unsigned long val_1;
 
     val_1 = ((GhostBuffer *)(param_0 + 204))->length();
     return val_1;
@@ -419,11 +418,11 @@ inline GhostRecordSlot *ghostEntryActiveRecord(unsigned int entry) {
     return ((GhostEntry *)entry)->activeRecord;
 }
 
-inline ee_u64 raceInputSlotsPtr(unsigned int param_0) {
+inline unsigned long raceInputSlotsPtr(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 300);
 }
 
-inline ee_u64 raceInputSlotAt(unsigned int param_0, unsigned int param_1) {
+inline unsigned long raceInputSlotAt(unsigned int param_0, unsigned int param_1) {
     return (int)(*(unsigned int *)(unsigned char *)(param_0 + 300) + param_1 * 0x1b00);
 }
 
@@ -432,7 +431,7 @@ inline void setRaceInputSlotsPtr(unsigned int param_0, unsigned int param_1) {
     return;
 }
 
-inline ee_u64 raceInputBufferStride(void) {
+inline unsigned long raceInputBufferStride(void) {
     return 0x8ca0;
 }
 #endif

@@ -8,7 +8,6 @@
 #include "core/graphics/pgl_matrix.h"
 #include "core/system/pdistd_print_format.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "core/system/unit_arena_64.h"
 #include "core/system/rtti_runtime.h"
 
@@ -124,11 +123,11 @@ extern "C" void stepVariableCamera(void *camera, void *race, void *input, void *
     }
 }
 
-ee_u64 variableCameraDefaultMode(void) {
+unsigned long variableCameraDefaultMode(void) {
     return 3;
 }
 
-ee_u64 variableCameraFlags(unsigned int camera) {
+unsigned long variableCameraFlags(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->flags;
 }
 
@@ -137,7 +136,7 @@ extern "C" void applyVariableCameraFrustum(void *camera, const float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), 1.428148f);
 }
 
-void applyVariableCameraMatrix(unsigned int camera, ee_u64, u_long128) {
+void applyVariableCameraMatrix(unsigned int camera, unsigned long, u_long128) {
     pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
@@ -161,7 +160,7 @@ void setVariableCameraBlendWeight(unsigned int camera, float weight) {
     reinterpret_cast<VariableCameraBaseState *>(camera)->blendWeight = weight;
 }
 
-ee_u64 variableCameraTimerTwo(unsigned int camera) {
+unsigned long variableCameraTimerTwo(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->timerTwo;
 }
 
@@ -169,11 +168,11 @@ void setVariableCameraTimerTwo(unsigned int camera, unsigned int timer) {
     reinterpret_cast<VariableCameraBaseState *>(camera)->timerTwo = timer;
 }
 
-ee_u64 variableCameraShotCount(unsigned int camera) {
+unsigned long variableCameraShotCount(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->shotCount;
 }
 
-ee_u64 variableCameraShotMode(unsigned int camera) {
+unsigned long variableCameraShotMode(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->shotMode;
 }
 
@@ -183,7 +182,7 @@ extern "C" void setVariableCameraShotMode(void *camera, int mode, int count) {
     state->shotCount = count;
 }
 
-ee_u64 variableCameraStateFlags(unsigned int camera) {
+unsigned long variableCameraStateFlags(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->stateFlags;
 }
 
@@ -195,7 +194,7 @@ float variableCameraDistance(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->distance[0];
 }
 
-ee_u64 variableCameraMatrixPtr(unsigned int camera) {
+unsigned long variableCameraMatrixPtr(unsigned int camera) {
     return (int)reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix;
 }
 
@@ -255,7 +254,7 @@ void setCameraFloatField128(unsigned int camera, float scale) {
     reinterpret_cast<VariableCameraBaseState *>(camera)->scale[0] = scale;
 }
 
-ee_u64 variableCameraUpdated(unsigned int camera) {
+unsigned long variableCameraUpdated(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->updated;
 }
 
@@ -267,11 +266,11 @@ void setVariableCameraFlags(unsigned int camera, unsigned int flags) {
     reinterpret_cast<VariableCameraBaseState *>(camera)->flags = flags;
 }
 
-ee_u64 variableCameraSubType(unsigned int camera) {
+unsigned long variableCameraSubType(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->subtype;
 }
 
-ee_u64 variableCameraType(unsigned int camera) {
+unsigned long variableCameraType(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->type;
 }
 
@@ -325,21 +324,21 @@ unsigned int incrementVariableCameraFrameCounter(unsigned int camera) {
     VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
     int next = state->frameCounter + 1;
     state->frameCounter = next;
-    return (ee_u64)next;
+    return (unsigned long)next;
 }
 
 unsigned int incrementVariableCameraActiveCounter(unsigned int camera) {
     VariableCameraBaseState *state = reinterpret_cast<VariableCameraBaseState *>(camera);
     int next = state->active + 1;
     state->active = next;
-    return (ee_u64)next;
+    return (unsigned long)next;
 }
 
-ee_u64 variableCameraFrameCounter(unsigned int camera) {
+unsigned long variableCameraFrameCounter(unsigned int camera) {
     return (int)reinterpret_cast<const VariableCameraBaseState *>(camera)->frameCounter;
 }
 
-ee_u64 variableCameraActiveCounter(unsigned int camera) {
+unsigned long variableCameraActiveCounter(unsigned int camera) {
     return reinterpret_cast<const VariableCameraBaseState *>(camera)->active;
 }
 

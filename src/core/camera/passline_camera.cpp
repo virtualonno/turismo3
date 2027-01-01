@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/automatic_shot.h"
 #include "core/camera/starting_shot.h"
 #include "core/camera/variable_camera_base.h"
@@ -130,7 +129,7 @@ extern "C" int updateStartingPath(StartingShot *view, ShotRace *, void *, StartC
 
 int cameraStubReturnThreeOne ( void ) { return 3 ; }
 
-ee_u64 passlineCameraFlags(unsigned int camera) {
+unsigned long passlineCameraFlags(unsigned int camera) {
     return reinterpret_cast<const PasslineCameraState *>(camera)->flags;
 }
 
@@ -146,7 +145,7 @@ extern "C" void applyPasslineCameraFrustum(void *camera, const float *frustum) {
     applyCameraMipmapLod(reinterpret_cast<ZoomProjection *>(camera), state->zoom[0]);
 }
 
-void applyPasslineCameraMatrix(unsigned int camera, ee_u64, uint128_t) {
+void applyPasslineCameraMatrix(unsigned int camera, unsigned long, uint128_t) {
     pglMultiplyMatrix(reinterpret_cast<const VariableCameraBaseState *>(camera)->matrix);
 }
 
@@ -158,15 +157,15 @@ void setPasslineCameraTime(unsigned int camera, float progress) {
     reinterpret_cast<PasslineCameraState *>(camera)->progress = progress;
 }
 
-ee_u64 passlineCameraSegment(unsigned int camera) {
+unsigned long passlineCameraSegment(unsigned int camera) {
     return reinterpret_cast<const PasslineCameraState *>(camera)->segment;
 }
 
-ee_u64 passlineCameraSplineId(unsigned int camera) {
+unsigned long passlineCameraSplineId(unsigned int camera) {
     return reinterpret_cast<const PasslineCameraState *>(camera)->splineId;
 }
 
-ee_u64 passlineCameraSplinePtr(unsigned int camera) {
+unsigned long passlineCameraSplinePtr(unsigned int camera) {
     return (int)reinterpret_cast<const PasslineCameraState *>(camera)->spline;
 }
 

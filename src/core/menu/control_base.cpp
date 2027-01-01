@@ -1,5 +1,4 @@
 #define GT3_CONTROL_BASE_OUT_OF_LINE
-#include "gt3/compiler.h"
 #include "core/menu/control_base.h"
 #include "core/menu/menu_lock.h"
 #include "core/menu/page_manager.h"
@@ -97,11 +96,11 @@ void ControlBase::onUpdate() {
 
 } // namespace gt2k_menu
 
-ee_u64 controlBaseReturnCode(unsigned int control) {
+unsigned long controlBaseReturnCode(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::ControlBaseView *>(control)->returnCode;
 }
 
-ee_u64 controlBaseNextState(unsigned int control) {
+unsigned long controlBaseNextState(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::ControlBaseView *>(control)->nextState;
 }
 
@@ -109,10 +108,10 @@ unsigned int incrementControlBaseTick(unsigned int control) {
     gt2k_menu::ControlBaseView *view = reinterpret_cast<gt2k_menu::ControlBaseView *>(control);
     int next = view->idleFrames + 1;
     view->idleFrames = next;
-    return (ee_u64)next;
+    return (unsigned long)next;
 }
 
-ee_u64 controlBaseTickCount(unsigned int control) {
+unsigned long controlBaseTickCount(unsigned int control) {
     return reinterpret_cast<const gt2k_menu::ControlBaseView *>(control)->idleFrames;
 }
 
@@ -131,7 +130,7 @@ void ControlBaseView::setTarget(int limit) {
 
 } // namespace gt2k_menu
 
-ee_u64 controlBaseInputPtr(unsigned int control) {
+unsigned long controlBaseInputPtr(unsigned int control) {
     return reinterpret_cast<int>(&reinterpret_cast<gt2k_menu::ControlBaseView *>(control)->secondPad);
 }
 

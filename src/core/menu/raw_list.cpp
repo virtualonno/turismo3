@@ -5,7 +5,6 @@
 #define RAW_LIST_OWNER 1
 #include "core/menu/operator_base.h"
 #include "core/menu/operator_list.h"
-#include "gt3/compiler.h"
 #include "core/menu/interrupt_lock.h"
 #include <float.h>
 #include "core/menu/list_bounds.h"
@@ -92,7 +91,7 @@ struct RawListFocusView {
 
 } // namespace gt2k_menu
 
-void updateListAnimation(unsigned int listAddr, ee_u64, ee_u64) {
+void updateListAnimation(unsigned int listAddr, unsigned long, unsigned long) {
     gt2k_menu::RawAnimation *animation = reinterpret_cast<gt2k_menu::RawAnimation *>(
         reinterpret_cast<gt2k_menu::RawListFocusView *>(listAddr)->notifyTarget);
     if (animation != 0) {

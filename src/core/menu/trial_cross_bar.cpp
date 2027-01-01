@@ -1,5 +1,4 @@
 #define TRIAL_CROSS_BAR_SUPPRESS_VTABLE
-#include "gt3/compiler.h"
 #include "core/hud/hud_texture.h"
 #include "core/menu/object.h"
 #include "core/menu/page_layout.h"

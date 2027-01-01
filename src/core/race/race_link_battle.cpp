@@ -5,7 +5,6 @@
 #define GT3_EMIT_RACE_LINK_BATTLE_RTTI
 #include <new>
 #include <stddef.h>
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/camera/shot_bank.h"
@@ -227,7 +226,7 @@ struct LinkGridEntry {
 
 struct LinkBattleOverrideId {
     unsigned char base[0x1080];
-    ee_u64 overrideId;
+    unsigned long overrideId;
 };
 
 struct LinkBattleInfoLayout {
@@ -553,8 +552,8 @@ void LinkBattleInfo::prepareGrid(LinkRace *race) {
     for (i = 0; i < grid->count; ++i) race->entries->cars[i]->grid = positions[i];
 }
 
-ee_u64 linkBattleResolvedEventId(unsigned int info) {
-    ee_u64 overrideId, resolved;
+unsigned long linkBattleResolvedEventId(unsigned int info) {
+    unsigned long overrideId, resolved;
 
     overrideId = reinterpret_cast<LinkBattleOverrideId *>(info)->overrideId;
     if (overrideId != 0) {
@@ -1065,7 +1064,7 @@ unsigned int appendLinkBattleGridSlot(unsigned int info, unsigned int slotIndex)
         reinterpret_cast<LinkBattleGridSlot *>(reinterpret_cast<unsigned int *>(grid) + count);
     slot->value = slotIndex;
     grid->count = count + 1;
-    return static_cast<ee_u64>(reinterpret_cast<unsigned int>(slot));
+    return static_cast<unsigned long>(reinterpret_cast<unsigned int>(slot));
 }
 
 LinkBattleBaseCtor::LinkBattleBaseCtor() {

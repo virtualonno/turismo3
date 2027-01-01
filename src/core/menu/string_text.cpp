@@ -1,5 +1,4 @@
 #include <string.h>
-#include "gt3/compiler.h"
 #include "core/menu/operator_base.h"
 #include "core/menu/operator_list.h"
 #include "core/menu/menu_string.h"

@@ -1,5 +1,4 @@
 #pragma implementation "race_allocation.h"
-#include "gt3/compiler.h"
 #include "race_allocation.h"
 #include "gt3/edition.h"
 #include "core/race/dynamics_conductor.h"

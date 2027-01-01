@@ -5,7 +5,6 @@
 #include "core/race/race_entry.h"
 #include "core/system/pdistd_print_format.h"
 #include "core/system/virtual_slot.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "core/system/rtti_runtime.h"
 
@@ -91,13 +90,13 @@ int selectRace(RaceDatabaseView *db, unsigned long key) {
     return 1;
 }
 
-void setRaceCategoryId(unsigned int db, ee_u64 key) {
+void setRaceCategoryId(unsigned int db, unsigned long key) {
     reinterpret_cast<RaceDatabaseView *>(db)->categoryId = key;
 }
 
-ee_u64 raceCategoryId(unsigned int db) {
+unsigned long raceCategoryId(unsigned int db) {
     const RaceDatabaseView *view = reinterpret_cast<const RaceDatabaseView *>(db);
-    ee_u64 category = view->categoryId;
+    unsigned long category = view->categoryId;
     if (category == 0) {
         return view->race->category;
     }
@@ -116,11 +115,11 @@ struct PresetCatalog {
 };
 
 #if GT3_US_HIDDEN_CAR_GRID
-ee_u64 racePresetCarId(unsigned int db, unsigned int index) {
+unsigned long racePresetCarId(unsigned int db, unsigned int index) {
     return reinterpret_cast<const PresetCatalog *>(db)->list->keys[index];
 }
 #elif GT3_MULTI_LANGUAGE_BOOT
-ee_u64 racePresetCarIdEu(unsigned int db, unsigned int index) {
+unsigned long racePresetCarIdEu(unsigned int db, unsigned int index) {
     return reinterpret_cast<const PresetCatalog *>(db)->list->keys[index];
 }
 #endif
@@ -144,7 +143,7 @@ extern "C" int loadCatalogPreset(PresetCatalog *catalog, int index, EntryCarSpec
     return 1;
 }
 
-ee_u64 racePresetCarColor(unsigned int info, unsigned int index) {
+unsigned long racePresetCarColor(unsigned int info, unsigned int index) {
     return (int)reinterpret_cast<const PresetCatalog *>(info)->list->colors[index];
 }
 
@@ -302,19 +301,19 @@ int firstTargetTime(const RaceDatabaseView *db) {
         + db->race->targets[0].milliseconds;
 }
 
-ee_u64 raceRecordByte410(unsigned int db) {
+unsigned long raceRecordByte410(unsigned int db) {
     return raceDetails(db)->base.conditions[2];
 }
 
-ee_u64 raceRecordShort486(unsigned int db) {
+unsigned long raceRecordShort486(unsigned int db) {
     return raceDetails(db)->prizeMeta;
 }
 
-ee_u64 raceRecordByte484(unsigned int db) {
+unsigned long raceRecordByte484(unsigned int db) {
     return raceDetails(db)->rankMeta;
 }
 
-ee_u64 raceRecordByte467(unsigned int db) {
+unsigned long raceRecordByte467(unsigned int db) {
     return raceDetails(db)->entryRule;
 }
 
@@ -325,23 +324,23 @@ int getRaceBonus(RaceDatabaseView *db) {
     return amount;
 }
 
-ee_u64 raceRecordByte466(unsigned int db) {
+unsigned long raceRecordByte466(unsigned int db) {
     return raceDetails(db)->raceType;
 }
 
-ee_u64 raceRecordByte501(unsigned int db) {
+unsigned long raceRecordByte501(unsigned int db) {
     return raceDetails(db)->aspiration;
 }
 
-ee_u64 raceRecordByte500(unsigned int db) {
+unsigned long raceRecordByte500(unsigned int db) {
     return raceDetails(db)->tuning;
 }
 
-ee_u64 raceRecordDefaultZero(void) {
+unsigned long raceRecordDefaultZero(void) {
     return 0;
 }
 
-ee_u64 raceRecordByte502(unsigned int db) {
+unsigned long raceRecordByte502(unsigned int db) {
     return raceDetails(db)->drivetrain;
 }
 
@@ -349,199 +348,199 @@ int raceFlags(const RaceDatabaseView *db) {
     return db->race->flags;
 }
 
-ee_u64 raceRecordByte481(unsigned int db) {
+unsigned long raceRecordByte481(unsigned int db) {
     return raceDetails(db)->payoutMeta[1];
 }
 
-ee_u64 raceRecordByte480(unsigned int db) {
+unsigned long raceRecordByte480(unsigned int db) {
     return raceDetails(db)->payoutMeta[0];
 }
 
-ee_u64 raceRecordCondByte451(unsigned int db) {
+unsigned long raceRecordCondByte451(unsigned int db) {
     return raceDetails(db)->base.conditions[43];
 }
 
-ee_u64 raceRecordCondByte450(unsigned int db) {
+unsigned long raceRecordCondByte450(unsigned int db) {
     return raceDetails(db)->base.conditions[42];
 }
 
-ee_u64 raceRecordCondByte449(unsigned int db) {
+unsigned long raceRecordCondByte449(unsigned int db) {
     return raceDetails(db)->base.conditions[41];
 }
 
-ee_u64 raceRecordCondByte448(unsigned int db) {
+unsigned long raceRecordCondByte448(unsigned int db) {
     return raceDetails(db)->base.conditions[40];
 }
 
-ee_u64 raceRecordCondByte447(unsigned int db) {
+unsigned long raceRecordCondByte447(unsigned int db) {
     return raceDetails(db)->base.conditions[39];
 }
 
-ee_u64 raceRecordCondByte446(unsigned int db) {
+unsigned long raceRecordCondByte446(unsigned int db) {
     return raceDetails(db)->base.conditions[38];
 }
 
-ee_u64 raceRecordCondByte445(unsigned int db) {
+unsigned long raceRecordCondByte445(unsigned int db) {
     return raceDetails(db)->base.conditions[37];
 }
 
-ee_u64 raceRecordCondByte444(unsigned int db) {
+unsigned long raceRecordCondByte444(unsigned int db) {
     return raceDetails(db)->base.conditions[36];
 }
 
-ee_u64 raceRecordCondByte443(unsigned int db) {
+unsigned long raceRecordCondByte443(unsigned int db) {
     return raceDetails(db)->base.conditions[35];
 }
 
-ee_u64 raceRecordCondByte442(unsigned int db) {
+unsigned long raceRecordCondByte442(unsigned int db) {
     return raceDetails(db)->base.conditions[34];
 }
 
-ee_u64 raceRecordCondByte441(unsigned int db) {
+unsigned long raceRecordCondByte441(unsigned int db) {
     return raceDetails(db)->base.conditions[33];
 }
 
-ee_u64 raceRecordCondByte440(unsigned int db) {
+unsigned long raceRecordCondByte440(unsigned int db) {
     return raceDetails(db)->base.conditions[32];
 }
 
-ee_u64 raceRecordCondByte439(unsigned int db) {
+unsigned long raceRecordCondByte439(unsigned int db) {
     return raceDetails(db)->base.conditions[31];
 }
 
-ee_u64 raceRecordCondByte438(unsigned int db) {
+unsigned long raceRecordCondByte438(unsigned int db) {
     return raceDetails(db)->base.conditions[30];
 }
 
-ee_u64 raceRecordCondByte436(unsigned int db) {
+unsigned long raceRecordCondByte436(unsigned int db) {
     return raceDetails(db)->base.conditions[28];
 }
 
-ee_u64 raceRecordCondByte423(unsigned int db) {
+unsigned long raceRecordCondByte423(unsigned int db) {
     return raceDetails(db)->base.conditions[15];
 }
 
-ee_u64 raceRecordCondByte422(unsigned int db) {
+unsigned long raceRecordCondByte422(unsigned int db) {
     return raceDetails(db)->base.conditions[14];
 }
 
-ee_u64 raceRecordCondByte421(unsigned int db) {
+unsigned long raceRecordCondByte421(unsigned int db) {
     return raceDetails(db)->base.conditions[13];
 }
 
-ee_u64 raceRecordCondByte420(unsigned int db) {
+unsigned long raceRecordCondByte420(unsigned int db) {
     return raceDetails(db)->base.conditions[12];
 }
 
-ee_u64 raceRecordCondByte427(unsigned int db) {
+unsigned long raceRecordCondByte427(unsigned int db) {
     return raceDetails(db)->base.conditions[19];
 }
 
-ee_u64 raceRecordCondByte426(unsigned int db) {
+unsigned long raceRecordCondByte426(unsigned int db) {
     return raceDetails(db)->base.conditions[18];
 }
 
-ee_u64 raceRecordCondByte425(unsigned int db) {
+unsigned long raceRecordCondByte425(unsigned int db) {
     return raceDetails(db)->base.conditions[17];
 }
 
-ee_u64 raceRecordCondByte424(unsigned int db) {
+unsigned long raceRecordCondByte424(unsigned int db) {
     return raceDetails(db)->base.conditions[16];
 }
 
-ee_u64 raceRecordCondByte435(unsigned int db) {
+unsigned long raceRecordCondByte435(unsigned int db) {
     return raceDetails(db)->base.conditions[27];
 }
 
-ee_u64 raceRecordCondByte434(unsigned int db) {
+unsigned long raceRecordCondByte434(unsigned int db) {
     return raceDetails(db)->base.conditions[26];
 }
 
-ee_u64 raceRecordCondByte433(unsigned int db) {
+unsigned long raceRecordCondByte433(unsigned int db) {
     return raceDetails(db)->base.conditions[25];
 }
 
-ee_u64 raceRecordCondByte432(unsigned int db) {
+unsigned long raceRecordCondByte432(unsigned int db) {
     return raceDetails(db)->base.conditions[24];
 }
 
-ee_u64 raceRecordCondByte431(unsigned int db) {
+unsigned long raceRecordCondByte431(unsigned int db) {
     return raceDetails(db)->base.conditions[23];
 }
 
-ee_u64 raceRecordCondByte430(unsigned int db) {
+unsigned long raceRecordCondByte430(unsigned int db) {
     return raceDetails(db)->base.conditions[22];
 }
 
-ee_u64 raceRecordCondByte429(unsigned int db) {
+unsigned long raceRecordCondByte429(unsigned int db) {
     return raceDetails(db)->base.conditions[21];
 }
 
-ee_u64 raceRecordCondByte428(unsigned int db) {
+unsigned long raceRecordCondByte428(unsigned int db) {
     return raceDetails(db)->base.conditions[20];
 }
 
-ee_u64 raceRecordCondByte419(unsigned int db) {
+unsigned long raceRecordCondByte419(unsigned int db) {
     return raceDetails(db)->base.conditions[11];
 }
 
-ee_u64 raceRecordCondByte418(unsigned int db) {
+unsigned long raceRecordCondByte418(unsigned int db) {
     return raceDetails(db)->base.conditions[10];
 }
 
-ee_u64 raceRecordCondByte417(unsigned int db) {
+unsigned long raceRecordCondByte417(unsigned int db) {
     return raceDetails(db)->base.conditions[9];
 }
 
-ee_u64 raceRecordCondByte416(unsigned int db) {
+unsigned long raceRecordCondByte416(unsigned int db) {
     return raceDetails(db)->base.conditions[8];
 }
 
-ee_u64 raceRecordCondByte415(unsigned int db) {
+unsigned long raceRecordCondByte415(unsigned int db) {
     return raceDetails(db)->base.conditions[7];
 }
 
-ee_u64 raceRecordCondByte414(unsigned int db) {
+unsigned long raceRecordCondByte414(unsigned int db) {
     return raceDetails(db)->base.conditions[6];
 }
 
-ee_u64 raceRecordCondByte413(unsigned int db) {
+unsigned long raceRecordCondByte413(unsigned int db) {
     return raceDetails(db)->base.conditions[5];
 }
 
-ee_u64 raceRecordCondByte412(unsigned int db) {
+unsigned long raceRecordCondByte412(unsigned int db) {
     return raceDetails(db)->base.conditions[4];
 }
 
-ee_u64 raceRecordCondByte411(unsigned int db) {
+unsigned long raceRecordCondByte411(unsigned int db) {
     return raceDetails(db)->base.conditions[3];
 }
 
-ee_u64 raceRecordCondByte408(unsigned int db) {
+unsigned long raceRecordCondByte408(unsigned int db) {
     return raceDetails(db)->base.conditions[0];
 }
 
-ee_u64 raceRecordCondByte409(unsigned int db) {
+unsigned long raceRecordCondByte409(unsigned int db) {
     return raceDetails(db)->base.conditions[1];
 }
 
-ee_u64 raceRecordByte499(unsigned int db) {
+unsigned long raceRecordByte499(unsigned int db) {
     return raceDetails(db)->regulationMeta[1];
 }
 
-ee_u64 raceRecordByte498(unsigned int db) {
+unsigned long raceRecordByte498(unsigned int db) {
     return raceDetails(db)->regulationMeta[0];
 }
 
-ee_u64 raceRecordPrizeCarId(unsigned int db) {
+unsigned long raceRecordPrizeCarId(unsigned int db) {
     return raceDetails(db)->prizeCarId;
 }
 
-ee_u64 raceRecordByte485(unsigned int db) {
+unsigned long raceRecordByte485(unsigned int db) {
     return raceDetails(db)->rank;
 }
 
-ee_u64 raceRecordCondByte437(unsigned int db) {
+unsigned long raceRecordCondByte437(unsigned int db) {
     return raceDetails(db)->base.conditions[29];
 }
 
@@ -549,7 +548,7 @@ int currentCategoryType(RaceDatabaseView *db) {
     return raceCategoryType(db, db->categoryId);
 }
 
-ee_u64 raceDatabaseHasBonus(unsigned int db) {
+unsigned long raceDatabaseHasBonus(unsigned int db) {
     return getRaceBonus(reinterpret_cast<RaceDatabaseView *>(db)) != 0;
 }
 

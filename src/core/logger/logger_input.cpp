@@ -39,7 +39,6 @@
 #include "ee_hw.h"
 #include "game/RaceReplayInformation.h"
 #include "game/RaceSolitaire.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 
 namespace gt2k_menu {

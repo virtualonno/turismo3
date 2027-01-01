@@ -4,7 +4,6 @@
 #include <new>
 #include <stddef.h>
 #include <string.h>
-#include "gt3/compiler.h"
 #include "gt3/edition_manifest.h"
 #include "core/garage/entry_list.h"
 #include "core/race/engine_condition.h"
@@ -47,7 +46,7 @@ extern void setEntryListRound(unsigned int championship, const char *round);
 extern void setEntryListCurrent(unsigned int championship, unsigned int current);
 extern void setRosterWord136(unsigned int championship, unsigned int limit);
 extern void setEntryEquipment(EntryList *list, const CarEquipmentState *equipment, int index);
-extern void copyRaceCourseEntryEquipment(unsigned int info, ee_u64 equipment);
+extern void copyRaceCourseEntryEquipment(unsigned int info, unsigned long equipment);
 extern void race_single_player_init(void *object, int playback);
 extern void updateRecordOverlay(void *overlay, void *org);
 extern void setResultArcadeIcons(unsigned int result, unsigned int icons);
@@ -422,7 +421,7 @@ void ChampionshipProgress::selectRound(const char *name, int continuing) {
 extern "C" void raceEntrySlotNoop(void) {
 }
 
-ee_u64 championshipPointsOf(unsigned int info, unsigned int index) {
+unsigned long championshipPointsOf(unsigned int info, unsigned int index) {
     return reinterpret_cast<RaceEntrySlotTable *>(info)->entries[index].value;
 }
 
@@ -497,18 +496,18 @@ int checkChampionshipStanding(void *champ) {
     return 1;
 }
 
-void setChampionshipEntryCar(unsigned int info, ee_u64 equipment) {
+void setChampionshipEntryCar(unsigned int info, unsigned long equipment) {
     copyRaceCourseEntryEquipment(info, equipment);
-    copyCarEquipmentState(static_cast<ee_u64>(static_cast<int>(info + 664)), equipment);
+    copyCarEquipmentState(static_cast<unsigned long>(static_cast<int>(info + 664)), equipment);
 }
 
-void selectChampionshipEntryCar(unsigned int info, ee_u64 carId) {
+void selectChampionshipEntryCar(unsigned int info, unsigned long carId) {
     unsigned int base;
 
     selectGtModeRaceCar(info, carId);
     base = info;
-    copyCarEquipmentState(static_cast<ee_u64>(static_cast<int>(base + 664)),
-                          static_cast<ee_u64>(static_cast<int>(base + 96)));
+    copyCarEquipmentState(static_cast<unsigned long>(static_cast<int>(base + 664)),
+                          static_cast<unsigned long>(static_cast<int>(base + 96)));
 }
 
 DEFINE_RACE_ALLOCATION(RaceChampionship)

@@ -1,9 +1,8 @@
-#include "gt3/compiler.h"
 #include "core/graphics/font_display.h"
 #include "core/graphics/pgl.h"
 #include "core/system/video_mode.h"
 
-ee_u64 fontGlyphBearingX(unsigned int display) {
+unsigned long fontGlyphBearingX(unsigned int display) {
     const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
         reinterpret_cast<const FontDisplay *>(display)->font);
     if (metrics == 0) {
@@ -12,7 +11,7 @@ ee_u64 fontGlyphBearingX(unsigned int display) {
     return metrics->width;
 }
 
-ee_u64 fontGlyphBearingY(unsigned int display) {
+unsigned long fontGlyphBearingY(unsigned int display) {
     const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
         reinterpret_cast<const FontDisplay *>(display)->font);
     if (metrics == 0) {
@@ -21,7 +20,7 @@ ee_u64 fontGlyphBearingY(unsigned int display) {
     return metrics->height;
 }
 
-ee_u64 fontGlyphAdvanceX(unsigned int display) {
+unsigned long fontGlyphAdvanceX(unsigned int display) {
     const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
         reinterpret_cast<const FontDisplay *>(display)->font);
     if (metrics == 0) {
@@ -30,7 +29,7 @@ ee_u64 fontGlyphAdvanceX(unsigned int display) {
     return metrics->spaceWidth;
 }
 
-ee_u64 fontGlyphAdvanceY(unsigned int display) {
+unsigned long fontGlyphAdvanceY(unsigned int display) {
     const FontMetrics *metrics = reinterpret_cast<const FontMetrics *>(
         reinterpret_cast<const FontDisplay *>(display)->font);
     if (metrics == 0) {

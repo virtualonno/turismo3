@@ -27,7 +27,6 @@
 #include "core/system/serialize.h"
 #include "core/system/virtual_slot.h"
 #include "gt3/edition.h"
-#include "gt3/compiler.h"
 #include <string.h>
 
 static inline GroupedRecords *courseRecords() {
@@ -556,8 +555,8 @@ int StatusChoices::available(int index) const {
     return status.arcadeGroupsWon[group];
 }
 
-ee_u64 savedGarageHasSuperLicense(unsigned int garage) {
-    ee_u64 complete = ((SavedGarage *)garage)->licenses.complete(4, 0);
+unsigned long savedGarageHasSuperLicense(unsigned int garage) {
+    unsigned long complete = ((SavedGarage *)garage)->licenses.complete(4, 0);
     return complete != 0;
 }
 
@@ -615,7 +614,7 @@ void restoreGarageRandom(GarageRandomRecord *record, const Serialize::Header *he
 }
 #endif
 
-ee_u64 savedGarageMajorVer(void) {
+unsigned long savedGarageMajorVer(void) {
     return 7;
 }
 
@@ -626,7 +625,7 @@ extern "C" unsigned int gameStatusMinorVersionEu(void) {
     return 2;
 }
 #else
-ee_u64 savedGarageMinorVer(void) {
+unsigned long savedGarageMinorVer(void) {
     return 1;
 }
 #endif
@@ -966,7 +965,7 @@ void destroyCarListBase(void *obj, int flags) {
     destroyList(obj, flags);
 }
 
-ee_u64 savedGarageStatusSlotsPtr(unsigned int garage) {
+unsigned long savedGarageStatusSlotsPtr(unsigned int garage) {
     return reinterpret_cast<int>(&reinterpret_cast<StatusSlotOwner *>(garage)->records);
 }
 
@@ -1011,7 +1010,7 @@ LicenseRecords *savedGarageLicensesPtr(unsigned int garage) {
 }
 
 #if GT3_SAVED_GAME_RESUME
-ee_u64 savedGarageExtraWord208(unsigned int garage) {
+unsigned long savedGarageExtraWord208(unsigned int garage) {
     return reinterpret_cast<const SavedGarage *>(garage)->status.language;
 }
 #endif
@@ -1020,16 +1019,16 @@ void StatusTotals::enableSecond(unsigned flags) {
     status.secondFlags |= flags;
 }
 
-ee_u64 savedGarageHasSecondFlags(unsigned int garage, ee_u64 flags) {
-    return ((ee_u64)(int)((SavedGarage *)garage)->status.secondFlags & flags) != 0;
+unsigned long savedGarageHasSecondFlags(unsigned int garage, unsigned long flags) {
+    return ((unsigned long)(int)((SavedGarage *)garage)->status.secondFlags & flags) != 0;
 }
 
 void StatusTotals::enableFirst(unsigned flags) {
     status.firstFlags |= flags;
 }
 
-ee_u64 savedGarageHasFirstFlags(unsigned int garage, ee_u64 flags) {
-    return ((ee_u64)(int)((SavedGarage *)garage)->status.firstFlags & flags) != 0;
+unsigned long savedGarageHasFirstFlags(unsigned int garage, unsigned long flags) {
+    return ((unsigned long)(int)((SavedGarage *)garage)->status.firstFlags & flags) != 0;
 }
 
 void setSavedGaragePlayedLongEnding(unsigned int garage, unsigned int played) {
@@ -1151,7 +1150,7 @@ void StatusSlotOwner::copySecond(const StatusSlot *slot) {
     records.copy(slot, 0);
 }
 
-void setSavedGarageMoney(unsigned int garage, ee_u64 money) {
+void setSavedGarageMoney(unsigned int garage, unsigned long money) {
     ((SavedGarage *)garage)->status.money = money;
 }
 

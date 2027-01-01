@@ -1,6 +1,5 @@
 #include <new>
 #include "ee_hw.h"
-#include "gt3/compiler.h"
 #include "gt3/edition.h"
 #include "gt3/edition_manifest.h"
 #include "core/camera/shot_bank.h"

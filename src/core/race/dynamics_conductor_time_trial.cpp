@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include <new>
 #include "core/system/unit_arena_64.h"
 #include "core/race/dynamics_conductor_modes.h"
@@ -6,7 +5,7 @@
 #include "core/race/display_event.h"
 #include "core/race/pit_events.h"
 
-extern ee_u64 conductorIsLinkedCourse(unsigned int param_0);
+extern unsigned long conductorIsLinkedCourse(unsigned int param_0);
 extern int carBestLapTime(unsigned);
 int recordBestGhost(DynamicsConductor *race, int car, unsigned time);
 void setPitRequest(CarPhysics *car, int request);
@@ -36,7 +35,7 @@ extern "C" void timeTrialOptions(DynamicsConductor *race, int index, int *a, int
     applyTestOptions(race, index, a, b, c, d);
 }
 
-ee_u64 timeTrialConductorInitFlag(void) {
+unsigned long timeTrialConductorInitFlag(void) {
     return 1;
 }
 
@@ -108,18 +107,18 @@ extern "C" int timeTrialGhostUpdate(DynamicsConductor *race) {
     return updateGhostRun(race);
 }
 
-ee_u64 timeTrialCourseRuleCode(unsigned int param_0) {
-    ee_u64 val_1;
+unsigned long timeTrialCourseRuleCode(unsigned int param_0) {
+    unsigned long val_1;
 
     val_1 = conductorIsLinkedCourse((unsigned int)param_0);
     return val_1 != 0 ? 0 : 3;
 }
 
-ee_u64 timeTrialConductorModeId(void) {
+unsigned long timeTrialConductorModeId(void) {
     return 2;
 }
 
-ee_u64 timeTrialConductorRuleFlag(void) {
+unsigned long timeTrialConductorRuleFlag(void) {
     return 1;
 }
 
@@ -137,7 +136,7 @@ extern "C" void timeTrialLimits(DynamicsConductor *race, int index, int *a, int 
     race->v26(index, a, b, c);
 }
 
-ee_u64 timeTrialConductorGhostType(void) {
+unsigned long timeTrialConductorGhostType(void) {
     return 2;
 }
 

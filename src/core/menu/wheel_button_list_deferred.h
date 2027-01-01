@@ -5,7 +5,7 @@
 #pragma interface
 #endif
 
-inline ee_u64 sliderWidgetCallbackTarget(unsigned int param_0) {
+inline unsigned long sliderWidgetCallbackTarget(unsigned int param_0) {
     return (int)*(unsigned int *)(unsigned char *)(param_0 + 352);
 }
 

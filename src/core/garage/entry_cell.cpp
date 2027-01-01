@@ -16,7 +16,6 @@
 #include "core/race/race_entry.h"
 #include "core/race/show_room_car.h"
 #include "core/system/serialize.h"
-#include "gt3/compiler.h"
 
 extern "C" {
 void _$_Q29gt2k_menu5pCell(void *, int);
@@ -88,9 +87,9 @@ void populateCarEntry(GarageCarEntry *entry, const char *name) {
     entry->state.present = 1;
 }
 
-ee_u64 garageCarCellName(unsigned int param_0) {
+unsigned long garageCarCellName(unsigned int param_0) {
     struct GarageCarCellState *val_1;
-    ee_u64 val_2;
+    unsigned long val_2;
 
     val_1 = (struct GarageCarCellState *)param_0;
     if (val_1->hasCarSpec == 0) {

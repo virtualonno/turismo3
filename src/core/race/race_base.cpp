@@ -1,6 +1,5 @@
 #pragma implementation "race_allocation.h"
 #include <string.h>
-#include "gt3/compiler.h"
 #include "core/garage/save_summary.h"
 #include "core/graphics/scene_light.h"
 #include "core/hud/race_lap_time.h"
@@ -668,7 +667,7 @@ void RaceBase::fitTires() {
     }
 }
 
-ee_u64 racePlayerEntryLeafFlag(unsigned int raceAddr) {
+unsigned long racePlayerEntryLeafFlag(unsigned int raceAddr) {
     const RaceConditions *conditions =
         static_cast<RaceOrgEventView *>(reinterpret_cast<RaceBase *>(raceAddr)->organization)
             ->event->conditions;

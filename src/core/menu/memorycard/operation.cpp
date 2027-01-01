@@ -19,7 +19,6 @@
 #include "core/menu/page_resources_builder.h"
 #include "core/save/memory_card.h"
 #include "core/system/pdistd_print_format.h"
-#include "gt3/compiler.h"
 #include <string.h>
 #include "core/menu/memorycard/file.h"
 #include "core/menu/memorycard/layer.h"
@@ -882,7 +881,7 @@ struct LayerMenuWindowView {
     unsigned int window;
 };
 
-ee_u64 memorycardLayerMenuWindow(unsigned int menu) {
+unsigned long memorycardLayerMenuWindow(unsigned int menu) {
     return (int)reinterpret_cast<LayerMenuWindowView *>(menu)->window;
 }
 

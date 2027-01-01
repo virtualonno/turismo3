@@ -1,4 +1,3 @@
-#include "gt3/compiler.h"
 #include "core/camera/lap_shot.h"
 #include "core/race/car_physics.h"
 #include "core/race/loop_intervals.h"
@@ -142,8 +141,8 @@ int TrackShotEnd::check(void *race, int mode) {
     return result;
 }
 
-ee_u64 matrixCameraTimerExpired(unsigned int param_0) {
-    return (ee_s64)(int)*(unsigned int *)(unsigned char *)(param_0 + 240) < 1;
+unsigned long matrixCameraTimerExpired(unsigned int param_0) {
+    return (long)(int)*(unsigned int *)(unsigned char *)(param_0 + 240) < 1;
 }
 
 float matrixCameraBlendWeight(void) {
