@@ -65,6 +65,8 @@ ensure_host_tool() {
     [ "$IS_WINDOWS" = "1" ] && _ht_tmp="${_ht_base}.tmp$$.exe"
     _ht_ttmp=$(tool_path "$_ht_tmp")
     _ht_ok=0
+    _ht_pflag=""
+    [ "$IS_WINDOWS" != "1" ] && _ht_pflag="-pthread"
     if [ -n "${HOST_CC:-}" ]; then
         # shellcheck disable=SC2086
         case "$HOST_CC" in
@@ -75,20 +77,27 @@ ensure_host_tool() {
                 rm -rf "$_ht_cdir"
                 ;;
             *)
-                $HOST_CC -std=c99 -O2 -Wall -Wextra "$_ht_tsrc" -o "$_ht_ttmp" >&2 && _ht_ok=1
+                _ht_hm=$($HOST_CC -dumpmachine 2>/dev/null || true)
+                case "$_ht_hm" in *mingw*|*windows*) _ht_hp="" ;; *) _ht_hp="-pthread" ;; esac
+                $HOST_CC -std=c99 -O2 -Wall -Wextra $_ht_hp "$_ht_tsrc" -o "$_ht_ttmp" >&2 && _ht_ok=1
                 ;;
         esac
     else
+        # On Windows prefer a native compiler (MinGW/Clang/Zig/cl) over
+        # Cygwin/MSYS so the helper uses CreateProcess rather than emulated fork.
         for _ht_cand in cc gcc clang; do
             if command -v "$_ht_cand" >/dev/null 2>&1; then
-                if "$_ht_cand" -std=c99 -O2 -Wall -Wextra "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
+                if [ "$IS_WINDOWS" = "1" ]; then
+                    case "$("$_ht_cand" -dumpmachine 2>/dev/null || true)" in *cygwin*|*msys*) continue ;; esac
+                fi
+                if "$_ht_cand" -std=c99 -O2 -Wall -Wextra $_ht_pflag "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
                     _ht_ok=1
                     break
                 fi
             fi
         done
         if [ "$_ht_ok" = "0" ] && command -v zig >/dev/null 2>&1; then
-            if zig cc -std=c99 -O2 -Wall -Wextra "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
+            if zig cc -std=c99 -O2 -Wall -Wextra $_ht_pflag "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
                 _ht_ok=1
             fi
         fi
@@ -99,6 +108,16 @@ ensure_host_tool() {
                 _ht_ok=1
             fi
             rm -rf "$_ht_cdir"
+        fi
+        if [ "$_ht_ok" = "0" ] && [ "$IS_WINDOWS" = "1" ]; then
+            for _ht_cand in cc gcc; do
+                if command -v "$_ht_cand" >/dev/null 2>&1; then
+                    if "$_ht_cand" -std=c99 -O2 -Wall -Wextra -pthread "$_ht_tsrc" -o "$_ht_ttmp" >&2; then
+                        _ht_ok=1
+                        break
+                    fi
+                fi
+            done
         fi
     fi
     if [ "$_ht_ok" != "1" ] || [ ! -f "$_ht_tmp" ]; then

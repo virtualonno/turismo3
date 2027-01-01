@@ -14562,7 +14562,12 @@
         {
           "fuzzy_match_percent": 100.0,
           "name": "gt2k_menu::syncMcDirectoryCache",
-          "size": 336
+          "size": 332
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "alignment fill (CORE_JP:00147584)",
+          "size": 4
         },
         {
           "fuzzy_match_percent": 100.0,

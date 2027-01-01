@@ -3004,9 +3004,9 @@ unit	src/iop/pdi/pdicdvd/cdvd_manager.c	PDICDVD	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdicdvd/cdvd_rpc.c	PDICDVD	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdicdvd/entry.c	PDICDVD	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/adpcm.c	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
-unit	src/iop/pdi/pdispu2/resource.c	PDISPU2	-	-	-	["-G16"]	-	-	-	-	-	-	-	-	-
+unit	src/iop/pdi/pdispu2/resource.c	PDISPU2	-	-	-	["-G16","-Wa,-G0"]	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/key.c	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
-unit	src/iop/pdi/pdispu2/voice.c	PDISPU2	-	-	-	["-G96"]	-	-	-	-	-	-	-	-	-
+unit	src/iop/pdi/pdispu2/voice.c	PDISPU2	-	-	-	["-G96","-Wa,-G0"]	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/pcm.c	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/spu.c	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/main.c	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
@@ -3015,9 +3015,9 @@ unit	src/iop/pdi/pdispu2/dma.c	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/wait.s	PDISPU2	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/divdi3.c	PDISPU2	-	-	-	["-fexceptions"]	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/adpcm.c	PDISPU2_JP	-	-	-	-	-	-	-	-	-	-	-	-	-
-unit	src/iop/pdi/pdispu2/resource.c	PDISPU2_JP	-	-	-	["-G16"]	-	-	-	-	-	-	-	-	-
+unit	src/iop/pdi/pdispu2/resource.c	PDISPU2_JP	-	-	-	["-G16","-Wa,-G0"]	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/key.c	PDISPU2_JP	-	-	-	-	-	-	-	-	-	-	-	-	-
-unit	src/iop/pdi/pdispu2/voice.c	PDISPU2_JP	-	-	-	["-G96"]	-	-	-	-	-	-	-	-	-
+unit	src/iop/pdi/pdispu2/voice.c	PDISPU2_JP	-	-	-	["-G96","-Wa,-G0"]	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/pcm.c	PDISPU2_JP	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/spu.c	PDISPU2_JP	-	-	-	-	-	-	-	-	-	-	-	-	-
 unit	src/iop/pdi/pdispu2/main.c	PDISPU2_JP	-	-	-	-	-	-	-	-	-	-	-	-	-
